@@ -11,9 +11,9 @@ const log = debug('ParentLoggedOut');
  * ParentLoggedOut — PS-06b "You’re logged out" (Figma 10056:157278) after a real log out (ADR-08). The frame draws the card inside
  * the parent chrome with the sidebar dimmed, but once the session has ended that chrome can only show the sample parent ("Emma M.",
  * sample wards and counts), so the same card (SettingsResult) stands on the parent canvas under a logo-only top bar, as the talent
- * and recruiter logged-out screens do. Props: onLogIn.
+ * and recruiter logged-out screens do. Props: onLogIn, name (first name of the parent who just logged out, when known).
  */
-const ParentLoggedOut = ({ onLogIn }) => {
+const ParentLoggedOut = ({ onLogIn, name }) => {
   useScopedRoundedFont('data-parent-ui');
   useEffect(() => {
     log('mount');
@@ -34,7 +34,7 @@ const ParentLoggedOut = ({ onLogIn }) => {
         </Link>
       </header>
       <main className="mx-auto w-full max-w-[880px] px-[16px] py-[clamp(24px,5vw,64px)]">
-        <SettingsResult kind="logged-out" onLogIn={onLogIn} />
+        <SettingsResult kind="logged-out" name={name} onLogIn={onLogIn} />
       </main>
     </div>
   );
