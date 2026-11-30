@@ -39,7 +39,7 @@ const InstitutionUploadDone = ({ summary, onDone, onResend }) => {
         ? {
             busy: false,
             ok: true,
-            text: `Sent again to ${n(out.sent)} student${out.sent === 1 ? '' : 's'}. Students › Remind shows who still hasn’t got an invite.`,
+            text: `Sending again to ${n(out.sent)} student${out.sent === 1 ? '' : 's'}. If an invite still can’t go out, the student shows “invite not sent” on Students.`,
           }
         : { busy: false, ok: false, text: `Couldn’t send them again: ${out.message}` }
     );
