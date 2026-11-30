@@ -12,21 +12,18 @@ import AdminNextStepCard from '../../components/sections/admin/home/AdminNextSte
 import AdminSnapshotCard from '../../components/sections/admin/home/AdminSnapshotCard.jsx';
 import AdminStatsCard from '../../components/sections/admin/home/AdminStatsCard.jsx';
 import AdminWorkTable from '../../components/sections/admin/home/AdminWorkTable.jsx';
-import AdminConfirmDialog from '../../components/sections/admin/ui/AdminConfirmDialog.jsx';
 import { useAdminData, useAdminToast } from '../../components/sections/admin/useAdminData.js';
-import { TextInput } from '../../components/ui/form';
+import ApprovalDecisionSheet from '../../components/sections/admin/approvals/ApprovalDecisionSheet.jsx';
+import { expiresIn, staffRole } from '../../components/sections/admin/approvals/approvalsModel.js';
 import {
-  adminError,
   docId,
   flagQueue,
   humanize,
-  listApprovals,
   listStaff,
   realtime,
-  resolveApproval,
-  timeAgo,
   verifQueue,
 } from '../../services/admin.api.js';
+import { listApprovalRequests } from '../../services/approvals.api.js';
 import { debug } from '../../utils/debug.js';
 
 const log = debug('AdminHomePage');
@@ -37,9 +34,10 @@ const log = debug('AdminHomePage');
  *   quick actions the role's four design shortcuts with live counts (open flags, pending approvals, active accounts, staff)
  *   snapshot      GET /admin/reports/realtime (Senior and Super Admin) — other roles see their flag numbers
  *   stats / next  counts from the same calls; the next step is the oldest item in the queue
- *   work queue    pending dual approvals (Senior and Super Admin: GET /admin/approvals, Approve / Reject here) + open flags (moderation roles)
- * The design's team-health cards and SLA percentages have no backend yet and aren't drawn. Approving a request records the decision, but the
- * backend doesn't carry out the approved action yet (see the gap list).
+ *   work queue    approvals you may decide (Senior and Super Admin: GET /admin/approvals?tab=needs_me) and your own waiting requests
+ *                 ("Asked by you"), + open flags (moderation roles). An approval row opens the decision sheet (?approval=<id>,
+ *                 Round 2 ADR-18): plain summary, reason, rule, expiry and history; Approve / Reject only when you may decide it.
+ * The design's team-health cards and SLA percentages have no backend yet and aren't drawn.
  */
 
 const INK = { '#ebf1ec': '#2d5d33', '#eaeffb': '#244a9f', '#f5f3ff': '#6d28d9' };
@@ -81,7 +79,15 @@ const AdminHomePage = () => {
   const moderates = role === 'moderator' || senior;
 
   const live = useAdminData(() => (senior ? realtime() : Promise.resolve(null)), [senior]);
-  const approvals = useAdminData(() => (senior ? listApprovals() : Promise.resolve([])), [senior]);
+  // Round 2 (ADR-18): only what you may decide, plus your own waiting requests. A request about you never comes back.
+  const approvals = useAdminData(async () => {
+    const [needs, mine] = await Promise.all([
+      senior ? listApprovalRequests({ tab: 'needs_me' }) : Promise.resolve({ rows: [] }),
+      listApprovalRequests({ tab: 'asked_by_me' }).catch(() => ({ rows: [] })),
+    ]);
+    const open = (r) => r.status === 'pending' || r.status === 'pending_cooldown';
+    return { needs: needs.rows, mine: mine.rows.filter(open) };
+  }, [senior]);
   const flags = useAdminData(
     () => (moderates ? flagQueue({ status: 'open', limit: 50 }) : Promise.resolve(null)),
     [moderates]
@@ -100,7 +106,8 @@ const AdminHomePage = () => {
       ? 'Couldn’t load'
       : '…';
 
-  const pending = useMemo(() => approvals.data ?? [], [approvals.data]);
+  const pending = useMemo(() => approvals.data?.needs ?? [], [approvals.data]);
+  const mineWaiting = useMemo(() => approvals.data?.mine ?? [], [approvals.data]);
   const openFlags = useMemo(() => flags.data?.records ?? [], [flags.data]);
   const flagTotal = flags.data?.total ?? openFlags.length;
   const m = live.data?.metrics ?? {};
@@ -115,22 +122,28 @@ const AdminHomePage = () => {
   }, [role, pending.length, openFlags.length]);
 
   const rows = useMemo(() => {
-    const a = pending.map((p) => ({
+    const approvalRow = (p, mine) => ({
       ...ROW_STYLE.approval,
-      id: `ap-${docId(p)}`,
+      id: `ap-${p.id}`,
       kind: 'approval',
       item: p,
       initials: 'AP',
-      title: `Approval · ${humanize(p.actionType)}`,
-      sub: `Needs a ${humanize(p.requiredApproverRole || 'senior_admin')} · from ${humanize(p.initiatorRole || 'staff')}`,
-      status: p.status === 'pending_cooldown' ? 'Cooling down' : 'Needs you',
-      prio: 'High',
+      title: p.summary || p.label,
+      sub: mine
+        ? `Asked by you · ${p.status === 'pending_cooldown' ? 'cooling down' : expiresIn(p.expiresAt).toLowerCase()}`
+        : `Asked by ${p.askedBy?.name || staffRole(p.askedBy?.role)} · ${expiresIn(p.expiresAt).toLowerCase()}`,
+      status: mine ? 'Asked by you' : 'Needs you',
+      prio: mine ? 'Normal' : 'High',
       prioink: '#6d28d9',
-      barw: 0.9,
+      barw: mine ? 0.5 : 0.9,
       barfill: '#6d28d9',
-      wait: waitFor(p.createdAt),
-      created: p.createdAt,
-    }));
+      wait: waitFor(p.askedAt),
+      created: p.askedAt,
+    });
+    const a = [
+      ...pending.map((p) => approvalRow(p, false)),
+      ...mineWaiting.map((p) => approvalRow(p, true)),
+    ];
     const f = openFlags.map((fl) => ({
       ...ROW_STYLE.flag,
       id: `fl-${docId(fl)}`,
@@ -148,7 +161,7 @@ const AdminHomePage = () => {
       created: fl.createdAt,
     }));
     return [...a, ...f].sort((x, y) => new Date(x.created) - new Date(y.created));
-  }, [pending, openFlags]);
+  }, [pending, mineWaiting, openFlags]);
 
   const PAGE_SIZE = 8;
   const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
@@ -157,7 +170,7 @@ const AdminHomePage = () => {
   const pageRows = rows.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
   const openRow = (row) =>
     row.kind === 'approval'
-      ? data.update({ modal: 'approval', approval: docId(row.item) })
+      ? data.update({ approval: row.item.id })
       : navigate(`/admin/moderation/flags/${docId(row.item)}`);
   // Only actions with a real flow: approvals open their decision dialog; Content Moderators can escalate a flag.
   const actionsFor = (row) => [
@@ -201,12 +214,7 @@ const AdminHomePage = () => {
     return (counts[role] ?? counts.senior)[i];
   };
   const TARGETS = {
-    senior: [
-      '/admin/moderation',
-      '/admin/accounts',
-      '/admin/verification',
-      '/admin?modal=approvals',
-    ],
+    senior: ['/admin/moderation', '/admin/accounts', '/admin/verification', '/admin/approvals'],
     support: ['/admin/accounts', '/admin/accounts', '/admin/reports', '/admin/support'],
     moderator: [
       '/admin/moderation',
@@ -214,12 +222,7 @@ const AdminHomePage = () => {
       '/admin/moderation/removed',
       '/admin/moderation',
     ],
-    super: [
-      '/admin?modal=approvals',
-      '/admin/settings/staff',
-      '/admin/verification',
-      '/admin/audit-log',
-    ],
+    super: ['/admin/approvals', '/admin/settings/staff', '/admin/verification', '/admin/audit-log'],
     dpo: ['/admin/verification', '/admin/reports', '/admin/reports', '/admin/audit-log'],
   };
   const actions = design.actions.map((a, i) => ({
@@ -267,35 +270,9 @@ const AdminHomePage = () => {
         body: 'New flags and approvals show up here as they arrive.',
       };
 
-  /* approvals dialog */
-  const [reason, setReason] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState('');
-  const selected = pending.find((p) => docId(p) === data.params.get('approval'));
-  const decide = async (decision) => {
-    if (busy) return;
-    setBusy(true);
-    setErr('');
-    try {
-      const res = await resolveApproval(docId(selected), decision, reason.trim() || undefined);
-      toast(
-        decision === 'approve'
-          ? res?.pendingCooldown
-            ? 'Approved after a cool-down'
-            : 'Approved'
-          : 'Rejected',
-        res?.message ||
-          `${humanize(selected.actionType)} ${decision === 'approve' ? 'approved' : 'rejected'}.`
-      );
-      data.update({ modal: null, approval: null });
-      setReason('');
-      approvals.reload();
-    } catch (e) {
-      setErr(adminError(e));
-    } finally {
-      setBusy(false);
-    }
-  };
+  /* approval decision sheet (Round 2, ADR-18) */
+  const openApproval = data.params.get('approval');
+  const closeApproval = () => data.update({ approval: null, modal: null });
 
   return (
     <AdminFrame data={data} title="Home">
@@ -340,44 +317,16 @@ const AdminHomePage = () => {
         />
       </div>
 
-      {data.modal === 'approvals' ? (
-        <AdminConfirmDialog
-          title={`${pending.length} approval${pending.length === 1 ? '' : 's'} waiting`}
-          body={
-            pending.length
-              ? 'Pick one from your work queue to approve or reject it.'
-              : 'Nothing needs your approval right now.'
-          }
-          primary={{ label: 'OK' }}
-          secondary="Close"
-          onPrimary={() => data.update({ modal: null })}
-          onClose={() => data.update({ modal: null })}
+      {openApproval ? (
+        <ApprovalDecisionSheet
+          approvalId={openApproval}
+          onClose={closeApproval}
+          onChanged={(message) => {
+            toast('Saved', message);
+            closeApproval();
+            approvals.reload();
+          }}
         />
-      ) : null}
-      {data.modal === 'approval' && selected ? (
-        <AdminConfirmDialog
-          title={humanize(selected.actionType)}
-          body={`Requested ${timeAgo(selected.createdAt)} by a ${humanize(selected.initiatorRole || 'staff member')}. ${
-            selected.resolutionReason ? `Reason: ${selected.resolutionReason}. ` : ''
-          }Expires ${timeAgo(selected.expiresAt)?.replace(' ago', '') || 'soon'}.`}
-          primary={{ label: busy ? 'Saving…' : 'Approve', arrow: true }}
-          secondary="Reject"
-          onPrimary={() => decide('approve')}
-          onSecondary={() => decide('reject')}
-          onClose={() => data.update({ modal: null, approval: null })}
-        >
-          <div className="flex flex-col gap-[10px]">
-            <pre className="m-0 max-h-[160px] overflow-auto rounded-[12px] bg-[#f8f8f4] p-[10px] font-mono text-[12px] whitespace-pre-wrap">
-              {JSON.stringify(selected.payload ?? {}, null, 2)}
-            </pre>
-            <TextInput
-              label="Note (optional, logged)"
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              error={err || undefined}
-            />
-          </div>
-        </AdminConfirmDialog>
       ) : null}
       {toastEl}
     </AdminFrame>

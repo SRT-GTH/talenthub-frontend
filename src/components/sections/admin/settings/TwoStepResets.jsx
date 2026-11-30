@@ -23,6 +23,8 @@ const log = debug('TwoStepResets');
  * Approving removes every method and backup code, signs the person out everywhere and makes them set 2-step up again at their next sign-in;
  * they're emailed when it's asked for and when it happens. Both Super Admins must have signed in with 2-step (MFA_SIGN_IN_REQUIRED otherwise).
  * Backend: services/mfa.api.js. There's no self-approval for this action: with no other Super Admin it answers NO_SECOND_APPROVER.
+ * Round 2 (ADR-18): the same requests are in Approvals (/admin/approvals) and deciding either place runs the real reset. A reset about
+ * you is never listed for you; rejecting needs a note (10+ characters).
  */
 
 export const ResetTwoStepDialog = ({ person, name, onDone, onClose }) => {
@@ -71,6 +73,7 @@ export const ResetTwoStepDialog = ({ person, name, onDone, onClose }) => {
 export const TwoStepResetsCard = ({ reloadKey = 0, onToast }) => {
   const resets = useAdminData(() => listStaffResets(), [reloadKey]);
   const [deciding, setDeciding] = useState(null); // { row, decision }
+  const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const rows = Array.isArray(resets.data) ? resets.data : [];
@@ -98,7 +101,7 @@ export const TwoStepResetsCard = ({ reloadKey = 0, onToast }) => {
               title={`${r.targetName || r.targetEmail || 'Staff member'}${r.targetRole ? ` · ${entityLabel(r.targetRole)}` : ''}`}
               description={`“${r.reason || 'No reason given'}” · asked ${shortDate(r.createdAt)} · expires ${shortDate(r.expiresAt)}${r.requestedByMe ? ' · you asked' : ''}`}
               control={
-                r.requestedByMe ? (
+                r.requestedByMe || r.canApprove === false ? (
                   <span className="font-sans text-[13px] text-[#737373]">
                     Waiting for another Super Admin
                   </span>
@@ -145,10 +148,17 @@ export const TwoStepResetsCard = ({ reloadKey = 0, onToast }) => {
           secondary="Cancel"
           onPrimary={async () => {
             if (busy) return;
+            if (deciding.decision === 'reject' && note.trim().length < 10) {
+              setError('Say why you’re rejecting it (at least 10 characters).');
+              return;
+            }
             setBusy(true);
             setError('');
             try {
-              await decideStaffReset(deciding.row.approvalId, { decision: deciding.decision });
+              await decideStaffReset(deciding.row.approvalId, {
+                decision: deciding.decision,
+                reason: note.trim() || undefined,
+              });
               const who = deciding.row.targetName || deciding.row.targetEmail;
               onToast?.(
                 deciding.decision === 'approve' ? '2-step verification reset' : 'Reset rejected',
@@ -157,6 +167,7 @@ export const TwoStepResetsCard = ({ reloadKey = 0, onToast }) => {
                   : `${who}’s 2-step verification is unchanged.`
               );
               setDeciding(null);
+              setNote('');
               resets.reload();
             } catch (err) {
               setError(mfaError(err, 'We couldn’t save that. Try again.'));
@@ -166,10 +177,24 @@ export const TwoStepResetsCard = ({ reloadKey = 0, onToast }) => {
           }}
           onClose={() => {
             setDeciding(null);
+            setNote('');
             setError('');
           }}
         >
-          {error ? <p className="m-0 text-[14px] text-[#902b20]">{error}</p> : null}
+          <div className="flex flex-col gap-[10px]">
+            <TextInput
+              label={
+                deciding.decision === 'reject'
+                  ? 'Why you’re rejecting it (logged)'
+                  : 'Note (optional, logged)'
+              }
+              required={deciding.decision === 'reject'}
+              value={note}
+              maxLength={500}
+              onChange={(e) => setNote(e.target.value)}
+            />
+            {error ? <p className="m-0 text-[14px] text-[#902b20]">{error}</p> : null}
+          </div>
         </AdminConfirmDialog>
       ) : null}
     </GroupCard>
