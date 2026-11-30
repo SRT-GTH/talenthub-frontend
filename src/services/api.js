@@ -145,6 +145,12 @@ api.interceptors.response.use(
         window.location.assign(`/security/2-step?${q}`);
       }
     }
+    // Round 2 (staff console, SS-08): a staff session that didn't sign in with 2-step can't use this area. Pages show
+    // the server's plain words (and the "Set up 2-step" card, AdminLoadNotice) instead of "Forbidden".
+    if (response?.status === 403 && response?.data?.type === 'TWO_STEP_REQUIRED_FOR_AREA') {
+      response.data.message =
+        response.data.data?.message || 'Set up 2-step verification to use this.';
+    }
     log.error('×', response?.status, url, error.message);
     return Promise.reject(error);
   }

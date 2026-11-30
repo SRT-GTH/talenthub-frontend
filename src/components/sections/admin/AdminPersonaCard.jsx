@@ -1,4 +1,7 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { STORAGE_KEYS } from '../../../constants/storageKeys.js';
+import { getMfaStatus } from '../../../services/mfa.api.js';
 import { classNames } from '../../../utils/classNames.js';
 import { debug } from '../../../utils/debug.js';
 import { AgencyShieldIcon } from '../agency/agencyIcons.jsx';
@@ -24,8 +27,45 @@ const Stat = ({ value, label }) => (
   </div>
 );
 
+/*
+ * Round 2 (staff console, AD21-01 note): "2-step sign-in on" only when this session really signed in with 2-step
+ * (GET /security/mfa signedInWith2Step); otherwise say so. Asked once per sign-in (keyed by the token).
+ */
+let twoStepCache = { token: null, line: null };
+const lineOf = (s) => {
+  if (!s || s.available === false) return 'GTH staff';
+  if (s.signedInWith2Step) return 'GTH staff · 2-step sign-in on';
+  return s.enabled ? 'GTH staff · signed in without 2-step' : 'GTH staff · 2-step not set up';
+};
+const useTwoStepLine = () => {
+  const token = (() => {
+    try {
+      return localStorage.getItem(STORAGE_KEYS.authToken);
+    } catch {
+      return null;
+    }
+  })();
+  const cached = twoStepCache.token === token ? twoStepCache.line : null;
+  const [line, setLine] = useState(cached);
+  useEffect(() => {
+    if (cached || !token) return undefined;
+    let live = true;
+    getMfaStatus()
+      .then((s) => {
+        twoStepCache = { token, line: lineOf(s) };
+        if (live) setLine(twoStepCache.line);
+      })
+      .catch((err) => log('2-step status unavailable', err?.response?.status));
+    return () => {
+      live = false;
+    };
+  }, [cached, token]);
+  return line || 'GTH staff';
+};
+
 const AdminPersonaCard = ({ session, onNavigate, className }) => {
-  const { staff, statusLine } = session;
+  const { staff } = session;
+  const statusLine = useTwoStepLine();
   log('render', { role: staff.id });
   return (
     <section

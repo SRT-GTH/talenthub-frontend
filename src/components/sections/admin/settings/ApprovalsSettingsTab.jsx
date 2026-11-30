@@ -24,6 +24,8 @@ const log = debug('ApprovalsSettingsTab');
  *                                  people); fixed rows (2-step resets, security setting changes, the older request types) are shown
  *                                  with a lock and the reason.
  *   approvals.lone_admin_fallback  "If nobody else can approve": approve your own request after a wait, or wait for an approver.
+ *   staff.unverified_session_access  (Round 2: staff console) "Staff who haven't set up 2-step": what a staff session without a
+ *                                  2-step sign-in may use (default: everything but the sensitive areas, SS-08).
  * Everyone on staff sees the rules (GET /api/admin/approvals/policy); only Super Admins change them (PATCH /api/admin/config/:key,
  * reason required, history kept, CONFIG_VALUE_UPDATED). Loosening either one needs a second Super Admin: the save then answers
  * "pending_approval" and the change appears in Approvals; tightening applies at once.
@@ -40,6 +42,19 @@ const LONE = [
     label: 'The person who asked may approve it, then it waits before it runs',
   },
   { id: 'wait_for_approver', label: 'The request waits for someone else and may expire' },
+];
+// Round 2: staff console (ADR-18 section 5.3, SS-08): staff.unverified_session_access.
+const UNVERIFIED = [
+  {
+    id: 'no_sensitive_areas',
+    label:
+      'Everything except the sensitive areas: approvals, verification decisions, staff and roles, settings, the audit log, exports and bulk messages, and a minor’s full record (recommended)',
+  },
+  { id: 'set_up_only', label: 'Nothing but setting up 2-step' },
+  {
+    id: 'full_until_grace_ends',
+    label: 'Everything until their set-up grace period ends (the behaviour before Round 2)',
+  },
 ];
 const LOCK_REASON = {
   'mfa.staff_reset':
@@ -71,6 +86,7 @@ const ApprovalsSettingsTab = ({ session }) => {
   const [toastEl, toast] = useAdminToast();
   const [draft, setDraft] = useState(null);
   const [lone, setLone] = useState(null);
+  const [unverified, setUnverified] = useState(null);
   const [dialog, setDialog] = useState(null); // 'save' | 'history'
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
@@ -87,6 +103,7 @@ const ApprovalsSettingsTab = ({ session }) => {
     if (pol.data && !draft) {
       setDraft(rowsOf(pol.data));
       setLone(pol.data.loneAdminFallback);
+      setUnverified(pol.data.unverifiedSessionAccess);
     }
   }, [pol.data, draft]);
 
@@ -103,7 +120,8 @@ const ApprovalsSettingsTab = ({ session }) => {
 
   const actions = pol.data.actions || {};
   const policyDirty = !same(saved, draft);
-  const loneDirty = lone !== pol.data.loneAdminFallback;
+  const loneDirty =
+    lone !== pol.data.loneAdminFallback || unverified !== pol.data.unverifiedSessionAccess;
   const problems = Object.entries(draft)
     .filter(
       ([, r]) =>
@@ -134,9 +152,17 @@ const ApprovalsSettingsTab = ({ session }) => {
         const res = await updateConfig('approvals.policy', value, reason.trim());
         if (res?.status === 'pending_approval') pending.push('the approval rules');
       }
-      if (loneDirty) {
+      if (lone !== pol.data.loneAdminFallback) {
         const res = await updateConfig('approvals.lone_admin_fallback', lone, reason.trim());
         if (res?.status === 'pending_approval') pending.push('“If nobody else can approve”');
+      }
+      if (unverified !== pol.data.unverifiedSessionAccess) {
+        const res = await updateConfig(
+          'staff.unverified_session_access',
+          unverified,
+          reason.trim()
+        );
+        if (res?.status === 'pending_approval') pending.push('“Staff who haven’t set up 2-step”');
       }
       log('saved', { policyDirty, loneDirty, pending: pending.length });
       if (pending.length) {
@@ -325,6 +351,40 @@ const ApprovalsSettingsTab = ({ session }) => {
         )}
       </GroupCard>
 
+      <GroupCard
+        className="min-w-0"
+        title="Staff who haven’t set up 2-step"
+        description="What a staff session that didn’t sign in with 2-step verification may use (new staff in their set-up grace period, or an account with no method yet). It only applies while 2-step is required."
+      >
+        {isSuper ? (
+          <fieldset className="m-0 flex flex-col gap-[8px] border-0 p-0">
+            <legend className="sr-only">Staff who haven’t set up 2-step</legend>
+            {UNVERIFIED.map((o) => (
+              <label
+                key={o.id}
+                className="flex cursor-pointer items-start gap-[10px] font-sans text-[14px] leading-[20px] text-[#1c2a21]"
+              >
+                <input
+                  type="radio"
+                  name="unverified-session"
+                  value={o.id}
+                  checked={unverified === o.id}
+                  onChange={() => setUnverified(o.id)}
+                  className="mt-[3px] accent-[#387440]"
+                />
+                <span>{o.label}.</span>
+              </label>
+            ))}
+          </fieldset>
+        ) : (
+          <p className="m-0 font-sans text-[14px] leading-[20px] text-[#1c2a21]">
+            {UNVERIFIED.find((o) => o.id === pol.data.unverifiedSessionAccess)?.label ||
+              pol.data.unverifiedSessionAccess}
+            .
+          </p>
+        )}
+      </GroupCard>
+
       {isSuper ? (
         <>
           {problems.length ? (
@@ -352,6 +412,7 @@ const ApprovalsSettingsTab = ({ session }) => {
                 onClick={() => {
                   setDraft(rowsOf(pol.data));
                   setLone(pol.data.loneAdminFallback);
+                  setUnverified(pol.data.unverifiedSessionAccess);
                 }}
                 className="cursor-pointer border-0 bg-transparent font-sans text-[14px] font-semibold text-[#902b20] underline"
               >
