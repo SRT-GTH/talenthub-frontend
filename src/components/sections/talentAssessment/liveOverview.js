@@ -5,7 +5,7 @@
  * unchanged. Steps follow the 2026-10-19 scope: Personality · Skills added · Skills Lab · Assessments (the six
  * server-scored tests in the library), not the per-skill TypeScript mock.
  */
-import { buildAssessmentContent } from '../talentHome/talentHomeLive.js';
+import { NO_GAMES_YET, buildAssessmentContent, playedGames } from '../talentHome/talentHomeLive.js';
 import { LIVE_TYPES, SLUG_BY_TYPE, summaryOf } from './liveAssessments.js';
 import { ASSESSMENT_OVERVIEW, FIRST_VISIT, PERSONALITY_DETAIL } from './assessmentData.js';
 
@@ -73,8 +73,13 @@ function summarise(steps, done, fallback) {
   return { headline, body };
 }
 
-/** Overview data (ASSESSMENT_OVERVIEW shape) + `first` (nothing done yet → MA-01b). */
-export const buildLiveOverview = (live, assessment) => {
+/**
+ * Overview data (ASSESSMENT_OVERVIEW shape) + `first` (nothing done yet → MA-01b). `xp` = the XP catalogue
+ * (GET /xp/catalogue) or null: the only source of an XP number on these cards (Round 2 WP-R2-08). `personality` is
+ * null when there is no personality result (the card then shows "Take the personality quiz"); `next` is null when
+ * every assessment is done.
+ */
+export const buildLiveOverview = (live, assessment, { xp = null } = {}) => {
   const c = buildAssessmentContent({ ...live, assessment });
   const latest = latestByType(assessment.results);
   const personalityDone = Boolean(latest.big_five || latest.riasec || latest.mbti);
@@ -84,7 +89,7 @@ export const buildLiveOverview = (live, assessment) => {
       (c.skillsEvidence.more ? parseInt(c.skillsEvidence.more, 10) || 0 : 0);
   // "Proven" counts every skill with assessment or game evidence (not just the 6 rows shown).
   const verified = c.skillsEvidence.provenCount ?? 0;
-  const gamesCount = (assessment.games || []).length;
+  const gamesCount = playedGames(assessment.games).length; // practice runs don't count (GM14-01)
   const aptitudeDone = APTITUDE.filter((t) => latest[t]).length;
 
   const steps = [
@@ -246,13 +251,45 @@ export const buildLiveOverview = (live, assessment) => {
     },
     firstVisit: {
       ...FIRST_VISIT,
+      hero: {
+        ...FIRST_VISIT.hero,
+        // The XP the personality stage pays, from the catalogue (the drawn "+100" was never paid: the ledger pays 150).
+        meta: Number.isFinite(xp?.profileStages?.personality)
+          ? `About 8 minutes · +${xp.profileStages.personality} {xp}`
+          : 'About 8 minutes',
+      },
       steps: FIRST_VISIT.steps.map((s) =>
         s.id === 'personality'
           ? { ...s, to: fullPath('big_five') }
           : s.id === 'full'
             ? { ...s, to: LIBRARY }
-            : s
+            : s.id === 'verify' && !gamesCount
+              ? { ...s, text: `${NO_GAMES_YET} ${s.text}` }
+              : s
       ),
+      // What recruiters see, from this talent's data (the drawn "9 skills · all Self-reported" was sample data).
+      seen: {
+        ...FIRST_VISIT.seen,
+        rows: [
+          {
+            id: 'personality',
+            label: 'Personality',
+            value: personalityDone ? 'Shared' : 'Not shared yet',
+          },
+          {
+            id: 'skills',
+            label: 'Skills',
+            value: skillsCount
+              ? `${skillsCount} skill${skillsCount === 1 ? '' : 's'} · ${verified ? `${verified} proven` : 'all Self-reported'}`
+              : 'No skills yet',
+          },
+          {
+            id: 'verified',
+            label: 'Verified skills',
+            value: verified ? String(verified) : 'None yet',
+          },
+        ],
+      },
     },
   };
 };

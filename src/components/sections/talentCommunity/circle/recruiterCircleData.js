@@ -26,21 +26,24 @@ import {
  */
 
 /* ---- BLOCK: PEOPLE ------------------------------------------------------------------------------------------------ */
-export const NETWORK_PEOPLE = {
+// Round 2 (WP-R2-08, PO 24 Oct, ADR-04 / CQ-10): recruiters see no gamification, so no talent levels ("Lv 7") here.
+const withoutLevel = (people) =>
+  Object.fromEntries(Object.entries(people).map(([id, p]) => [id, { ...p, level: null }]));
+
+export const NETWORK_PEOPLE = withoutLevel({
   ...CIRCLE_PEOPLE,
-  // RC-NW10 draws a fourth classmate (Ama Kumi, Lv 3, Accra, Young Coders GH, "In your SQL study group.").
+  // RC-NW10 draws a fourth classmate (Ama Kumi, Accra, Young Coders GH, "In your SQL study group.").
   'ama-kumi': {
     id: 'ama-kumi',
     name: 'Ama Kumi',
     firstName: 'Ama',
     headline: 'Student · Achimota School',
-    level: 3,
     town: 'Accra',
     mutual: 4,
     shares: [{ kind: 'community', label: 'Young Coders GH' }],
     buddy: 'In your SQL study group.',
   },
-};
+});
 
 /* ---- BLOCK: SUMMARY ----------------------------------------------------------------------------------------------- */
 export const NETWORK_SUMMARY = {
@@ -55,7 +58,7 @@ export const NETWORK_SUMMARY = {
 /* ---- BLOCK: GROW CHECKLIST + MENTORS CARD (right rail) ------------------------------------------------------------- */
 export const NETWORK_GROW = {
   title: 'Grow your network',
-  progress: '2 of 4 done · +20 pts each',
+  progress: '2 of 4 done', // no points for recruiters (CQ-10)
   doneCount: 2,
   steps: [
     {
@@ -243,7 +246,7 @@ export const NETWORK_MINOR = {
   },
   grow: {
     title: 'Grow your network',
-    progress: '1 of 4 done · +20 pts each',
+    progress: '1 of 4 done',
     doneCount: 1,
     steps: [
       {
@@ -307,7 +310,7 @@ export const NETWORK_EMPTY = {
   tip: 'Start with 3 people you already know. Classmates say yes most often.',
   grow: {
     ...NETWORK_GROW,
-    progress: '0 of 4 done · +20 pts each',
+    progress: '0 of 4 done',
     doneCount: 0,
     steps: NETWORK_GROW.steps.map((s) => ({ ...s, done: false })),
   },

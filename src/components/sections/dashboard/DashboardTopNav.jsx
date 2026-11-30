@@ -386,35 +386,39 @@ const DashboardTopNav = ({ className, talentHome, orgSlot, panels }) => {
             <CommunityIcon src={icons.navSearch} size={20} />
           </button>
 
-          <StreakPillTag
-            as={isTalent ? 'button' : 'span'}
-            isTalent={isTalent}
-            pillRef={streakRef}
-            open={Boolean(streakState)}
-            count={streakCount}
-            onClick={() => handleAction('streak')}
-            className={classNames(
-              'inline-flex items-center gap-[6px] overflow-hidden rounded-[100px] px-[12px] py-[8px] max-md:py-[2px]',
-              isTalent ? 'bg-[#faf4e8]' : 'bg-accent-light'
-            )}
-          >
-            <CommunityIcon
-              src={icons.streakFire}
-              size={20}
-              className={isTalent ? 'playful:hidden' : undefined}
-            />
-            {isTalent && (
-              <TalentNavStreakPlayfulFigureIcon className="hidden size-[24px] shrink-0 select-none playful:block" />
-            )}
-            <span
+          {/* Round 2 (WP-R2-08): the streak chip is talents-only; recruiters and other roles have no gamification
+              (PO 24 Oct, ADR-04, CQ-10), so their pages no longer show a "🔥 –" chip. */}
+          {isTalent ? (
+            <StreakPillTag
+              as={isTalent ? 'button' : 'span'}
+              isTalent={isTalent}
+              pillRef={streakRef}
+              open={Boolean(streakState)}
+              count={streakCount}
+              onClick={() => handleAction('streak')}
               className={classNames(
-                'font-sans text-[14px] font-semibold leading-6 tracking-[0.1px]',
-                isTalent ? 'text-[#c8951a]' : 'text-accent'
+                'inline-flex items-center gap-[6px] overflow-hidden rounded-[100px] px-[12px] py-[8px] max-md:py-[2px]',
+                isTalent ? 'bg-[#faf4e8]' : 'bg-accent-light'
               )}
             >
-              {streakCount}
-            </span>
-          </StreakPillTag>
+              <CommunityIcon
+                src={icons.streakFire}
+                size={20}
+                className={isTalent ? 'playful:hidden' : undefined}
+              />
+              {isTalent && (
+                <TalentNavStreakPlayfulFigureIcon className="hidden size-[24px] shrink-0 select-none playful:block" />
+              )}
+              <span
+                className={classNames(
+                  'font-sans text-[14px] font-semibold leading-6 tracking-[0.1px]',
+                  isTalent ? 'text-[#c8951a]' : 'text-accent'
+                )}
+              >
+                {streakCount}
+              </span>
+            </StreakPillTag>
+          ) : null}
 
           {/* md–lg keeps only notifications + messages (help / language / accessibility
               stay lg+); phones reach them through the tab bar's More sheet. */}

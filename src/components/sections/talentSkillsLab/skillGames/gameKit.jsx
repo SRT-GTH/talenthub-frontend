@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useContext, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { classNames } from '../../../../utils/classNames.js';
 import { debug } from '../../../../utils/debug.js';
@@ -11,7 +11,7 @@ import { LeaveLabDialog, RestartLabDialog } from '../SkillsLabLabDialogs.jsx';
 import { useLabText } from '../labFormat.js';
 import { FOCUS_RING } from '../labPlayStyles.js';
 import { GameBulbIcon, GameCheckLargeIcon, GameCloseXlIcon } from './GameIcons.jsx';
-import { EYEBROW, HAIR, ensureGameFonts } from './gameKitUtils.js';
+import { EYEBROW, GameXpLive, HAIR, ensureGameFonts, withServerXp } from './gameKitUtils.js';
 import { useLiveStreak } from '../../talentStreak/useLiveStreak.js';
 import { useLiveXp } from '../../talentXp/useLiveXp.js';
 import { gamesTabPath } from '../skillsLabState.js';
@@ -182,7 +182,9 @@ export const GameFrame = (props) => {
   const headerXp = live ? (liveXp.data?.total ?? null) : xp;
   const headerStreak = live ? (liveStreak.data?.summary?.current ?? null) : streakDays;
   log('render', { game: game.label, hasResult: Boolean(result) });
-  useReportGameResult(result, { kind: 'skill' });
+  const award = useReportGameResult(result, { kind: 'skill' });
+  // Live: the results modal shows the XP the server wrote for this play (first play only), not the drawn total.
+  const shownResult = live ? withServerXp(result, award) : result;
   const modal = params.get('modal');
   const arcadePath =
     params.get('from') === 'engagement'
@@ -225,7 +227,7 @@ export const GameFrame = (props) => {
   } else if (result && resultOpen) {
     overlay = (
       <LabResultsDialog
-        result={result}
+        result={shownResult}
         onClose={() => onResultsClose?.()}
         onSecondary={() => navigate(arcadePath)}
         onPrimary={() => {
@@ -278,7 +280,7 @@ export const GameFrame = (props) => {
           </>
         }
       >
-        {children}
+        <GameXpLive.Provider value={live}>{children}</GameXpLive.Provider>
       </LabPlayChrome>
     </div>
   );
@@ -286,7 +288,10 @@ export const GameFrame = (props) => {
 
 /* ---------- feedback (drawn in SL-GS03: green "Squashed in 19 seconds!" card + white tip card) ---------- */
 export const GameFeedback = (props) => {
-  const { ok, title, body, pills = [] } = props;
+  const { ok, title, body } = props;
+  // Live games pay no XP per round (only on the first play), so the drawn "+25 XP" pills are left out.
+  const live = useContext(GameXpLive);
+  const pills = (props.pills || []).filter((p) => !live || !/\b(XP|pts)\b/.test(String(p)));
   return (
     <div
       role="status"

@@ -20,6 +20,7 @@ import { RecruiterView } from '../../components/sections/talentAssessment/Recrui
 import { HubButton } from '../../components/sections/talentSkillsLab/HubParts.jsx';
 import { buildLiveOverview } from '../../components/sections/talentAssessment/liveOverview.js';
 import { useAssessmentHome } from '../../components/sections/talentAssessment/useAssessmentHome.js';
+import { useXpCatalogue } from '../../components/sections/talentXp/useXpCatalogue.js';
 // Site copy: the texts staff edit are applied to this page's data (copy/copyBind.js).
 import '../../copy/portals/talentPagesCopy.js';
 
@@ -39,10 +40,13 @@ const AssessmentOverviewPage = () => {
   const recruiter = view === 'recruiter';
   // Live data (results / skills / games) unless a Figma frame or ?demo=1 is asked for.
   const data = useAssessmentHome({ enabled: !demo });
+  const xpCatalogue = useXpCatalogue({ enabled: !demo });
   const liveOverview = useMemo(
     () =>
-      !demo && data.live && data.assessment ? buildLiveOverview(data.live, data.assessment) : null,
-    [demo, data.live, data.assessment]
+      !demo && data.live && data.assessment
+        ? buildLiveOverview(data.live, data.assessment, { xp: xpCatalogue })
+        : null,
+    [demo, data.live, data.assessment, xpCatalogue]
   );
   const liveLoading = !demo && !liveOverview && !data.failed;
   const first = !recruiter && (state === 'first' || Boolean(liveOverview?.first));

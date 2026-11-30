@@ -293,7 +293,7 @@ export const useLabAttempt = ({ flow, frame = null }) => {
     if (state.status === 'correct') {
       feedback = {
         tone: 'correct',
-        title: `Nailed it · +${flow.correctXp} {xp}`,
+        title: flow.correctXp ? `Nailed it · +${flow.correctXp} {xp}` : 'Nailed it',
         body: question.explain.right,
       };
     } else if (state.status === 'wrong') {
