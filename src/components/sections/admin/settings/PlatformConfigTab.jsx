@@ -83,6 +83,8 @@ const GROUPS = [
 const KEY_LABELS = {
   'threshold.self_approval_cooldown_hours': 'Lone admin: wait before a self-approved action runs',
   'approvals.lone_admin_fallback': 'If nobody else can approve',
+  // Round 2: staff console
+  'staff.unverified_session_access': 'Staff who haven’t set up 2-step',
 };
 const label = (key) =>
   KEY_LABELS[key] ||

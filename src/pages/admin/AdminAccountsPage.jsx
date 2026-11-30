@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import AdminFrame from '../../components/sections/admin/AdminFrame.jsx';
 import AccountDeleteDialog from '../../components/sections/admin/accounts/AccountDeleteDialog.jsx';
 import AccountOverrideDialog from '../../components/sections/admin/accounts/AccountOverrideDialog.jsx';
@@ -19,7 +19,7 @@ import { useAdminState } from '../../components/sections/admin/adminState.js';
 import { useAdminSession } from '../../components/sections/admin/useAdminSession.js';
 import { useAdminData, useAdminToast } from '../../components/sections/admin/useAdminData.js';
 import AdminLoadNotice from '../../components/sections/admin/AdminLoadNotice.jsx';
-import { Select, TextInput } from '../../components/ui/form';
+import { Select, Textarea, TextInput } from '../../components/ui/form';
 import AdminConfirmDialog from '../../components/sections/admin/ui/AdminConfirmDialog.jsx';
 import {
   accountActivity,
@@ -29,6 +29,7 @@ import {
   docId,
   listStaff,
   mergeAccounts,
+  openMinorRecord,
   overrideField,
   reverseOverride,
   searchAccounts,
@@ -49,7 +50,114 @@ const log = debug('AdminAccountsPage');
  * URL states: ?q= search · ?tab=all|talents|orgs|staff · ?chip=all|active|suspended · ?modal=actions|suspend|reactivate|delete|override|merge|cancel-delete|reverse
  * Role gates come from the backend (403 shows a notice). The backend merge takes two ids and a reason only (no field-by-field choice), so
  * /admin/accounts/merge opens the list with the "Merge duplicates" dialog (the Figma 7.1.5 field picker is not built).
+ * Round 2 (staff console, MFA-C2, AD23-05, AD17-05): an under-18 account answers a summary (no contact details, school or place).
+ * "Open full record" (?modal=open-record) asks for a case reason and, optionally, the person's open support case, then "Confirm
+ * it's you" (api.js); POST /admin/accounts/:id/open-record answers the full record, open to this session for 30 minutes. It is
+ * logged, and outside an open case Super Admins are alerted.
  */
+
+const MINOR_REASON_MIN = 10;
+const humanizeType = (s) =>
+  String(s || '')
+    .replace(/_/g, ' ')
+    .replace(/^\w/, (c) => c.toUpperCase());
+
+/** An under-18 account before its full record is opened: name, "Under 18", status, guardian linked. */
+const MinorRecordGate = ({ summary, onOpen }) => (
+  <div className="flex flex-col gap-[16px] pt-[12px]">
+    <section className="flex flex-col gap-[14px] rounded-[24px] border border-solid border-[#e1eae2] bg-white px-[clamp(18px,4vw,32px)] py-[clamp(20px,4vw,28px)]">
+      <p className="m-0 font-sans text-[13px] leading-[16px] font-bold tracking-[0.4px] text-[#387440] uppercase">
+        Under 18
+      </p>
+      <h1 className="m-0 font-sans text-[clamp(24px,4vw,32px)] leading-[1.2] font-semibold text-[#1c2a21]">
+        {summary.displayName}
+      </h1>
+      <dl className="m-0 flex flex-col gap-[8px] font-sans text-[14px] leading-[20px] text-[#1c2a21]">
+        {[
+          ['Account type', summary.entityType ? humanizeType(summary.entityType) : '—'],
+          ['Status', summary.status ? humanizeType(summary.status) : '—'],
+          [
+            'Parent or guardian linked',
+            summary.guardianLinked === true
+              ? 'Yes'
+              : summary.guardianLinked === false
+                ? 'No'
+                : 'Couldn’t check',
+          ],
+        ].map(([k, v]) => (
+          <div key={k} className="flex flex-wrap gap-x-[12px]">
+            <dt className="w-[190px] shrink-0 text-[#737373]">{k}</dt>
+            <dd className="m-0 font-medium">{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="m-0 rounded-[14px] bg-[#faf4e8] px-[14px] py-[10px] font-sans text-[14px] leading-[20px] text-[#463409]">
+        This is a child’s account. Contact details, school and location stay hidden until you open
+        the full record with a case reason. Opening it is logged under your name; outside an open
+        support case, Super Admins are alerted.
+      </p>
+      <div className="flex flex-wrap items-center gap-[12px]">
+        <button
+          type="button"
+          onClick={onOpen}
+          className="inline-flex min-h-[44px] cursor-pointer items-center rounded-[10px] border-2 border-solid border-[#2a5730] bg-[#387440] px-[18px] font-sans text-[14px] font-semibold text-white shadow-[0_4px_0_#2a5730] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
+        >
+          Open full record
+        </button>
+        <Link
+          to="/admin/accounts"
+          className="font-sans text-[14px] font-semibold text-[#387440] underline"
+        >
+          Back to accounts
+        </Link>
+      </div>
+    </section>
+  </div>
+);
+
+/** Case reason (10+) and an optional open support case of this person. */
+const OpenRecordDialog = ({ name, busy, error, onClose, onSubmit }) => {
+  const [reason, setReason] = useState('');
+  const [caseRef, setCaseRef] = useState('');
+  const [local, setLocal] = useState('');
+  return (
+    <AdminConfirmDialog
+      title={`Open ${name}’s full record?`}
+      body="Say why you need it. If this is about an open support case for this person, give its reference; without one, Super Admins are alerted. The record stays open to you for 30 minutes."
+      primary={{ label: busy ? 'Opening…' : 'Open full record', arrow: true }}
+      secondary="Cancel"
+      onPrimary={() => {
+        if (busy) return;
+        if (reason.trim().length < MINOR_REASON_MIN) {
+          setLocal(`Give a case reason of at least ${MINOR_REASON_MIN} characters.`);
+          return;
+        }
+        setLocal('');
+        onSubmit({ reason: reason.trim(), caseRef: caseRef.trim() || undefined });
+      }}
+      onClose={onClose}
+    >
+      <div className="flex flex-col gap-[12px]">
+        <Textarea
+          label="Case reason (at least 10 characters, logged)"
+          required
+          rows={3}
+          maxLength={500}
+          value={reason}
+          onChange={(e) => setReason(e.target.value)}
+        />
+        <TextInput
+          label="Support case"
+          optional
+          placeholder="SUP-10001"
+          value={caseRef}
+          onChange={(e) => setCaseRef(e.target.value)}
+          error={local || error || undefined}
+        />
+      </div>
+    </AdminConfirmDialog>
+  );
+};
 
 const LIMIT = 200;
 
@@ -253,7 +361,10 @@ const AccountDetailScreen = ({ data, role, accountId }) => {
   const acc = useAdminData(() => viewAccount(accountId), [accountId]);
   const entityId = acc.data?.entityId || acc.data?.currentEntityId;
   // Lifecycle actions log the user id, other services the entity id: load both, newest first, without the "viewed" noise.
+  const summaryOnly = Boolean(acc.data?.summaryOnly);
   const activity = useAdminData(async () => {
+    // Round 2: nothing about an under-18 account loads until its full record is opened.
+    if (!acc.data || summaryOnly) return { records: [] };
     const ids = [...new Set([String(entityId || ''), String(accountId)].filter(Boolean))];
     const res = await Promise.all(
       ids.map((x) => accountActivity(x).catch(() => ({ records: [] })))
@@ -271,7 +382,7 @@ const AccountDetailScreen = ({ data, role, accountId }) => {
       .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
       .slice(0, 20);
     return { records };
-  }, [entityId, accountId]);
+  }, [entityId, accountId, summaryOnly, Boolean(acc.data)]);
 
   const close = () => {
     setErr('');
@@ -333,6 +444,49 @@ const AccountDetailScreen = ({ data, role, accountId }) => {
           Back to accounts
         </button>
       </div>
+    );
+  }
+
+  if (summaryOnly) {
+    return (
+      <>
+        <MinorRecordGate
+          summary={acc.data}
+          onOpen={() => {
+            setErr('');
+            data.update({ modal: 'open-record' });
+          }}
+        />
+        {modal === 'open-record' ? (
+          <OpenRecordDialog
+            name={acc.data.displayName}
+            busy={busy}
+            error={err}
+            onClose={close}
+            onSubmit={async (p) => {
+              setBusy(true);
+              setErr('');
+              try {
+                const full = await openMinorRecord(accountId, p);
+                log('minor record opened', { inCase: full?.minorRecord?.inCase });
+                data.update({ modal: null });
+                acc.setData(full);
+                toast(
+                  'Full record open',
+                  full?.minorRecord?.inCase
+                    ? 'It stays open to you for 30 minutes. Logged with your reason.'
+                    : 'It stays open to you for 30 minutes. Logged with your reason; Super Admins were alerted (no open case).'
+                );
+              } catch (e) {
+                setErr(adminError(e));
+              } finally {
+                setBusy(false);
+              }
+            }}
+          />
+        ) : null}
+        {toastEl}
+      </>
     );
   }
 

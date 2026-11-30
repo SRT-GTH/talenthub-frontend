@@ -1,4 +1,5 @@
 import { humanize, shortDate, timeAgo } from '../../../../services/admin.api.js';
+import { expiresIn, runsIn, whyNotText } from '../approvals/approvalsModel.js';
 
 /*
  * verificationModel — maps /api/admin/verification records onto the queue rows (AdminQueueView) and the
@@ -16,8 +17,14 @@ export const VERIF_TABS = [
 
 export const VERIF_CHIPS = [
   { id: 'waiting', label: 'Waiting' },
+  // Round 2 (staff console, ADR-18): KYBs with a first approval, waiting for a second person.
+  { id: 'pending_second', label: 'Waiting for second approval' },
   { id: 'decided', label: 'Decided (90 days)' },
 ];
+
+/* Round 2 (staff console, US-7.6-02): KYB approve reason (optional) and reject reason limits, as the backend checks. */
+export const KYB_APPROVE_REASON_MAX = 200;
+export const KYB_REJECT_REASON_MIN = 20;
 
 export const ASK_TOPICS = [
   'Registration certificate',
@@ -71,6 +78,7 @@ export const rowOf = (r) => ({
           tone: r.decision === 'approved' ? 'green' : 'amber',
         }
       : { label: waitingText(r.waitingHours), tone: 'amber' },
+    r.pendingSecond ? { label: 'Waiting for second approval', tone: 'amber' } : null,
     r.overdue ? { label: 'Past 2-day target', tone: 'amber' } : null,
     r.kind === 'kyb' && r.documents.sent < r.documents.total && !r.decision
       ? { label: `${r.documents.total - r.documents.sent} not sent`, tone: 'amber' }
@@ -89,6 +97,7 @@ const ACTION_LABEL = {
   KYB_APPROVED: 'KYB approved',
   KYB_REJECTED: 'KYB rejected',
   KYB_INFO_REQUESTED: 'More information asked for',
+  DOCUMENT_APPROVED_PENDING_SECOND: 'Approved: waiting for a second approver',
   RECRUITER_REGISTERED: 'Recruiter signed up',
   AFFILIATION_REQUESTED: 'Asked to join an organisation',
   AFFILIATION_REQUEST_SENT: 'Asked to post under an organisation’s name',
@@ -112,10 +121,44 @@ const DOC_CHIP = {
   rejected: 'Rejected',
 };
 
+/*
+ * Round 2 (staff console): a KYB approval that waits for its second person (d.pendingApproval from the backend, worded for
+ * this viewer: canApprove, whyNot, canCancel). Returns null when there is none.
+ */
+export const pendingOf = (d) => {
+  const p = d?.kind === 'kyb' && d.state === 'waiting' ? d.pendingApproval : null;
+  return p && ['pending', 'pending_cooldown', 'execution_failed'].includes(p.status) ? p : null;
+};
+const pendingBanner = (p) => {
+  if (p.status === 'execution_failed') {
+    return 'An approval for this KYB couldn’t be carried out. A Super Admin can run it again or cancel it in Approvals.';
+  }
+  const who = p.askedBy?.isYou ? 'you' : p.askedBy?.name || 'a Senior Admin';
+  const when =
+    p.status === 'pending_cooldown' ? runsIn(p.cooldownExpiresAt) : expiresIn(p.expiresAt);
+  const why = p.canApprove
+    ? 'You can give the second approval.'
+    : whyNotText({ whyNot: p.whyNot, approverRole: p.approverRole });
+  return [`Waiting for a second approver · asked by ${who}`, when ? when.toLowerCase() : null]
+    .filter(Boolean)
+    .join(' · ')
+    .concat(`.${why ? ` ${why}` : ''}`);
+};
+const pendingDecisions = (p) =>
+  p.canApprove
+    ? ['Give the second approval', null, 'Reject the approval']
+    : p.canCancel
+      ? ['Open the approval request', null, 'Cancel request']
+      : ['Open the approval request', null, null];
+// The approvals record of a decision repeats KYB_APPROVED / KYB_REJECTED (which carry the note): shown once.
+const HIDDEN_HISTORY = ['DOCUMENT_VERIFIED', 'DOCUMENT_REJECTED'];
+
 /** The review layout for one record (VerificationReviewView `review`). */
 export const reviewOf = (d) => {
   const waiting = d.state === 'waiting';
   const isKyb = d.kind === 'kyb';
+  const pending = pendingOf(d);
+  const history = (d.history || []).filter((h) => !HIDDEN_HISTORY.includes(h.action));
   const c = d.company;
   const docs = isKyb
     ? d.documents.map((doc) => ({
@@ -212,8 +255,8 @@ export const reviewOf = (d) => {
     },
     {
       title: 'History',
-      rows: d.history.length
-        ? d.history.slice(0, 6).map((h) => ({
+      rows: history.length
+        ? history.slice(0, 6).map((h) => ({
             icon: 'time-clock',
             title: actionLabel(h.action),
             text: [timeAgo(h.at), h.by, h.org, h.topic, h.note ? `“${h.note}”` : null]
@@ -223,9 +266,10 @@ export const reviewOf = (d) => {
         : [{ icon: 'time-clock', title: 'Nothing logged yet', text: 'Decisions appear here.' }],
     },
   ];
-  const lastAsk = d.history.find((h) => h.action === 'KYB_INFO_REQUESTED');
-  const banner =
-    d.state === 'returned'
+  const lastAsk = history.find((h) => h.action === 'KYB_INFO_REQUESTED');
+  const banner = pending
+    ? pendingBanner(pending)
+    : d.state === 'returned'
       ? `Sent back to the recruiter for more information${lastAsk ? ` (${lastAsk.topic || 'details'})` : ''}. It comes back to the queue when they resubmit.`
       : d.state === 'not_submitted'
         ? 'The recruiter hasn’t sent KYB documents yet.'
@@ -254,6 +298,10 @@ export const reviewOf = (d) => {
     docs,
     add: [],
     rail,
-    decisions: waiting ? ['Approve', isKyb ? 'Ask for more info' : null, 'Reject'] : null,
+    decisions: pending
+      ? pendingDecisions(pending)
+      : waiting
+        ? ['Approve', isKyb ? 'Ask for more info' : null, 'Reject']
+        : null,
   };
 };
