@@ -118,11 +118,5 @@ export const buildRecruiterOwnedCommunity = (status = 'live', options = {}) => {
 };
 
 /* POST /recruiter/communities — a club made from the wizard: one member (the recruiter), under review. */
-export const buildRecruiterSubmittedCommunity = (draft, id) => {
-  const base = buildSubmittedCommunity(draft, id);
-  return {
-    ...base,
-    members: base.members.map(asRecruiterOwner),
-    moderators: base.moderators.map(asRecruiterOwner),
-  };
-};
+// The real flow keeps the signed-in recruiter as the owner (buildSubmittedCommunity), never the drawn "Joel Adade Kofie" (ADR-15).
+export const buildRecruiterSubmittedCommunity = (draft, id) => buildSubmittedCommunity(draft, id);

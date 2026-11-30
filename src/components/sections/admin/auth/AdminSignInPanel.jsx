@@ -3,6 +3,7 @@ import photoGreen from '../../../../assets/admin/staff-panel-photo-green.webp';
 import photoPink from '../../../../assets/admin/staff-panel-photo-pink.webp';
 import bgGrid from '../../../../assets/hero/institution-panel-bg-grid.png';
 import { AdminShieldCheckIcon } from '../adminIcons.jsx';
+import { showSample } from '../../../../utils/sampleMode.js';
 
 /*
  * AdminSignInPanel — the green right panel of the staff sign-in, rebuilt from the Figma node geometry (7.0.1a "Frame 150" 8640:415409, 739 x 973; the same
@@ -11,6 +12,8 @@ import { AdminShieldCheckIcon } from '../adminIcons.jsx';
  * Layers: bg #387440 · ellipse #f7efdd 50 % (618,-210 · 473 · blur 200) · ellipse #f9ebea 50 % (-170,723 · 473 · blur 300) · grid (383,572 · 358 x 405 · rot 180)
  * · photo gold (403,303 · 288) · pink (79,59 · 332) · green (3,570 · 332) · "Immutable audit trail" chip (462,223) · "Least privilege" card (25,356) ·
  * "Today in your queue" card (439,685, 248 wide: SLA ring, stats, dual-approval strip).
+ * The queue card's counts ("92 SLA · 14 ITEMS · 6 FLAGS …") are sample data on a signed-out screen, so the card is drawn on
+ * demo and preview pages only (ADR-08 / ADR-15, AD38-05).
  */
 
 const cq = (px) => `${((px / 739) * 100).toFixed(4)}cqw`;
@@ -171,135 +174,137 @@ const AdminSignInPanel = () => (
       </span>
     </div>
 
-    <div
-      aria-hidden="true"
-      className="absolute flex flex-col overflow-hidden bg-white font-sans"
+    {showSample() ? <QueueCard /> : null}
+  </aside>
+);
+
+/* "Today in your queue" (sample counts: demo and preview pages only). */
+const QueueCard = () => (
+  <div
+    aria-hidden="true"
+    className="absolute flex flex-col overflow-hidden bg-white font-sans"
+    style={{
+      left: cq(439),
+      top: cq(685),
+      width: cq(248),
+      height: cq(223),
+      border: '1px solid #1c2a21',
+      borderRadius: cq(24),
+      boxShadow: SHADOW,
+    }}
+  >
+    <span
+      className="block shrink-0"
       style={{
-        left: cq(439),
-        top: cq(685),
-        width: cq(248),
-        height: cq(223),
-        border: '1px solid #1c2a21',
-        borderRadius: cq(24),
-        boxShadow: SHADOW,
+        height: cq(4),
+        background: 'linear-gradient(90deg,#387440,#c1d4c4)',
       }}
-    >
-      <span
-        className="block shrink-0"
-        style={{
-          height: cq(4),
-          background: 'linear-gradient(90deg,#387440,#c1d4c4)',
-        }}
-      />
-      <div className="flex flex-col" style={{ padding: `${cq(18)} ${cq(15)} 0`, gap: cq(13) }}>
-        <div className="flex items-center" style={{ gap: cq(12) }}>
-          <span
-            className="relative grid shrink-0 place-items-center rounded-full bg-[#f8f8f4]"
-            style={{ width: cq(54), height: cq(54), border: `${cq(2)} solid #c1d4c4` }}
-          >
-            <span
-              className="font-semibold text-[#387440]"
-              style={{ fontSize: `max(8px, ${cq(19)})`, lineHeight: 1.1, marginTop: cq(-4) }}
-            >
-              92
-            </span>
-            <span
-              className="absolute font-bold text-[#babab7]"
-              style={{ fontSize: `max(5px, ${cq(7)})`, bottom: cq(8) }}
-            >
-              SLA
-            </span>
-          </span>
-          <span className="flex min-w-0 flex-col" style={{ gap: cq(2) }}>
-            <span
-              className="font-medium text-[#babab7]"
-              style={{ fontSize: `max(7px, ${cq(10)})` }}
-            >
-              Today in your queue
-            </span>
-            <span
-              className="font-bold whitespace-nowrap text-[#1c2a21]"
-              style={{ fontSize: `max(9px, ${cq(14)})` }}
-            >
-              Trust &amp; Safety
-            </span>
-            <span
-              className="inline-flex w-fit items-center bg-[#f8f8f4] font-bold text-[#575755]"
-              style={{
-                fontSize: `max(6px, ${cq(9)})`,
-                padding: `${cq(3)} ${cq(9)}`,
-                border: '1px solid #c6c6c3',
-                borderRadius: cq(4),
-              }}
-            >
-              14 ITEMS
-            </span>
-          </span>
-        </div>
-        <div className="flex flex-col" style={{ gap: cq(4) }}>
-          <span
-            className="flex items-center justify-between font-bold"
-            style={{ fontSize: `max(6px, ${cq(9)})` }}
-          >
-            <span className="text-[#babab7]">SLA met</span>
-            <span className="text-[#387440]">92%</span>
-          </span>
-          <span className="block bg-[#f8f8f4]" style={{ height: cq(5), borderRadius: cq(3) }}>
-            <span
-              className="block h-full"
-              style={{
-                width: '74%',
-                borderRadius: cq(3),
-                background: 'linear-gradient(90deg,#387440,#5caf6a)',
-              }}
-            />
-          </span>
-        </div>
-        <div className="grid grid-cols-3" style={{ gap: cq(6) }}>
-          {STATS.map((s) => (
-            <span
-              key={s.label}
-              className="flex flex-col items-center bg-[#f8f8f4]"
-              style={{ padding: `${cq(5)} 0`, borderRadius: cq(6) }}
-            >
-              <span
-                className="font-semibold text-[#1c2a21]"
-                style={{ fontSize: `max(8px, ${cq(14)})`, lineHeight: 1.2 }}
-              >
-                {s.value}
-              </span>
-              <span
-                className="font-bold text-[#babab7] uppercase"
-                style={{ fontSize: `max(5px, ${cq(6.5)})` }}
-              >
-                {s.label}
-              </span>
-            </span>
-          ))}
-        </div>
+    />
+    <div className="flex flex-col" style={{ padding: `${cq(18)} ${cq(15)} 0`, gap: cq(13) }}>
+      <div className="flex items-center" style={{ gap: cq(12) }}>
         <span
-          className="flex items-center bg-[#ebf1ec]"
-          style={{
-            gap: cq(8),
-            padding: `${cq(10)} ${cq(12)}`,
-            border: '1px solid #c1d4c4',
-            borderRadius: cq(10),
-          }}
+          className="relative grid shrink-0 place-items-center rounded-full bg-[#f8f8f4]"
+          style={{ width: cq(54), height: cq(54), border: `${cq(2)} solid #c1d4c4` }}
         >
           <span
-            className="shrink-0 rounded-full bg-[#387440]"
-            style={{ width: cq(6), height: cq(6) }}
-          />
-          <span
-            className="font-bold whitespace-nowrap text-[#387440]"
-            style={{ fontSize: `max(6px, ${cq(10)})` }}
+            className="font-semibold text-[#387440]"
+            style={{ fontSize: `max(8px, ${cq(19)})`, lineHeight: 1.1, marginTop: cq(-4) }}
           >
-            2 dual approvals waiting for you
+            92
+          </span>
+          <span
+            className="absolute font-bold text-[#babab7]"
+            style={{ fontSize: `max(5px, ${cq(7)})`, bottom: cq(8) }}
+          >
+            SLA
+          </span>
+        </span>
+        <span className="flex min-w-0 flex-col" style={{ gap: cq(2) }}>
+          <span className="font-medium text-[#babab7]" style={{ fontSize: `max(7px, ${cq(10)})` }}>
+            Today in your queue
+          </span>
+          <span
+            className="font-bold whitespace-nowrap text-[#1c2a21]"
+            style={{ fontSize: `max(9px, ${cq(14)})` }}
+          >
+            Trust &amp; Safety
+          </span>
+          <span
+            className="inline-flex w-fit items-center bg-[#f8f8f4] font-bold text-[#575755]"
+            style={{
+              fontSize: `max(6px, ${cq(9)})`,
+              padding: `${cq(3)} ${cq(9)}`,
+              border: '1px solid #c6c6c3',
+              borderRadius: cq(4),
+            }}
+          >
+            14 ITEMS
           </span>
         </span>
       </div>
+      <div className="flex flex-col" style={{ gap: cq(4) }}>
+        <span
+          className="flex items-center justify-between font-bold"
+          style={{ fontSize: `max(6px, ${cq(9)})` }}
+        >
+          <span className="text-[#babab7]">SLA met</span>
+          <span className="text-[#387440]">92%</span>
+        </span>
+        <span className="block bg-[#f8f8f4]" style={{ height: cq(5), borderRadius: cq(3) }}>
+          <span
+            className="block h-full"
+            style={{
+              width: '74%',
+              borderRadius: cq(3),
+              background: 'linear-gradient(90deg,#387440,#5caf6a)',
+            }}
+          />
+        </span>
+      </div>
+      <div className="grid grid-cols-3" style={{ gap: cq(6) }}>
+        {STATS.map((s) => (
+          <span
+            key={s.label}
+            className="flex flex-col items-center bg-[#f8f8f4]"
+            style={{ padding: `${cq(5)} 0`, borderRadius: cq(6) }}
+          >
+            <span
+              className="font-semibold text-[#1c2a21]"
+              style={{ fontSize: `max(8px, ${cq(14)})`, lineHeight: 1.2 }}
+            >
+              {s.value}
+            </span>
+            <span
+              className="font-bold text-[#babab7] uppercase"
+              style={{ fontSize: `max(5px, ${cq(6.5)})` }}
+            >
+              {s.label}
+            </span>
+          </span>
+        ))}
+      </div>
+      <span
+        className="flex items-center bg-[#ebf1ec]"
+        style={{
+          gap: cq(8),
+          padding: `${cq(10)} ${cq(12)}`,
+          border: '1px solid #c1d4c4',
+          borderRadius: cq(10),
+        }}
+      >
+        <span
+          className="shrink-0 rounded-full bg-[#387440]"
+          style={{ width: cq(6), height: cq(6) }}
+        />
+        <span
+          className="font-bold whitespace-nowrap text-[#387440]"
+          style={{ fontSize: `max(6px, ${cq(10)})` }}
+        >
+          2 dual approvals waiting for you
+        </span>
+      </span>
     </div>
-  </aside>
+  </div>
 );
 
 export default AdminSignInPanel;

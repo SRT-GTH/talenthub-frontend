@@ -191,7 +191,8 @@ const TalentSearchSection = () => {
 
   const job = FIRST_VISIT.roles.find((role) => role.id === state.jobId);
   const subtitleByView = {
-    loading: LOADING_SUBTITLE,
+    // The drawn "Finding matches for Senior Product Engineer…" names a sample job: live searches say nothing about a job.
+    loading: isLive ? 'Finding matches…' : LOADING_SUBTITLE,
     empty: NO_RESULTS.subtitle,
     'first-visit': FIRST_VISIT.subtitle,
     results: isLive

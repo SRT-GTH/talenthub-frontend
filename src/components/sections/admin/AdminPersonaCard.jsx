@@ -10,7 +10,8 @@ const log = debug('AdminPersonaCard');
  * AdminPersonaCard — "Persona card" of the admin rail (Figma 279 x 327, r16, border #e1eae2; the same card as the agency rail):
  * monogram 62 (#387440) · name 14/600 + Admin chip (#eaeffb, #244a9f 10/600) · "Senior Admin · Trust & Safety" 12 · "GTH staff · 2-step
  * sign-in on" · SLA bar (gradient #1f4a2b → #3f7f4c on #ebf1ec/50) · "View my permissions →" · stats strip (3 role-specific counts).
- * Props: session (useAdminSession()). Everything role-specific comes from session.staff.
+ * Props: session (useAdminSession()). Everything role-specific comes from session.staff. A signed-in staff member's SLA is
+ * null (no backend yet): "—" and an empty bar.
  */
 
 const Stat = ({ value, label }) => (
@@ -26,6 +27,7 @@ const Stat = ({ value, label }) => (
 
 const AdminPersonaCard = ({ session, onNavigate, className }) => {
   const { staff, statusLine } = session;
+  const sla = typeof staff.slaPct === 'number' ? staff.slaPct : null;
   log('render', { role: staff.id });
   return (
     <section
@@ -65,7 +67,7 @@ const AdminPersonaCard = ({ session, onNavigate, className }) => {
             {staff.slaLabel}
           </span>
           <span className="font-sans text-[11px] leading-[16px] font-medium tracking-[0.2px] text-[#babab7] max-lg:text-[12px]">
-            {staff.slaPct}%
+            {sla === null ? '—' : `${sla}%`}
           </span>
         </div>
         <div
@@ -73,12 +75,13 @@ const AdminPersonaCard = ({ session, onNavigate, className }) => {
           aria-label={staff.slaLabel}
           aria-valuemin={0}
           aria-valuemax={100}
-          aria-valuenow={staff.slaPct}
+          aria-valuenow={sla === null ? undefined : sla}
+          aria-valuetext={sla === null ? 'Not measured yet' : undefined}
           className="h-[7px] w-full overflow-hidden rounded-[4px] bg-[#ebf1ec]/50"
         >
           <div
             className="h-full rounded-[4px] bg-[linear-gradient(135deg,#1f4a2b,#3f7f4c)]"
-            style={{ width: `${staff.slaPct}%` }}
+            style={{ width: `${sla ?? 0}%` }}
           />
         </div>
         <Link

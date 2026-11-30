@@ -159,6 +159,25 @@ const loadOverviewCached = () => {
   return overviewCache.promise;
 };
 
+/** { data, failed } of the overview, for an overlay that must tell loading from failure (LogoutConfirm). */
+export const useAccountOverviewStatus = ({ enabled = true } = {}) => {
+  const [state, setState] = useState(() => ({ data: overviewCache.data, failed: false }));
+  useEffect(() => {
+    if (!enabled) return undefined;
+    let alive = true;
+    loadOverviewCached()
+      .then((d) => alive && setState({ data: d, failed: false }))
+      .catch((err) => {
+        log('overview (overlay) failed', err?.response?.status);
+        if (alive) setState((s) => ({ ...s, failed: true }));
+      });
+    return () => {
+      alive = false;
+    };
+  }, [enabled]);
+  return enabled ? state : { data: null, failed: false };
+};
+
 /** `overview` (or null while loading / on failure / when disabled) for the shell overlays. */
 export const useAccountOverview = ({ enabled = true } = {}) => {
   const [data, setData] = useState(overviewCache.data);

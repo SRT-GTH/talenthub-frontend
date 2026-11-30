@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from 'react';
 import { classNames } from '../../../utils/classNames.js';
 import { debug } from '../../../utils/debug.js';
+import { showSample } from '../../../utils/sampleMode.js';
 import Button from '../../ui/Button.jsx';
 import CareerBuddyAvatar from '../../shared/CareerBuddyAvatar.jsx';
 import {
@@ -110,8 +111,14 @@ const SUGGESTIONS_MINOR = [
  */
 export const NewChatStart = ({ name, onPick, band = null }) => {
   const who = name || 'there';
-  const suggestions =
+  const drawn =
     band === 'jhs' ? SUGGESTIONS_JHS : band === 'minor' ? SUGGESTIONS_MINOR : SUGGESTIONS;
+  // Figma names a company ("the questions Hubtel asks most"): sample copy, demo and preview only (ADR-15).
+  const suggestions = showSample()
+    ? drawn
+    : drawn.map((s) =>
+        s.id === 'interview' ? { ...s, text: 'Practise the questions interviewers ask most' } : s
+      );
   return (
     <div className="mx-auto my-auto flex w-full max-w-[760px] flex-col items-center gap-[16px] py-[12px]">
       <span className="flex size-[72px] shrink-0 items-center justify-center rounded-full playful:border-[1.5px] playful:border-solid playful:border-[#1c2a21] playful:shadow-[3px_3px_0_rgba(28,42,33,0.45)]">

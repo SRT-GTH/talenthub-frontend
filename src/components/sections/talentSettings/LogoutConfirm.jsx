@@ -7,7 +7,7 @@ import Button from '../../ui/Button.jsx';
 import { usePlayfulDialogA11y } from '../../ui/PlayfulDialogA11y.js';
 import FlowPortal from '../talentHome/FlowPortal.jsx';
 import { endSession } from '../../../services/auth.api.js';
-import { invalidateAccountOverview, useAccountOverview } from './useLiveSettings.js';
+import { invalidateAccountOverview, useAccountOverviewStatus } from './useLiveSettings.js';
 
 const log = debug('LogoutConfirm');
 
@@ -16,6 +16,9 @@ const log = debug('LogoutConfirm');
  * over any talent page. Modal 480px, 28px padding, radius 24; scrim rgba(28,42,33,0.6). Playful: 1.5px ink
  * border + offset shelf, Bricolage Grotesque title, ink checkbox border. Copy verbatim from the frames
  * (mock streak 12 / 2 other devices / email: shaped for an API). "Log out" goes to `/logged-out`.
+ * Signed in: the real email and other devices (GET /settings/overview); until they arrive the email is a skeleton and the
+ * devices box is hidden, never the drawn sample (TD02-25). If the overview fails the dialog says "Log back in any time."
+ * The drawn sample (email, 12-day streak, 2 other devices) is for `?demo=1` only.
  * Props: `settings` (useTalentSettingsState()).
  */
 const SESSION = {
@@ -31,14 +34,16 @@ const LogoutConfirm = ({ settings }) => {
   const [allDevices, setAllDevices] = useState(false);
   const [busy, setBusy] = useState(false);
   // Live: real email + other signed-in devices (GET /settings/overview). No streak backend yet: that line is demo-only.
-  const overview = useAccountOverview({ enabled: !settings.demo });
-  const live = Boolean(overview);
-  const view = live
-    ? {
-        email: overview.account?.email || '',
-        otherDevices: (overview.sessions || []).filter((d) => !d.thisDevice).length,
-      }
-    : SESSION;
+  const demo = Boolean(settings.demo);
+  const { data: overview, failed } = useAccountOverviewStatus({ enabled: !demo });
+  const live = !demo;
+  const loading = live && !overview && !failed;
+  const view = demo
+    ? SESSION
+    : {
+        email: overview?.account?.email || '',
+        otherDevices: overview ? (overview.sessions || []).filter((d) => !d.thisDevice).length : 0,
+      };
 
   const close = () => {
     log('close (stay logged in)');
@@ -97,7 +102,21 @@ const LogoutConfirm = ({ settings }) => {
           id="logout-confirm-desc"
           className="m-0 w-full font-sans text-[15px] leading-[1.5] font-normal text-[#1c2a21]"
         >
-          Your profile, matches and progress are saved. Log back in any time with {view.email}.
+          Your profile, matches and progress are saved.{' '}
+          {loading ? (
+            <>
+              Log back in any time with{' '}
+              <span
+                aria-label="Loading your email"
+                className="inline-block h-[14px] w-[180px] max-w-[60%] animate-pulse rounded-[6px] bg-[#eceee9] align-middle"
+              />
+              .
+            </>
+          ) : view.email ? (
+            `Log back in any time with ${view.email}.`
+          ) : (
+            'Log back in any time.'
+          )}
         </p>
 
         {live ? null : (

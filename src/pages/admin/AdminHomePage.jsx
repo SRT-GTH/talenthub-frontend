@@ -104,6 +104,13 @@ const AdminHomePage = () => {
   const openFlags = useMemo(() => flags.data?.records ?? [], [flags.data]);
   const flagTotal = flags.data?.total ?? openFlags.length;
   const m = live.data?.metrics ?? {};
+  // AD01-05: a failed KPI request shows an error and Try again, never zeros.
+  const liveFailed = senior && Boolean(live.error) && !live.loading;
+  const activeMeta = liveFailed
+    ? 'Couldn’t load'
+    : live.loading
+      ? '…'
+      : `${Number(m.totalActiveUsers ?? 0).toLocaleString('en-GB')} active`;
   const firstName =
     user?.firstName ||
     staff?.firstName ||
@@ -182,12 +189,7 @@ const AdminHomePage = () => {
 
   const metaFor = (i) => {
     const counts = {
-      senior: [
-        `${flagTotal} open`,
-        `${Number(m.totalActiveUsers ?? 0).toLocaleString('en-GB')} active`,
-        verifMeta,
-        `${pending.length} need you`,
-      ],
+      senior: [`${flagTotal} open`, activeMeta, verifMeta, `${pending.length} need you`],
       super: [
         `${pending.length} need you`,
         `${staffList.data?.records?.length ?? '–'} staff`,
@@ -234,8 +236,14 @@ const AdminHomePage = () => {
         eyebrow: 'LIVE OPS',
         headline: live.loading
           ? 'Loading…'
-          : `${Number(m.totalActiveUsers ?? 0).toLocaleString('en-GB')} active accounts · ${m.openModerationFlags ?? 0} flags open`,
-        line: `${m.newRegistrationsLastHour ?? 0} sign-ups in the last hour · ${m.recentEventCount ?? 0} events in the last hour`,
+          : liveFailed
+            ? 'Couldn’t load the live numbers'
+            : `${Number(m.totalActiveUsers ?? 0).toLocaleString('en-GB')} active accounts · ${m.openModerationFlags ?? 0} flags open`,
+        line: liveFailed
+          ? 'Something went wrong on our side. Try again in a moment.'
+          : live.loading
+            ? ' '
+            : `${m.newRegistrationsLastHour ?? 0} sign-ups in the last hour · ${m.recentEventCount ?? 0} events in the last hour`,
         action: 'Open live ops',
       }
     : {
@@ -253,7 +261,11 @@ const AdminHomePage = () => {
       { label: 'Approvals', value: senior ? String(pending.length) : '–', ink: '#32683a' },
       {
         label: 'Sign-ups (1h)',
-        value: senior ? String(m.newRegistrationsLastHour ?? 0) : '–',
+        value: senior
+          ? liveFailed || live.loading
+            ? '–'
+            : String(m.newRegistrationsLastHour ?? 0)
+          : '–',
         ink: '#32683a',
       },
     ],
@@ -312,6 +324,7 @@ const AdminHomePage = () => {
       <AdminSnapshotCard
         snapshot={snapshot}
         to={senior ? '/admin/live-ops' : moderates ? '/admin/moderation' : '/admin/accounts'}
+        onRetry={liveFailed ? () => live.reload() : undefined}
       />
       <div className="grid gap-[24px] xl:grid-cols-[minmax(0,878fr)_minmax(0,427fr)]">
         <AdminStatsCard stats={stats} />

@@ -232,10 +232,11 @@ const CommunityOwnerPage = () => {
       contributorsTitle: live ? OWNER_COPY.foundingTitle : OWNER_COPY.moderatorsTitle,
       contributors: rows,
       topicsTitle: OWNER_COPY.topicsTitle,
-      topics: OWNER_PAGE_ASSETS.topics,
-      related: OWNER_PAGE_ASSETS.related,
+      // The drawn AgriTech topics and related clubs (2,400 / 380 / 890 members) are sample data: frame URLs only (ADR-15).
+      topics: demo ? OWNER_PAGE_ASSETS.topics : [],
+      related: demo ? OWNER_PAGE_ASSETS.related : [],
     };
-  }, [community, live, OWNER_COPY]);
+  }, [community, live, OWNER_COPY, demo]);
 
   if (!community || !detail) return demo ? null : <Navigate to={base} replace />;
 
@@ -284,7 +285,7 @@ const CommunityOwnerPage = () => {
           status={status}
           copy={copy}
           photos={OWNER_PAGE_ASSETS.collage}
-          faces={OWNER_PAGE_ASSETS.faces}
+          faces={demo ? OWNER_PAGE_ASSETS.faces : []}
           showEvents={live}
           onAction={onAction}
         />
@@ -313,8 +314,8 @@ const CommunityOwnerPage = () => {
             </div>
           </div>
           <aside className={`order-3 flex shrink-0 flex-col gap-[20px] ${SIDE_RIGHT}`}>
-            <TopicsCard detail={detail} gap={14} tagGap={16} />
-            <RelatedCard detail={detail} gap={24} />
+            {detail.topics.length ? <TopicsCard detail={detail} gap={14} tagGap={16} /> : null}
+            {detail.related.length ? <RelatedCard detail={detail} gap={24} /> : null}
           </aside>
         </div>
       </div>

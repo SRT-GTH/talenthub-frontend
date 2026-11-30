@@ -23,6 +23,7 @@ import LiveCircleFeed from '../../../components/sections/talentCommunity/circle/
 import LiveRecommendationsForYou from '../../../components/sections/talentCommunity/circle/LiveRecommendationsForYou.jsx';
 import NetworkHiddenNotice from '../../../components/sections/talentCommunity/circle/NetworkHiddenNotice.jsx';
 import NetworkSideColumn from '../../../components/sections/talentCommunity/circle/NetworkSideColumn.jsx';
+import RecruiterNetworkEmpty from '../../../components/sections/talentCommunity/circle/RecruiterNetworkEmpty.jsx';
 import {
   useCircleLinks,
   useCircleSplitGrid,
@@ -38,6 +39,7 @@ import { useCircleToast } from '../../../components/sections/talentCommunity/cir
 import { useLiveCircle } from '../../../components/sections/talentCommunity/circle/useLiveCircle.js';
 import { isLoggedIn } from '../../../services/auth.api.js';
 import { circleErrorText } from '../../../services/circle.api.js';
+import { showSample } from '../../../utils/sampleMode.js';
 
 const log = debug('CirclePage');
 
@@ -741,6 +743,18 @@ const CirclePage = () => {
           {side}
         </div>
       </>
+    );
+  }
+
+  // A signed-in recruiter: no recruiter network backend yet, so an honest empty page, never the drawn network (ADR-15).
+  if (isRecruiter && !showSample()) {
+    return (
+      <CircleFrame circle={circle}>
+        <CirclePageWrap>
+          <CircleSwitch active="circle" count={null} rail={circle.rail} />
+          <RecruiterNetworkEmpty />
+        </CirclePageWrap>
+      </CircleFrame>
     );
   }
 
