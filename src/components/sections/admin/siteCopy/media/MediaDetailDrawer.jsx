@@ -56,7 +56,7 @@ const SectionLabel = ({ children }) => (
 );
 
 const historyLine = (h) =>
-  `v${h.v} · ${h.kind === 'replaced' ? 'replaced' : 'uploaded'} by ${h.by} · ${formatShortDate(h.at)}${h.note ? ` · ${h.note}` : ''}`;
+  `v${h.v} · ${h.kind === 'replaced' ? 'replaced' : 'uploaded'}${h.by ? ` by ${h.by}` : ''} · ${formatShortDate(h.at)}${h.note ? ` · ${h.note}` : ''}`;
 
 const MediaDetailDrawer = ({
   asset,

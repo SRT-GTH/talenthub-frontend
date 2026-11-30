@@ -78,8 +78,15 @@ const PublishConfirmDialog = ({
       <form onSubmit={submit} noValidate className="contents">
         {shared ? (
           <p className="m-0 font-sans text-[15px] leading-[22px] text-[#575755]">
-            The new {noun} will show on all {sharedInfo?.pages ?? 0} public pages, including{' '}
-            {PUBLISH_COPY.sharedExamples}.
+            {sharedInfo?.pages ? (
+              <>
+                The new {noun} will show on all {sharedInfo.pages} public pages, including{' '}
+                {PUBLISH_COPY.sharedExamples}.
+              </>
+            ) : (
+              // Round 2 (WP-R2-12): live sections carry no drawn page count.
+              <>The new {noun} will show on every public page.</>
+            )}
           </p>
         ) : null}
         <ul className="m-0 flex list-none flex-col gap-[8px] p-0" aria-label="Changes to publish">

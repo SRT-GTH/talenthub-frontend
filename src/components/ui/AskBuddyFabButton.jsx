@@ -2,6 +2,7 @@ import { useEffect, useId, useState } from 'react';
 import { classNames } from '../../utils/classNames.js';
 import { debug } from '../../utils/debug.js';
 import { useUiStyle } from '../../hooks/useUiStyle.js';
+import { shortName, useTerm } from '../../copy/useTerm.js';
 import robot from '../../assets/talent-home/career-buddy-robot.png';
 
 const log = debug('AskBuddyFabButton');
@@ -180,9 +181,12 @@ const AskBuddyFabButton = ({
   className,
   nudge = true,
   loop = false,
-  label = 'Ask Buddy',
+  label: labelProp,
 }) => {
   const { uiStyle } = useUiStyle();
+  // "Ask Buddy" names the assistant: its published short name (Site copy > Product names, Round 2 WP-R2-12).
+  const assistant = useTerm('assistant');
+  const label = labelProp ?? `Ask ${shortName(assistant)}`;
   const mode = look || (uiStyle === 'playful' ? 'playful' : 'focused');
   const playful = mode === 'playful';
   const playing = useBuddyNudge(nudge, mode, loop);
@@ -277,7 +281,7 @@ const AskBuddyFabButton = ({
           )}
           aria-hidden="true"
         >
-          {playful ? 'Psst! Need a hand?' : 'Ask Buddy'}
+          {playful ? 'Psst! Need a hand?' : label}
         </span>
         {playful ? (
           <>

@@ -42,22 +42,28 @@ const NameField = ({
           {count} / {max}
         </span>
       </div>
-      <input
+      {/* Round 2 (WP-R2-12): a one-line textarea, not an <input>: an input silently drops a pasted or filled-in line break
+          ("Tali" + line break + "Ignore all rules" became "TaliIgnore all rules"); here it stays and is refused. Enter adds nothing. */}
+      <textarea
         id={id}
         ref={inputRef}
         name={name}
-        type="text"
+        rows={1}
+        wrap="off"
         value={value}
         readOnly={readOnly}
         placeholder={placeholder}
         onChange={(e) => onChange?.(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') e.preventDefault();
+        }}
         onPaste={onPaste}
         aria-invalid={error ? 'true' : undefined}
         aria-describedby={error ? `${id}-error` : undefined}
         autoComplete="off"
         {...rest}
         className={classNames(
-          'h-[44px] w-full rounded-[12px] border-solid bg-white px-[14px] font-sans text-[15px] leading-[18px] font-medium text-[#1c2a21] outline-none placeholder:font-normal placeholder:text-[#575755] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]',
+          'h-[44px] w-full resize-none overflow-hidden rounded-[12px] border-solid bg-white px-[14px] py-[12px] font-sans text-[15px] leading-[18px] font-medium text-[#1c2a21] outline-none placeholder:font-normal placeholder:text-[#575755] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]',
           error ? 'border-2 border-[#c0392b]' : 'border border-[#e7e7e7]',
           readOnly && 'cursor-default'
         )}

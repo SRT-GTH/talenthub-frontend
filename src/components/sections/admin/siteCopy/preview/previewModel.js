@@ -1,4 +1,6 @@
 import { SECTION_CATALOG } from './previewHistoryData.js';
+import { COPY_SECTIONS } from '../../../../../copy/copyRegistry.js';
+import { isCopyLive } from '../live/copyLive.js';
 
 /*
  * previewModel — pure helpers of the Preview (7.8.3) and History (7.8.5) screens: section lookup, the text a section shows (draft or published),
@@ -14,6 +16,25 @@ const pretty = (slug = '') => {
 
 /** The catalog entry of a section id, or one derived from the id (`talent.dashboard.welcome-banner` → page "Dashboard", label "Welcome banner"). */
 export const sectionMeta = (sectionId = '') => {
+  // Round 2 (WP-R2-12): on the real backend a section is what the page declares (its real fields and labels), not the drawn catalog.
+  const declared = isCopyLive() ? COPY_SECTIONS[sectionId] : null;
+  if (declared) {
+    return {
+      id: sectionId,
+      portal: declared.portal,
+      page: declared.pageLabel ?? pretty(declared.page),
+      label: declared.label,
+      shared: Boolean(declared.shared),
+      previewKind: 'generic',
+      fields: declared.fields.map((f) => ({
+        key: f.key,
+        label: f.label,
+        published: f.original ?? '',
+        max: f.max,
+        long: f.kind === 'rich',
+      })),
+    };
+  }
   const known = SECTION_CATALOG[sectionId];
   if (known) return { id: sectionId, ...known };
   const [portal = 'public', page = '', label = ''] = sectionId.split('.');

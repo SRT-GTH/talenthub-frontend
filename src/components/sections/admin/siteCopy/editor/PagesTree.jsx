@@ -82,10 +82,16 @@ const PagesTree = ({ ctx, activeId, draftCounts, published, summaries = {}, quer
       ) : null}
       {pages.map((p) => {
         const sum = p.sections.reduce((n, s) => n + (draftCounts[s.id] ?? 0), 0);
+        // Round 2 (WP-R2-12): a page with a published section is Edited (the Home chip stayed Default after a publish).
         const pageStatus =
           sum > 0
             ? { kind: 'draft', count: sum }
-            : { kind: p.status === 'edited' ? 'edited' : 'default' };
+            : {
+                kind:
+                  p.status === 'edited' || p.sections.some((s) => published[s.id])
+                    ? 'edited'
+                    : 'default',
+              };
         const expandable = p.sections.length > 0;
         const isOpen = expandable && (q ? true : (open[p.id] ?? false));
         const head = (

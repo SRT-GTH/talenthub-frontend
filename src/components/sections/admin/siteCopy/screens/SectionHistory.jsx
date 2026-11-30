@@ -11,6 +11,9 @@ import { useSectionHistory } from '../history/useSectionHistory.js';
 import { PreviewSearchIcon } from '../preview/PreviewIcons.jsx';
 import { PAGES_TOTAL, PORTAL_TABS, PUBLIC_PAGES } from '../preview/previewHistoryData.js';
 import { sectionMeta } from '../preview/previewModel.js';
+import { isCopyLive } from '../live/copyLive.js';
+import { copyPagesOf } from '../../../../../copy/copyRegistry.js';
+import { isPublishedSection } from '../browse/siteCopyBrowseData.js';
 
 const log = debug('SectionHistory');
 
@@ -27,6 +30,27 @@ const log = debug('SectionHistory');
  * `session.copy.publish`; roles that can only read see the list with Restore disabled.
  */
 const portalOf = (id) => PORTAL_TABS.find((t) => t.id === id) ?? PORTAL_TABS[0];
+
+/**
+ * Round 2 (WP-R2-12): on the real backend the Pages panel lists the portal's real editable pages and sections, with
+ * Edited / Default from what is published (no drawn page list, counts or chips).
+ */
+const livePagesFor = (meta, published) => {
+  const { pages, shared } = copyPagesOf(meta.portal);
+  const status = (s) =>
+    s.shared ? 'shared' : isPublishedSection(published, s.id) ? 'edited' : 'default';
+  return [...pages, ...shared].map((p) => ({
+    id: p.id,
+    label: p.label,
+    status: p.sections.some((s) => isPublishedSection(published, s.id)) ? 'edited' : 'default',
+    sections: p.sections.map((s) => ({
+      id: s.id,
+      label: s.label,
+      summary: s.summary,
+      status: status(s),
+    })),
+  }));
+};
 
 const pagesFor = (meta) =>
   meta.portal === 'public'
@@ -49,8 +73,9 @@ const Body = ({ ctx, data, session, sectionId }) => {
   const restoreParam = params.get('modal') === 'restore' ? Number(params.get('version')) : null;
   const notice = params.get('notice') === 'restored' ? Number(params.get('from')) : null;
   const reasonParam = params.get('reason') ?? '';
-  const actor = session.staff?.name ?? 'Ama Owusu';
+  const actor = session.staff?.name ?? (isCopyLive() ? 'You' : 'Ama Owusu');
   const canRestore = Boolean(session.copy?.publish);
+  const livePages = isCopyLive() ? livePagesFor(meta, history.published) : null;
   const portal = portalOf(meta.portal);
 
   // 7.8.5d from a fresh session: the restored list is derived in memory (a frame URL must not depend on stored state).
@@ -172,8 +197,8 @@ const Body = ({ ctx, data, session, sectionId }) => {
       <div className="grid grid-cols-1 items-start gap-[24px] xl:grid-cols-[minmax(300px,420px)_minmax(0,1fr)]">
         <HistoryPagesPanel
           ctx={ctx}
-          pages={pagesFor(meta)}
-          total={meta.portal === 'public' ? PAGES_TOTAL : 1}
+          pages={livePages ?? pagesFor(meta)}
+          total={livePages ? livePages.length : meta.portal === 'public' ? PAGES_TOTAL : 1}
           currentId={sectionId}
           currentStatus={edited ? 'edited' : 'default'}
           query={q}

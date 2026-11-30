@@ -63,6 +63,9 @@ const HistoryDetailPanel = ({
         <p className="m-0 font-sans text-[14px] leading-[21px] text-[#575755]">
           Every published version, newest first. We keep the last 50. Restoring makes an old version
           live again as a new version, so nothing is overwritten.
+          {canRestore
+            ? ''
+            : ' You can read and compare versions; restoring one needs a role that can publish site copy.'}
         </p>
       ) : (
         <div
