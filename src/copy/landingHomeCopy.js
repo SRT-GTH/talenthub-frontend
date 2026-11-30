@@ -4,6 +4,7 @@ import * as FEAT from '../components/sections/landing/home/FeaturesData.js';
 import * as MFG from '../components/sections/landing/home/MadeForGhanaData.js';
 import * as FAQ from '../components/sections/landing/home/FaqData.js';
 import { copySection } from './copySections.js';
+import { FOOTER_COPY } from './landingFooterCopy.js';
 
 /*
  * landingHomeCopy — the editable text of the public Home page (pages/landing/LandingHomePage.jsx), section by section.
@@ -156,7 +157,13 @@ export const HOME_FAQ_COPY = copySection({
 
 /** Every editable section of the public site, by section id (the Site copy screens' ids). */
 export const PUBLIC_COPY_SECTIONS = Object.fromEntries(
-  [HOME_HERO_COPY, HOME_HOW_COPY, HOME_FEATURES_COPY, HOME_MADE_FOR_GHANA_COPY, HOME_FAQ_COPY].map(
-    (s) => [s.id, s]
-  )
+  [
+    HOME_HERO_COPY,
+    HOME_HOW_COPY,
+    HOME_FEATURES_COPY,
+    HOME_MADE_FOR_GHANA_COPY,
+    HOME_FAQ_COPY,
+    // Round 2 (WP-R2-12): the footer of every public page, a shared section.
+    FOOTER_COPY,
+  ].map((s) => [s.id, s])
 );
