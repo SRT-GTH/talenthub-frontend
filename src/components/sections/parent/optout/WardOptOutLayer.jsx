@@ -1,11 +1,12 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { debug } from '../../../../utils/debug.js';
-import { parentError } from '../../../../services/parent.api.js';
+import { parentError, parentErrorCode } from '../../../../services/parent.api.js';
 import ParentToast from '../wards/dialogs/ParentToast.jsx';
 import { focusAfterRender } from '../focusAfterRender.js';
 import OptOutDialog from './OptOutDialog.jsx';
 import RestoreDialog from './RestoreDialog.jsx';
+import OptOutCodeDialog from './OptOutCodeDialog.jsx';
 import ReportConcernLayer from './ReportConcernLayer.jsx';
 import { isOptedOut, useWardAccess, wardAccessActions } from './wardAccessStore.js';
 import { OPT_OUT_COPY, OPT_OUT_REASONS, SEED_TIME } from './data/optOutData.js';
@@ -22,8 +23,9 @@ const log = debug('WardOptOutLayer');
  *   ?modal=report / ?modal=report-sent                 PH-03 / PH-03b: handled by the shared <ReportConcernLayer> (also used by the Help page)
  * Real flow: Opt out -> PO-01 -> "Opt out Abena" -> paused page (URL gets ?state=opted-out, so a reload keeps it) -> Restore access -> PO-03 -> Restore -> normal page + PO-04 toast (state removed from the URL).
  * Props: ward (wardsData entry), linkedWards ([{ id, firstName, … }] for the report's "Who is it about?"),
- *   live (optional): { optedOut, optOut(values), restore() } — the ward's real status and async API writes. Live mode keeps
- *   no `state` in the URL (the page follows the data) and skips the frame seeds.
+ *   live (optional): { optedOut, requestCode(purpose), optOut(values, code), restore(code) } — the ward's real status and async API
+ *   writes. Live mode keeps no `state` in the URL (the page follows the data) and skips the frame seeds. Live opt-out and restore
+ *   have a second step (US-7.2-03): GTH emails a 6-digit code and <OptOutCodeDialog> asks for it.
  * On this page "Opt <ward> out" on PH-03b only shows when the report is about the ward of this page (ReportConcernLayer optOutIds).
  */
 const DIALOG_KEYS = ['modal', 'reason', 'note', 'ack', 'who', 'worry', 'about'];
@@ -40,7 +42,18 @@ const WardOptOutLayer = ({ ward, linkedWards, live = null }) => {
   const seeded = useRef(false);
   const access = useWardAccess();
   const optedOut = live ? live.optedOut : isOptedOut(access, ward.id);
-  const failed = (err) => setToast({ message: 'That didn’t go through', detail: parentError(err) });
+  const failed = (err) =>
+    setToast({
+      message:
+        parentErrorCode(err) === 'OPTOUT_DAILY_LIMIT'
+          ? OPT_OUT_COPY.code.limitTitle
+          : parentErrorCode(err) === 'CODE_NOT_SENT'
+            ? OPT_OUT_COPY.code.sendFailed
+            : 'That didn’t go through',
+      detail: parentError(err),
+    });
+  // Live step 2: { purpose: 'opt_out' | 'restore', values, sentTo } while the code dialog is open.
+  const [codeStep, setCodeStep] = useState(null);
   const modal = params.get('modal');
   const seedState = params.get('state');
   const seedToast = params.get('toast');
@@ -95,9 +108,9 @@ const WardOptOutLayer = ({ ward, linkedWards, live = null }) => {
               if (busy) return;
               setBusy(true);
               try {
-                await live.optOut(values);
+                const sent = await live.requestCode('opt_out');
                 update({});
-                focusAfterRender('#access-banner');
+                setCodeStep({ purpose: 'opt_out', values, sentTo: sent?.sentTo });
               } catch (err) {
                 failed(err);
               } finally {
@@ -122,10 +135,9 @@ const WardOptOutLayer = ({ ward, linkedWards, live = null }) => {
               if (busy) return;
               setBusy(true);
               try {
-                await live.restore();
+                const sent = await live.requestCode('restore');
                 update({});
-                focusAfterRender('main h1');
-                setToast(OPT_OUT_COPY.toast.restored(ward));
+                setCodeStep({ purpose: 'restore', sentTo: sent?.sentTo });
               } catch (err) {
                 failed(err);
               } finally {
@@ -137,6 +149,28 @@ const WardOptOutLayer = ({ ward, linkedWards, live = null }) => {
             update({ state: null });
             focusAfterRender('main h1');
             setToast(OPT_OUT_COPY.toast.restored(ward));
+          }}
+        />
+      ) : null}
+
+      {live && codeStep ? (
+        <OptOutCodeDialog
+          ward={ward}
+          purpose={codeStep.purpose}
+          sentTo={codeStep.sentTo}
+          onClose={() => setCodeStep(null)}
+          onResend={() => live.requestCode(codeStep.purpose)}
+          onSubmit={async (code) => {
+            if (codeStep.purpose === 'restore') {
+              await live.restore(code);
+              setCodeStep(null);
+              focusAfterRender('main h1');
+              setToast(OPT_OUT_COPY.toast.restored(ward));
+              return;
+            }
+            await live.optOut(codeStep.values, code);
+            setCodeStep(null);
+            focusAfterRender('#access-banner');
           }}
         />
       ) : null}

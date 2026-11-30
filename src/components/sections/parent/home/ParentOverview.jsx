@@ -6,6 +6,7 @@ import WardsCard from './WardsCard.jsx';
 import WaitingCard from './WaitingCard.jsx';
 import ActivityCard from './ActivityCard.jsx';
 import ParentRail from './ParentRail.jsx';
+import WardAccessCard, { WardAccessBanner } from './WardAccessCard.jsx';
 import offlineWarning from '../../../../assets/parent/home-offline-warning.svg';
 import tabHome from '../../../../assets/parent/home-tab-home.svg';
 import tabFlag from '../../../../assets/parent/home-tab-flag.svg';
@@ -68,6 +69,9 @@ const ParentOverview = ({ variant = 'busy', offline = false, live = null }) => {
           </div>
         </div>
       )}
+
+      {/* Round 2 (PD03-08): a paused ward is said on the home, not only on its own page. */}
+      {live ? <WardAccessBanner wards={live.wards} /> : null}
 
       {live ? (
         <ParentHero
@@ -133,6 +137,8 @@ const ParentOverview = ({ variant = 'busy', offline = false, live = null }) => {
                     : '/parent/wards'
                 }
               />
+              {/* Round 2 (PD06-01): one place that lists every ward with its access, to opt out or restore. */}
+              <WardAccessCard wards={live.wards} />
             </>
           ) : (
             <>

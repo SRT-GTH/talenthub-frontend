@@ -441,6 +441,8 @@ export const wardView = (w, detail) => {
     photo: w.photo || initialsAvatar(w.name),
     status: 'active',
     optedOut: w.status === 'opted_out',
+    // Round 2 (ADR-32): active | opted_out (a parent paused it) | suspended (GTH) | deactivated (turned off)
+    accountStatus: w.status || 'active',
     listLine: [w.age != null ? String(w.age) : null, schoolLine(w) || null, linkedLine(w)]
       .filter(Boolean)
       .join(' · '),
@@ -531,7 +533,14 @@ export const accessFromDetail = (detail) => {
       ? `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
       : `${d.getDate()} ${MONTHS[d.getMonth()]}`
     : undefined;
-  return { status: 'opted-out', reasonLabel: CATEGORY_LABEL[o.reasonCategory] ?? undefined, at };
+  return {
+    status: 'opted-out',
+    reasonLabel: CATEGORY_LABEL[o.reasonCategory] ?? undefined,
+    at,
+    // Round 2: honest banner ("today, 15:20" / "on 3 Dec") and who paused it (only they can restore).
+    when: d ? (sameDay ? `today, ${at}` : `on ${at}`) : undefined,
+    byMe: o.byMe !== false,
+  };
 };
 
 const FLAG_ICON = { corrected: 'refresh', approved: 'check', pending: 'flag', reflagged: 'flag' };
