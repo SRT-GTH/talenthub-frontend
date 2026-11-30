@@ -23,9 +23,28 @@ const log = debug('fullFlow');
  * running while the leave dialog is open or the learner is away (drawn copy). `frozen` (frame seeds) holds every clock
  * still until the first pointer / key event so a `?f=` frame can be compared with Figma.
  * Progress of a live run is kept in localStorage so "Save and exit" / "Leave anyway" can be resumed (⚠️ ASSUMPTION, see
- * assessmentData.js).
+ * assessmentData.js). The key carries the signed-in user (`gth:assessment:<userId>:<type>`), so another person on the same
+ * browser never resumes it (TD02-27); logging out removes every `gth:assessment:` key (services/sessionEnd.js).
  */
 const STORE = 'gth:assessment:';
+
+/* The signed-in user's id (stored profile, else the access token's claim), or 'guest' for demo runs. */
+const draftOwner = () => {
+  try {
+    const user = JSON.parse(window.localStorage.getItem('th:user-profile') || 'null') || {};
+    const fromProfile = user._id || user.id || user.userId;
+    if (fromProfile) return String(fromProfile);
+    const part = (window.localStorage.getItem('th:auth-token') || '').split('.')[1];
+    if (part) {
+      const claims = JSON.parse(atob(part.replace(/-/g, '+').replace(/_/g, '/')));
+      if (claims.userId || claims.sub) return String(claims.userId || claims.sub);
+    }
+  } catch {
+    // no profile or token: a demo run
+  }
+  return 'guest';
+};
+const draftKey = (flow) => `${STORE}${draftOwner()}:${flow.id}`;
 
 /* Live flows (liveAssessments.js) carry their own questions; the drawn TypeScript run uses the mock bank. */
 const questionsOf = (flow) => flow.questions || FULL_TYPESCRIPT_QUESTIONS;
@@ -172,7 +191,7 @@ const fromSeed = (flow, seed) => {
 
 const loadSaved = (flow) => {
   try {
-    const raw = window.localStorage.getItem(STORE + flow.id);
+    const raw = window.localStorage.getItem(draftKey(flow));
     if (!raw) return null;
     const saved = JSON.parse(raw);
     const away = (Date.now() - saved.savedAt) / 1000;
@@ -334,12 +353,12 @@ export const useFullAssessment = ({ flow, frame = null, resume = false }) => {
     try {
       if (state.phase === 'finished') {
         // Live runs keep the answers until the server has scored them.
-        if (!flow.live || state.finished?.view) window.localStorage.removeItem(STORE + flow.id);
+        if (!flow.live || state.finished?.view) window.localStorage.removeItem(draftKey(flow));
         return;
       }
       const { committed, index, pending, hints, secondsLeft, baseXp } = state;
       window.localStorage.setItem(
-        STORE + flow.id,
+        draftKey(flow),
         JSON.stringify({
           savedAt: Date.now(),
           paused: state.dialog === 'resume',
