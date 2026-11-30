@@ -308,7 +308,211 @@ export const CREATE_JOB = {
   errors: {
     pay: 'Minimum can’t be higher than maximum (GHS 9,000)',
     deadline: 'Add a deadline. It must be at least 3 days from today.',
+    location: 'Add a location: pick a town or area, or “Remote · anywhere in Ghana”.',
     checklistBad: ['Location and pay', 'Deadline and screening'],
+  },
+};
+
+/*
+ * Signed-in recruiter (ADR-15, WP-R2-05): the job form's own lists and copy. No sample counts ("1,240 talents nearby"),
+ * no sample currency ("Yearly salary (GBP)") and no "Product Designer" unless that template was chosen.
+ */
+export const LIVE_PAY_TYPES = [
+  'Monthly salary',
+  'Yearly salary',
+  'Hourly rate',
+  'Stipend',
+  'Unpaid',
+];
+
+export const LIVE_LOCATIONS = [
+  { value: 'Accra, Greater Accra', label: 'Accra, Greater Accra', description: 'City' },
+  { value: 'Tema, Greater Accra', label: 'Tema, Greater Accra', description: 'City' },
+  { value: 'Kumasi, Ashanti', label: 'Kumasi, Ashanti', description: 'City' },
+  { value: 'Takoradi, Western', label: 'Takoradi, Western', description: 'City' },
+  { value: 'Cape Coast, Central', label: 'Cape Coast, Central', description: 'City' },
+  { value: 'Tamale, Northern', label: 'Tamale, Northern', description: 'City' },
+  { value: 'Ho, Volta', label: 'Ho, Volta', description: 'City' },
+  {
+    value: 'Remote · anywhere in Ghana',
+    label: 'Remote · anywhere in Ghana',
+    description: 'Shown to talent in all regions',
+  },
+];
+
+export const LIVE_JOB_FORM = {
+  subtitleBlank: 'Fill in the details below. Fields marked * are required.',
+  subtitleTemplate: (name) =>
+    `Pre-filled from the ${name} template. Review and edit anything before you publish.`,
+  crumb: (name) =>
+    name ? `Job Postings / Templates / ${name} / Create job` : 'Job Postings / Create job',
+  bannerTitle: (name) => `Template applied: ${name}`,
+  bannerBody: 'The fields below came from the template and can all be changed.',
+  fromTemplate: (name) => `From template · ${name}`,
+  ready: 'READY TO PUBLISH',
+  notReady: 'NOT READY YET',
+  errorsTitle: (n, verb = 'publish') =>
+    `${n} ${n === 1 ? 'thing needs' : 'things need'} fixing before you can ${verb}`,
+  editCrumb: 'Job Postings / Edit',
+};
+
+/* "Add a skill" (WP-R2-05): type and press Enter, or pick one of these. Skills already on the posting are left out. */
+export const SKILL_SUGGESTIONS = [
+  'Communication',
+  'Customer service',
+  'Teamwork',
+  'Problem solving',
+  'Time management',
+  'Leadership',
+  'Microsoft Excel',
+  'Microsoft Word',
+  'Data analysis',
+  'Data entry',
+  'SQL',
+  'Python',
+  'JavaScript',
+  'React',
+  'HTML & CSS',
+  'Git',
+  'Figma',
+  'Prototyping',
+  'User research',
+  'Design systems',
+  'Accessibility',
+  'Graphic design',
+  'Digital marketing',
+  'Social media marketing',
+  'Content writing',
+  'Sales',
+  'Negotiation',
+  'Bookkeeping',
+  'Accounting',
+  'Project management',
+  'Report writing',
+  'Research',
+  'Public speaking',
+  'Inventory management',
+];
+export const SKILLS_TOGGLE_HINT = 'Select a skill to switch it between required and nice to have.';
+
+/*
+ * The GTH template library (Job Templates cards, jobTemplatesData.js TEMPLATES ids). Choosing one fills the form with
+ * that template's own fields, skills included (WP-R2-05: every card opened Product Designer, and the form stayed empty
+ * until "Reset to template"). Pay, location, deadline and screening stay with the recruiter.
+ */
+export const LIBRARY_TEMPLATES = {
+  'software-engineer': {
+    name: 'Software Engineer',
+    category: 'Technology',
+    fields: {
+      title: 'Software Engineer',
+      department: 'Engineering',
+      employment: 'Full-time',
+      experience: 'Mid-level (2–5 yrs)',
+      about:
+        'Build and run the web and mobile services our customers use every day. You’ll design features with the team, write clean, tested code and ship to production often.',
+      responsibilities: [
+        'Design, build and test new features',
+        'Review code and keep quality high',
+        'Find and fix bugs and slow pages',
+        'Work with design and product on what to build next',
+      ],
+      skills: [
+        { name: 'JavaScript', required: true },
+        { name: 'Git', required: true },
+        { name: 'SQL', required: false },
+        { name: 'React', required: false },
+        { name: 'Problem solving', required: false },
+      ],
+    },
+  },
+  'marketing-associate': {
+    name: 'Marketing Associate',
+    category: 'Marketing',
+    fields: {
+      title: 'Marketing Associate',
+      department: 'Marketing',
+      employment: 'Part-time',
+      experience: 'Entry-level (0–2 yrs)',
+      about:
+        'Help plan and run our campaigns across social media, email and events. You’ll write content, track what works and share simple reports with the team.',
+      responsibilities: [
+        'Plan and post content on our social media channels',
+        'Write copy for campaigns, emails and the website',
+        'Track campaign results and report what worked',
+        'Support events and partner promotions',
+      ],
+      skills: [
+        { name: 'Social media marketing', required: true },
+        { name: 'Content writing', required: true },
+        { name: 'Digital marketing', required: false },
+        { name: 'Data analysis', required: false },
+        { name: 'Communication', required: false },
+      ],
+    },
+  },
+  'customer-support-rep': {
+    name: 'Customer Support Rep',
+    category: 'Retail',
+    fields: {
+      title: 'Customer Support Representative',
+      department: 'Operations',
+      employment: 'Contract',
+      experience: 'Entry-level (0–2 yrs)',
+      about:
+        'Be the friendly voice of our company. You’ll answer customers by phone, chat and email, solve their problems and pass on what you learn to the team.',
+      responsibilities: [
+        'Answer customer calls, chats and emails',
+        'Solve problems or pass them to the right team',
+        'Keep clear notes on every customer conversation',
+        'Share common questions so we can improve',
+      ],
+      skills: [
+        { name: 'Customer service', required: true },
+        { name: 'Communication', required: true },
+        { name: 'Problem solving', required: false },
+        { name: 'Microsoft Excel', required: false },
+        { name: 'Data entry', required: false },
+      ],
+    },
+  },
+  'general-internship': {
+    name: 'General Internship',
+    category: 'Internship',
+    fields: {
+      title: 'Intern',
+      department: '',
+      employment: 'Internship',
+      experience: 'Entry-level (0–2 yrs)',
+      about:
+        'Learn how our business works while doing real work with a mentor. You’ll join a team, take on projects and get feedback every week.',
+      responsibilities: [
+        'Support your team with day-to-day tasks',
+        'Take on a project and present what you did',
+        'Do research and write short reports',
+        'Meet your mentor every week to review progress',
+      ],
+      skills: [
+        { name: 'Communication', required: true },
+        { name: 'Microsoft Excel', required: false },
+        { name: 'Teamwork', required: false },
+        { name: 'Research', required: false },
+        { name: 'Report writing', required: false },
+      ],
+    },
+  },
+  'product-designer': {
+    name: 'Product Designer',
+    category: 'Design',
+    fields: {
+      title: PRODUCT_DESIGNER.title,
+      department: PRODUCT_DESIGNER.department,
+      employment: PRODUCT_DESIGNER.employment,
+      experience: PRODUCT_DESIGNER.experience,
+      about: PRODUCT_DESIGNER.about,
+      responsibilities: PRODUCT_DESIGNER.responsibilities,
+      skills: PRODUCT_DESIGNER.skills.map((s) => ({ name: s.name, required: Boolean(s.required) })),
+    },
   },
 };
 

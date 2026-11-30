@@ -42,10 +42,78 @@ const ARRANGEMENT = { 'on-site': 'on-site', hybrid: 'hybrid', remote: 'remote' }
 
 const FREQUENCY = {
   'monthly salary': 'month',
+  'yearly salary': 'year',
   'yearly salary (gbp)': 'year',
   'hourly rate': 'hour',
   stipend: 'month',
 };
+
+// Page "Pay type" -> the stored salary.payType (backend utils/opportunityPay.js), so it reloads as chosen (WP-R2-05).
+const PAY_KEY = {
+  'monthly salary': 'salary',
+  'yearly salary': 'salary',
+  'yearly salary (gbp)': 'salary',
+  'hourly rate': 'hourly',
+  stipend: 'stipend',
+  unpaid: 'unpaid',
+};
+
+/* ---------- skills (WP-R2-05): { name, required } objects from load to save ---------- */
+
+export const MAX_SKILLS = 20;
+export const MAX_SKILL_LENGTH = 80;
+const skillKey = (name) =>
+  String(name || '')
+    .trim()
+    .toLowerCase();
+
+/** API skills ({ name, isRequired }), form skills ({ name, required }) or plain names -> [{ name, required, level? }]. */
+export const normaliseSkills = (list) => {
+  const out = [];
+  const seen = new Set();
+  (Array.isArray(list) ? list : []).forEach((s) => {
+    const name = String(typeof s === 'string' ? s : s?.name || '').trim();
+    if (!name || seen.has(skillKey(name))) return;
+    seen.add(skillKey(name));
+    const required = typeof s === 'string' || !(s.required === false || s.isRequired === false);
+    out.push(s?.level ? { name, required, level: s.level } : { name, required });
+  });
+  return out;
+};
+
+/**
+ * "Add a skill": one typed or picked skill, or several separated by commas. New skills are required (the toggle on the
+ * chip makes one nice to have). Returns { skills, error }: error names the first one that wasn't added (empty, too long,
+ * already there, too many); the others are still added.
+ */
+export const addSkills = (skills, text, required = true) => {
+  let list = normaliseSkills(skills);
+  let error = '';
+  const names = String(text || '')
+    .split(',')
+    .map((n) => n.replace(/\s+/g, ' ').trim())
+    .filter(Boolean);
+  if (!names.length) return { skills: list, error: 'Type a skill first.' };
+  names.forEach((name) => {
+    let problem = '';
+    if (name.length > MAX_SKILL_LENGTH)
+      problem = `Keep each skill under ${MAX_SKILL_LENGTH} characters.`;
+    else if (list.some((s) => skillKey(s.name) === skillKey(name)))
+      problem = `${name} is already in the list.`;
+    else if (list.length >= MAX_SKILLS) problem = `You can add up to ${MAX_SKILLS} skills.`;
+    if (problem) error = error || problem;
+    else list = [...list, { name, required }];
+  });
+  return { skills: list, error };
+};
+
+export const removeSkill = (skills, name) =>
+  normaliseSkills(skills).filter((s) => skillKey(s.name) !== skillKey(name));
+
+export const toggleSkill = (skills, name) =>
+  normaliseSkills(skills).map((s) =>
+    skillKey(s.name) === skillKey(name) ? { ...s, required: !s.required } : s
+  );
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 
@@ -88,9 +156,21 @@ const EMPLOYMENT_OF = (opp) => {
 const SETUP_OF = { onsite: 'On-site', hybrid: 'Hybrid', remote: 'Remote' };
 const PAY_OF = {
   monthly: 'Monthly salary',
-  yearly: 'Yearly salary (GBP)',
+  yearly: 'Yearly salary',
   hourly: 'Hourly rate',
   weekly: 'Monthly salary',
+};
+
+/** The stored pay type back to the page's label (WP-R2-05: an Unpaid posting reloaded as "Stipend"). */
+const payTypeOf = (opp) => {
+  const sal = opp.salary || {};
+  if (sal.payType === 'unpaid') return 'Unpaid';
+  if (sal.payType === 'stipend') return 'Stipend';
+  if (sal.payType === 'hourly') return 'Hourly rate';
+  if (sal.payType === 'salary') return sal.type === 'yearly' ? 'Yearly salary' : 'Monthly salary';
+  if (sal.min || sal.max) return PAY_OF[sal.type] || 'Monthly salary';
+  // Saved before the pay type was stored: no amount on an internship or a volunteer role means unpaid.
+  return opp.type === 'internship' || employmentTypeOf(opp) === 'volunteer' ? 'Unpaid' : '';
 };
 const pad = (n) => String(n).padStart(2, '0');
 
@@ -125,6 +205,8 @@ export const fromOpportunity = (opp = {}) => {
   const { about, responsibilities } = splitDescription(opp.description);
   const d = opp.deadlineDate ? new Date(opp.deadlineDate) : null;
   const sal = opp.salary || {};
+  const payType = payTypeOf(opp);
+  const unpaid = payType === 'Unpaid';
   return {
     title: opp.title || '',
     department:
@@ -136,18 +218,15 @@ export const fromOpportunity = (opp = {}) => {
     setup: SETUP_OF[opp.location?.type] || 'On-site',
     location: placeLabel(opp.location),
     openings: '1',
-    payType:
-      sal.min || sal.max
-        ? PAY_OF[sal.type] || 'Monthly salary'
-        : opp.type === 'internship'
-          ? 'Stipend'
-          : '',
-    min: sal.min != null ? String(sal.min) : '0',
-    max: sal.max != null ? String(sal.max) : '0',
-    showPay: Boolean(sal.min || sal.max),
+    payType,
+    min: !unpaid && sal.min != null ? String(sal.min) : '0',
+    max: !unpaid && sal.max != null ? String(sal.max) : '0',
+    // "Show pay range on the posting" as saved (shown unless the recruiter unticked it).
+    showPay: sal.showPayRange !== false,
     about,
     responsibilities,
-    skills: (opp.skills || []).map((s) => (typeof s === 'string' ? s : s?.name)).filter(Boolean),
+    // Kept as { name, required } so the chips have names and Remove takes one skill (WP-R2-05).
+    skills: normaliseSkills(opp.skills),
     deadline:
       d && !Number.isNaN(d.getTime())
         ? `${pad(d.getUTCDate())} / ${pad(d.getUTCMonth() + 1)} / ${d.getUTCFullYear()}`
@@ -188,7 +267,11 @@ export const toPostingUpdates = (values, current = {}) => {
     shortDescription: (form.description || description).slice(0, 300),
     // City and region are worked out from the address by the backend (utils/jobPostForm.js placeOf).
     location: { type: arrangement, address: form.workLocation, country: 'Ghana' },
-    skills: form.skills.map((name) => ({ name, isRequired: true })),
+    skills: normaliseSkills(values.skills).map((s) => ({
+      name: s.name,
+      isRequired: s.required,
+      ...(s.level ? { level: s.level } : {}),
+    })),
     // Employment type and the under-18 option are kept on edit (ADR-06 / ADR-07); the backend re-checks the option.
     ...(() => {
       const shape = postingShapeOf(values);
@@ -196,12 +279,29 @@ export const toPostingUpdates = (values, current = {}) => {
     })(),
     openToUnder18: form.openToUnder18,
   };
-  if (form.salaryMin != null || form.salaryMax != null) {
+  // Pay is always sent, so switching to Unpaid (or clearing the amounts) is saved too (WP-R2-05).
+  const currency = current.salary?.currency || form.currency || 'GHS';
+  const period =
+    { month: 'monthly', year: 'yearly', hour: 'hourly' }[
+      form.salaryFrequency || FREQUENCY[String(values.payType || '').toLowerCase()]
+    ] || 'monthly';
+  if (form.payType === 'unpaid') {
+    updates.salary = { currency, payType: 'unpaid', showPayRange: form.showPayRange };
+  } else if (form.salaryMin != null || form.salaryMax != null) {
     updates.salary = {
-      currency: form.currency || 'GHS',
+      currency,
       min: form.salaryMin,
       max: form.salaryMax,
-      type: { month: 'monthly', year: 'yearly', hour: 'hourly' }[form.salaryFrequency] || 'monthly',
+      type: period,
+      ...(form.payType ? { payType: form.payType } : {}),
+      showPayRange: form.showPayRange,
+    };
+  } else if (form.payType) {
+    updates.salary = {
+      currency,
+      type: period,
+      payType: form.payType,
+      showPayRange: form.showPayRange,
     };
   }
   if (form.deadlineDay) {
@@ -241,7 +341,11 @@ export const toBuddyForm = (values) => {
     ...(deadline
       ? { deadlineDay: deadline.day, deadlineMonth: deadline.month, deadlineYear: deadline.year }
       : {}),
-    skills: (v.skills || []).map((s) => (typeof s === 'string' ? s : s?.name)).filter(Boolean),
+    // Pay type and "Show pay range" are stored (backend utils/opportunityPay.js).
+    ...(PAY_KEY[pay] ? { payType: PAY_KEY[pay] } : {}),
+    showPayRange: v.showPay !== false,
+    // { name, required }: the backend keeps the required / nice-to-have choice (utils/jobPostForm.js skillsOf).
+    skills: normaliseSkills(v.skills).map((s) => ({ name: s.name, required: s.required })),
     openToUnder18: Boolean(v.under18),
   };
 };

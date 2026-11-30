@@ -32,6 +32,7 @@ const log = debug('JobPreviewPage');
 const PAY_PER = {
   'Monthly salary': ' / mo',
   'Yearly salary (GBP)': ' / yr',
+  'Yearly salary': ' / yr',
   'Hourly rate': ' / hr',
   Stipend: ' stipend',
 };
