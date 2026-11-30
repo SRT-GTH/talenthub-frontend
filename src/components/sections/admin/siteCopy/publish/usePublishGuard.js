@@ -14,7 +14,8 @@ const log = debug('usePublishGuard');
  * ⚠️ Not caught: the browser Back / Forward buttons (popstate cannot be cancelled without a data router) and programmatic navigate() calls.
  * onBlock(href) should open the 'leave' dialog; "Leave editor" then navigates to that href.
  */
-export const usePublishGuard = ({ active, onBlock }) => {
+// `unload: false` skips the browser's leave prompt (Site copy drafts are already saved on the server; the dialog is a reminder).
+export const usePublishGuard = ({ active, onBlock, unload = true }) => {
   const latest = useRef(onBlock);
   latest.current = onBlock;
 
@@ -40,13 +41,13 @@ export const usePublishGuard = ({ active, onBlock }) => {
       e.returnValue = '';
     };
     document.addEventListener('click', onClick, true);
-    window.addEventListener('beforeunload', onUnload);
+    if (unload) window.addEventListener('beforeunload', onUnload);
     return () => {
       document.removeEventListener('click', onClick, true);
-      window.removeEventListener('beforeunload', onUnload);
+      if (unload) window.removeEventListener('beforeunload', onUnload);
       log('disarmed');
     };
-  }, [active]);
+  }, [active, unload]);
 };
 
 export default usePublishGuard;

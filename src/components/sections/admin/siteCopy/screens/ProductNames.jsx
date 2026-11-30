@@ -11,6 +11,7 @@ import ProductNamesTable from '../names/ProductNamesTable.jsx';
 import RenameDrawer from '../names/RenameDrawer.jsx';
 import { NAME_COPY, NAME_STAFF, SEED_REASON } from '../names/productNamesData.js';
 import { useProductNames } from '../names/useProductNames.js';
+import { isCopyLive } from '../live/copyLive.js';
 
 const log = debug('ProductNames');
 
@@ -50,7 +51,10 @@ const ProductNames = ({ ctx, data, session }) => {
   const copy = session.copy ?? {};
   const isSuper = Boolean(copy.rename);
   const canRename = isSuper || Boolean(copy.renameDraft);
-  const staffName = session.staff?.name ?? (isSuper ? NAME_STAFF.superAdmin : NAME_STAFF.editor);
+  // Round 2 (WP-R2-12): the drawn staff names are mock-only (ADR-15).
+  const live = isCopyLive();
+  const staffName =
+    session.staff?.name ?? (live ? 'You' : isSuper ? NAME_STAFF.superAdmin : NAME_STAFF.editor);
 
   useEffect(() => {
     if (seedKind && !seeded.current) {
@@ -87,7 +91,8 @@ const ProductNames = ({ ctx, data, session }) => {
 
   const confirming = data.modal === 'confirm' && open && isSuper;
   const confirmValues = pending?.values ?? draft?.draft ?? initial;
-  const confirmReason = pending?.reason ?? q.get('reason') ?? draft?.reason ?? SEED_REASON;
+  const confirmReason =
+    pending?.reason ?? q.get('reason') ?? draft?.reason ?? (live ? '' : SEED_REASON);
 
   const onSaveDraft = (values) => {
     saveDraft(open.id, values, staffName);
@@ -143,7 +148,10 @@ const ProductNames = ({ ctx, data, session }) => {
             }
           >
             Ask a super admin to publish name changes. Your draft “{waiting.item.name} →{' '}
-            {waiting.record.draft.name}” is saved and {NAME_STAFF.superAdmin} has been told.
+            {waiting.record.draft.name}” is saved
+            {live
+              ? '. Send the link to a super admin.'
+              : ` and ${NAME_STAFF.superAdmin} has been told.`}
           </NameBanner>
         ) : null}
         <ProductNamesTable ctx={ctx} rows={rows} canRename={canRename} isSuper={isSuper} />

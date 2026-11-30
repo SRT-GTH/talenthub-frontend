@@ -47,6 +47,9 @@ export const publishChanges = ({ changes, reason, who }) => {
     const last = history.reduce((m, h) => Math.max(m, h.version ?? 0), c.currentVersion ?? 0);
     const version = last + 1;
     versions[c.sectionId] = version;
+    // Live mode: the history comes from the backend after the publish (live/copyLive.js loadHistory), with real names and
+    // local times; a local entry here would show an ISO time and hide the original row (Round 2, WP-R2-12).
+    if (isCopyLive()) return;
     write(historyKey(c.sectionId), [
       ...history,
       {

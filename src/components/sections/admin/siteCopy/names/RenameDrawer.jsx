@@ -53,7 +53,8 @@ const RenameDrawer = ({
     log('mount', { id: item.id, mode, initial, reason: initialReason.length });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const errors = validateNames(values, { required: submitted });
+  // Round 2 (WP-R2-12): an empty full name is an error at once, and the main button stays off until the names are valid.
+  const errors = validateNames(values, { required: true });
   const reasonProblem = withReason && submitted ? reasonError(reason) : '';
   const invalid = hasErrors(errors) || Boolean(reasonProblem);
 
@@ -215,9 +216,10 @@ const RenameDrawer = ({
           <button
             type="button"
             onClick={submit}
+            disabled={!readOnly && hasErrors(errors)}
             className={classNames(
               BTN,
-              'border-[#2a5730] bg-[#387440] text-white shadow-[0_4px_0_#2a5730]'
+              'border-[#2a5730] bg-[#387440] text-white shadow-[0_4px_0_#2a5730] disabled:cursor-not-allowed disabled:opacity-50'
             )}
           >
             {primary}

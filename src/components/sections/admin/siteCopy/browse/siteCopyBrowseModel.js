@@ -2,6 +2,7 @@ import { debug } from '../../../../../utils/debug.js';
 import {
   EDITED_VIEW,
   PORTALS,
+  SITE_PAGES,
   sitePages,
   UNPUBLISHED_SEED,
   allPages,
@@ -68,9 +69,25 @@ export const pageChip = (page, ctx) => {
   return { kind: 'default' };
 };
 
+/**
+ * Round 2 (WP-R2-12), live mode: a portal whose pages declare no editable section yet (Recruiter, Emails) lists its page names
+ * greyed as "Coming soon" (names only: none of the drawn statuses or counts), and only those show under "Not editable yet".
+ */
+const liveSoonPages = (portalId) =>
+  liveSectionCount(portalId) > 0
+    ? []
+    : (SITE_PAGES[portalId]?.pages ?? []).map((p) => ({
+        id: p.id,
+        label: p.label,
+        status: 'soon',
+        sections: [],
+      }));
+
 /** Pages drawn in the "All" list of a portal (listed !== false). */
-export const listedPages = (portalId) =>
-  (sitePages()[portalId]?.pages ?? []).filter((p) => p.listed !== false);
+export const listedPages = (portalId) => {
+  if (!drawn() && liveSectionCount(portalId) === 0) return liveSoonPages(portalId);
+  return (sitePages()[portalId]?.pages ?? []).filter((p) => p.listed !== false);
+};
 
 /** Draft groups of the "Has unpublished changes" view: [{ key, portal, label, count, sections: [{ id, label, summary, count }] }]. */
 export const unpublishedGroups = ({ drafts, seeds = true }) => {
@@ -181,7 +198,9 @@ export const editedGroups = (portalId, { published }) => {
 
 /** "Not editable yet" view: the pages of the portal still marked Coming soon. */
 export const comingSoonPages = (portalId) =>
-  (sitePages()[portalId]?.pages ?? []).filter((p) => p.status === 'soon');
+  drawn()
+    ? (sitePages()[portalId]?.pages ?? []).filter((p) => p.status === 'soon')
+    : liveSoonPages(portalId);
 
 /** Search results: [{ key, label, page, sections }]; label "Talent › Home". */
 export const searchGroups = (term, { drafts }) =>
@@ -221,15 +240,18 @@ export const subtitleFor = ({ state, searching, filter, portal, drafts, seeds })
     const n = comingSoonPages(portal.id).length;
     return `${portal.subtitle} · ${n} ${n === 1 ? 'page' : 'pages'} not editable yet`;
   }
-  if (portal.id === 'emails') {
+  if (portal.id === 'emails' && drawn()) {
     return 'Emails · 38 templates · subject, heading, body and button for each';
   }
   const withDrafts = listedPages(portal.id).filter(
     (pg) => pageDraftCount(pg, { drafts, seeds }) > 0
   ).length;
+  const liveCount = drawn() ? 0 : liveSectionCount(portal.id);
   const base = drawn()
     ? `${portal.subtitle} · ${portal.pages} pages · ${portal.edited} edited`
-    : `${portal.subtitle} · ${liveSectionCount(portal.id)} editable sections`;
+    : liveCount > 0
+      ? `${portal.subtitle} · ${liveCount} editable sections`
+      : `${portal.subtitle} · not editable yet`;
   // ⚠️ ASSUMPTION: the "· N with draft changes" part is dropped when no page has drafts (only the "1 with draft changes" wording is drawn).
   return withDrafts > 0 ? `${base} · ${withDrafts} with draft changes` : base;
 };

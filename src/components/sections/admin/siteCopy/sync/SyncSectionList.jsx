@@ -5,6 +5,10 @@ import NamePageHeading from '../names/NamePageHeading.jsx';
 import SyncChip from './SyncChip.jsx';
 import { CheckCircleFillIcon, LockIcon } from './SyncIcons.jsx';
 import { MANUAL_SYNC_ROW, SYNC_COPY, SYNC_RELEASES } from './releaseSyncData.js';
+import { syncCopyManifest } from '../../../../../services/siteCopy.api.js';
+import { adminError } from '../../../../../services/admin.api.js';
+import { copyManifest } from '../live/copyManifest.js';
+import { whenLabel } from '../live/copyFormat.js';
 
 const log = debug('SyncSectionList');
 
@@ -14,18 +18,44 @@ const log = debug('SyncSectionList');
  * 1 removed · 1 original changed", "Today 13:05 · by Release pipeline", chip "Synced" — and the grey lock note.
  * "Sync now" works for a Super Admin (`canSync`): it shows "Syncing…" for a moment, then adds a row on top.
  * ⚠️ ASSUMPTION: the manual sync adds the row "Manual sync · nothing new" (nothing is pending in the mock pipeline); other roles see the button off.
- * Props: canSync.
+ * Props: canSync, live (real backend: no drawn releases; "Sync now" sends this build's section list, never retiring anything), actor.
  */
-const SyncSectionList = ({ canSync }) => {
-  const [rows, setRows] = useState(SYNC_RELEASES);
+const SyncSectionList = ({ canSync, live = false, actor }) => {
+  const [rows, setRows] = useState(live ? [] : SYNC_RELEASES);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
   const timer = useRef(0);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
+  const syncLive = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const r = await syncCopyManifest(copyManifest().blocks, { retireMissing: false });
+      log('synced', r);
+      setRows((cur) => [
+        {
+          id: `live-${Date.now()}`,
+          title: `Synced · ${r?.created ?? 0} new · ${r?.updated ?? 0} updated · nothing removed`,
+          meta: `${whenLabel(new Date())} · by ${actor ?? 'you'}`,
+        },
+        ...cur,
+      ]);
+    } catch (e) {
+      setError(adminError(e, 'The section list could not be synced. Try again.'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const syncNow = () => {
     if (busy || !canSync) return;
     log('sync now');
+    if (live) {
+      syncLive();
+      return;
+    }
     setBusy(true);
     timer.current = window.setTimeout(() => {
       setRows((r) => [{ id: `manual-${r.length}`, ...MANUAL_SYNC_ROW }, ...r]);
@@ -58,6 +88,17 @@ const SyncSectionList = ({ canSync }) => {
         <p className="m-0 font-sans text-[14px] leading-[21px] text-[#575755]">
           {SYNC_COPY.syncText}
         </p>
+        {error ? (
+          <p role="alert" className="m-0 font-sans text-[14px] leading-[20px] text-[#c0392b]">
+            {error}
+          </p>
+        ) : null}
+        {live && rows.length === 0 ? (
+          <p className="m-0 rounded-[14px] bg-[#f8f8f4] p-[16px] font-sans text-[14px] leading-[20px] text-[#575755]">
+            No sync has run from this screen yet. New sections of a release are also added when a
+            super admin opens Site copy.
+          </p>
+        ) : null}
         <ul aria-live="polite" className="m-0 flex list-none flex-col gap-[16px] p-0">
           {rows.map((r) => (
             <li
