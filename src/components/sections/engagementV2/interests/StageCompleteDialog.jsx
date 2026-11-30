@@ -3,6 +3,7 @@ import InterestsDialogShell from './InterestsDialogShell.jsx';
 import { COMPLETE_DONE_COUNT, STAGE_DONE_XP, completeSummary } from './interestsData.js';
 import { HEADING_FONT, SHELF_ONLY } from './interestsStyles.js';
 import * as Icons from './interestsIcons.jsx';
+import { showSample } from '../../../../utils/sampleMode.js';
 
 /* Confetti: [x, y (centre in the 560x173 art), rotation deg, colour, opacity] (Figma IN-05 7706:185526, 6x10 chips). */
 const CONFETTI = [
@@ -48,6 +49,8 @@ const Stat = ({ value, label, tone }) => (
  */
 const StageCompleteDialog = ({ areas, specificsCount, uiStyle, onClose, onNext }) => {
   const xpLabel = uiStyle === 'playful' ? 'XP' : 'pts';
+  // The drawn "22%" profile and "142 role matches" are sample values: demo and preview only (ADR-15).
+  const sample = showSample();
   return (
     <InterestsDialogShell
       open
@@ -105,7 +108,9 @@ const StageCompleteDialog = ({ areas, specificsCount, uiStyle, onClose, onNext }
             label="Stages done"
             tone={{ bg: 'bg-[#f7f8f4]', fg: 'text-[#1c2a21]' }}
           />
-          <Stat value="22%" label="Profile" tone={{ bg: 'bg-[#e8f2ed]', fg: 'text-[#165d3a]' }} />
+          {sample ? (
+            <Stat value="22%" label="Profile" tone={{ bg: 'bg-[#e8f2ed]', fg: 'text-[#165d3a]' }} />
+          ) : null}
           <Stat
             value={`+${STAGE_DONE_XP} ${xpLabel}`}
             label="Earned"
@@ -119,7 +124,7 @@ const StageCompleteDialog = ({ areas, specificsCount, uiStyle, onClose, onNext }
           {[
             {
               icon: 'Target',
-              t: '142 role matches',
+              t: sample ? '142 role matches' : 'Role matches',
               b: 'Roles that fit your interests are waiting in Opportunities.',
             },
             {

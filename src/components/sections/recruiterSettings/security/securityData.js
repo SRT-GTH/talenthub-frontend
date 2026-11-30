@@ -222,10 +222,12 @@ export const RETENTION_OPTIONS = [
 ];
 export const LANGUAGE_DEFAULTS = { appLanguage: 'en-GH', assistantLanguage: 'en', retention: '12' };
 
-// SR-14 profile menu (recruiter, no mode switch). Mock account shaped for an API.
+// SR-14 profile menu (recruiter, no mode switch). The drawn sample account: demo and preview only (ADR-15, GM06-02);
+// a signed-in recruiter's menu is built from the recruiter shell (RecruiterProfileMenu).
 export const MENU_ACCOUNT = {
   name: 'Kwame Asante',
   email: 'k.asante89@silverrocktech.com',
+  verified: true,
   strength: 100,
   tier: 'Top Recruiter',
   applicants: 4,

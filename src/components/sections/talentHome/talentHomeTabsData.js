@@ -366,13 +366,18 @@ export const DEFAULT_HOME_CARDS = [
   },
 ];
 
+// `sub` is the drawn sample value (demo and preview only, ADR-15); `about` says what the card shows, for signed-in sessions.
 export const ADD_CARD_TRAY = {
   title: 'Add a card',
   note: (n) => `${n} available · hidden cards also appear here`,
   items: {
-    'verified-skills': { sub: '7 verified', icon: 'shield' },
-    personality: { sub: 'The Architect', icon: 'bulb' },
-    'profile-completeness': { sub: 'Keep it at 100%', icon: 'chart' },
+    'verified-skills': { sub: '7 verified', about: 'Skills you’ve proved', icon: 'shield' },
+    personality: { sub: 'The Architect', about: 'Your personality type', icon: 'bulb' },
+    'profile-completeness': {
+      sub: 'Keep it at 100%',
+      about: 'How complete your profile is',
+      icon: 'chart',
+    },
   },
 };
 

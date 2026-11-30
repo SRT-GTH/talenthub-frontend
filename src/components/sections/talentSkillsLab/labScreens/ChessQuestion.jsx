@@ -1,5 +1,6 @@
 import { classNames } from '../../../../utils/classNames.js';
 import { debug } from '../../../../utils/debug.js';
+import { showSample } from '../../../../utils/sampleMode.js';
 import { HintCard } from '../LabQuestionParts.jsx';
 import { LabCheckIcon } from '../LabPlayIcons.jsx';
 import { INK_CARD } from '../labPlayStyles.js';
@@ -50,6 +51,22 @@ const PlayerBar = ({ name, sub, avatar }) => (
   </div>
 );
 
+/* The player under the board: the drawn "Kofi A." on demo pages only (ADR-15); a signed-in talent sees their own name. */
+const playerName = () => {
+  if (showSample()) return { name: 'Kofi A.', avatar: playerKofi };
+  try {
+    const u = JSON.parse(window.localStorage.getItem('th:user-profile') || 'null') || {};
+    const first = String(u.firstName || '').trim();
+    const last = String(u.lastName || '').trim();
+    return {
+      name: first ? `${first}${last ? ` ${last[0].toUpperCase()}.` : ''}` : 'You',
+      avatar: null,
+    };
+  } catch {
+    return { name: 'You', avatar: null };
+  }
+};
+
 const ChessQuestion = ({ ctx }) => {
   const { attempt, draft, setDraft, t } = ctx;
   useBoardFont();
@@ -57,6 +74,7 @@ const ChessQuestion = ({ ctx }) => {
   const view = chessView({ attempt, draft, puzzle, t });
   const tone = STATUS_TONE[view.status.tone];
   const playing = view.state === 'play';
+  const player = playerName();
   log('render', { index: attempt.index, state: view.state });
 
   return (
@@ -72,7 +90,7 @@ const ChessQuestion = ({ ctx }) => {
           interactive={playing}
           onSquare={(sq) => tapSquare({ sq, draft, puzzle, setDraft })}
         />
-        <PlayerBar name="Kofi A." sub={view.kofiSub} avatar={playerKofi} />
+        <PlayerBar name={player.name} sub={view.kofiSub} avatar={player.avatar} />
       </div>
       <div className="relative flex w-full max-w-[560px] min-w-0 flex-col gap-[18px]">
         <p className="m-0 font-sans text-[11px] leading-[13px] font-bold tracking-[1.2px] text-[#387440] uppercase max-lg:text-[12px]">

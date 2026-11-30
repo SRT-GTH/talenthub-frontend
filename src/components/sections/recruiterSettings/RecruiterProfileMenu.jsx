@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { debug } from '../../../utils/debug.js';
+import { showSample } from '../../../utils/sampleMode.js';
+import { useRecruiterShell } from '../../../hooks/useRecruiterShell.js';
 import {
   ProfileMenuAccessibilityIcon,
   ProfileMenuBookmarkIcon,
@@ -30,7 +32,24 @@ const log = debug('RecruiterProfileMenu');
  * Rows: Settings / Accessibility / Language switch the Settings tab; Help and support = ?help=page, Send feedback = ?modal=feedback, Invite a friend = ?modal=invite (built by the help / dialogs builder); Log out = ?modal=logout.
  * ⚠️ ASSUMPTIONS (no destination is drawn): View my recruiter profile -> Settings > Account; Privacy / Terms open the shared PrivacyPolicyModal / TermsModal (as the landing footer); Preview as talent only closes the menu (no recruiter profile page exists); View applicants -> /recruiter/application-pipeline; Saved talents -> /recruiter/talent-search.
  * Esc and an outside click close it; ArrowUp / ArrowDown / Home / End move between the rows. Props: settings (useRecruiterSettingsState()).
+ * Signed in (ADR-15, GM06-02): the recruiter's own name, email, company-profile progress and applicants (the recruiter shell);
+ * "Verified" only when the organisation's KYB is verified; no rank badge and no points (recruiters have no gamification,
+ * PO 24 Oct). The drawn "Kwame Asante · Top Recruiter · +50pts" account is for demo and preview pages only.
  */
+const kybVerified = (kyb) => Boolean(kyb && (kyb.state === 'verified' || kyb.verified));
+const liveMenuAccount = (shell) => ({
+  name: shell?.fullName || '',
+  email: shell?.email || '',
+  initials: shell?.initials || '',
+  verified: kybVerified(shell?.kyb),
+  strength: typeof shell?.companyCompletion === 'number' ? shell.companyCompletion : null,
+  tier: null,
+  applicants: typeof shell?.applicants === 'number' ? shell.applicants : null,
+  savedTalents: null,
+  language: null,
+  inviteReward: null,
+});
+
 const RecruiterProfileMenu = ({ settings }) => {
   const navigate = useNavigate();
   const rootRef = useRef(null);
@@ -39,6 +58,8 @@ const RecruiterProfileMenu = ({ settings }) => {
   const [legal, setLegal] = useState(null);
   const { pathname } = useLocation();
   const onSettingsPage = pathname === '/recruiter/settings';
+  const shell = useRecruiterShell();
+  const sample = showSample();
   const open = settings.get('menu') === 'open';
   const { update } = settings;
 
@@ -99,7 +120,7 @@ const RecruiterProfileMenu = ({ settings }) => {
 
   if (!open) return legalModal;
 
-  const me = MENU_ACCOUNT;
+  const me = sample ? MENU_ACCOUNT : liveMenuAccount(shell);
   const act = (id, patch) => {
     log('action', { id, patch });
     // Off the Settings page (the menu is on every recruiter page's top bar) a Settings tab or the logout dialog opens /recruiter/settings.
@@ -137,44 +158,56 @@ const RecruiterProfileMenu = ({ settings }) => {
               aria-hidden="true"
               className="relative size-[48px] shrink-0 overflow-hidden rounded-[24px] bg-[#387440]"
             >
-              <img
-                src={avatarPortrait}
-                alt=""
-                draggable="false"
-                className="absolute -bottom-[6px] left-1/2 h-[56px] w-[54px] max-w-none -translate-x-1/2 select-none"
-              />
+              {sample ? (
+                <img
+                  src={avatarPortrait}
+                  alt=""
+                  draggable="false"
+                  className="absolute -bottom-[6px] left-1/2 h-[56px] w-[54px] max-w-none -translate-x-1/2 select-none"
+                />
+              ) : (
+                <span className="flex size-full items-center justify-center font-sans text-[17px] font-semibold text-white">
+                  {me.initials}
+                </span>
+              )}
             </span>
             <div className="flex min-w-0 flex-1 flex-col items-start gap-[2px]">
               <div className="flex max-w-full items-center gap-[6px]">
                 <p className="m-0 truncate font-sans text-[16px] font-semibold text-[#1c2a21]">
                   {me.name}
                 </p>
-                <span className="flex shrink-0 items-center gap-[4px] rounded-[999px] bg-[#ebf1ec] px-[7px] py-[4px]">
-                  <VerifyBadgeIcon className="size-[14px] shrink-0 text-[#2a5730]" />
-                  <span className="font-sans text-[11px] font-semibold whitespace-nowrap text-[#2a5730] max-lg:text-[12px]">
-                    Verified
+                {me.verified ? (
+                  <span className="flex shrink-0 items-center gap-[4px] rounded-[999px] bg-[#ebf1ec] px-[7px] py-[4px]">
+                    <VerifyBadgeIcon className="size-[14px] shrink-0 text-[#2a5730]" />
+                    <span className="font-sans text-[11px] font-semibold whitespace-nowrap text-[#2a5730] max-lg:text-[12px]">
+                      Verified
+                    </span>
                   </span>
-                </span>
+                ) : null}
               </div>
               <p className="m-0 max-w-full truncate font-sans text-[13px] font-normal text-[#595959]">
                 {me.email}
               </p>
             </div>
           </div>
-          <div className="flex w-full items-center gap-[10px]">
-            <div className="relative flex h-[8px] min-w-px flex-1 items-start overflow-clip rounded-[999px] bg-[#e7e7e7]">
-              <span
-                className="absolute top-0 left-0 h-[8px] rounded-[999px] bg-[#387440]"
-                style={{ width: `${me.strength}%` }}
-              />
+          {me.strength === null ? null : (
+            <div className="flex w-full items-center gap-[10px]">
+              <div className="relative flex h-[8px] min-w-px flex-1 items-start overflow-clip rounded-[999px] bg-[#e7e7e7]">
+                <span
+                  className="absolute top-0 left-0 h-[8px] rounded-[999px] bg-[#387440]"
+                  style={{ width: `${Math.min(100, me.strength)}%` }}
+                />
+              </div>
+              <p className="m-0 shrink-0 font-sans text-[12.5px] font-semibold whitespace-nowrap text-[#387440]">
+                {sample ? `Profile ${me.strength}%` : `Company profile ${me.strength}%`}
+              </p>
+              {me.tier ? (
+                <span className="flex shrink-0 items-center rounded-[999px] border border-solid border-[rgba(28,42,33,0.12)] bg-[#387440] px-[8px] py-[3px] font-sans text-[11px] font-medium whitespace-nowrap text-[#ebf1ec] max-lg:text-[12px]">
+                  {me.tier}
+                </span>
+              ) : null}
             </div>
-            <p className="m-0 shrink-0 font-sans text-[12.5px] font-semibold whitespace-nowrap text-[#387440]">
-              {`Profile ${me.strength}%`}
-            </p>
-            <span className="flex shrink-0 items-center rounded-[999px] border border-solid border-[rgba(28,42,33,0.12)] bg-[#387440] px-[8px] py-[3px] font-sans text-[11px] font-medium whitespace-nowrap text-[#ebf1ec] max-lg:text-[12px]">
-              {me.tier}
-            </span>
-          </div>
+          )}
         </div>
 
         <div className="flex w-full shrink-0 flex-col items-start gap-[6px]">
@@ -192,13 +225,13 @@ const RecruiterProfileMenu = ({ settings }) => {
           {item('applicants', {
             icon: <ProfileMenuSuitcaseIcon className="size-[20px]" />,
             label: 'View applicants',
-            value: String(me.applicants),
+            value: me.applicants === null ? undefined : String(me.applicants),
             onActivate: () => go('applicants', '/recruiter/application-pipeline'),
           })}
           {item('saved', {
             icon: <ProfileMenuBookmarkIcon className="size-[20px]" />,
             label: 'Saved talents',
-            value: String(me.savedTalents),
+            value: me.savedTalents === null ? undefined : String(me.savedTalents),
             onActivate: () => go('saved', '/recruiter/talent-search'),
           })}
         </div>
@@ -221,7 +254,7 @@ const RecruiterProfileMenu = ({ settings }) => {
           {item('language', {
             icon: <ProfileMenuGlobeIcon className="size-[20px]" />,
             label: 'Language',
-            value: me.language,
+            value: me.language || undefined,
             chevron: true,
             onActivate: () => act('language', { tab: 'language' }),
           })}
@@ -245,12 +278,14 @@ const RecruiterProfileMenu = ({ settings }) => {
             label: 'Invite a friend',
             onActivate: () => act('invite', { modal: 'invite-friend' }),
           })}
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute top-[103.5px] right-[13px] flex items-center rounded-[999px] border border-solid border-[rgba(28,42,33,0.12)] bg-[#387440] px-[8px] py-[3px] font-sans text-[11px] font-medium whitespace-nowrap text-[#ebf1ec] max-lg:text-[12px]"
-          >
-            {me.inviteReward}
-          </span>
+          {me.inviteReward ? (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-[103.5px] right-[13px] flex items-center rounded-[999px] border border-solid border-[rgba(28,42,33,0.12)] bg-[#387440] px-[8px] py-[3px] font-sans text-[11px] font-medium whitespace-nowrap text-[#ebf1ec] max-lg:text-[12px]"
+            >
+              {me.inviteReward}
+            </span>
+          ) : null}
         </div>
 
         <Divider />
