@@ -763,7 +763,7 @@ export const HOME_FRESH = {
       {
         id: 'students',
         title: 'Add your students',
-        sub: 'Upload your roster as a CSV with Ghana Card numbers',
+        sub: 'Upload your class list as a CSV or Excel file',
         state: 'todo',
         action: { label: 'Upload roster', to: '/institution/students?modal=upload' },
       },

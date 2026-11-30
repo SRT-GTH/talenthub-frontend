@@ -176,6 +176,8 @@ export const buildReport = (api) => {
       rows: api.interests.rows,
       highlightValue: api.interests.highlightValue,
       highlightText: api.interests.highlightText,
+      // Round 2: WP-R2-10 — year groups by level (JHS 2, SHS 1, Level 100), or by level when there are many
+      yearsTitle: api.interests.yearsTitle || BASE_INTERESTS.yearsTitle,
       years: api.interests.years,
       note: api.interests.note,
     },

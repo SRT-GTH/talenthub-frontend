@@ -72,6 +72,10 @@ const ProgressStudentRow = ({ student, cards = false }) => {
               <span className="inline-flex shrink-0 items-center rounded-full bg-[#faf4e8] px-[10px] py-[4px] font-sans text-[11px] leading-[13px] font-bold text-[#785910] max-lg:text-[12px]">
                 Needs support
               </span>
+            ) : student.status === 'new' ? (
+              <span className="inline-flex shrink-0 items-center rounded-full bg-[#eef3f8] px-[10px] py-[4px] font-sans text-[11px] leading-[13px] font-bold text-[#24476b] max-lg:text-[12px]">
+                New
+              </span>
             ) : null}
           </span>
           <span className="font-sans text-[13px] leading-[16px] text-[#737373]">

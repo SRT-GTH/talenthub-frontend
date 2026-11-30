@@ -7,7 +7,14 @@ import InstitutionUploadDone from './InstitutionUploadDone.jsx';
 import InstitutionUploadErrors from './InstitutionUploadErrors.jsx';
 import InstitutionUploadPick from './InstitutionUploadPick.jsx';
 import InstitutionUploadReview from './InstitutionUploadReview.jsx';
-import { FIELDS, FIX_LIMIT, detectMapping, readTable, rowsFromTable } from './csvImport.js';
+import {
+  FIELDS,
+  FIX_LIMIT,
+  MAX_FILE_BYTES,
+  detectMapping,
+  readTable,
+  rowsFromTable,
+} from './csvImport.js';
 import { formatRosterCount } from './rosterFormat.js';
 import { rosterActions } from './rosterStore.js';
 import { loadUploadRules } from './rosterTemplate.js';
@@ -18,12 +25,14 @@ const log = debug('InstitutionUploadDialog');
  * InstitutionUploadDialog — the class-list upload of the roster (Figma 11.2.2c pick, 11.2.2g checking, 11.2.2h review, 11.2.2d errors, plus the
  * processing summary), one dialog whose body changes with the URL (`?modal=upload` + `state=checking|review|errors`, written with replace so Back
  * leaves the flow). Works for every education level the platform config lists (ADR-11), email OR phone (ADR-12), opt-out for minors (ADR-13).
- *   pick      choose the level, download its template, drop a CSV / .xlsx, match the columns → "Check file"
+ *   pick      choose the level (and the year group of rows that leave it empty), download its template, drop a CSV / .xlsx (at most
+ *             5 MB), match the columns → "Check file"
  *   checking  POST /api/institution/students/import {commit: false}: every row checked on the server; the four check rows tick while it runs
  *   review    ≤ 5 rows to fix: tiles that add up to the file + every problem of each row → "Add N students"
  *   errors    more than 5 rows to fix: "Fix N rows first" → "Add N students" (skip the rest)
  *   summary   POST …/import {commit: true}: the server checks again, adds the ready rows and processes them (invites by email or SMS, link
- *             requests, parent opt-out notices); big files finish in the background (GET /institution/roster/imports/:id, polled).
+ *             requests, parent opt-out notices); big files finish in the background (GET /institution/roster/imports/:id, polled). Invite
+ *             emails go out in the background too: while some are still being sent (counts.invitePending) the summary keeps asking.
  * A review / errors / checking URL without a checked file goes back to the pick step.
  * Props: stage ('pick' | 'checking' | 'review' | 'errors'), onStage(stage), onClose.
  */
@@ -31,6 +40,7 @@ const log = debug('InstitutionUploadDialog');
 const InstitutionUploadDialog = ({ stage, onStage, onClose }) => {
   const [rules, setRules] = useState(null);
   const [level, setLevel] = useState('');
+  const [grade, setGrade] = useState('');
   const [file, setFile] = useState(null);
   const [table, setTable] = useState([]);
   const [mapping, setMapping] = useState({});
@@ -42,6 +52,7 @@ const InstitutionUploadDialog = ({ stage, onStage, onClose }) => {
   const [problem, setProblem] = useState('');
   const [done, setDone] = useState(null);
   const job = useRef(0);
+  const polls = useRef(0);
 
   useEffect(() => {
     let live = true;
@@ -55,6 +66,12 @@ const InstitutionUploadDialog = ({ stage, onStage, onClose }) => {
     };
   }, []);
 
+  // the year group of rows that leave it empty: the picked level's first one (Level 100, JHS 1 …) until the school picks another
+  useEffect(() => {
+    const l = (rules?.levels ?? []).find((x) => x.key === level);
+    setGrade(l?.grades?.[0]?.key || '');
+  }, [level, rules]);
+
   // a flow step opened without a checked file starts again at the pick step
   useEffect(() => {
     if (done) return;
@@ -62,10 +79,14 @@ const InstitutionUploadDialog = ({ stage, onStage, onClose }) => {
     if (stage === 'checking' && progress === null) onStage(null);
   }, [stage, result, progress, onStage, done]);
 
-  // a big upload is processed in the background: ask for its summary every few seconds until it is done
+  // a big upload is processed in the background, and invite emails go out after the rows are added: ask for the summary every few
+  // seconds until it is done and no invite is still being sent (at most ~3 minutes for the invites)
   useEffect(() => {
-    if (!done || done.status !== 'processing' || !done.id) return undefined;
+    if (!done || !done.id) return undefined;
+    const sending = done.status === 'done' && (done.counts?.invitePending || 0) > 0;
+    if (done.status !== 'processing' && !(sending && polls.current < 60)) return undefined;
     const t = window.setTimeout(async () => {
+      if (sending) polls.current += 1;
       try {
         setDone(await institutionImportStatus(done.id));
       } catch (err) {
@@ -82,13 +103,22 @@ const InstitutionUploadDialog = ({ stage, onStage, onClose }) => {
     ...(mapping.name ? [] : ['firstName', 'lastName']),
     'dob',
     ...(level ? [] : ['level']),
-    'grade',
+    ...(level && grade ? [] : ['grade']),
     ...(mapping.email || mapping.phone ? [] : ['email', 'phone']),
   ];
   const missing = requiredKeys.filter((k) => !mapping[k]);
 
   const onFile = useCallback(
     async (f) => {
+      if (f.size > MAX_FILE_BYTES) {
+        setFile(null);
+        setTable([]);
+        setMapping({});
+        setProblem(
+          `${f.name} is ${(f.size / (1024 * 1024)).toFixed(1)} MB. Upload a file of 5 MB or less: split a big class list into two files.`
+        );
+        return;
+      }
       setFile(f);
       setProblem('');
       try {
@@ -144,6 +174,7 @@ const InstitutionUploadDialog = ({ stage, onStage, onClose }) => {
     );
     const out = await rosterActions.importRows(list, false, invite, {
       defaultLevel: level || undefined,
+      defaultGrade: (level && grade) || undefined,
       fileName: file.name,
     });
     window.clearInterval(tick);
@@ -179,8 +210,10 @@ const InstitutionUploadDialog = ({ stage, onStage, onClose }) => {
   const add = async () => {
     if (!rows || busy) return;
     setBusy(true);
+    polls.current = 0;
     const out = await rosterActions.importRows(rows, true, invite, {
       defaultLevel: level || undefined,
+      defaultGrade: (level && grade) || undefined,
       fileName: file?.name,
     });
     setBusy(false);
@@ -199,10 +232,17 @@ const InstitutionUploadDialog = ({ stage, onStage, onClose }) => {
     const c = done?.counts || {};
     const n = (x) => formatRosterCount(x || 0);
     rosterActions.toast(
-      `${n(c.added)} student${c.added === 1 ? ' was' : 's were'} added to your roster.${c.created ? ` ${n(c.created)} got an invite.` : ''}${c.requested ? ` ${n(c.requested)} already on GTH were asked to confirm your school.` : ''}${c.parentNoticesSent ? ` ${n(c.parentNoticesSent)} parents got the opt-out notice.` : ''}`
+      `${n(c.added)} student${c.added === 1 ? ' was' : 's were'} added to your roster.${c.created ? ` ${n(c.created)} got an invite.` : ''}${c.inviteFailed ? ` ${n(c.inviteFailed)} invite${c.inviteFailed === 1 ? ' wasn’t' : 's weren’t'} sent: use Remind to send ${c.inviteFailed === 1 ? 'it' : 'them'} again.` : ''}${c.requested ? ` ${n(c.requested)} already on GTH were asked to confirm your school.` : ''}${c.parentNoticesSent ? ` ${n(c.parentNoticesSent)} parents got the opt-out notice.` : ''}`
     );
     if (done?.status !== 'processing') rosterActions.load();
     onClose();
+  };
+
+  // Round 2: WP-R2-10 — the existing Remind, for the invites of this upload that weren't sent
+  const resend = async (ids) => {
+    const out = await rosterActions.remind(ids);
+    if (!out.ok) return { ok: false, message: out.message };
+    return { ok: true, sent: out.result?.sent ?? 0 };
   };
 
   const shown = result || {
@@ -229,7 +269,7 @@ const InstitutionUploadDialog = ({ stage, onStage, onClose }) => {
   return (
     <InstitutionDialogShell label={label} onClose={done ? finish : onClose}>
       {done ? (
-        <InstitutionUploadDone summary={done} onDone={finish} />
+        <InstitutionUploadDone summary={done} onDone={finish} onResend={resend} />
       ) : stage === 'checking' ? (
         <InstitutionUploadChecking
           name={shown.fileName}
@@ -263,6 +303,8 @@ const InstitutionUploadDialog = ({ stage, onStage, onClose }) => {
           rules={rules}
           level={level}
           onLevel={setLevel}
+          grade={grade}
+          onGrade={setGrade}
           file={file}
           onFile={onFile}
           headers={headers}
