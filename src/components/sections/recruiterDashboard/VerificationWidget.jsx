@@ -31,6 +31,13 @@ const DocStatus = ({ status }) => {
       </Chip>
     );
   }
+  if (status === 'More info needed') {
+    return (
+      <Chip tone="amber" icon={dashIcons.docStatusInReviewClock}>
+        More info needed
+      </Chip>
+    );
+  }
   if (status === 'In review') {
     return (
       <Chip tone="amber" icon={dashIcons.docStatusInReviewClock}>
@@ -68,7 +75,15 @@ const liveDocs = (live) =>
   (live.documents || []).map((d) => ({
     id: d.id,
     label: d.label,
-    status: LIVE_DOC_STATUS[d.status] || 'In review',
+    // Round 2 (AD02-13): the document GTH asked about shows "More info needed", not "In review".
+    status:
+      live.state === 'returned' &&
+      live.infoRequest?.topic &&
+      d.status !== 'verified' &&
+      d.status !== 'missing' &&
+      String(live.infoRequest.topic).toLowerCase() === String(d.label || '').toLowerCase()
+        ? 'More info needed'
+        : LIVE_DOC_STATUS[d.status] || 'In review',
   }));
 /* The KYB state from the live payload (older backends sent only the account status). */
 const liveStateOf = (live) =>
@@ -96,7 +111,13 @@ const LIVE_KYC = {
 const liveKybText = (live, docs) => {
   const state = liveStateOf(live);
   if (state === 'not_required') return 'GTH isn’t asking for KYB documents right now.';
-  if (state === 'returned') return 'GTH asked for more information. Upload the documents again.';
+  // Round 2 (AD02-13): what GTH staff wrote when they sent it back (kyb.infoRequest).
+  if (state === 'returned') {
+    const ask = live.infoRequest;
+    return ask?.message
+      ? `GTH asked for more information${ask.topic ? ` (${ask.topic})` : ''}: “${ask.message}” Upload the documents again.`
+      : 'GTH asked for more information. Upload the documents again.';
+  }
   if (live.verified) {
     const on = live.verifiedAt
       ? new Date(live.verifiedAt).toLocaleDateString('en-GB', {

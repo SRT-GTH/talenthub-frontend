@@ -47,12 +47,19 @@ export const getStaff = (id) => get(`/admin/staff/${id}`);
 export const createStaff = (p) => post('/admin/staff', clean(p));
 export const updateStaff = (id, p) => patch(`/admin/staff/${id}`, clean(p));
 export const deactivateStaff = (id, reason) => post(`/admin/staff/${id}/deactivate`, { reason });
-export const reactivateStaff = (id) => post(`/admin/staff/${id}/reactivate`, {});
+// Round 2: staff console: every staff access change carries a reason (10+). Create, a role that isn't lower and
+// reactivate may answer 202 { status: 'pending_approval', pendingApproval } (a second Super Admin approves in Approvals).
+export const reactivateStaff = (id, reason) =>
+  post(`/admin/staff/${id}/reactivate`, clean({ reason }));
 
 // ── Accounts (SA, SNA, AG) ───────────────────────────────────────────────────
 export const searchAccounts = (p = {}) =>
   get('/admin/accounts', clean({ limit: 50, offset: 0, ...p }));
 export const viewAccount = (id) => get(`/admin/accounts/${id}`);
+// Round 2: staff console: an under-18 account answers a summary ({ summaryOnly, needsReason }); its full record needs a
+// case reason (and an optional open support case, SUP-…) and "Confirm it's you". Answers the full record.
+export const openMinorRecord = (id, { reason, caseRef }) =>
+  post(`/admin/accounts/${id}/open-record`, clean({ reason, caseRef }));
 export const accountActivity = (entityId, p = {}) =>
   get(`/audit/entity/${entityId}`, clean({ limit: 20, ...p }));
 
