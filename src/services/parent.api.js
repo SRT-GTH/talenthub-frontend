@@ -12,8 +12,12 @@ const log = debug('parent.api');
  *   POST /parent/wards/:wardId/flags/:flagId/approve
  *   POST /parent/wards/:wardId/flags/:flagId/flag-again { severity, note }
  *   POST /parent/wards/:wardId/flags/:flagId/withdraw   { note? }  the parent takes the flag back
- *   POST /parent-ward/opt-out                           { wardEntityId, reason, reasonCategory }
- *   POST /parent-ward/reverse-opt-out                   { wardEntityId, reversedReason? }
+ *   POST /parent-ward/opt-out/code                      { wardEntityId, purpose: opt_out | restore } emails a 6-digit code
+ *        errors: OPTOUT_DAILY_LIMIT (429, 5 a day) | OPTOUT_ALREADY_ACTIVE (409) | OPTOUT_CODE_LOCKED (429)
+ *   POST /parent-ward/opt-out                           { wardEntityId, reason, reasonCategory, code }
+ *   POST /parent-ward/reverse-opt-out                   { wardEntityId, reversedReason?, code }
+ *        code errors: OPTOUT_CODE_REQUIRED (403) | OPTOUT_CODE_INVALID (422, triesLeft) | OPTOUT_CODE_EXPIRED (410) |
+ *        OPTOUT_CODE_LOCKED (429, 15 minutes after 3 wrong codes)
  *   POST /parent-ward/unlink-ward                       { wardEntityId }
  *   POST /parent/link-with-code                         { code (6 chars), relationship }
  *        errors: CODE_INVALID | CODE_EXPIRED | WARD_ALREADY_LINKED | MAX_WARDS_REACHED
@@ -71,13 +75,20 @@ export const withdrawWardFlag = async (wardId, flagId, { note } = {}) =>
     )
   );
 
-export const optOutWard = async (wardId, { reason, reasonCategory }) =>
-  unwrap(await api.post('/parent-ward/opt-out', { wardEntityId: wardId, reason, reasonCategory }));
+/** US-7.2-03: email the parent the code that confirms a pause (purpose opt_out) or a restore. */
+export const requestOptOutCode = async (wardId, purpose = 'opt_out') =>
+  unwrap(await api.post('/parent-ward/opt-out/code', { wardEntityId: wardId, purpose }));
 
-export const restoreWard = async (wardId, reversedReason) =>
+export const optOutWard = async (wardId, { reason, reasonCategory, code }) =>
+  unwrap(
+    await api.post('/parent-ward/opt-out', { wardEntityId: wardId, reason, reasonCategory, code })
+  );
+
+export const restoreWard = async (wardId, { reversedReason, code } = {}) =>
   unwrap(
     await api.post('/parent-ward/reverse-opt-out', {
       wardEntityId: wardId,
+      code,
       ...(reversedReason ? { reversedReason } : {}),
     })
   );
