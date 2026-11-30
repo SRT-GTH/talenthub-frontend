@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import BannerToast from '../../ui/BannerToast.jsx';
 import TemplateDetailsDialog from '../recruiterJobs/TemplateDetailsDialog.jsx';
+import { LIBRARY_TEMPLATES } from '../recruiterJobs/jobFormData.js';
 import { ArrowRight, DotsGlyph, FilterGlyph } from '../recruiterJobs/jobIcons.jsx';
 import DashboardShell from '../dashboard/DashboardShell.jsx';
 import { renderWorkspaceSidebar } from '../recruiterDashboard/renderWorkspaceSidebar.jsx';
@@ -499,13 +500,20 @@ const JobTemplatesSection = () => {
           </div>
         </div>
       </div>
-      {modal === 'details' && (
-        <TemplateDetailsDialog
-          onClose={() => patch({ modal: null, template: null })}
-          onUse={() => startFromTemplate(searchParams.get('template') || 'product-designer')}
-          onPreview={() => navigate('/recruiter/job-templates/product-designer/preview')}
-        />
-      )}
+      {/* Signed in (WP-R2-05): the chosen template's own content; the talent preview is the sample one, so it is left out. */}
+      {modal === 'details' &&
+        (!isLive || LIBRARY_TEMPLATES[searchParams.get('template') || '']) && (
+          <TemplateDetailsDialog
+            template={isLive ? LIBRARY_TEMPLATES[searchParams.get('template') || ''] : undefined}
+            onClose={() => patch({ modal: null, template: null })}
+            onUse={() => startFromTemplate(searchParams.get('template') || 'product-designer')}
+            onPreview={
+              isLive
+                ? undefined
+                : () => navigate('/recruiter/job-templates/product-designer/preview')
+            }
+          />
+        )}
       {toast && (
         <BannerToast
           key={toastKind}
