@@ -2,6 +2,8 @@ import { useEffect } from 'react';
 import { classNames } from '../../../../utils/classNames.js';
 import { debug } from '../../../../utils/debug.js';
 import { PATHS, PATH_CHAT_BUBBLES, PATH_IMAGES, PATH_QUIZ_OPTIONS } from './personalityData.js';
+import { isLiveProfile } from '../../../../services/profileStages.api.js';
+import { useXpCatalogue } from '../../talentXp/useXpCatalogue.js';
 import { CHIP, DISPLAY, GUTTER } from './personalityStyles.js';
 import { PIcon, PageFooter, PlayfulSticker, PlayfulStar, StageTrail } from './PersonalityParts.jsx';
 
@@ -102,6 +104,17 @@ const VISUALS = { games: GamesVisual, quiz: QuizVisual, chat: ChatVisual };
  * first card and two doodle stars; unselected cards use the lighter ink@.35 edge.
  */
 const PersonalityPath = ({ path = 'games', onSelect, onStart, onSkip }) => {
+  // Round 2 (WP-R2-08): signed in, every path shows the XP the personality stage pays (GET /xp/catalogue), whichever
+  // path finishes it (the drawn quiz / chat "+100 XP" was never paid: the ledger pays 150). No catalogue: no number.
+  const live = isLiveProfile();
+  const catalogue = useXpCatalogue({ enabled: live });
+  const stageXp = catalogue?.profileStages?.personality;
+  const metaOf = (p) =>
+    live
+      ? p.meta
+          .map((m) => (/\bXP$/.test(m) ? (Number.isFinite(stageXp) ? `+${stageXp} XP` : null) : m))
+          .filter(Boolean)
+      : p.meta;
   useEffect(() => {
     log('mount', { path });
   }, [path]);
@@ -189,7 +202,7 @@ const PersonalityPath = ({ path = 'games', onSelect, onStart, onSkip }) => {
                     {p.body}
                   </span>
                   <span className="flex flex-wrap gap-[8px]">
-                    {p.meta.map((m) => (
+                    {metaOf(p).map((m) => (
                       <span key={m} className={CHIP}>
                         {m}
                       </span>

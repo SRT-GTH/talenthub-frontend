@@ -32,12 +32,20 @@ const hintCardFor = ({ attempt, t }) =>
     />
   ) : null;
 
+/*
+ * Round 2 (WP-R2-08): a live lab pays its XP when it is finished (10 a correct answer on a pass, 5 otherwise), so the
+ * live flow has correctXp 0 and a right answer shows no "+n XP" (the chess sticker said +10 where the ledger paid 5).
+ */
+const perAnswer = (attempt, t, word) => ({
+  title: attempt.flow.correctXp ? t(`${word} · +{n} {xp}`, { n: attempt.flow.correctXp }) : word,
+  sticker: attempt.flow.correctXp ? t('+{n} {xp}', { n: attempt.flow.correctXp }) : null,
+});
+
 /* ---------- choice ---------- */
 const CHOICE_FEEDBACK = {
   right: (attempt, t) => ({
     tone: 'correct',
-    title: t('Nailed it · +{n} {xp}', { n: attempt.flow.correctXp }),
-    sticker: t('+{n} {xp}', { n: attempt.flow.correctXp }),
+    ...perAnswer(attempt, t, 'Nailed it'),
     body: attempt.question.explain.right,
   }),
   wrong: (attempt) => ({
@@ -118,8 +126,7 @@ export const ScenarioBody = ({ ctx }) => {
     feedback = strong
       ? {
           tone: 'correct',
-          title: t('Strong call · +{n} {xp}', { n: attempt.flow.correctXp }),
-          sticker: t('+{n} {xp}', { n: attempt.flow.correctXp }),
+          ...perAnswer(attempt, t, 'Strong call'),
           body: question.explain.right,
         }
       : {
@@ -188,8 +195,7 @@ export const PhrasesBody = ({ ctx }) => {
     ? status === 'correct'
       ? {
           tone: 'correct',
-          title: t('Nailed it · +{n} {xp}', { n: attempt.flow.correctXp }),
-          sticker: t('+{n} {xp}', { n: attempt.flow.correctXp }),
+          ...perAnswer(attempt, t, 'Nailed it'),
           body: question.explain.right,
         }
       : {

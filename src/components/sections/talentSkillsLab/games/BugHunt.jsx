@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useReducer } from 'react';
+import { useContext, useEffect, useMemo, useReducer } from 'react';
 import { classNames } from '../../../../utils/classNames.js';
 import { debug } from '../../../../utils/debug.js';
 import { useLabText } from '../labFormat.js';
@@ -16,6 +16,7 @@ import {
 } from '../skillGames/GameIcons.jsx';
 import { Gen, GameFrame, GameHead, SectionLabel } from '../skillGames/gameKit.jsx';
 import {
+  GameXpLive,
   HAIR,
   MONO,
   SEL_BORDER,
@@ -247,49 +248,55 @@ const FixCard = (props) => {
 };
 
 /* ---------- feedback ---------- */
-const Feedback = ({ ok, title, body, gain, combo }) => (
-  <>
-    <div
-      role="status"
-      aria-live="polite"
-      className={classNames(
-        'flex items-center gap-[20px] rounded-[20px] px-[24px] py-[20px] max-sm:flex-wrap',
-        ok
-          ? 'border border-solid border-[#387440] bg-[#ebf1ec] playful:border-[1.5px]'
-          : 'border border-solid border-[#c0392b] bg-[#f9ebea] playful:border-[1.5px]'
-      )}
-    >
-      <span
-        aria-hidden="true"
-        className="inline-flex size-[56px] shrink-0 items-center justify-center rounded-full border-2 border-solid border-[rgba(28,42,33,0.12)] bg-white text-[#1c2a21] playful:border-[#1c2a21]"
-      >
-        {ok ? (
-          <GameCheckLargeIcon className="size-[28px]" />
-        ) : (
-          <GameCloseXlIcon className="size-[28px] text-[#c0392b]" />
+const Feedback = ({ ok, title, body, gain, combo }) => {
+  // Live: no per-bug XP pill (the game pays once, on its first play; Round 2 WP-R2-08).
+  const live = useContext(GameXpLive);
+  return (
+    <>
+      <div
+        role="status"
+        aria-live="polite"
+        className={classNames(
+          'flex items-center gap-[20px] rounded-[20px] px-[24px] py-[20px] max-sm:flex-wrap',
+          ok
+            ? 'border border-solid border-[#387440] bg-[#ebf1ec] playful:border-[1.5px]'
+            : 'border border-solid border-[#c0392b] bg-[#f9ebea] playful:border-[1.5px]'
         )}
-      </span>
-      <div className="flex min-w-0 flex-1 flex-col gap-[4px]">
-        <p className="m-0 font-sans text-[24px] leading-[29px] font-semibold tracking-[-0.01em] text-[#1c2a21] playful:font-heading">
-          {title}
-        </p>
-        <p className="m-0 font-sans text-[15px] leading-[22px] font-medium text-[#1c2a21]">
-          {body}
-        </p>
-      </div>
-      {ok ? (
-        <div className="hidden shrink-0 flex-col items-center gap-[6px] playful:flex">
-          <span className="inline-flex items-center rounded-full border-[1.5px] border-solid border-[#1c2a21] bg-[#ffd86b] px-[11px] py-[5px] font-sans text-[11px] leading-[13px] font-bold text-[#1c2a21] max-lg:text-[12px]">
-            +{gain} XP
-          </span>
-          <span className="inline-flex items-center rounded-full border-[1.5px] border-solid border-[#1c2a21] bg-white px-[11px] py-[5px] font-sans text-[11px] leading-[13px] font-bold text-[#1c2a21] max-lg:text-[12px]">
-            X{combo} COMBO
-          </span>
+      >
+        <span
+          aria-hidden="true"
+          className="inline-flex size-[56px] shrink-0 items-center justify-center rounded-full border-2 border-solid border-[rgba(28,42,33,0.12)] bg-white text-[#1c2a21] playful:border-[#1c2a21]"
+        >
+          {ok ? (
+            <GameCheckLargeIcon className="size-[28px]" />
+          ) : (
+            <GameCloseXlIcon className="size-[28px] text-[#c0392b]" />
+          )}
+        </span>
+        <div className="flex min-w-0 flex-1 flex-col gap-[4px]">
+          <p className="m-0 font-sans text-[24px] leading-[29px] font-semibold tracking-[-0.01em] text-[#1c2a21] playful:font-heading">
+            {title}
+          </p>
+          <p className="m-0 font-sans text-[15px] leading-[22px] font-medium text-[#1c2a21]">
+            {body}
+          </p>
         </div>
-      ) : null}
-    </div>
-  </>
-);
+        {ok ? (
+          <div className="hidden shrink-0 flex-col items-center gap-[6px] playful:flex">
+            {live ? null : (
+              <span className="inline-flex items-center rounded-full border-[1.5px] border-solid border-[#1c2a21] bg-[#ffd86b] px-[11px] py-[5px] font-sans text-[11px] leading-[13px] font-bold text-[#1c2a21] max-lg:text-[12px]">
+                +{gain} XP
+              </span>
+            )}
+            <span className="inline-flex items-center rounded-full border-[1.5px] border-solid border-[#1c2a21] bg-white px-[11px] py-[5px] font-sans text-[11px] leading-[13px] font-bold text-[#1c2a21] max-lg:text-[12px]">
+              X{combo} COMBO
+            </span>
+          </div>
+        ) : null}
+      </div>
+    </>
+  );
+};
 
 const Tip = ({ children }) => (
   <div
