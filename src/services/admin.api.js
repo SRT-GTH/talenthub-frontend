@@ -72,13 +72,8 @@ export const reverseOverride = (id, overrideIndex, reason) =>
   post(`/admin/lifecycle/${id}/reverse-override`, { overrideIndex, reason });
 
 // ── Approvals ────────────────────────────────────────────────────────────────
-export const listApprovals = async (p = {}) => {
-  const data = await get('/admin/approvals', clean({ limit: 50, offset: 0, ...p }));
-  return Array.isArray(data) ? data : data?.records || [];
-};
-export const getApproval = (approvalId) => get(`/admin/approvals/${approvalId}`);
-export const resolveApproval = (approvalId, decision, reason) =>
-  post(`/admin/approvals/${approvalId}/resolve`, clean({ decision, reason }));
+// Round 2: R2-A (ADR-18): the approvals calls live in services/approvals.api.js (list by tab, counts, policy, decide, cancel,
+// self-approve, retry). The old { decision, reason } resolve and the raw-payload list are gone.
 
 // ── Moderation (SA, SNA, CM) ─────────────────────────────────────────────────
 export const flagQueue = (p = {}) =>

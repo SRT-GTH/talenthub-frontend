@@ -71,10 +71,32 @@ const GROUPS = [
     title: 'Integrations',
     sub: 'IDs for connected services. Values are hidden; you can replace them.',
   },
+  // Round 2: security settings (ADR-18 and the other Round 2 designs). Loosening one waits for a second Super Admin.
+  {
+    id: 'security',
+    title: 'Security and approvals',
+    sub: 'Rules for staff access and approvals. Tightening applies at once; loosening waits for a second Super Admin (see Approvals). The per-action approval rules are in Settings › Approvals and staff access.',
+  },
 ];
 
+// Round 2: R2-A plain names for settings whose key doesn't read well.
+const KEY_LABELS = {
+  'threshold.self_approval_cooldown_hours': 'Lone admin: wait before a self-approved action runs',
+  'approvals.lone_admin_fallback': 'If nobody else can approve',
+};
 const label = (key) =>
-  GATE_COPY[key]?.title || humanize(String(key).split('.').slice(1).join(' ') || key);
+  KEY_LABELS[key] ||
+  GATE_COPY[key]?.title ||
+  humanize(String(key).split('.').slice(1).join(' ') || key);
+// Round 2: R2-A: a change that loosens a security setting is sent for a second Super Admin instead of saved.
+const savedOrSent = (res, toast, what, live) =>
+  res?.status === 'pending_approval'
+    ? toast(
+        'Sent for approval',
+        `${what} changes once a second Super Admin approves it in Approvals.`,
+        'info'
+      )
+    : toast(live[0], live[1]);
 const show = (c) =>
   c.isSensitive
     ? 'Hidden'
@@ -127,8 +149,11 @@ const PlatformConfigTab = () => {
     try {
       if (dialog.kind === 'toggle' && !c.isFeatureFlag) {
         // An on/off setting that is not a feature flag (e.g. a verification gate): a plain, audited value change.
-        await updateConfig(c.key, !c.value, reason.trim());
-        toast(`${label(c.key)} ${!c.value ? 'on' : 'off'}`, 'The change is live.');
+        const res = await updateConfig(c.key, !c.value, reason.trim());
+        savedOrSent(res, toast, label(c.key), [
+          `${label(c.key)} ${!c.value ? 'on' : 'off'}`,
+          'The change is live.',
+        ]);
       } else if (dialog.kind === 'toggle') {
         const res = await toggleFlag(c.key, !c.value, reason.trim());
         if (res?.status === 'pending_approval')
@@ -143,8 +168,8 @@ const PlatformConfigTab = () => {
         if (c.valueType === 'number') v = Number(value);
         if (c.valueType === 'boolean') v = value === 'true';
         if (c.valueType === 'number' && !Number.isFinite(v)) throw new Error('Enter a number.');
-        await updateConfig(c.key, v, reason.trim());
-        toast('Setting saved', `${label(c.key)} updated.`);
+        const res = await updateConfig(c.key, v, reason.trim());
+        savedOrSent(res, toast, label(c.key), ['Setting saved', `${label(c.key)} updated.`]);
       }
       close();
       cfg.reload();

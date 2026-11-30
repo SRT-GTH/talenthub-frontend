@@ -14,6 +14,8 @@ import AgenciesTab from '../../components/sections/admin/settings/AgenciesTab.js
 import SystemNotificationsTab from '../../components/sections/admin/settings/SystemNotificationsTab.jsx';
 import ReferenceDataTab from '../../components/sections/admin/settings/ReferenceDataTab.jsx';
 import StaffTab from '../../components/sections/admin/settings/StaffTab.jsx';
+// Round 2: R2-A approvals (ADR-18)
+import ApprovalsSettingsTab from '../../components/sections/admin/settings/ApprovalsSettingsTab.jsx';
 import TwoStepPanel from '../../components/sections/twoStep/TwoStepPanel.jsx';
 import OverviewTab from '../../components/sections/admin/settings/insights/OverviewTab.jsx';
 import SecurityTab from '../../components/sections/admin/settings/insights/SecurityTab.jsx';
@@ -32,6 +34,7 @@ const log = debug('AdminSettingsPage');
  *   /admin/settings/staff-data                old link: shows Staff accounts (deactivating is done from a staff row there)
  *   /admin/settings/overview | security | accessibility   live figures (adminInsights; Senior and Super Admin)
  *   /admin/settings/two-step                  My 2-step verification (MFA Phase 2): the signed-in staff member's own authenticator apps and backup codes
+ *   /admin/settings/approvals                 Approvals and staff access (Round 2, ADR-18): approvals.policy + approvals.lone_admin_fallback
  *   /admin/settings/roles                     Roles and permissions (7.5.1e)
  *   /admin/settings/values                    Platform values: the platformEnum lists in the database (PlatformValuesTab)
  *   /admin/settings/eligibility               Opportunity eligibility: who sees and may apply to what, by age and education level (ADR-06)
@@ -70,6 +73,12 @@ const AdminSettingsPage = () => {
         session={session}
       />
     );
+  } else if (tab === 'approvals') {
+    // Round 2: R2-A approvals (ADR-18)
+    active = 'approvals';
+    subtitle =
+      'Which staff actions need a second person, who may approve them and how long a request may wait. Super Admins change them; loosening a rule needs a second Super Admin.';
+    body = <ApprovalsSettingsTab session={session} />;
   } else if (tab === 'two-step') {
     active = 'two-step';
     subtitle =

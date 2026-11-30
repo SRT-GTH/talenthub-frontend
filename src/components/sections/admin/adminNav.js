@@ -12,6 +12,14 @@ export const ADMIN_BASE = '/admin';
 
 export const PRIMARY_NAV = [
   { id: 'home', label: 'Home', to: ADMIN_BASE, icon: 'home' },
+  // Round 2: R2-A approvals (ADR-18). AdminSidebar draws the "needs you" count on it.
+  {
+    id: 'approvals',
+    label: 'Approvals',
+    to: `${ADMIN_BASE}/approvals`,
+    icon: 'file-check',
+    match: [`${ADMIN_BASE}/approvals`],
+  },
   {
     id: 'accounts',
     label: 'Accounts',
