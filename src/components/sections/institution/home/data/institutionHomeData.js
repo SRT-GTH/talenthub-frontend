@@ -162,7 +162,7 @@ export const FIRST_LOGIN = {
       {
         id: 'students',
         title: 'Add your students',
-        sub: 'Upload your roster as a CSV with Ghana Card numbers',
+        sub: 'Upload your class list as a CSV or Excel file',
         state: 'todo',
         action: { label: 'Upload roster', to: '/institution/students?modal=upload' },
       },
@@ -229,7 +229,7 @@ export const FIRST_LOGIN_OVERLAY = {
       {
         id: 'students',
         title: 'Upload your student roster',
-        sub: 'Every Ghana Card is checked',
+        sub: 'Every row is checked and duplicates are flagged',
         state: 'todo',
         action: { label: 'Upload CSV', to: '/institution/students?modal=upload' },
       },

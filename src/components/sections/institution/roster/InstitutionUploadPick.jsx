@@ -5,7 +5,7 @@ import Select from '../../../ui/form/Select.jsx';
 import InstitutionDialogActions from './InstitutionDialogActions.jsx';
 import InstitutionDialogHeader from './InstitutionDialogHeader.jsx';
 import InstitutionUploadBar from './InstitutionUploadBar.jsx';
-import { FIELDS } from './csvImport.js';
+import { FIELDS, MAX_FILE_BYTES } from './csvImport.js';
 import { formatRosterCount } from './rosterFormat.js';
 import { downloadTemplate } from './rosterTemplate.js';
 
@@ -17,8 +17,9 @@ const log = debug('InstitutionUploadPick');
  * that level; the drop zone (CSV or Excel .xlsx; up to the Admin "Bulk upload max rows"); "Match your columns" once a file is chosen (each
  * student field -> a column of the file, filled in from the template's headers and spellings); the rules in plain words (email or phone,
  * the Ghana Card rule, guardians of under-18s get an opt-out notice); "Send every new student an invite" + "Check file →".
- * Props: rules (GET /institution/roster/upload-rules, may be null), level ('' = from the file), onLevel, file, onFile, headers, mapping,
- * onMapping(next), required (field keys still missing), invite, onInvite, onCheck, error.
+ * Props: rules (GET /institution/roster/upload-rules, may be null), level ('' = from the file), onLevel, grade (the year group of rows
+ * that leave it empty, '' = none), onGrade, file, onFile, headers, mapping, onMapping(next), required (field keys still missing),
+ * invite, onInvite, onCheck, error.
  */
 
 const NONE = '__none__';
@@ -27,6 +28,8 @@ const InstitutionUploadPick = ({
   rules,
   level,
   onLevel,
+  grade = '',
+  onGrade = () => {},
   file,
   onFile,
   headers,
@@ -54,7 +57,10 @@ const InstitutionUploadPick = ({
     log('file', f.name, f.size);
     onFile(f);
   };
-  const levelLabel = levels.find((l) => l.key === level)?.label;
+  const picked = levels.find((l) => l.key === level);
+  const levelLabel = picked?.label;
+  const gradeLabel = picked?.grades.find((g) => g.key === grade)?.label;
+  const maxMb = Math.round(MAX_FILE_BYTES / (1024 * 1024));
   return (
     <>
       <InstitutionDialogHeader
@@ -73,11 +79,21 @@ const InstitutionUploadPick = ({
             value={level || NONE}
             onChange={(v) => onLevel(v === NONE ? '' : v)}
           />
-          <p className="m-0 self-end pb-[6px] font-sans text-[13px] leading-[18px] text-[#595959]">
-            {level
-              ? `Rows without a Level are taken as ${levelLabel}. Year groups: ${levels
-                  .find((l) => l.key === level)
-                  ?.grades.map((g) => g.label)
+          {picked ? (
+            <Select
+              label="Year group of rows that leave it empty"
+              options={[
+                ...picked.grades.map((g) => ({ value: g.key, label: g.label })),
+                { value: NONE, label: 'None: every row gives its year group' },
+              ]}
+              value={grade || NONE}
+              onChange={(v) => onGrade(v === NONE ? '' : v)}
+            />
+          ) : null}
+          <p className="m-0 font-sans text-[13px] leading-[18px] text-[#595959] md:col-span-2">
+            {picked
+              ? `Rows without a Level are taken as ${levelLabel}${gradeLabel ? `, and rows without a year group as ${gradeLabel}` : ''}. Year groups: ${picked.grades
+                  .map((g) => g.label)
                   .join(', ')}.`
               : 'Each row says its level (JHS, SHS, TVET, University …) and year group.'}
           </p>
@@ -101,7 +117,7 @@ const InstitutionUploadPick = ({
           hint={
             file
               ? `${Math.max(1, Math.round(file.size / 1024))} KB · ${headers.length} columns · ready to check`
-              : `CSV or Excel (.xlsx) · up to ${formatRosterCount(maxRows)} rows · download the template first`
+              : `CSV or Excel (.xlsx) · up to ${maxMb} MB and ${formatRosterCount(maxRows)} rows · download the template first`
           }
           action="Browse files"
           onAction={() => inputRef.current?.click()}
