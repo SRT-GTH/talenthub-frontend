@@ -152,6 +152,31 @@ const TalentSearchSection = () => {
     [shell]
   );
   const [drawer, setDrawer] = useState(null); // { id, invite }
+  // ADR-28 (Round 2): KYB required and this organisation not verified -> some talents only show to verified
+  // organisations. Said in the results and the empty state, with the way to the KYB upload. No count is shown.
+  const kybGap = isLive && shell?.kyb && shell.kyb.required && !shell.kyb.verified;
+  const kybNotice = kybGap ? (
+    <div
+      role="note"
+      className="flex flex-wrap items-center gap-x-[14px] gap-y-[8px] rounded-[12px] border border-[#e8d9b0] bg-[#faf4e8] px-[16px] py-[12px] font-sans text-[14px] leading-[21px] text-[#463409]"
+    >
+      <span className="min-w-0 flex-1">
+        Some talents only show to organisations GTH has verified. Once your organisation’s KYB is
+        approved, they appear here too.
+      </span>
+      <button
+        type="button"
+        onClick={() =>
+          navigate(
+            shell.kyb.canUpload ? '/recruiter/home?dialog=upload&step=choose' : '/recruiter/home'
+          )
+        }
+        className="cursor-pointer border-0 bg-transparent p-0 font-sans text-[14px] font-semibold text-[#387440] underline underline-offset-2"
+      >
+        {shell.kyb.canUpload ? 'Upload KYB documents' : 'See your KYB status'}
+      </button>
+    </div>
+  ) : null;
 
   const demoCandidates = useMemo(() => {
     const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -341,6 +366,7 @@ const TalentSearchSection = () => {
               </select>
             </label>
           ) : null}
+          {kybNotice && ['empty', 'results'].includes(view) ? kybNotice : null}
           {view === 'empty' && isLive ? (
             <div className="flex flex-col items-start gap-[10px] rounded-[16px] border border-[#e1eae2] bg-white p-[24px]">
               <h2 className="m-0 font-heading text-[20px] font-semibold text-[#1c2a21]">
