@@ -33,6 +33,8 @@ const NOT_PLAYED = SKILLS_LAB_WEEKLY.board.rows.at(-1).score;
  * `board` = the API board; returns { title, rows, notice }.
  */
 export const boardView = (board) => {
+  // Round 2 (WP-R2-08, US-7.1-12): the board is the viewer's club; an under-18 viewer gets no board at all.
+  if (board?.reason === 'minor') return { title: '', rows: [], notice: null, minor: true };
   const rows = (board?.rows ?? []).map((r) => ({
     rank: r.rank ? String(r.rank) : '—',
     name: r.name,
@@ -49,7 +51,7 @@ export const boardView = (board) => {
     });
   }
   return {
-    title: board?.title ?? 'Ghana this week',
+    title: board?.title ?? 'Club board',
     rows,
     notice: board?.hidden ? board.notice : null,
   };
