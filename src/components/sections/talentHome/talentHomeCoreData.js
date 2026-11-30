@@ -85,7 +85,8 @@ HERO.top = HERO.complete;
 
 // ---- Day 1 cards ------------------------------------------------------------------------
 export const BUDDY_INTRO = {
-  title: 'Meet Career Buddy',
+  // {assistant}: the product name staff can rename in Site copy (copy/copyBind.js fills it in).
+  title: 'Meet {assistant}',
   sub: 'Here from day one. Ask anything about jobs, skills or setup.',
   message:
     '“Tell me what you’re into and I’ll line up roles that fit. Interests take about 2 minutes.”',
@@ -230,7 +231,7 @@ export const DISCOVERABLE = {
     cta: 'Browse 18 matches',
   },
   buddy: {
-    title: 'Career Buddy',
+    title: '{assistant}',
     sub: 'Your AI guide',
     label: 'WHAT TO DO NEXT',
     message:
@@ -387,7 +388,7 @@ const COMPLETE_BASE = {
     ],
   },
   buddy: {
-    title: 'Career Buddy',
+    title: '{assistant}',
     sub: 'Your AI guide',
     label: 'WHAT TO DO NEXT',
     message:
