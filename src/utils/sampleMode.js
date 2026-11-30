@@ -1,3 +1,5 @@
+import { useLocation } from 'react-router-dom';
+import { STORAGE_KEYS } from '../constants/storageKeys.js';
 import { debug } from './debug.js';
 
 const log = debug('sampleMode');
@@ -92,3 +94,30 @@ export const syncDemoSession = (search) => {
 /** May a signed-out visitor see the sample version of a protected page? */
 export const allowsSignedOutSample = (search) =>
   isSampleMode(search) || inDemoSession() || toolingDemo();
+
+const hasSession = () => {
+  try {
+    return Boolean(window.localStorage.getItem(STORAGE_KEYS.authToken));
+  } catch {
+    return false;
+  }
+};
+
+/*
+ * One rule for sample values (WP-R2-02). A screen draws its Figma sample only in an explicit sample mode (`?copyPreview=`,
+ * `?demo=1`) or for a signed-out visitor in a demo session / dev tooling. A signed-in session never gets it: it gets the live
+ * value, or null, and the screen shows its loading, empty or error state. Use these instead of `live ? x : SAMPLE` and
+ * `isLoggedIn() ? live : sample` (those drew the sample whenever the live value was missing, or the session had just ended).
+ */
+export const showSample = (search) =>
+  isSampleMode(search) || (!hasSession() && allowsSignedOutSample(search));
+
+/** `sample` when showSample(), otherwise `live` (null when there is none). */
+export const liveOrSample = (live, sample, search) =>
+  showSample(search) ? sample : (live ?? null);
+
+/** liveOrSample() for the current page's URL. */
+export const useLiveOrSample = (live, sample) => {
+  const { search } = useLocation();
+  return liveOrSample(live, sample, search);
+};

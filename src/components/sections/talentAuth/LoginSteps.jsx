@@ -6,7 +6,12 @@ import { VerificationCode } from '../../ui/form';
 import WavyDivider from '../../shared/WavyDivider.jsx';
 import { ArrowRightIcon, LoadingSpinner, CloseIcon } from '../../shared/assets.jsx';
 import { getApiErrorCode, getApiErrorMessage } from '../../../services/apiErrors.js';
-import { verifyLoginOtp, resendLoginOtp, resolveHomePath } from '../../../services/auth.api.js';
+import {
+  verifyLoginOtp,
+  resendLoginOtp,
+  resolveHomePath,
+  signInNeedsReload,
+} from '../../../services/auth.api.js';
 import { twoStepPath } from '../../../services/mfa.api.js';
 import { resolveNext } from '../../../utils/authNext.js';
 import { debug } from '../../../utils/debug.js';
@@ -107,7 +112,9 @@ export const LoginOtpStep = ({
       // 2-step verification is required for this account and the grace period is over: set it up first, then carry on.
       const to = mfaSetup?.mustSetUpNow ? twoStepPath({ required: true, next: dest }) : dest;
       log('logged in; going to', to, dest === home ? '(home)' : '(next)');
-      navigate(to, { replace: true });
+      // After a logout in this tab: load the app afresh, so nothing the last person loaded stays in memory.
+      if (signInNeedsReload()) window.location.replace(to);
+      else navigate(to, { replace: true });
     } catch (err) {
       log.error('verify failed:', getApiErrorCode(err));
       const apiCode = getApiErrorCode(err);
