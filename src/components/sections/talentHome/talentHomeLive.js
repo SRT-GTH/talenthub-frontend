@@ -405,12 +405,15 @@ export const buildLiveContent = (stateKey, data, now = new Date()) => {
         ? `Recruiters see your fit score on every role.${next ? ` Add your ${next.toLowerCase()} next to keep going.` : ''}`
         : `Recruiters can now find you in search.${next && nm ? ` ${plural(toNext, 'stage')} to ${MILESTONE_LABEL[nm.id]}: ${next.toLowerCase()} is next.` : ''}`,
       cta: next ? `Continue: ${next}` : HERO.discoverable.cta,
-      // "+420 so far": the talent's XP total from the ledger (GET /xp); hidden until it loads or when there is none
+      // Beside "n of 9 stages": the XP the profile journey earned (the ledger's profile_stage rows, GET /xp bySource),
+      // not the whole total with games and labs (Round 2 WP-R2-08, GM08-03); hidden until it loads or when there is none.
       ring: {
         pct: j.percent,
         label: `${j.doneCount} of ${T} stages`,
-        xp: data.xp?.total ? `+${Number(data.xp.total).toLocaleString('en-GB')}` : null,
-        xpTail: data.xp?.total ? 'so far' : null,
+        xp: data.xp?.bySource?.profile_stage
+          ? `+${Number(data.xp.bySource.profile_stage).toLocaleString('en-GB')}`
+          : null,
+        xpTail: data.xp?.bySource?.profile_stage ? 'from your profile' : null,
       },
     };
   } else {
@@ -617,6 +620,25 @@ const evidenceOf = (v) => {
 };
 
 /** Content for MyAssessmentTab (same shapes as talentHomeTabsData.js). */
+/* Round 2 (WP-R2-08): My Assessment's games list — names, no practice runs, the story's empty line (GM14-01/02). */
+export const NO_GAMES_YET = 'No games completed yet. Play a challenge to earn skill evidence.';
+/** Finished game sessions that count as results: practice runs are left out. */
+export const playedGames = (games) =>
+  (games || []).filter((g) => (g?.metadata?.mode ?? g?.mode) !== 'practice');
+/** "memory_match" / "sprint-stack" -> "Memory Match" / "Sprint Stack" when the row has no title. */
+export const gameTitle = (g) => {
+  const named = g?.gameName || g?.title || g?.metadata?.title;
+  if (named) return named;
+  const key = String(g?.gameType || g?.gameKey || '').trim();
+  return key
+    ? key
+        .split(/[_\s-]+/)
+        .filter(Boolean)
+        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+        .join(' ')
+    : '';
+};
+
 export const buildAssessmentContent = (data) => {
   const a = data.assessment || {};
   const results = a.results || [];
@@ -635,7 +657,8 @@ export const buildAssessmentContent = (data) => {
   const verifByKey = Object.fromEntries(
     (a.verifications || []).map((v) => [String(v.skillKey || '').toLowerCase(), v])
   );
-  const games = a.games || [];
+  // Practice runs are never shown or counted as results (GM14-01): only ranked and Skills Lab plays.
+  const games = playedGames(a.games);
 
   // 4 parts, as designed: Personality, Skills, Skills Lab games, Full assessment.
   const parts = [
@@ -767,18 +790,22 @@ export const buildAssessmentContent = (data) => {
     more: 'Play more',
     games: games.slice(0, 4).map((g, i) => {
       const score = Math.round(g.score ?? g.normalizedScore ?? g.result?.score ?? 0);
-      const pctl = g.percentile ?? g.result?.percentile;
+      const pctl = g.percentile ?? g.result?.percentile ?? g.metadata?.percentile;
+      const ranked = (g.metadata?.mode ?? g.mode) === 'ranked';
       return {
-        name: g.gameName || g.title || g.gameKey || `Game ${i + 1}`,
+        name: gameTitle(g) || `Game ${i + 1}`,
         when: shortDate(g.completedAt || g.createdAt),
         score,
-        top: Number.isFinite(pctl) ? `Top ${Math.max(1, 100 - Math.round(pctl))}%` : '',
+        // Percentile when the cohort is big enough; ranked results below that say so (minors are never ranked).
+        top: Number.isFinite(pctl)
+          ? `Top ${Math.max(1, 100 - Math.round(pctl))}%`
+          : ranked && !g.metadata?.minor
+            ? 'Not enough players yet'
+            : '',
         strong: score >= 85,
       };
     }),
-    empty: games.length
-      ? null
-      : 'No Skills Lab games yet. A short game proves a skill and earns the Game-evidenced label.',
+    empty: games.length ? null : NO_GAMES_YET,
   };
 
   return { summary, personality, skillsEvidence, next, lab, chip: `${doneCount} of 4` };

@@ -152,7 +152,52 @@ export const ProgressCard = ({ summary, steps }) => (
   </section>
 );
 
-export const PersonalityCard = ({ data }) => (
+/*
+ * No personality result yet (Round 2 WP-R2-08, GM14-01/02): the overview crashed to a white screen here for a talent
+ * who had played a game or taken an aptitude test but not the personality quiz (`data` was null).
+ */
+const PersonalityEmptyCard = () => (
+  <section
+    aria-labelledby="ma-personality-title"
+    className={classNames(OV_CARD_B, 'flex flex-col gap-[14px] p-[22px] max-sm:p-[16px]')}
+  >
+    <div className="flex flex-wrap items-center gap-x-[10px] gap-y-[8px]">
+      <span
+        aria-hidden="true"
+        className="flex size-[32px] shrink-0 items-center justify-center rounded-[10px] bg-[#ebf1ec] text-[#387440]"
+      >
+        <HubBulbIcon className="size-[17px]" />
+      </span>
+      <h2
+        id="ma-personality-title"
+        className="m-0 font-sans text-[17px] font-semibold leading-[20px] text-[#1c2a21]"
+      >
+        Personality
+      </h2>
+      <span aria-hidden="true" className="min-w-0 flex-1" />
+      <OvChip tone="soft">Not started</OvChip>
+    </div>
+    <p className="m-0 font-sans text-[14px] leading-[21px] text-[#595959]">
+      You haven&rsquo;t taken the personality quiz yet. It takes about 8 minutes and shows your
+      traits and the kinds of work that suit you.
+    </p>
+    <HubButton
+      tone="primary"
+      size="sm"
+      to="/my-assessment/full/big-five"
+      rightIcon={<HubArrowRightIcon className="size-full" />}
+      className="w-full !px-[28px] !py-[14px] sm:w-auto sm:self-start"
+      onClick={() => log('start personality quiz (no result yet)')}
+    >
+      Take the personality quiz
+    </HubButton>
+  </section>
+);
+
+export const PersonalityCard = ({ data }) =>
+  data ? <PersonalityResultCard data={data} /> : <PersonalityEmptyCard />;
+
+const PersonalityResultCard = ({ data }) => (
   <section
     aria-labelledby="ma-personality-title"
     className={classNames(OV_CARD_B, 'flex flex-col gap-[16px] p-[22px] max-sm:p-[16px]')}
@@ -304,6 +349,7 @@ export const SkillsEvidenceCard = ({ data }) => (
 
 export const NextAssessmentCard = ({ data }) => {
   const { t } = useLabText();
+  if (!data) return null; // every assessment is done: nothing to suggest
   return (
     <section
       aria-labelledby="ma-next-title"
