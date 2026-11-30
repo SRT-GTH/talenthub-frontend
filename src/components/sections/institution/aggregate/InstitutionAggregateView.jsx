@@ -25,6 +25,11 @@ const tilesFor = (variant, t) => {
   if (variant === 'progress') {
     const few = t.avgProfile == null;
     const wait = 'Shown once 5 or more students are counted';
+    // Round 2: WP-R2-10 (ID05-02) — students linked in the last 30 days who haven't been active yet are "new", not inactive
+    const fresh =
+      t.newStudents === 0 || t.newStudents === undefined
+        ? ''
+        : ` · ${countWords(t.newStudents)} new`;
     return [
       {
         id: 'counted',
@@ -53,7 +58,7 @@ const tilesFor = (variant, t) => {
         value: few ? '–' : countText(t.needSupport),
         sub: few
           ? wait
-          : `Profile under 50% or no activity for 30 days · ${countWords(t.inactive)} inactive`,
+          : `Profile under 50% or no activity for 30 days · ${countWords(t.inactive)} inactive${fresh}`,
       },
     ];
   }
