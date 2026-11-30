@@ -225,7 +225,8 @@ const Hero = ({ view, mode, saved, onSave, onApply, jobs }) => {
   const chips = [
     { icon: JobPinIcon, text: job.location },
     { icon: JobBriefIcon, text: job.type },
-    { icon: JobCashIcon, text: job.pay },
+    // Round 2 (TD09-06): no pay line for under-18s (the live job has none).
+    job.pay ? { icon: JobCashIcon, text: job.pay } : null,
     d.closes
       ? { icon: JobDetailCalIcon, text: closed ? (d.closedOn ?? d.closes) : d.closes }
       : null,
