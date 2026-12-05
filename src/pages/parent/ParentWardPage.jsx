@@ -2,8 +2,12 @@ import { useEffect, useState } from 'react';
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { debug } from '../../utils/debug.js';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
-import ParentButton from '../../components/sections/parent/ParentButton.jsx';
-import { ParentSkeleton as Sk } from '../../components/sections/parent/states/ParentHomeLoading.jsx';
+import {
+  WardPageError,
+  WardPageLoading,
+  WardTabError,
+  WardTabLoading,
+} from '../../components/sections/parent/wards/WardStates.jsx';
 import ParentFrame from '../../components/sections/parent/ParentFrame.jsx';
 import { WARDS } from '../../components/sections/parent/wards/data/wardsData.js';
 import WardShell from '../../components/sections/parent/wards/WardShell.jsx';
@@ -58,6 +62,7 @@ const log = debug('ParentWardPage');
 /*
  * ParentWardPage — /parent/wards/:wardId (Figma canvas "Parent · 02 My wards and ward page" 10057:560). wardId = abena | elliot.
  *   ?tab=overview (default) PW-02 / PW-02b · evaluations PW-11 · wallet PW-12 · activity PW-13 · crew PW-16
+ *   ?state=loading | error  the ward page loading / couldn't load (no frame; WardStates); with ?tab=… only that tab's body is loading / failed; ?tab=flags|activity|crew&state=empty the empty versions
  *   ?tab=profile · flags    Abena only: the Flags and corrections canvas (flags/WardFlagsSection: PW-03 … PW-06c, URL table there, wiki/parent-flags.md); other wards show the overview
  *   ?notice=turning18      PW-10 "Abena turns 18 on 12 March" over the overview (Abena only)
  *   ?tab=wallet&modal=approve | decline | limits | topup …   the Ward wallets dialogs over the Wallet tab (Abena; wallets/WalletsLayer, wiki/parent-wallets.md)
@@ -150,46 +155,29 @@ const ParentWardPage = () => {
       log('branch: live ward not ready', { failed, code: detail.code });
       return (
         <ParentFrame active="wards">
-          <div className="mx-auto flex w-full max-w-[1329px] flex-col gap-[24px]">
-            {failed ? (
-              <section
-                role="alert"
-                className="flex flex-col items-start gap-[12px] rounded-[24px] border border-solid border-[#e7e7e7] bg-white p-[clamp(20px,2.3vw,40px)] shadow-[0_5px_17px_rgba(28,42,33,0.03)]"
-              >
-                <h1 className="m-0 font-sans text-[24px] leading-[normal] font-semibold text-[#1c2a21]">
-                  We couldn’t load this ward
-                </h1>
-                <p className="m-0 font-sans text-[14px] leading-[1.45] text-[#575755]">
-                  {detail.error}
-                </p>
-                <div className="flex flex-wrap gap-[12px]">
-                  <ParentButton onClick={() => loadParentWard(wardId, true)}>
-                    Try again
-                  </ParentButton>
-                  <ParentButton variant="secondary" to="/parent/wards">
-                    Back to My wards
-                  </ParentButton>
-                </div>
-              </section>
-            ) : (
-              <div role="status" aria-label="Loading the ward" className="flex flex-col gap-[24px]">
-                <div className="flex items-center gap-[16px]">
-                  <Sk className="size-[72px] shrink-0 rounded-full" />
-                  <span className="flex flex-1 flex-col gap-[10px]">
-                    <Sk className="h-[22px] w-[min(260px,70%)] rounded-[8px]" />
-                    <Sk className="h-[12px] w-[min(380px,90%)] rounded-[8px]" />
-                  </span>
-                </div>
-                <Sk className="h-[44px] w-full rounded-[12px]" />
-                <Sk className="h-[240px] w-full rounded-[24px]" />
-              </div>
-            )}
-          </div>
+          {failed ? (
+            <WardPageError message={detail.error} onRetry={() => loadParentWard(wardId, true)} />
+          ) : (
+            <WardPageLoading />
+          )}
         </ParentFrame>
       );
     }
   } else if (!ward || wardId === 'kwesi') {
     return <Navigate to="/parent/wards" replace />;
+  } else if (!params.get('tab') && ['loading', 'error'].includes(params.get('state'))) {
+    // Demo page states (no frame): `?state=loading` | `?state=error` on the ward page itself.
+    const failed = params.get('state') === 'error';
+    log('branch: demo ward state', { failed });
+    return (
+      <ParentFrame active="wards" sidebar="linked">
+        {failed ? (
+          <WardPageError onRetry={() => navigate(`/parent/wards/${wardId}`, { replace: true })} />
+        ) : (
+          <WardPageLoading />
+        )}
+      </ParentFrame>
+    );
   }
 
   const setModal = (next) => {
@@ -242,8 +230,36 @@ const ParentWardPage = () => {
 
   const linkedWards = live ? (me.data?.wards || []).map((w) => wardView(w)) : LINKED_WARDS;
 
+  // Tab body states: demo `?tab=…&state=loading|error|empty`; live, a Profile / Flags tab whose ward detail is still loading or failed.
+  const demoTabState = !live && tab !== 'overview' ? params.get('state') : null;
+  const liveTabState =
+    live && flagsTab && !detail.data ? (detail.status === 'error' ? 'error' : 'loading') : null;
+  const tabState = demoTabState || liveTabState;
+  const retryTab = () =>
+    live
+      ? loadParentWard(wardId, true)
+      : navigate(`/parent/wards/${wardId}?tab=${tab}`, { replace: true });
+
   const renderTab = () => {
-    if (flagsTab) return <WardFlagsSection ward={ward} tab={tab} live={liveFlags} />;
+    if (tabState === 'loading')
+      return <WardTabLoading label={`Loading ${TAB_TITLES[tab] || tab}`} />;
+    if (tabState === 'error')
+      return (
+        <WardTabError
+          title={`We couldn’t load ${(TAB_TITLES[tab] || tab).toLowerCase()}`}
+          message={live ? detail.error : undefined}
+          onRetry={retryTab}
+        />
+      );
+    if (flagsTab)
+      return (
+        <WardFlagsSection
+          ward={ward}
+          tab={tab}
+          live={liveFlags}
+          empty={params.get('state') === 'empty'}
+        />
+      );
     if (live && NOT_YET[tab]) {
       return (
         <TabCard title={TAB_TITLES[tab]} variant="label" id={`tab-${tab}`}>
@@ -292,7 +308,7 @@ const ParentWardPage = () => {
           onOpenVisibility={() => setModal('visibility')}
           onOpenUnlink={() => setModal('unlink')}
           onOpenOptOut={() => setModal('opt-out')}
-          reviewProfileTo={hasFlags ? { search: '?tab=profile' } : undefined}
+          reviewProfileTo={{ search: '?tab=profile' }}
         >
           {renderTab()}
         </WardShell>

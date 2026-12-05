@@ -94,13 +94,13 @@ export const FlagCorrectionsOverlay = ({ className = '', wardName = 'Kofi' }) =>
         className="flex shrink-0 items-center justify-center rounded-[6px]"
         style={{ width: 29, height: 29, backgroundColor: '#387440' }}
       >
+        {/* Text-lines glyph, as the frames draw it (a flag note), not a tick */}
         <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true">
           <path
-            d="M2.5 6.5l3 3 5-6"
+            d="M3 4.2h7M3 6.5h7M3 8.8h4.5"
             stroke="#ebf1ec"
-            strokeWidth="1.5"
+            strokeWidth="1.3"
             strokeLinecap="round"
-            strokeLinejoin="round"
           />
         </svg>
       </span>

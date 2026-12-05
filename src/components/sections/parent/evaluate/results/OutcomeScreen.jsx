@@ -1,4 +1,5 @@
 import { debug } from '../../../../../utils/debug.js';
+import ParentButton from '../../ParentButton.jsx';
 import StatusPill from '../../../../ui/StatusPill.jsx';
 import checkCircle from '../../../../../assets/parent/eval-check-circle.svg';
 import timeClock from '../../../../../assets/parent/eval-time-clock.svg';
@@ -9,7 +10,8 @@ const log = debug('OutcomeScreen');
 /*
  * OutcomeScreen — PE-05 "Ward reviewed" (Figma 10034:150136, also the page behind PE-05c 10052:4845) and PE-05b "Published automatically after 7 days" (10052:4434): "Evaluate my child" title,
  * one card (r24, p22, gap 14): green chip, 28/600 heading, 15 #575755 body, then rows (40 tile r12 #eef4ef + 20 icon, 15/600 label, 13 sub, pill: "On profile" green / "Under review" white).
- * Props: content ({chip, heading, body, rows}), onOpenReview (rows of kind 'review' become buttons that call it).
+ * Props: content ({chip, heading, body, rows, action?: { label, to }}), onOpenReview (rows of kind 'review' become buttons that call it).
+ * `content.action` (optional, no frame): a primary button under the rows; the auto-published outcome has "Evaluate again" -> /parent/evaluate (⚠️ ASSUMPTION).
  * ⚠️ ASSUMPTION: Figma draws no trigger for the PE-05c modal; the "Under review" rows open it.
  */
 const Row = ({ row, last, onOpenReview }) => {
@@ -54,6 +56,7 @@ const Row = ({ row, last, onOpenReview }) => {
 };
 
 const OutcomeScreen = ({ content, onOpenReview }) => {
+  const action = content.action;
   log('render', { rows: content.rows.length });
   return (
     <div className="mx-auto flex w-full max-w-[1329px] flex-col gap-[24px]">
@@ -83,6 +86,13 @@ const OutcomeScreen = ({ content, onOpenReview }) => {
             />
           ))}
         </ul>
+        {action ? (
+          <div className="pt-[6px]">
+            <ParentButton to={action.to} onClick={() => log('action', action.label)}>
+              {action.label}
+            </ParentButton>
+          </div>
+        ) : null}
       </section>
     </div>
   );

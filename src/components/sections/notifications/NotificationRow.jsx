@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { classNames } from '../../../utils/classNames.js';
 import { debug } from '../../../utils/debug.js';
 import { useUiStyle } from '../../../hooks/useUiStyle.js';
+import { MenuPanel, MenuRow } from '../../ui/MenuPanel.jsx';
 import NotifButton from './NotifButton.jsx';
 import { NOTIFICATION_TYPES } from './notificationsData.js';
 import actionCheck from '../../../assets/notifications/icons/action-check-circle.svg';
@@ -244,35 +245,32 @@ const NotificationRow = ({ item, unread, variant = 'popover', onRead, onAction, 
               <img src={actionMore} alt="" className="size-[15px]" />
             </button>
             {menuOpen && (
-              <span
+              <MenuPanel
                 role="menu"
-                className="absolute right-0 top-[38px] z-20 flex w-[200px] flex-col rounded-[14px] border border-solid border-[#e1eae2] bg-white p-[6px] shadow-[0_10px_24px_rgba(28,42,33,0.12)]"
+                aria-label="Notification options"
+                className="absolute right-0 top-[38px] z-20 w-[220px]"
               >
-                {[
-                  {
-                    id: 'read',
-                    label: 'Mark as read',
-                    disabled: !unread,
-                    run: () => onRead?.(item.id),
-                  },
-                  { id: 'settings', label: 'Notification settings', run: () => onSettings?.() },
-                ].map((m) => (
-                  <button
-                    key={m.id}
-                    type="button"
-                    role="menuitem"
-                    disabled={m.disabled}
-                    onClick={() => {
-                      log('more options ->', m.id, item.id);
-                      setMenuOpen(false);
-                      m.run();
-                    }}
-                    className="rounded-[10px] px-[12px] py-[9px] text-left font-sans text-[13px] font-semibold leading-[16px] text-[#1c2a21] hover:bg-[#ebf1ec] focus-visible:outline-2 focus-visible:outline-brand-green disabled:opacity-45"
-                  >
-                    {m.label}
-                  </button>
-                ))}
-              </span>
+                <MenuRow
+                  role="menuitem"
+                  label="Mark as read"
+                  disabled={!unread}
+                  className={classNames(!unread && 'pointer-events-none opacity-45')}
+                  onClick={() => {
+                    log('more options -> read', item.id);
+                    setMenuOpen(false);
+                    onRead?.(item.id);
+                  }}
+                />
+                <MenuRow
+                  role="menuitem"
+                  label="Notification settings"
+                  onClick={() => {
+                    log('more options -> settings', item.id);
+                    setMenuOpen(false);
+                    onSettings?.();
+                  }}
+                />
+              </MenuPanel>
             )}
           </span>
           <span className="flex items-center gap-[10px] pt-[1px]">

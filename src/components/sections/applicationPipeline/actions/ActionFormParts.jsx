@@ -79,3 +79,14 @@ export const RadioOptionRow = ({ name, value, checked, onChange, label, hint }) 
     </label>
   );
 };
+
+/* SubmitError — the calm red line a pipeline dialog shows when sending did not go through (stays open, the button works again). */
+export const SubmitError = ({ message }) =>
+  message ? (
+    <p
+      role="alert"
+      className="m-0 rounded-[10px] border border-solid border-[#ebc2bd] bg-[#f9ebea]/60 px-[12px] py-[8px] font-sans text-[13px] leading-[20px] text-[#902b20]"
+    >
+      {message}
+    </p>
+  ) : null;

@@ -123,6 +123,7 @@ const CommunityPostDemo = () => {
                   post={{ ...open, comments: open.comments + extra }}
                   onOpen={() => navigate(backFeed)}
                   onMore={onMore}
+                  onReport={onMore}
                   onShare={(p) => shareLink(`${back}/post/${p.id}`, p.author.name)}
                 >
                   <PostComments onCount={setExtra} />

@@ -271,6 +271,13 @@ const Row = ({ icon, title, text, right, onClick, as = 'button' }) => {
   );
 };
 
+/* helper line under the answer-length switch; only Balanced is drawn, the other two follow its wording ⚠️ ASSUMPTION */
+const LENGTH_HELP = {
+  short: 'Short: just the answer, in a line or two.',
+  balanced: 'Balanced: a short answer first, then the steps.',
+  detailed: 'Detailed: the full answer with every step explained.',
+};
+
 const LengthSegment = ({ value, onChange }) => (
   <div className="flex flex-col gap-[6px] px-[8px] pb-[8px] pt-[2px]">
     <div
@@ -304,11 +311,9 @@ const LengthSegment = ({ value, onChange }) => (
         );
       })}
     </div>
-    {value === 'balanced' ? (
-      <p className="m-0 px-[2px] font-sans text-[12px] leading-[14px] text-[#737373]">
-        Balanced: a short answer first, then the steps.
-      </p>
-    ) : null}
+    <p className="m-0 px-[2px] font-sans text-[12px] leading-[14px] text-[#737373]">
+      {LENGTH_HELP[value] ?? LENGTH_HELP.balanced}
+    </p>
   </div>
 );
 

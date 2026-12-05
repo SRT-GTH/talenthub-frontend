@@ -11,6 +11,7 @@ import { wardView } from '../../components/sections/parent/live/parentLiveView.j
 /*
  * ParentWardsPage — /parent/wards (Figma PW-01 "My wards · All" 10033:5115). `?unlinked=elliot` is PW-15b "Elliot unlinked (toast)" 10078:25861: Elliot is gone from the list, the sidebar
  * says "1 ward linked" and the "Elliot is no longer linked" toast shows for 4 s. ⚠️ ASSUMPTION: the unlink is only in the URL (mock), so a reload without the param brings Elliot back.
+ * Demo states with no frame: `?state=loading` | `error` | `empty` (My wards loading, couldn't load, no ward yet).
  * Live (signed in): the parent's real wards (GET /parent/me). After a real unlink the ward page navigates here with
  * `state.unlinked` ({ firstName, pronoun }) for the toast; the list itself already comes without that ward. A link made
  * with a code lands here with `state.linked` ({ firstName }).
@@ -48,6 +49,8 @@ const ParentWardsPage = () => {
             }
           : null
   );
+  // Demo states with no Figma frame: `?state=loading` (shimmer rows), `?state=error` (couldn't load card), `?state=empty` (no ward linked yet). They reuse the live states' look.
+  const demoState = !me.live ? params.get('state') : null;
   const liveWards = me.live ? (me.data?.wards || []).map((w) => wardView(w)) : null;
   return (
     <ParentFrame active="wards" sidebar={gone ? 'oneWard' : accepted ? 'threeWards' : 'linked'}>
@@ -62,7 +65,13 @@ const ParentWardsPage = () => {
           onLink={() => navigate('/parent/link-ward')}
         />
       ) : (
-        <WardsAll hide={gone ? [gone.id] : []} onLink={() => navigate('/parent/link-ward')} />
+        <WardsAll
+          hide={gone ? [gone.id] : []}
+          wards={demoState === 'empty' ? [] : undefined}
+          status={demoState === 'loading' || demoState === 'error' ? demoState : 'ready'}
+          onRetry={() => navigate('/parent/wards', { replace: true })}
+          onLink={() => navigate('/parent/link-ward')}
+        />
       )}
       {toast ? <ParentToast {...toast} onClose={() => setToast(null)} /> : null}
     </ParentFrame>

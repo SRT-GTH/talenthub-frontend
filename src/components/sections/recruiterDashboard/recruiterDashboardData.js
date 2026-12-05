@@ -763,6 +763,11 @@ export const VERIFICATION_TOASTS = {
     title: 'Success - 2 documents uploaded',
     body: 'We’ll review them within 2 working days',
   },
+  ownerNotified: {
+    tone: 'success',
+    title: 'Owner notified',
+    body: 'We’ve asked Ama Owusu to upload the documents.',
+  },
 };
 
 /* ---------------------------------------------------------------- in-demand skills: filters, national view, states (section 07, D60–D64) */

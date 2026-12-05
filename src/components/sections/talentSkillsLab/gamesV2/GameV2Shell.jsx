@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { debug } from '../../../../utils/debug.js';
 import { LabHeaderBar, LabProgressStrip, LabTopBar } from '../LabPlayChrome.jsx';
 import { useLabText } from '../labFormat.js';
@@ -6,7 +6,10 @@ import { useGameV2Params } from './gamesV2State.js';
 import { isLiveGames } from './live/gameKeys.js';
 import { useLiveStreak } from '../../talentStreak/useLiveStreak.js';
 import { useLiveXp } from '../../talentXp/useLiveXp.js';
+import GameV2EndCard from './GameV2EndCard.jsx';
 import GameV2Footer from './GameV2Footer.jsx';
+import GameV2FeedbackChip from './planningShared/GameV2FeedbackChip.jsx';
+import { gameEndCopy } from './gamesV2EndData.js';
 import { GameV2OfflineBanner, GameV2QuitDialog, GameV2TimeUpCard } from './GameV2Dialogs.jsx';
 
 const log = debug('GameV2Shell');
@@ -32,6 +35,9 @@ const log = debug('GameV2Shell');
  *   timeUp             { summary } → `?modal=timeup` lays the Time's up card over the board
  *   onSeeResult        called by the Time's up card ("See my result")
  *   overlay            extra overlay nodes (game dialogs)
+ *   end                { tone, title, text, stats?, onSeeResult } → the end screen (GameV2EndCard) above the locked board; the footer becomes
+ *                      "See my result". `?end=win|lose|draw|time|quit` previews it for any game (default copy in gamesV2EndData.js).
+ * `?resume=1` (a saved game was opened): a "Welcome back" note shows for a few seconds above the board.
  *   contentClassName   extra classes for the column
  * Header XP and streak: live = the talent's XP total (GET /xp, the XP ledger) and current streak (GET /streak); the Figma frames
  * (`?f=`) and `?demo=1` keep the drawn "240 XP" / "7-day streak".
@@ -50,12 +56,30 @@ const GameV2Shell = ({
   timeUp,
   onSeeResult,
   overlay,
+  end: endProp,
   contentClassName,
   children,
 }) => {
   const { t } = useLabText();
   const g = useGameV2Params();
   const { ranked, modal } = g;
+  const [welcome, setWelcome] = useState(g.resume && !g.frame && g.view === 'play');
+  useEffect(() => {
+    if (!welcome) return undefined;
+    log('resume: welcome back note');
+    const id = window.setTimeout(() => setWelcome(false), 6000);
+    return () => window.clearTimeout(id);
+  }, [welcome]);
+  const seeResult = () => {
+    log('see result → result view');
+    g.update({ view: 'result', modal: null, f: null, end: null });
+  };
+  // a game's own ending wins; else the `?end=` preview (a play-through that ends on its own never needs the URL)
+  const end =
+    endProp ??
+    (g.end && g.view === 'play'
+      ? { ...gameEndCopy(g.gameId, g.end), onSeeResult: onSeeResult ?? seeResult }
+      : null);
   const live = isLiveGames();
   const xp = useLiveXp({ enabled: live });
   const streak = useLiveStreak({ enabled: live });
@@ -100,6 +124,12 @@ const GameV2Shell = ({
           className={`relative mx-auto flex w-full max-w-[1040px] flex-col gap-[22px] ${contentClassName ?? ''}`}
         >
           {modal === 'offline' ? <GameV2OfflineBanner onRetry={g.closeModal} /> : null}
+          {welcome && !end ? (
+            <GameV2FeedbackChip tone="success" className="self-start">
+              Welcome back. Your saved game is where you left it.
+            </GameV2FeedbackChip>
+          ) : null}
+          {end ? <GameV2EndCard {...end} /> : null}
           {children}
           {modal === 'timeup' ? (
             <GameV2TimeUpCard
@@ -116,7 +146,12 @@ const GameV2Shell = ({
           ) : null}
         </div>
       </main>
-      {footer ? (
+      {end ? (
+        <GameV2Footer
+          note=""
+          action={{ label: 'See my result', onClick: end.onSeeResult ?? seeResult }}
+        />
+      ) : footer ? (
         <GameV2Footer
           note={'note' in footer ? footer.note : ranked ? RANKED_NOTE : PRACTICE_NOTE}
           link={footer.link}

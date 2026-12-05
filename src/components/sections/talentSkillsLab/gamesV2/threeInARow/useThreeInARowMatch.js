@@ -98,10 +98,15 @@ const reducer = (state, action) => {
   }
 };
 
-export const useThreeInARowMatch = ({ level, frame, paused }) => {
+/* a saved game (`?resume=1`): game 2 of 3 under way, you won game 1 ⚠️ ASSUMPTION (invented) */
+const resumedState = () => initial({ board: TR_SEEDS['TR-01'].board });
+
+export const useThreeInARowMatch = ({ level, frame, paused, resume = false }) => {
   const seed = frame ? TR_SEEDS[frame] : null;
   const frozen = Boolean(seed);
-  const [state, dispatch] = useReducer(reducer, null, () => (seed ? initial(seed) : fresh()));
+  const [state, dispatch] = useReducer(reducer, null, () =>
+    seed ? initial(seed) : resume ? resumedState() : fresh()
+  );
   const levelRef = useRef(level);
   useEffect(() => {
     levelRef.current = level;

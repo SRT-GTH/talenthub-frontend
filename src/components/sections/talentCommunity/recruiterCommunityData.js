@@ -63,8 +63,8 @@ export const RECRUITER_CLUBS_BROWSE_COPY = {
     progress: COMMUNITY_BROWSE_COPY.noResults.progress,
     start: 'Start it yourself',
     request: 'Request this club',
-    // RC-C16 draws no "Clear search" button: the search field clears the term.
-    clear: null,
+    // RC-C16 draws no "Clear search" button; a third, quiet one is added so the term can be cleared without the field.
+    clear: 'Clear search',
   },
   results: {
     showing: (count) => `Showing ${count} ${count === 1 ? 'club' : 'clubs'} in`,
@@ -91,6 +91,10 @@ export const RECRUITER_CLUBS_PAGE_COPY = {
   join: 'Join club',
   invite: 'Share club',
   filters: ['All', 'Hiring', 'Updates', 'Questions', 'Resources'],
+  filterEmpty: (filter) =>
+    filter === 'Hiring'
+      ? 'Open roles and hiring updates from this club show up here.'
+      : `Nobody has posted ${filter.toLowerCase()} here yet.`,
   composer: {
     placeholder: 'Share a role, a hiring update or an event…',
     // Same Figma icons as the talent Photo / Win / Link quick buttons, new labels.

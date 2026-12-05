@@ -154,17 +154,74 @@ const Badge = ({ badge }) =>
   );
 
 /*
- * Events tab. The design draws the tab but no Events screen, and clubs have no events data or API yet, so the tab opens
- * the club's own dashed empty card (same shell as the empty feed) instead of doing nothing. ⚠️ ASSUMPTION: copy is ours.
+ * Events tab. A club with events lists them as cards (date block, title, when, where, a "going" toggle); a club with none shows the
+ * dashed empty card (same shell as the empty feed). Events are demo data (no events API yet). ⚠️ ASSUMPTION: copy is ours.
+ * Props: events ([{ id, month, day, title, when, where, going }]), onFeed, owner (the owner page: planning is not available yet).
  */
 const EVENTS_EMPTY = {
   title: 'No events yet',
   body: 'When this club plans a meetup, workshop or live session, it shows up here and members get an invite.',
+  ownerBody:
+    'Planning an event is not available yet. When it is, you will add one here and members get an invite.',
   cta: 'Back to the feed',
 };
 
-export const EventsPanel = ({ onFeed }) => {
-  log('events panel (empty)');
+const EventCard = ({ event }) => {
+  const [going, setGoing] = useState(false);
+  return (
+    <div
+      className={classNames(
+        CARD,
+        'flex flex-wrap items-center gap-[16px] p-[16px] max-sm:p-[14px]'
+      )}
+    >
+      <span
+        aria-hidden="true"
+        className="flex size-[56px] shrink-0 flex-col items-center justify-center rounded-[14px] bg-[#ebf1ec] text-[#1f4a2b]"
+      >
+        <span className="font-sans text-[12px] font-semibold uppercase leading-[14px]">
+          {event.month}
+        </span>
+        <span className="font-sans text-[20px] font-bold leading-[22px]">{event.day}</span>
+      </span>
+      <div className="flex min-w-[180px] flex-1 flex-col gap-[3px]">
+        <h3 className="m-0 font-sans text-[16px] font-semibold leading-[20px] text-[#1c2a21]">
+          {event.title}
+        </h3>
+        <span className="font-sans text-[13px] leading-[18px] text-[#595959]">
+          {event.when} · {event.where}
+        </span>
+        <span className="font-sans text-[12px] leading-[16px] text-[#737373]">
+          {event.going + (going ? 1 : 0)} going
+        </span>
+      </div>
+      <PageButton
+        tone={going ? 'secondary' : 'primary'}
+        aria-pressed={going}
+        className="!h-[44px] !px-[16px]"
+        onClick={() => {
+          log('event rsvp', event.id, !going);
+          setGoing((value) => !value);
+        }}
+      >
+        {going ? 'You’re going' : 'I’m going'}
+      </PageButton>
+    </div>
+  );
+};
+
+export const EventsPanel = ({ events, onFeed, owner = false }) => {
+  log('events panel', { count: events?.length ?? 0, owner });
+  if (events?.length) {
+    return (
+      <div className="flex min-w-0 flex-col gap-[14px]">
+        <h2 className={classNames(HEADING, PANEL_TITLE)}>Coming up</h2>
+        {events.map((event) => (
+          <EventCard key={event.id} event={event} />
+        ))}
+      </div>
+    );
+  }
   return (
     <DashedEmptyCard>
       <span
@@ -182,7 +239,7 @@ export const EventsPanel = ({ onFeed }) => {
         {EVENTS_EMPTY.title}
       </h2>
       <p className="m-0 max-w-[440px] font-sans text-[14px] leading-[21px] text-[#595959]">
-        {EVENTS_EMPTY.body}
+        {owner ? EVENTS_EMPTY.ownerBody : EVENTS_EMPTY.body}
       </p>
       {onFeed ? (
         <PageButton className="mt-[2px]" onClick={onFeed}>

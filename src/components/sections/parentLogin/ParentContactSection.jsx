@@ -335,7 +335,7 @@ const OtpModal = ({ phone, email, expiresInSeconds = 600, onClose, onVerified })
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 max-sm:items-end max-sm:p-0"
-      style={{ backgroundColor: 'rgba(28,42,33,0.5)', backdropFilter: 'blur(4px)' }}
+      style={{ backgroundColor: 'rgba(28,42,33,0.7)', backdropFilter: 'blur(4px)' }}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -615,7 +615,7 @@ const SuccessModal = ({ phone, email, onClose, onContinue }) => {
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 max-sm:items-end max-sm:p-0"
-      style={{ backgroundColor: 'rgba(28,42,33,0.5)', backdropFilter: 'blur(4px)' }}
+      style={{ backgroundColor: 'rgba(28,42,33,0.7)', backdropFilter: 'blur(4px)' }}
     >
       <div
         ref={dialogRef}
@@ -884,14 +884,14 @@ const ParentContactSection = () => {
   };
 
   return (
-    <div className="flex flex-1 items-start justify-center overflow-y-auto max-md:overflow-visible px-6 py-12 md:py-20 max-md:px-4 max-md:py-4">
-      <div className="flex w-full max-w-[762px] flex-col items-center gap-6 max-md:gap-3">
+    <div className="flex flex-1 md:min-h-full items-start justify-center overflow-y-auto max-md:overflow-visible px-6 py-12 md:py-20 max-md:px-4 max-md:py-4">
+      <div className="md:my-auto flex w-full max-w-[762px] flex-col items-center gap-6 max-md:gap-3">
         {/* Step badge */}
         <ContactCaptionBadge />
 
         {/* Headline */}
         <h1
-          className="max-w-[554px] text-center font-heading font-semibold text-[#1c2a21] max-md:self-stretch max-md:text-left max-md:text-[24px]! max-md:leading-tight!"
+          className="max-w-[600px] text-center font-heading font-semibold text-[#1c2a21] max-md:self-stretch max-md:text-left max-md:text-[24px]! max-md:leading-tight!"
           style={{
             fontSize: 'clamp(2rem, 4.4vw, 4rem)',
             lineHeight: 0.92,
@@ -975,7 +975,7 @@ const ParentContactSection = () => {
         </div>
 
         {/* CTA */}
-        <div className="flex w-full max-w-[698px] flex-col items-center gap-2 max-md:contents">
+        <div className="flex w-full max-w-[698px] flex-col items-center gap-2 md:mt-10 max-md:contents">
           <ApiErrorNote message={sendError} />
           <StickyActionBar bleed={16}>
             <button

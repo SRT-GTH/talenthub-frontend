@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { debug } from '../../../../utils/debug.js';
 import ParentHero from './ParentHero.jsx';
 import WardsCard from './WardsCard.jsx';
 import WaitingCard from './WaitingCard.jsx';
 import ActivityCard from './ActivityCard.jsx';
 import ParentRail from './ParentRail.jsx';
+import { EditHomeBanner, EditHomeTray, HomeCardChrome } from '../../talentHome/EditHomePanel.jsx';
+import { useParentHomeLayout } from './parentHomeLayout.js';
 import offlineWarning from '../../../../assets/parent/home-offline-warning.svg';
 import tabHome from '../../../../assets/parent/home-tab-home.svg';
 import tabFlag from '../../../../assets/parent/home-tab-flag.svg';
@@ -45,11 +47,47 @@ const TAB_ICON = { home: tabHome, flag: tabFlag, eye: tabEye };
 const ParentOverview = ({ variant = 'busy', offline = false, live = null }) => {
   const navigate = useNavigate();
   const [tab, setTab] = useState('overview');
+  const [params, setParams] = useSearchParams();
+  const layout = useParentHomeLayout();
+  const editing = params.get('edit') === '1';
+  const setEditing = (on) => {
+    const next = new URLSearchParams(params);
+    if (on) next.set('edit', '1');
+    else next.delete('edit');
+    setParams(next, { replace: true });
+  };
+  const editHome = { update: ({ edit }) => setEditing(Boolean(edit)) };
+  const customize = () => {
+    log('Customize: edit home on');
+    setEditing(true);
+  };
+  // One card of the main column, with the edit controls around it.
+  const card = (id, node) => (
+    <HomeCardChrome key={id} id={id} editing={editing} layout={layout}>
+      {node}
+    </HomeCardChrome>
+  );
   const data = live ? homeVariant(live) : (HOME_VARIANTS[variant] ?? HOME_VARIANTS.busy);
   const tabs = live ? homeTabs(live) : HOME_TABS;
   const tabTo = live
     ? Object.fromEntries(tabs.filter((t) => t.to).map((t) => [t.id, t.to]))
     : TAB_TO;
+  const mainCards = live
+    ? {
+        wards: <WardsCard wards={homeWardCards(live)} />,
+        waiting: (
+          <WaitingCard items={waitingItems(live)} reviewCount={live.counts?.toReview || 0} />
+        ),
+        activity: (
+          <ActivityCard
+            items={homeActivity(live)}
+            seeAllTo={
+              live.wards?.[0] ? `/parent/wards/${live.wards[0].id}?tab=activity` : '/parent/wards'
+            }
+          />
+        ),
+      }
+    : { wards: <WardsCard />, waiting: <WaitingCard />, activity: <ActivityCard /> };
   log('render', { variant, offline, tab, live: Boolean(live), showWaiting: data.showWaiting });
 
   return (
@@ -69,8 +107,11 @@ const ParentOverview = ({ variant = 'busy', offline = false, live = null }) => {
         </div>
       )}
 
+      {editing && <EditHomeBanner home={editHome} layout={layout} />}
+
       {live ? (
         <ParentHero
+          onCustomize={customize}
           firstName={parentChrome(live).firstName}
           greeting={data.greeting}
           stats={data.stats}
@@ -78,7 +119,7 @@ const ParentOverview = ({ variant = 'busy', offline = false, live = null }) => {
           salutation={salutation()}
         />
       ) : (
-        <ParentHero greeting={data.greeting} stats={data.stats} />
+        <ParentHero greeting={data.greeting} stats={data.stats} onCustomize={customize} />
       )}
 
       <div
@@ -119,28 +160,9 @@ const ParentOverview = ({ variant = 'busy', offline = false, live = null }) => {
 
       <div className="grid grid-cols-1 items-start gap-[16px] xl:grid-cols-[minmax(0,912fr)_minmax(0,448fr)]">
         <div className="flex min-w-0 flex-col gap-[16px]">
-          {live ? (
-            <>
-              <WardsCard wards={homeWardCards(live)} />
-              {data.showWaiting && (
-                <WaitingCard items={waitingItems(live)} reviewCount={live.counts?.toReview || 0} />
-              )}
-              <ActivityCard
-                items={homeActivity(live)}
-                seeAllTo={
-                  live.wards?.[0]
-                    ? `/parent/wards/${live.wards[0].id}?tab=activity`
-                    : '/parent/wards'
-                }
-              />
-            </>
-          ) : (
-            <>
-              <WardsCard />
-              {data.showWaiting && <WaitingCard />}
-              <ActivityCard />
-            </>
-          )}
+          {layout.onPage
+            .filter((c) => c.id !== 'waiting' || data.showWaiting)
+            .map((c) => card(c.id, mainCards[c.id]))}
         </div>
         {live ? (
           <ParentRail guide={homeGuide(live)} readiness={homeReadiness(live)} viewers={null} />
@@ -149,19 +171,23 @@ const ParentOverview = ({ variant = 'busy', offline = false, live = null }) => {
         )}
       </div>
 
-      <div className="flex flex-wrap items-center justify-center gap-[8px] rounded-[20px] border border-dashed border-[#c1d4c4] px-[20px] py-[24px]">
-        <img src={plus} alt="" className="size-[16px]" />
-        <p className="m-0 font-sans text-[14px] leading-normal font-medium text-[#595959]">
-          Add cards or rearrange your home
-        </p>
-        <button
-          type="button"
-          onClick={() => log('Customize home')}
-          className="cursor-pointer rounded-[4px] border-0 bg-transparent p-0 font-sans text-[14px] leading-normal font-semibold text-[#387440] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
-        >
-          Customize
-        </button>
-      </div>
+      {editing ? (
+        <EditHomeTray layout={layout} />
+      ) : (
+        <div className="flex flex-wrap items-center justify-center gap-[8px] rounded-[20px] border border-dashed border-[#c1d4c4] px-[20px] py-[24px]">
+          <img src={plus} alt="" className="size-[16px]" />
+          <p className="m-0 font-sans text-[14px] leading-normal font-medium text-[#595959]">
+            Add cards or rearrange your home
+          </p>
+          <button
+            type="button"
+            onClick={customize}
+            className="cursor-pointer rounded-[4px] border-0 bg-transparent p-0 font-sans text-[14px] leading-normal font-semibold text-[#387440] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
+          >
+            Customize
+          </button>
+        </div>
+      )}
     </div>
   );
 };

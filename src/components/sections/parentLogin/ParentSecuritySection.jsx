@@ -116,7 +116,7 @@ const PasswordCapturedModal = ({ onClose, onContinue }) => {
     /* Backdrop — Figma 2952:91655 */
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 max-sm:items-end max-sm:p-0"
-      style={{ backgroundColor: 'rgba(28,42,33,0.5)', backdropFilter: 'blur(4px)' }}
+      style={{ backgroundColor: 'rgba(28,42,33,0.7)', backdropFilter: 'blur(4px)' }}
       role="dialog"
       aria-modal="true"
       aria-labelledby="parent-security-captured-title"
@@ -315,8 +315,8 @@ const ParentSecuritySection = () => {
 
   return (
     <>
-      <div className="flex flex-1 items-start justify-center overflow-y-auto max-md:overflow-visible px-6 py-12 md:py-20 max-md:px-4 max-md:py-4">
-        <div className="flex w-full max-w-[762px] flex-col items-center gap-6 max-md:gap-3">
+      <div className="flex flex-1 md:min-h-full items-start justify-center overflow-y-auto max-md:overflow-visible px-6 py-12 md:py-20 max-md:px-4 max-md:py-4">
+        <div className="md:my-auto flex w-full max-w-[762px] flex-col items-center gap-6 max-md:gap-3">
           {/* Step badge — Figma 2938:32743 */}
           <SecurityCaptionBadge />
 
@@ -375,7 +375,7 @@ const ParentSecuritySection = () => {
             />
 
             {/* CTA — Figma 2938:32823 */}
-            <div className="mt-2 max-md:contents">
+            <div className="mt-2 md:mt-10 max-md:contents">
               <StickyActionBar bleed={16}>
                 <Button
                   type="submit"

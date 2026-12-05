@@ -97,17 +97,33 @@ const AssessmentOverviewPage = () => {
           sticker={first ? FIRST_VISIT.sticker : done?.sticker}
           subtitle={OVERVIEW_PAGE.subtitle}
           action={
-            // The recruiter preview (MA-07) is still the drawn mock: offered in demo mode only.
-            done && demo ? (
-              <HubButton
-                tone="secondary"
-                size="lg"
-                onClick={() => update({ view: 'recruiter' })}
-                className="shrink-0"
-              >
-                {OVERVIEW_PAGE.previewCta}
-              </HubButton>
-            ) : null
+            // The library link is always there (live and demo) once the page has data; the recruiter preview (MA-07)
+            // is still the drawn mock: offered in demo mode only.
+            state === 'loading' ||
+            state === 'error' ||
+            liveLoading ||
+            (!demo && data.failed) ? null : (
+              <div className="flex shrink-0 flex-wrap items-center gap-[12px]">
+                <HubButton
+                  tone="secondary"
+                  size="lg"
+                  to={demo ? '/my-assessment/library?demo=1' : '/my-assessment/library'}
+                  className="shrink-0"
+                >
+                  Assessments library
+                </HubButton>
+                {done && demo ? (
+                  <HubButton
+                    tone="secondary"
+                    size="lg"
+                    onClick={() => update({ view: 'recruiter' })}
+                    className="shrink-0"
+                  >
+                    {OVERVIEW_PAGE.previewCta}
+                  </HubButton>
+                ) : null}
+              </div>
+            )
           }
         />
         {inner}

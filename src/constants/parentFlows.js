@@ -40,6 +40,17 @@ export const PARENT_FIRST_STEP = PARENT_FLOWS.selfServe.firstStep;
 // needs a backend endpoint and a private store for ID images first.
 export const PARENT_ID_VERIFICATION = import.meta.env.VITE_PARENT_ID_VERIFICATION === 'true';
 
+// Breadcrumb labels for the self-serve flow (A): the longer names its Figma frames draw.
+export const SELF_SERVE_STEPS = [
+  'Parent Identity',
+  'Verification',
+  'Contact',
+  'Security',
+  'Link Ward',
+  'Review & consent',
+  'Done',
+];
+
 // Breadcrumb labels for the invited flow (B).
 export const INVITED_STEPS = PARENT_ID_VERIFICATION
   ? ['Identity', 'Verification', 'Contact', 'Security', 'Link Ward', 'Consent', 'Done']

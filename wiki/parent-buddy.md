@@ -32,3 +32,7 @@ Diff % = whole-frame pixel difference vs the Figma 0.5x export (home behind the 
 - Not verified: Playful (none exists for this file); a screen-reader pass; `test:e2e` as a whole.
 
 - Figma prototype links (read 2026-11-25): "Stop generating" in PB-01…PB-04 → PB-05; frames advance PB-01 → PB-02 → PB-03 (demo). Match ✅ VERIFIED. Live Ask Buddy (`ParentBuddyLive`, POST `/career-buddy/turn-stream`) was already wired; needs a signed-in parent check.
+
+## Figma re-check 2026-11-29 (parent-fig-3, focused 1728 wide, `framecmp`) ✅ VERIFIED
+
+PB-01 1.8, PB-02 2.0, PB-03 1.9, PB-04 1.9, PB-05 1.9 (%). New: the header **History** and **Expand** tiles open the full-page parent Career Buddy chat (`/profile/filling/career-buddy?role=parent`, demo `&live=0&cb=welcome`) — ⚠️ ASSUMPTION, no screen is drawn; they only logged before.

@@ -180,11 +180,11 @@ const WardAccountSetupModal = ({
   const detailsHeader = (
     <header className="flex flex-col gap-[10px] px-[clamp(20px,3vw,36px)] pb-[8px] pt-[clamp(24px,3vw,36px)] pr-[56px]">
       <h2
-        className="font-display leading-[normal] text-[#111]"
+        className="font-heading font-semibold leading-[normal] text-[#111]"
         style={{ fontSize: 'clamp(1.75rem, 2.8vw, 2.5rem)' }}
       >
         {WARD_SETUP_DETAILS.titleBefore}
-        <span className="italic text-brand-green">{WARD_SETUP_DETAILS.titleAccent}</span>
+        <span className="text-brand-green">{WARD_SETUP_DETAILS.titleAccent}</span>
         {WARD_SETUP_DETAILS.titleAfter}
       </h2>
       <p className="max-w-[600px] font-sans text-[14px] leading-normal text-[#575755]">
@@ -227,14 +227,14 @@ const WardAccountSetupModal = ({
         size="md"
         ariaLabel="Set a password for your ward's account"
         showClose
-        className="!bg-[rgba(17,17,17,0.7)] !backdrop-blur-none"
-        contentClassName="!max-w-[528px] !rounded-[24px] max-sm:!rounded-b-none max-sm:!border-0 !overflow-hidden"
+        className="!bg-[rgba(28,42,33,0.7)] !backdrop-blur-none"
+        contentClassName="!max-w-[574px] !rounded-[24px] max-sm:!rounded-b-none max-sm:!border-0 !overflow-hidden"
       >
         <div className="flex flex-col items-center gap-[36px] px-[clamp(24px,4vw,48px)] py-[clamp(32px,5vw,48px)]">
           <div className="flex w-full flex-col items-center gap-[10px] text-center">
-            <h2 className="font-display text-[28px] font-normal leading-normal text-[#111]">
+            <h2 className="font-heading text-[28px] font-semibold leading-normal text-[#111]">
               {WARD_SETUP_PASSWORD.titleBefore}
-              <span className="italic text-brand-green">{WARD_SETUP_PASSWORD.titleAccent}</span>
+              <span className="text-brand-green">{WARD_SETUP_PASSWORD.titleAccent}</span>
               {WARD_SETUP_PASSWORD.titleAfter}
             </h2>
             <p className="max-w-[432px] font-sans text-[16px] leading-[1.5] text-[#575755]">
@@ -339,7 +339,7 @@ const WardAccountSetupModal = ({
       showClose
       header={detailsHeader}
       footer={detailsFooter}
-      className="!bg-[rgba(17,17,17,0.7)] !backdrop-blur-none"
+      className="!bg-[rgba(28,42,33,0.7)] !backdrop-blur-none"
       contentClassName="!max-w-[850px] !h-[min(90vh,820px)] !rounded-[24px] max-sm:!rounded-b-none max-sm:!border-0"
     >
       <div className="flex flex-col gap-[15px] px-[clamp(20px,3vw,36px)] pb-[16px] pt-[clamp(8px,1vw,16px)]">

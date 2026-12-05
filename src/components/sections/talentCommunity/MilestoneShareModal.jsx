@@ -1,8 +1,10 @@
-import { useId, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 import { classNames } from '../../../utils/classNames.js';
 import { debug } from '../../../utils/debug.js';
 import { useUiStyle } from '../../../hooks/useUiStyle.js';
+import useDismissableLayer from '../../../hooks/useDismissableLayer.js';
 import Button from '../../ui/Button.jsx';
+import { MenuGroupLabel, MenuPanel, MenuRow } from '../../ui/MenuPanel.jsx';
 import {
   CommunityChevronDownGlyph,
   CommunityGlobeGlyph,
@@ -21,7 +23,8 @@ import {
   TextArea,
 } from './CommunityDialogParts.jsx';
 import { FOCUS_RING, fillCopy } from './communityDialogUtils.js';
-import { MILESTONE_SHARE } from './communityData.js';
+import { COMMUNITIES_RESPONSE, MILESTONE_SHARE } from './communityData.js';
+import { useCommunityMembership } from './communityMembership.js';
 import { useCommunityVariant } from './communityVariant.js';
 
 const log = debug('MilestoneShareModal');
@@ -45,6 +48,7 @@ const AUDIENCE_ICONS = {
  *   stageLabel   what was finished, default "Personality Assessment" (⚠️ ASSUMPTION: other stages reuse the same sentence)
  *   authorName   preview name, default `copy.previewName` ("Kofi Agyekum")
  *   copy         the copy block (default MILESTONE_SHARE = talent); the recruiter Clubs screen passes RECRUITER_CLUBS_MILESTONE (RC-C09)
+ *   The audience "A club" opens a picker (MenuPanel) of the clubs the member has joined; onShare gets `club` ({ id, name }) with it.
  *   showXp       default true (the drawn "+50 XP" sticker); live callers pass false, since sharing / finishing a stage awards no XP
  *                in the XP ledger yet (Career Buddy never awards XP)
  */
@@ -64,9 +68,20 @@ const MilestoneShareModal = ({
   const { isRecruiter } = useCommunityVariant();
   const [message, setMessage] = useState(fillCopy(copy.message, { stage: stageLabel }));
   const [audience, setAudience] = useState('connections');
+  const membership = useCommunityMembership();
+  const joinedClubs = useMemo(
+    () => COMMUNITIES_RESPONSE.communities.filter((c) => membership.joinedIds.includes(c.id)),
+    [membership.joinedIds]
+  );
+  const [clubId, setClubId] = useState(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const pickerRef = useRef(null);
+  useDismissableLayer(pickerRef, pickerOpen, () => setPickerOpen(false));
+  const club = joinedClubs.find((c) => c.id === clubId) ?? joinedClubs[0] ?? null;
 
   if (!isOpen) return null;
-  const audienceLabel = copy.audiences.find((a) => a.id === audience)?.label;
+  const baseLabel = copy.audiences.find((a) => a.id === audience)?.label;
+  const audienceLabel = audience === 'community' && club ? club.name : baseLabel;
   const firstName = authorName.split(' ')[0];
 
   return (
@@ -105,31 +120,66 @@ const MilestoneShareModal = ({
         <span className="font-sans text-[14px] font-medium leading-[17px] text-[#1c2a21]">
           {copy.shareWith}
         </span>
-        <div role="radiogroup" aria-label={copy.shareWith} className="flex flex-wrap gap-[8px]">
-          {copy.audiences.map((a) => {
-            const Glyph = AUDIENCE_ICONS[a.icon];
-            const on = audience === a.id;
-            return (
-              <button
-                key={a.id}
-                type="button"
-                role="radio"
-                aria-checked={on}
-                onClick={() => setAudience(a.id)}
-                className={classNames(
-                  'inline-flex h-[36px] cursor-pointer items-center gap-[6px] rounded-full border border-solid py-[9px] pl-[12px] pr-[14px] font-sans text-[13px] font-semibold leading-[16px]',
-                  FOCUS_RING,
-                  on
-                    ? 'border-[rgba(28,42,33,0.12)] bg-[#1c2a21] text-white playful:border-[#1c2a21]'
-                    : 'border-[#e6e6e6] bg-white text-[#595959]'
-                )}
-              >
-                <Glyph className="size-[14px]" />
-                {a.label}
-                {a.caret ? <CommunityChevronDownGlyph className="size-[12px]" /> : null}
-              </button>
-            );
-          })}
+        <div ref={pickerRef} className="relative">
+          <div role="radiogroup" aria-label={copy.shareWith} className="flex flex-wrap gap-[8px]">
+            {copy.audiences.map((a) => {
+              const Glyph = AUDIENCE_ICONS[a.icon];
+              const on = audience === a.id;
+              return (
+                <button
+                  key={a.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  aria-haspopup={a.caret ? 'menu' : undefined}
+                  aria-expanded={a.caret ? pickerOpen : undefined}
+                  onClick={() => {
+                    log('audience', a.id);
+                    setAudience(a.id);
+                    setPickerOpen(a.caret ? !pickerOpen || !on : false);
+                  }}
+                  className={classNames(
+                    'inline-flex h-[36px] cursor-pointer items-center gap-[6px] rounded-full border border-solid py-[9px] pl-[12px] pr-[14px] font-sans text-[13px] font-semibold leading-[16px]',
+                    FOCUS_RING,
+                    on
+                      ? 'border-[rgba(28,42,33,0.12)] bg-[#1c2a21] text-white playful:border-[#1c2a21]'
+                      : 'border-[#e6e6e6] bg-white text-[#595959]'
+                  )}
+                >
+                  <Glyph className="size-[14px]" />
+                  {a.caret && on && club ? club.name : a.label}
+                  {a.caret ? <CommunityChevronDownGlyph className="size-[12px]" /> : null}
+                </button>
+              );
+            })}
+          </div>
+          {pickerOpen ? (
+            <MenuPanel
+              role="menu"
+              aria-label="Choose a club"
+              className="absolute left-0 top-[44px] z-10 w-[min(280px,100%)]"
+            >
+              <MenuGroupLabel>Your clubs</MenuGroupLabel>
+              {joinedClubs.length ? (
+                joinedClubs.map((c) => (
+                  <MenuRow
+                    key={c.id}
+                    role="menuitemradio"
+                    aria-checked={club?.id === c.id}
+                    label={c.name}
+                    selected={club?.id === c.id}
+                    onClick={() => {
+                      log('club picked', c.id);
+                      setClubId(c.id);
+                      setPickerOpen(false);
+                    }}
+                  />
+                ))
+              ) : (
+                <MenuRow as="div" muted label="You have not joined a club yet" />
+              )}
+            </MenuPanel>
+          ) : null}
         </div>
       </div>
 
@@ -182,10 +232,16 @@ const MilestoneShareModal = ({
         <Button
           variant="primary"
           size="sm"
-          disabled={!message.trim()}
+          disabled={!message.trim() || (audience === 'community' && !club)}
           onClick={() => {
             log('share', audience);
-            onShare?.({ audience, message });
+            onShare?.({
+              audience,
+              message,
+              ...(audience === 'community' && club
+                ? { club: { id: club.id, name: club.name } }
+                : {}),
+            });
           }}
         >
           {copy.share}

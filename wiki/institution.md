@@ -169,3 +169,9 @@ Foundation only: chrome, state, nav, session, router with 14 stub pages, manifes
 - Public page breadcrumb: Directory → `/data/partners`, Institutions → `/data/partners?type=school|university`.
 - `InstitutionNavItem` now renders `AgencyNavItem` with the institution icon set (one nav-item component).
 - Old bulk-onboarding report: "Go to Institution Dashboard" → `/institution`.
+
+## Build queue pass (2026-11-30, "misc" slice)
+
+- **Settings › Appearance and Security and sign-in** (`/institution/settings/appearance`, `/institution/settings/security`): reuse the talent `SettingsAppearance` / `SettingsSecurity` through `settings/InstitutionAccountSettingsTab.jsx` (shared account endpoints, skeleton while loading, error card with Try again). ✅ VERIFIED routes render; 🔶 LIKELY the Appearance style choice only changes the talent-style switch, the portal is Focused only.
+- **Approval-gate messages**: the gate redirect carries `gatedFrom`; `InstitutionGateNotice.jsx` shows a banner on the accreditation pages worded for none / under review / needs info / not approved. The gate's own explanations ("This portal is for schools…") use `NoticeScreen`.
+- **Verify result**: `CredentialVerifyView` shows a skeleton while checking and an error card with Try again when the lookup fails (distinct from "No credential with that ID").

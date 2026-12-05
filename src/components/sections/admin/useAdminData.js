@@ -22,11 +22,18 @@ export const useAdminData = (loader, deps = []) => {
     setState((s) => ({ ...s, loading: s.data == null, refreshing: true, error: null, status: 0 }));
     try {
       const data = await run();
-      if (mine === seq.current) setState({ data, error: null, status: 0, loading: false, refreshing: false });
+      if (mine === seq.current)
+        setState({ data, error: null, status: 0, loading: false, refreshing: false });
     } catch (err) {
       log('load failed', adminStatus(err));
       if (mine === seq.current) {
-        setState({ data: null, error: adminError(err), status: adminStatus(err), loading: false, refreshing: false });
+        setState({
+          data: null,
+          error: adminError(err),
+          status: adminStatus(err),
+          loading: false,
+          refreshing: false,
+        });
       }
     }
   }, [run]);
@@ -57,4 +64,3 @@ export const useAdminToast = () => {
     : null;
   return [el, show];
 };
-

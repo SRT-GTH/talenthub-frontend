@@ -5,7 +5,7 @@ import LiveSaveStatus from '../../talentSettings/LiveSaveStatus.jsx';
 import Button from '../../../ui/Button.jsx';
 import ParentButton from '../ParentButton.jsx';
 import ParentTextField from '../ParentTextField.jsx';
-import { ACCOUNT } from './data/settingsData.js';
+import { ACCOUNT, STATUS_LINES } from './data/settingsData.js';
 import { accountBody, accountErrors, liveAccountValues, LOCKED_HINT } from './settingsLive.js';
 
 const log = debug('SettingsAccountTab');
@@ -28,7 +28,7 @@ const AccountTab = ({ onRoles, settings }) => {
   );
   const [values, setValues] = useState(saved);
   const [busy, setBusy] = useState(false);
-  const [status, setStatus] = useState(null);
+  const [status, setStatus] = useState(live ? null : (STATUS_LINES[settings?.seed] ?? null));
 
   const errors = live ? accountErrors(values) : {};
   const dirty = ACCOUNT.fields.some((f) => values[f.id] !== saved[f.id]);

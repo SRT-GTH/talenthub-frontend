@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { debug } from '../../../utils/debug.js';
 import { useUiStyle } from '../../../hooks/useUiStyle.js';
 import ArchiveDialog from '../../../components/sections/talentCommunity/create/ArchiveDialog.jsx';
@@ -10,6 +10,11 @@ import OwnerEmptyFeed from '../../../components/sections/talentCommunity/create/
 import OwnerHero from '../../../components/sections/talentCommunity/create/OwnerHero.jsx';
 import OwnerLiveToast from '../../../components/sections/talentCommunity/create/OwnerLiveToast.jsx';
 import TransferDialog from '../../../components/sections/talentCommunity/create/TransferDialog.jsx';
+import {
+  AboutPanel,
+  EventsPanel,
+  MembersPanel,
+} from '../../../components/sections/talentCommunity/CommunityTabPanels.jsx';
 import { Callout } from '../../../components/sections/talentCommunity/create/CreateDialogParts.jsx';
 import { OWNER_PAGE_ASSETS } from '../../../components/sections/talentCommunity/create/createCommunityData.js';
 import { useCreateCommunityState } from '../../../components/sections/talentCommunity/create/createCommunityState.js';
@@ -39,6 +44,15 @@ import { useCommunityState } from '../../../components/sections/talentCommunity/
 const log = debug('CommunityOwnerPage');
 
 const LIVE_STATUSES = ['live', 'transfer-pending', 'archived'];
+// The platform rules every club carries (same wording as the club page's House rules); the owner's own rules follow them.
+const GTH_HOUSE_RULES = [
+  {
+    title: 'Be kind and respectful',
+    text: 'Disagree with ideas, not people. No harassment or hate.',
+  },
+  { title: 'Credit others', text: 'Link the original when you share someone’s work or code.' },
+  { title: 'No paid job ads', text: 'Real employers post on Opportunities. Never pay to apply.' },
+];
 const VISIBILITY = { public: 'Public', request: 'Request to join', invite: 'Invite only' };
 
 /*
@@ -65,6 +79,20 @@ const CommunityOwnerPage = () => {
     recruiter: isRecruiter,
   });
   const [filter, setFilter] = useState(COMMUNITY_PAGE_COPY.filters[0]);
+  // Content tabs (the `tab` URL key belongs to the Manage dialog, so this one is local).
+  // `?view=about|members|events` makes each tab addressable (default feed).
+  const [searchParams, setSearchParams] = useSearchParams();
+  const viewParam = searchParams.get('view');
+  const view = ['about', 'members', 'events'].includes(viewParam) ? viewParam : 'feed';
+  const setView = useCallback(
+    (next) => {
+      const params = new URLSearchParams(searchParams);
+      if (next === 'feed') params.delete('view');
+      else params.set('view', next);
+      setSearchParams(params, { replace: true });
+    },
+    [searchParams, setSearchParams]
+  );
   const status = demo ? (ownerState ?? 'live') : (community?.status ?? 'under-review');
   const copy = OWNER_STATUS_COPY[status] ?? OWNER_STATUS_COPY.live;
   const live = LIVE_STATUSES.includes(status);
@@ -231,6 +259,57 @@ const CommunityOwnerPage = () => {
       },
       contributorsTitle: live ? OWNER_COPY.foundingTitle : OWNER_COPY.moderatorsTitle,
       contributors: rows,
+      about: {
+        text: community.about,
+        audience: [community.topic, ...(community.regions || [])].filter(Boolean),
+        rules: [
+          ...GTH_HOUSE_RULES,
+          ...(community.ownRules || []).map((rule) => ({ title: rule.title, text: rule.detail })),
+        ],
+        moderators: community.moderators
+          .filter((m) => m.state !== 'invited')
+          .map((m) => ({
+            name: m.name,
+            avatar: m.avatar,
+            role: m.state === 'owner' ? 'Owner · you' : m.title || 'Moderator',
+          })),
+        facts: [
+          {
+            id: 'visibility',
+            icon: 'globe',
+            label: 'Who can join',
+            value: VISIBILITY[community.joinPolicy],
+          },
+          {
+            id: 'members',
+            icon: 'users',
+            label: 'Members',
+            value: String(community.members.length),
+          },
+          {
+            id: 'events',
+            icon: 'calendar',
+            label: 'Events',
+            value: community.allowEvents ? 'On' : 'Off',
+          },
+        ],
+      },
+      people: community.members.map((m) => ({
+        id: m.id,
+        name: m.name,
+        avatar: m.avatar,
+        badge:
+          m.role === 'owner' || m.role === 'moderator'
+            ? { kind: 'moderator', label: m.role === 'owner' ? 'Owner' : 'Moderator' }
+            : null,
+        role: m.activity,
+        city: '',
+        skills: [],
+        following: false,
+        me: m.role === 'owner',
+      })),
+      moreMembers: false,
+      membersSearch: `Search ${community.members.length} ${community.members.length === 1 ? 'member' : 'members'}`,
       topicsTitle: OWNER_COPY.topicsTitle,
       topics: OWNER_PAGE_ASSETS.topics,
       related: OWNER_PAGE_ASSETS.related,
@@ -245,15 +324,13 @@ const CommunityOwnerPage = () => {
     {
       id: 'about',
       label: OWNER_COPY.tabs.about,
-      inert: true,
     },
     {
       id: 'members',
       label: OWNER_COPY.tabs.members,
       count: live ? String(community.members.length) : undefined,
-      inert: true,
     },
-    { id: 'events', label: OWNER_COPY.tabs.events, count: live ? '0' : undefined, inert: true },
+    { id: 'events', label: OWNER_COPY.tabs.events, count: live ? '0' : undefined },
   ];
   const openWelcome = () => update({ modal: 'create' });
   const emptyAction = (id) => {
@@ -288,29 +365,41 @@ const CommunityOwnerPage = () => {
           showEvents={live}
           onAction={onAction}
         />
-        <CommunityTabs tabs={tabs} active="feed" onChange={() => {}} />
+        <CommunityTabs
+          tabs={tabs}
+          active={view}
+          onChange={(id) => {
+            log('content tab', id);
+            setView(id);
+          }}
+        />
         <div className="flex flex-col gap-[24px] xl:flex-row xl:items-start">
           <aside className={`order-2 flex shrink-0 flex-col gap-[20px] xl:order-1 ${SIDE_LEFT}`}>
             <InfoCard detail={detail} gap={24} />
             <ContributorsCard detail={detail} />
           </aside>
           <div className="order-1 min-w-0 flex-1 xl:order-2">
-            <div className="flex min-w-0 flex-col gap-[16px]">
-              <FeedToolbar
-                filters={COMMUNITY_PAGE_COPY.filters}
-                filter={filter}
-                onFilter={setFilter}
-                sort={COMMUNITY_PAGE_COPY.sort}
-              />
-              {status === 'archived' ? null : <Composer onCompose={composerAction} />}
-              <OwnerEmptyFeed
-                title={empty.title}
-                body={empty.body}
-                cta={empty.cta}
-                ideas={status !== 'archived'}
-                onCta={emptyAction}
-              />
-            </div>
+            {view === 'about' ? <AboutPanel detail={detail} /> : null}
+            {view === 'members' ? <MembersPanel detail={detail} /> : null}
+            {view === 'events' ? <EventsPanel owner onFeed={() => setView('feed')} /> : null}
+            {view === 'feed' ? (
+              <div className="flex min-w-0 flex-col gap-[16px]">
+                <FeedToolbar
+                  filters={COMMUNITY_PAGE_COPY.filters}
+                  filter={filter}
+                  onFilter={setFilter}
+                  sort={COMMUNITY_PAGE_COPY.sort}
+                />
+                {status === 'archived' ? null : <Composer onCompose={composerAction} />}
+                <OwnerEmptyFeed
+                  title={empty.title}
+                  body={empty.body}
+                  cta={empty.cta}
+                  ideas={status !== 'archived'}
+                  onCta={emptyAction}
+                />
+              </div>
+            ) : null}
           </div>
           <aside className={`order-3 flex shrink-0 flex-col gap-[20px] ${SIDE_RIGHT}`}>
             <TopicsCard detail={detail} gap={14} tagGap={16} />

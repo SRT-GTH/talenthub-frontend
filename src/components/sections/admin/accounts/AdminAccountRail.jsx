@@ -11,7 +11,6 @@ import {
   AdminWallet15Icon,
 } from '../adminIcons.jsx';
 
-
 /*
  * AdminAccountRail — the two admin cards of the account detail's right rail (Figma 7.1.2a "right rail" 425 wide, gap 20):
  *  - "Admin actions" card (#1c2a21, r20, p24, gap 12): sticker (#ebf1ec, 12/700 #1f4a2b + eye), "Account TAL-204-8812" 22/28 600 white, 14/21 #bfbfbf text, green primary.
@@ -28,7 +27,13 @@ const ICONS = {
   wallet: AdminWallet15Icon,
 };
 
-const AdminAccountRail = ({ account, text, primary, onActivity, activityLabel = 'View full activity →' }) => (
+const AdminAccountRail = ({
+  account,
+  text,
+  primary,
+  onActivity,
+  activityLabel = 'View full activity →',
+}) => (
   <>
     <section
       aria-label="Admin actions"

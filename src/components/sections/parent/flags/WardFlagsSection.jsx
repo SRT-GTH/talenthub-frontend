@@ -25,17 +25,18 @@ const log = debug('WardFlagsSection');
  *     &toast=fix-approved                                                 PW-06b  10051:23020 "Fix approved" toast (Date of birth approved, Flags chip 1)
  * `sev` (know | correcting | critical) and `note` seed the dialog form; `check=1` shows the error at once. The two toast URLs apply their drawn state on load (flagsStore ensureSent / ensureApproved) so a frame
  * reproduces from a fresh load. Real flow: Flag button -> PW-04 -> Send -> toast (Undo reverts) · Review fix -> PW-06 -> Approve fix -> toast, or Flag again -> PW-06c -> Send flag again.
- * Props: ward (wardsData entry), tab ('profile' | 'flags'), live (optional): { groups, flags, send(fieldId, values),
+ * Props: ward (wardsData entry), tab ('profile' | 'flags'), empty (`?state=empty`: no profile fields / no flags yet), live (optional): { groups, flags, send(fieldId, values),
  *   approve(flagId), again(flagId, values) } — the ward's real fields and flags, and async writes to the parent API. Live sends
  *   have no Undo (the flag already reached the ward); a failed write shows its error in the toast.
  * ⚠️ ASSUMPTION: the toasts reuse ParentToast (4 s); a flag-again send shows the same "Flag sent to Abena" toast (no frame).
  */
-const WardFlagsSection = ({ ward, tab, live = null }) => {
+const WardFlagsSection = ({ ward, tab, live = null, empty = false }) => {
   const [params, setParams] = useSearchParams();
   const [toast, setToast] = useState(null);
   const mock = useWardFlags();
-  const flags = live ? live.flags : mock.flags;
-  const groups = live ? live.groups : PROFILE_GROUPS;
+  // `empty` (demo `?state=empty`): the ward has no flags / no profile fields yet.
+  const flags = empty ? [] : live ? live.flags : mock.flags;
+  const groups = empty ? [] : live ? live.groups : PROFILE_GROUPS;
   const seeded = useRef(false);
   const modal = params.get('modal');
   const seedToast = params.get('toast');

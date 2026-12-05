@@ -18,7 +18,7 @@ const log = debug('TopUpDialogs');
  *   TopUpDialog        PWa-06  10053:530   "Top up Abena’s wallet": amount chips (GHS 20 / 50 / 100 / Other), "Amount (GHS)*" with "Her balance will be GHS 135.00", "Pay from*" (MTN MoMo · 024 ••• 0192), "Note to Abena", Cancel + "Send GHS 50.00"
  *   TopUpPhoneDialog   PWa-06b 10056:155603 "Approve on your phone": the request text, a #f8f8f4 hourglass line, "Cancel top up" + "I’ve approved it"
  *   TopUpFailedDialog  PWa-06d 10077:19695 "Top up didn’t go through": the decline text, the red "Common reasons" callout, Cancel + "Try again"
- * Props — TopUpDialog: ward, balance (current wallet balance), initial { amount, note }, onClose, onSend({ amount, note }). TopUpPhoneDialog: amount, onClose (Cancel top up), onDone. TopUpFailedDialog: amount, onClose, onRetry.
+ * Props — TopUpDialog: ward, balance (current wallet balance), initial { amount, note, check }, onClose, onSend({ amount, note }). TopUpPhoneDialog: amount, onClose (Cancel top up), onDone. TopUpFailedDialog: amount, onClose, onRetry.
  * ⚠️ ASSUMPTION: "Pay from" is the one saved MoMo number, so it is a read-only field; the mock never fails, so the failed dialog is only reached from its frame URL, and "Try again" goes back to "Approve on your phone".
  */
 const Top = ({ art, onClose }) => (
@@ -39,11 +39,12 @@ const Buttons = ({ children }) => (
 );
 
 const toAmount = (s) => (String(s).trim() === '' ? NaN : Number(String(s).replace(/,/g, '')));
+const notNumber = (s) => String(s).trim() !== '' && Number.isNaN(toAmount(s));
 
 export const TopUpDialog = ({ ward, balance, initial, onClose, onSend }) => {
   const [amount, setAmount] = useState(String(initial.amount));
   const [note, setNote] = useState(initial.note);
-  const [tried, setTried] = useState(false);
+  const [tried, setTried] = useState(Boolean(initial.check));
   const amountRef = useRef(null);
   const n = toAmount(amount);
   const bad = !(n > 0);
@@ -96,7 +97,7 @@ export const TopUpDialog = ({ ward, balance, initial, onClose, onSend }) => {
         value={amount}
         onChange={(e) => setAmount(e.target.value)}
         onBlur={() => !bad && setAmount(n.toFixed(2))}
-        error={tried && bad ? C.amountError : undefined}
+        error={tried && bad ? (notNumber(amount) ? C.amountNumber : C.amountError) : undefined}
         helperText={bad ? C.amountHelper(balance) : C.amountHelper(balance + n)}
       />
       <ParentTextField

@@ -31,6 +31,8 @@ export const useLiveJobs = () => {
   const [state, setState] = useState({ status: live ? 'loading' : 'demo', version: 0 });
   const [attempt, setAttempt] = useState(0);
   const [busy, setBusy] = useState(null);
+  // The role whose Save / Unsave failed (shows the "couldn't save" toast); null when nothing failed.
+  const [saveFailed, setSaveFailed] = useState(null);
   const feedRef = useRef(null);
   const dataRef = useRef(null);
   const detailsRef = useRef({});
@@ -106,7 +108,14 @@ export const useLiveJobs = () => {
       const job = jobById(id);
       if (!job) return Promise.resolve(null);
       log('toggle save', id, Boolean(job.bookmarkId));
-      return run(`save:${id}`, () => (job.bookmarkId ? unsaveJob(job.bookmarkId) : saveJob(job)));
+      setSaveFailed(null);
+      return run(`save:${id}`, () =>
+        job.bookmarkId ? unsaveJob(job.bookmarkId) : saveJob(job)
+      ).catch((err) => {
+        log.error('save failed:', err?.response?.status || err?.message);
+        setSaveFailed({ id, title: job.title, wasSaved: Boolean(job.bookmarkId) });
+        throw err;
+      });
     },
     [live, run]
   );
@@ -167,11 +176,13 @@ export const useLiveJobs = () => {
       busy,
       retry: () => setAttempt((n) => n + 1),
       toggleSave,
+      saveFailed,
+      clearSaveFailed: () => setSaveFailed(null),
       apply,
       withdraw,
       respondInterview,
       loadDetail,
     }),
-    [state, live, busy, toggleSave, apply, withdraw, respondInterview, loadDetail]
+    [state, live, busy, saveFailed, toggleSave, apply, withdraw, respondInterview, loadDetail]
   );
 };

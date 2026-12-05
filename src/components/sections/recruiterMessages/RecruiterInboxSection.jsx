@@ -6,7 +6,15 @@ import useScopedRoundedFont from '../../../hooks/useScopedRoundedFont.js';
 import BannerToast from '../../ui/BannerToast.jsx';
 import { classNames } from '../../../utils/classNames.js';
 import { debug } from '../../../utils/debug.js';
-import { ARCHIVED, CONVERSATIONS, PAGE, TAB_COUNTS, TOASTS } from './recruiterInboxData.js';
+import {
+  ARCHIVED,
+  CONVERSATIONS,
+  MENU_TOASTS,
+  PAGE,
+  TAB_COUNTS,
+  TOASTS,
+} from './recruiterInboxData.js';
+import { CANDIDATES } from '../talentCandidateProfile/talentCandidateProfileData.js';
 import RecruiterInboxList from './RecruiterInboxList.jsx';
 import RecruiterThreadView from './RecruiterThreadView.jsx';
 import { useLiveRecruiterInbox } from './useLiveRecruiterInbox.js';
@@ -35,6 +43,9 @@ const RecruiterInboxSection = () => {
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const [archivedIds, setArchivedIds] = useState([]);
+  const [removedIds, setRemovedIds] = useState([]);
+  const [query, setQuery] = useState('');
+  const [refreshing, setRefreshing] = useState(false);
 
   const tab = ['all', 'unread', 'applicants'].includes(params.get('tab'))
     ? params.get('tab')
@@ -43,6 +54,9 @@ const RecruiterInboxSection = () => {
   const archivedView = params.get('archived') === '1';
   const conversationParam = params.get('conversation');
   const toastKind = params.get('toast');
+  const sort = ['newest', 'oldest', 'unread'].includes(params.get('sort'))
+    ? params.get('sort')
+    : 'newest';
   const menuOpen = params.get('menu') === 'thread';
   const threadOpen = params.get('thread') === 'open';
   // Signed-in recruiter: their own conversations (demo frames otherwise).
@@ -86,7 +100,7 @@ const RecruiterInboxSection = () => {
     [isLive, live.archived, inboxState, archivedIds]
   );
 
-  const items = archivedView
+  const baseItems = archivedView
     ? archivedItems
     : tab === 'unread'
       ? inbox.filter((c) => c.unread)
@@ -95,6 +109,26 @@ const RecruiterInboxSection = () => {
           ? []
           : inbox.filter((c) => c.applicant)
         : inbox;
+
+  // Search (name, job, message line), then sort. Only the rows on screen change; the tab counts stay the inbox totals.
+  const needle = query.trim().toLowerCase();
+  const searched = baseItems
+    .filter((c) => !removedIds.includes(c.id))
+    .filter(
+      (c) =>
+        !needle ||
+        [c.name, c.job, c.preview, c.meta].some((part) =>
+          String(part || '')
+            .toLowerCase()
+            .includes(needle)
+        )
+    );
+  const items =
+    sort === 'oldest'
+      ? [...searched].reverse()
+      : sort === 'unread'
+        ? [...searched].sort((a, b) => Number(Boolean(b.unread)) - Number(Boolean(a.unread)))
+        : searched;
 
   const pad = (n) => `(${String(n).padStart(2, '0')})`;
   const counts = isLive
@@ -123,7 +157,13 @@ const RecruiterInboxSection = () => {
 
   let emptyKind = null;
   if (!items.length)
-    emptyKind = archivedView ? 'archive' : tab === 'applicants' ? 'applicants' : 'inbox';
+    emptyKind = needle
+      ? 'search'
+      : archivedView
+        ? 'archive'
+        : tab === 'applicants'
+          ? 'applicants'
+          : 'inbox';
   let rightState = 'select';
   if (archivedView) rightState = 'select-archived';
   else if (inboxState === 'empty' || (isLive && !inbox.length)) rightState = 'start';
@@ -143,6 +183,38 @@ const RecruiterInboxSection = () => {
     }
     setArchivedIds((prev) => [...prev, selected.id]);
     update({ menu: null, thread: null, conversation: null, toast: 'archived' });
+  };
+  const handleMenuItem = (id) => {
+    log('branch: thread menu', id);
+    if (id === 'archive') {
+      archiveSelected();
+      return;
+    }
+    if (id === 'view-profile' && selected) {
+      navigate(
+        CANDIDATES[selected.id]
+          ? `/recruiter/talent-search/${selected.id}`
+          : `/recruiter/talent-search/${selected.id}?${new URLSearchParams({ name: selected.name || '', kind: selected.applicant ? 'applicant' : '', back: '/recruiter/messages' })}`
+      );
+      return;
+    }
+    const kind = { mute: 'muted', report: 'reported', block: 'blocked', delete: 'deleted' }[id];
+    if (id === 'delete' && selected) setRemovedIds((prev) => [...prev, selected.id]);
+    update({
+      menu: null,
+      toast: kind || null,
+      ...(id === 'delete' ? { conversation: null, thread: null } : {}),
+    });
+  };
+  const handleRefresh = () => {
+    log('refresh inbox', { live: isLive });
+    setRefreshing(true);
+    Promise.resolve(isLive ? live.refresh?.() : new Promise((r) => setTimeout(r, 600))).finally(
+      () => {
+        setRefreshing(false);
+        update({ toast: 'refreshed' });
+      }
+    );
   };
   const restore = (id) => {
     log('branch', { restore: id });
@@ -177,7 +249,7 @@ const RecruiterInboxSection = () => {
             message: selected?.name || '',
             actionLabel: undefined,
           }
-        : TOASTS[toastKind];
+        : (TOASTS[toastKind] ?? MENU_TOASTS[toastKind]);
 
   return (
     <DashboardShell
@@ -229,7 +301,16 @@ const RecruiterInboxSection = () => {
             }
             onRestore={restore}
             emptyKind={emptyKind}
-            onEmptyAction={() => navigate('/recruiter/talent-search')}
+            query={query}
+            onQuery={(value) => {
+              log('search', { length: value.length });
+              setQuery(value);
+            }}
+            sort={sort}
+            onSort={(id) => update({ sort: id === 'newest' ? null : id })}
+            onRefresh={handleRefresh}
+            refreshing={refreshing}
+            onEmptyAction={() => (needle ? setQuery('') : navigate('/recruiter/talent-search'))}
             className={threadOpen ? 'max-lg:hidden' : undefined}
           />
           <RecruiterThreadView
@@ -237,7 +318,7 @@ const RecruiterInboxSection = () => {
             archived={archivedView}
             menuOpen={menuOpen}
             onMenu={(open) => update({ menu: open ? 'thread' : null })}
-            onMenuItem={(id) => (id === 'archive' ? archiveSelected() : update({ menu: null }))}
+            onMenuItem={handleMenuItem}
             onUnarchive={() => selected && restore(selected.id)}
             onBack={() => update({ thread: null, menu: null })}
             state={rightState}
@@ -262,7 +343,7 @@ const RecruiterInboxSection = () => {
           title={toast.title}
           message={toast.message}
           actionLabel={toast.actionLabel}
-          duration={0}
+          duration={MENU_TOASTS[toastKind] ? 4000 : 0}
           onAction={() => {
             if (toastKind === 'archived') setArchivedIds((prev) => prev.slice(0, -1));
             if (toastKind === 'unarchived') setArchivedIds((prev) => [...prev, FIRST_ARCHIVED_ID]);

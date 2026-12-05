@@ -13,14 +13,11 @@ const log = debug('LandingFooter');
 /*
  * LandingFooter — S11 (Figma 7797:14940, 1728x373, #19341d). Columns Platform / Company / Legal (14/700 gold #ffd86b headings, 15/400 white links),
  * brand block (logo tile, tagline, "Made with pride in Ghana"), bottom row copyright + contact.
- * "Privacy policy" / "Terms of service" open the PrivacyPolicyModal / TermsModal summaries in place (no legal pages yet).
- * Figma draws no prototype links for the footer, so the other targets are the closest existing pages (⚠️ ASSUMPTION, inspection 2026-11-21):
- * the audience links reuse the landing CTAs' targets, section links land on the matching landing section (#hash, see useLandingHash),
- * Contact / Careers / Press write to the address printed in the footer. Cookie policy and Accessibility statement have no copy
- * anywhere in the app or in Figma, so they stay inert (log only) rather than inventing legal text.
+ * Company and Legal links open the footer pages (landing/content: About us, Blog, Careers, Press, Contact, Privacy policy, Cookie policy,
+ * Child safety, Accessibility statement). "Terms of service" still opens the TermsModal summary in place.
+ * The audience links reuse the landing CTAs' targets and Skills Lab lands on its feature section (#hash, see useLandingHash). ⚠️ ASSUMPTION for the targets.
  */
 const HELP_EMAIL = 'info@ghanatalenthub.com';
-const mailto = (subject) => `mailto:${HELP_EMAIL}?subject=${encodeURIComponent(subject)}`;
 const LEGAL_MODALS = { 'Privacy policy': 'privacy', 'Terms of service': 'terms' };
 
 /* label -> { to } (in-app path, may be a function read at click time) or { href } (mailto). Labels not listed stay inert. */
@@ -37,12 +34,15 @@ const LINK_TARGETS = {
         : `${LANDING_ROUTES.features}#skills-lab`,
   },
   Opportunities: { to: LANDING_ROUTES.opportunities },
-  'About us': { to: LANDING_ROUTES.howItWorks },
-  Blog: { to: LANDING_ROUTES.stories },
-  Careers: { href: mailto('Careers at Ghana Talent Hub') },
-  Press: { href: mailto('Press enquiry') },
-  Contact: { href: `mailto:${HELP_EMAIL}` },
-  'Child safety': { to: `${LANDING_ROUTES.forParentsSchools}#child-safety` },
+  'About us': { to: LANDING_ROUTES.about },
+  Blog: { to: LANDING_ROUTES.blog },
+  Careers: { to: LANDING_ROUTES.careers },
+  Press: { to: LANDING_ROUTES.press },
+  Contact: { to: LANDING_ROUTES.contact },
+  'Privacy policy': { to: LANDING_ROUTES.privacy },
+  'Cookie policy': { to: LANDING_ROUTES.cookies },
+  'Child safety': { to: LANDING_ROUTES.childSafety },
+  'Accessibility statement': { to: LANDING_ROUTES.accessibility },
 };
 
 const LINK_CLASS =

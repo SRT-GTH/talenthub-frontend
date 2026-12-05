@@ -136,6 +136,35 @@ export const LESSON = {
     cta: 'Take the quick check',
   },
   tabs: ['Notes', 'Transcript', 'Resources'],
+  // Transcript and Resources tabs, the playback speeds and the caption line are not drawn: demo text for this one demo lesson (⚠️ ASSUMPTION).
+  speeds: ['1×', '1.25×', '1.5×', '2×'],
+  caption: 'RANK() gives ties the same number, ROW_NUMBER() never does.',
+  transcript: [
+    ['00:00', 'Welcome back. In this module we rank rows without losing any of them.'],
+    ['02:10', 'A window function looks at a group of rows but keeps every row in the result.'],
+    ['04:35', 'PARTITION BY splits the rows into groups, here one group for every region.'],
+    [
+      '06:12',
+      'RANK() gives ties the same number, ROW_NUMBER() never does. Use RANK for leaderboards.',
+    ],
+    ['09:40', 'ORDER BY inside the window decides who is first, second and third in each group.'],
+    ['12:05', 'Try it on shop_sales: rank the shops by sales within each region.'],
+  ],
+  resourcesNote: 'These open in a new tab.',
+  resources: [
+    {
+      id: 'window-tutorial',
+      title: 'Window functions tutorial',
+      meta: 'PostgreSQL documentation · 5 min read',
+      href: 'https://www.postgresql.org/docs/current/tutorial-window.html',
+    },
+    {
+      id: 'window-reference',
+      title: 'Window function reference',
+      meta: 'PostgreSQL documentation · rank, row_number and more',
+      href: 'https://www.postgresql.org/docs/current/functions-window.html',
+    },
+  ],
   note: '06:12 · RANK() gives ties the same number, ROW_NUMBER() never does. Use RANK for leaderboards.',
   progress: {
     title: 'Course progress',
@@ -171,6 +200,7 @@ export const QUIZ = {
     { id: 'D', code: 'ROW_NUMBER() OVER (ORDER BY region)' },
   ],
   answer: 'B',
+  hintText: 'Look for the part that restarts the ranking for every group.',
   hintLine: 'Pick one answer. You can retry the whole check as many times as you like.',
   check: 'Check answer',
   correct: {
@@ -214,6 +244,44 @@ export const QUIZ = {
     buddy: 'Ask Career Buddy to explain it differently',
   },
 };
+
+/*
+ * Questions 2 and 3 of the quick check (the design draws question 1 only, which stays in QUIZ). Same shape as question 1.
+ * ⚠️ ASSUMPTION: the wording is ours, written to match the review rows the "not passed" screen draws (Q2 · RANK vs ROW_NUMBER, Q3 · Ties in RANK()).
+ */
+export const QUIZ_MORE_QUESTIONS = [
+  {
+    head: 'Question 2 of 3',
+    question:
+      'Two shops in the same region tie for the top sales. You want them to get the same rank. Which one does that?',
+    options: [
+      { id: 'A', code: 'ROW_NUMBER() OVER (PARTITION BY region ORDER BY sales DESC)' },
+      { id: 'B', code: 'COUNT(*) OVER (PARTITION BY region)' },
+      { id: 'C', code: 'RANK() OVER (PARTITION BY region ORDER BY sales DESC)' },
+      { id: 'D', code: 'SUM(sales) OVER (PARTITION BY region)' },
+    ],
+    answer: 'C',
+    hintText: 'One of these gives tied rows the same number. The other never repeats a number.',
+    correctBody: 'RANK() gives tied rows the same rank. ROW_NUMBER() always counts up by one.',
+    wrongBody:
+      'ROW_NUMBER() counts every row one by one, so tied shops get different numbers. RANK() gives them the same rank.',
+  },
+  {
+    head: 'Question 3 of 3',
+    question: 'Two shops tie for rank 1 with RANK(). What rank does the next shop get?',
+    options: [
+      { id: 'A', code: '1' },
+      { id: 'B', code: '2' },
+      { id: 'C', code: '3' },
+      { id: 'D', code: '4' },
+    ],
+    answer: 'C',
+    hintText: 'RANK() skips the numbers the tied rows used up.',
+    correctBody: 'Two shops share rank 1, so rank 2 is skipped and the next shop is rank 3.',
+    wrongBody:
+      'RANK() skips numbers after a tie. Two shops share rank 1, so the next shop is rank 3.',
+  },
+];
 
 export const COMPLETE = {
   sticker: 'Level up! Level 5',

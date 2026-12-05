@@ -578,7 +578,15 @@ const TOAST_OVERLAY_CLASS =
 const PLAYFUL_TOP_CENTER =
   'playful:top-[22px] max-sm:playful:left-4 max-sm:playful:right-4 max-sm:playful:top-3 max-sm:playful:translate-x-0';
 
-const Toast = ({ position = 'top-right', offsetClassName, onDismiss, ...props }) => {
+// nonBlocking: the page under the toast stays clickable (the default full-screen layer swallows the first click to
+// dismiss the toast). Used by the parent sign-up toasts that appear on their own when the screen opens.
+const Toast = ({
+  position = 'top-right',
+  offsetClassName,
+  onDismiss,
+  nonBlocking = false,
+  ...props
+}) => {
   log('portal', { position, variant: props.variant, compact: props.compact });
 
   const [exitSignal, setExitSignal] = useState(0);
@@ -607,7 +615,7 @@ const Toast = ({ position = 'top-right', offsetClassName, onDismiss, ...props })
 
   return ReactDOM.createPortal(
     <div
-      className="fixed inset-0 z-[99] playful:pointer-events-none"
+      className={`fixed inset-0 z-[99] playful:pointer-events-none ${nonBlocking ? 'pointer-events-none' : ''}`}
       onClick={requestExit}
       onKeyDown={(e) => {
         if (e.key === 'Escape') {
@@ -624,7 +632,7 @@ const Toast = ({ position = 'top-right', offsetClassName, onDismiss, ...props })
         aria-hidden="true"
       />
       <div
-        className={`fixed z-[100] playful:pointer-events-auto ${POSITIONS[position] ?? POSITIONS['top-right']} ${position === 'top-center' ? PLAYFUL_TOP_CENTER : ''} ${offsetClassName ?? ''}`}
+        className={`fixed z-[100] playful:pointer-events-auto ${nonBlocking ? 'pointer-events-auto' : ''} ${POSITIONS[position] ?? POSITIONS['top-right']} ${position === 'top-center' ? PLAYFUL_TOP_CENTER : ''} ${offsetClassName ?? ''}`}
         onClick={(e) => e.stopPropagation()}
         onKeyDown={(e) => e.stopPropagation()}
       >

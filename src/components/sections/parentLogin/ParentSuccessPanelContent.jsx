@@ -44,8 +44,8 @@ const StatCard = ({ value, label }) => (
     style={{ backgroundColor: 'rgba(255,255,255,0.1)' }}
   >
     <span
-      className="font-display"
-      style={{ fontSize: 24, color: '#ffffff', letterSpacing: '-0.5px', lineHeight: 1 }}
+      className="font-heading font-semibold"
+      style={{ fontSize: 22, color: '#ffffff', letterSpacing: '-0.5px', lineHeight: '27.5px' }}
     >
       {value}
     </span>
@@ -80,10 +80,10 @@ const SuccessPanelContent = () => {
 
       {/* Headline — Figma 2952:96861 */}
       <h2
-        className="mt-[36px] font-display font-normal"
-        style={{ fontSize: 34, color: '#ffffff', letterSpacing: '-0.8px', lineHeight: '35.7px' }}
+        className="mt-[36px] font-heading font-semibold"
+        style={{ fontSize: 34, color: '#ffffff', letterSpacing: '-0.02em', lineHeight: '40.8px' }}
       >
-        You&apos;re officially <span className="italic">part of the journey.</span>
+        You&apos;re officially <span>part of the journey.</span>
       </h2>
 
       {/* Subtitle — Figma 2952:96862 */}

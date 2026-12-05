@@ -66,3 +66,7 @@ Not done:
 - **Header link**: the ward header's "Who can find Abena" link (the other session's ⚠️ assumption) now shows on the Profile and Flags tabs too, which Figma PW-03 / PW-05 do not draw.
 - **Not verified**: Playful (none exists for this file); real backend; screen-reader pass; Playwright e2e baselines; the Elliot ward (no flags drawn).
 - **Dependency**: assets and components of the Ward pages and Link-a-ward work are imported or edited add-only; they were untracked when this was built. Commit them together.
+
+## Figma pass (2026-11-29) ✅ VERIFIED
+
+Re-measured: PW-03 2.2 %, PW-04 2.6 %, PW-04b 2.5 %, PW-04c 2.5 %, PW-05 2.4 %, PW-06 2.8 %, PW-06b 2.3 %, PW-06c 3.1 %. Every control clicked (flag buttons, severity chips, note field, Cancel / Close / Send, Approve fix, Flag again): all lead to the dialog, toast or URL state listed above; the note-too-short guard keeps the dialog open with the error toast.

@@ -112,6 +112,7 @@ export const NOT_PROGRESSING_COPY = {
   reasonLabel: 'Reason (private)',
   messageLabel: (first) => `Message to ${first} *`,
   maxLength: 600,
+  emptyError: 'Write a short message, or tick “Don’t send a message”.',
   defaultMessage: (first, jobTitle) =>
     `Hi ${first}, thank you for applying to ${jobTitle}. We’ve decided to move forward with candidates whose experience is closer to this role. We were impressed by your portfolio and would love to keep you in mind for future roles.`,
   keepInPool: (first) => `Keep ${first} in my talent pool for future roles`,
@@ -291,4 +292,31 @@ export const OFFER_SENT_CARD = {
   badges: [{ id: 'offer-sent', label: 'Offer sent · expires 4 Nov', tone: 'green', icon: 'check' }],
   footer: 'Just now',
   primaryAction: null,
+};
+
+/* ---- Results after "Send update", "Undo" and "Close posting" (not drawn in Figma: same toast, same wording style) ---- */
+export const SEND_FAILED_TEXT = 'That didn’t go through. Please try again.';
+
+export const UPDATE_SENT_TOAST = {
+  title: (name) => `Success - Update sent to ${name}`,
+  message: (first) => `${first} will see it in Messages`,
+  action: 'View message',
+};
+
+export const UNDO_DONE_TOAST = {
+  title: (name) => `Success - ${name} is back on the board`,
+  message: 'The move was undone. No message was taken back.',
+  action: 'Got it',
+};
+
+export const POSTING_CLOSED_TOAST = {
+  title: 'Success - Posting closed',
+  message: (others) => `${others} other candidates were sent a kind “role filled” note`,
+  action: 'View postings',
+};
+
+export const POSTING_KEPT_OPEN_TOAST = {
+  title: 'Success - Posting stays open',
+  message: 'You can close it from Job postings when the role is filled',
+  action: 'Got it',
 };

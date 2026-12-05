@@ -282,6 +282,36 @@ export const COMING_UP = {
   prepPrompt: 'Help me prep for my interview with Kudzo Ltd on Thursday at 10:00.',
 };
 
+// Per-filter empty states (Jobs & matches, Messages, …): no frame is drawn. ⚠️ ASSUMPTION: copy is ours.
+export const FILTER_EMPTY = {
+  unread: { title: 'Nothing unread', body: 'You’ve read everything. New pings land here first.' },
+  jobs: {
+    title: 'No job updates yet',
+    body: 'New matches, interview invites and application news show up here.',
+  },
+  messages: {
+    title: 'No messages yet',
+    body: 'When a recruiter writes to you, you’ll see it here.',
+  },
+  applications: {
+    title: 'No application updates yet',
+    body: 'Status changes on roles you applied for show up here.',
+  },
+  learning: {
+    title: 'No learning or badge news yet',
+    body: 'Course reminders and new badges show up here.',
+  },
+  community: {
+    title: 'No club news yet',
+    body: 'Replies and mentions from your clubs show up here.',
+  },
+  buddy: { title: 'No Career Buddy pings yet', body: 'Tips from Career Buddy show up here.' },
+  seeAll: 'See all notifications',
+};
+
+// How often each ping reaches you (the pill on each "Your ping settings" row opens this list).
+export const PING_OPTIONS = ['Instant', 'Daily digest', 'Weekly digest', 'Off'];
+
 export const PING_SETTINGS = {
   title: 'Your ping settings',
   rows: [

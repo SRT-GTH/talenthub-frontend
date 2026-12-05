@@ -1,12 +1,16 @@
 import { useEffect, useMemo } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { debug } from '../../../../utils/debug.js';
 import UnderlineTabs from '../../../ui/UnderlineTabs.jsx';
 import { useNotificationFeed } from '../../notifications/useNotificationFeed.js';
 import { useParentLiveMode } from '../live/parentLive.js';
 import ParentButton from '../ParentButton.jsx';
 import ReviewCaughtUp from '../review/ReviewCaughtUp.jsx';
+import ParentStateCard from '../states/ParentStateCard.jsx';
+import { ParentSkeleton as Sk } from '../states/ParentHomeLoading.jsx';
 import NotificationRow from './NotificationRow.jsx';
 import { PAGE } from './data/notificationsData.js';
+import { MESSAGES_PAGE } from './data/messagesData.js';
 import { useNotificationsState } from './notificationsState.js';
 import { countParentRows, groupParentRows, toParentRow } from './parentNotificationsLive.js';
 
@@ -19,7 +23,7 @@ const log = debug('NotificationsPage');
  * "Notification settings" opens /parent/settings?tab=notifications.
  * Live (signed-in parent, not a frame URL): GET /api/notifications through the shared `useNotificationFeed` (the talent bell / page hook), mapped by
  * parentNotificationsLive.js onto the drawn rows; tab counts and the "N new" sticker are live; opening a row marks it read (PUT /notifications/:id/read).
- * Loading / error / empty use the page's own cards (no frame draws them): a loading line, an error line with Try again, and the To review "caught up" card.
+ * Loading / error / empty (no frame draws them): shimmer rows, the shared ParentStateCard "couldn't load" with Try again, and the To review "caught up" card. Demo URLs: `?state=loading` | `error` | `empty`.
  */
 const EMPTY = {
   title: 'No notifications yet',
@@ -33,6 +37,12 @@ const NotificationsPage = () => {
   const live = useParentLiveMode();
   const feed = useNotificationFeed({ enabled: live });
   const { items, isUnread } = feed;
+  // Demo states (no frame): `?state=loading` | `error` | `empty` show the same cards the live feed shows.
+  const [params] = useSearchParams();
+  const demo = !live ? params.get('state') : null;
+  const loading = live ? feed.loading : demo === 'loading';
+  const failed = live ? !feed.loading && Boolean(feed.error) : demo === 'error';
+  const retry = live ? feed.refresh : () => window.location.assign('/parent/notifications');
 
   const liveRows = useMemo(
     () => (live ? items.map((i) => ({ ...toParentRow(i.raw), unread: isUnread(i) })) : []),
@@ -45,7 +55,9 @@ const NotificationsPage = () => {
   const groups = source
     .map((g) => ({ ...g, rows: tab === 'all' ? g.rows : g.rows.filter((r) => r.kind === tab) }))
     .filter((g) => g.rows.length > 0);
-  const rowCount = groups.reduce((n, g) => n + g.rows.length, 0);
+  const rowCount =
+    loading || failed || demo === 'empty' ? 0 : groups.reduce((n, g) => n + g.rows.length, 0);
+  const shownGroups = loading || failed || demo === 'empty' ? [] : groups;
 
   useEffect(() => {
     log('render', { tab, live, rows: rowCount, loading: feed.loading, error: feed.error });
@@ -77,23 +89,41 @@ const NotificationsPage = () => {
         <UnderlineTabs tabs={tabs} activeId={tab} label={PAGE.tabsLabel} />
         <div className="flex items-start gap-[24px] max-lg:flex-col">
           <div className="flex min-w-0 flex-1 flex-col gap-[20px] max-lg:w-full">
-            {live && feed.loading ? (
-              <p aria-live="polite" className={`${CARD} m-0 text-[14px] text-[#737373]`}>
-                Loading your notifications…
-              </p>
-            ) : live && feed.error ? (
-              <div role="alert" className={`${CARD} items-start`}>
-                <p className="m-0 text-[15px] font-medium text-[#c0392b]">
-                  Couldn’t load your notifications. Check your connection and try again.
-                </p>
-                <ParentButton variant="secondary" onClick={feed.refresh}>
-                  Try again
-                </ParentButton>
+            {loading ? (
+              <div role="status" aria-label="Loading your notifications" className={CARD}>
+                {[0, 1, 2, 3].map((i) => (
+                  <div key={i} aria-hidden="true" className="flex items-center gap-[14px] py-[6px]">
+                    <Sk className="size-[40px] shrink-0 rounded-[12px]" />
+                    <span className="flex min-w-0 flex-1 flex-col gap-[8px]">
+                      <Sk className="h-[14px] w-[min(280px,65%)] rounded-[8px]" />
+                      <Sk className="h-[10px] w-[min(200px,45%)] rounded-[8px]" />
+                    </span>
+                    <Sk className="h-[26px] w-[72px] shrink-0 rounded-[99px]" />
+                  </div>
+                ))}
               </div>
-            ) : live && rowCount === 0 ? (
+            ) : failed ? (
+              <ParentStateCard
+                role="alert"
+                title="We couldn’t load your notifications"
+                actions={
+                  <ParentButton
+                    onClick={() => {
+                      log('try again');
+                      retry();
+                    }}
+                  >
+                    Try again
+                  </ParentButton>
+                }
+              >
+                Check your internet and try again. Anything waiting for your OK is safe, and we’ll
+                still message you on WhatsApp.
+              </ParentStateCard>
+            ) : rowCount === 0 && (live || demo === 'empty') ? (
               <ReviewCaughtUp title={EMPTY.title} body={EMPTY.body} />
             ) : null}
-            {groups.map((g) => (
+            {shownGroups.map((g) => (
               <section key={g.id} aria-label={g.label} className={CARD}>
                 <h2 className="m-0 font-sans text-[11px] leading-[13px] font-bold tracking-[0.88px] text-[#575755] uppercase max-lg:text-[12px]">
                   {g.label}
@@ -125,6 +155,13 @@ const NotificationsPage = () => {
                 {PAGE.where.settings}
               </ParentButton>
             </div>
+            <Link
+              to="/parent/notifications/messages"
+              onClick={() => log('see the messages we send')}
+              className="w-fit rounded-[4px] text-[13px] leading-[18px] font-semibold text-[#387440] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
+            >
+              {MESSAGES_PAGE.seeAll}
+            </Link>
           </aside>
         </div>
       </div>

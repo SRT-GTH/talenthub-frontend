@@ -170,6 +170,7 @@ const MockSwitchSort = ({ frame }) => {
     frame,
     paused: Boolean(g.modal),
     onDone: g.finish,
+    resume: g.resume && !frame,
   });
   const seed = SS_SEEDS[frame] ?? null;
   const { cfg, deck, answers } = game;

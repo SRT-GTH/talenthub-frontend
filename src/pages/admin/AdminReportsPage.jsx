@@ -48,8 +48,10 @@ const fmt = (n) => Number(n || 0).toLocaleString('en-GB');
 const flatten = (row) =>
   Object.fromEntries(
     Object.entries(row).flatMap(([k, v]) =>
-      k === '_id' && v && typeof v === 'object' ? Object.entries(v) : [[k, typeof v === 'number' && !Number.isInteger(v) ? Math.round(v) : v]],
-    ),
+      k === '_id' && v && typeof v === 'object'
+        ? Object.entries(v)
+        : [[k, typeof v === 'number' && !Number.isInteger(v) ? Math.round(v) : v]]
+    )
   );
 
 /* ── Platform health (charts) ───────────────────────────────────────────── */
@@ -76,9 +78,30 @@ const HealthReport = () => {
         return { label: monthLabel(k), value: running };
       });
       const last = cumulative[cumulative.length - 1].value;
-      out.push({ id: 'total', title: 'Total accounts', aside: 'Cumulative, by month', kind: 'line', series: cumulative, headline: fmt(last), delta: `+${fmt(byMonth[months[months.length - 1]])} this month`, ...niceMax(last), showEndLabel: false });
+      out.push({
+        id: 'total',
+        title: 'Total accounts',
+        aside: 'Cumulative, by month',
+        kind: 'line',
+        series: cumulative,
+        headline: fmt(last),
+        delta: `+${fmt(byMonth[months[months.length - 1]])} this month`,
+        ...niceMax(last),
+        showEndLabel: false,
+      });
       const signups = months.map((k) => ({ label: monthLabel(k), value: byMonth[k] }));
-      out.push({ id: 'signups', title: 'New sign-ups', aside: 'Per month', kind: 'column', series: signups, headline: fmt(signups[signups.length - 1].value), delta: 'this month', ...niceMax(Math.max(...signups.map((s) => s.value))), current: true, showEndLabel: false });
+      out.push({
+        id: 'signups',
+        title: 'New sign-ups',
+        aside: 'Per month',
+        kind: 'column',
+        series: signups,
+        headline: fmt(signups[signups.length - 1].value),
+        delta: 'this month',
+        ...niceMax(Math.max(...signups.map((s) => s.value))),
+        current: true,
+        showEndLabel: false,
+      });
     }
     const fByMonth = {};
     (flags.data?.data ?? []).forEach((r) => {
@@ -88,7 +111,17 @@ const HealthReport = () => {
     const fm = Object.keys(fByMonth).sort().slice(-13);
     if (fm.length) {
       const s = fm.map((k) => ({ label: monthLabel(k), value: fByMonth[k] }));
-      out.push({ id: 'flags', title: 'Flags raised', aside: 'Per month', kind: 'column', series: s, headline: fmt(s[s.length - 1].value), delta: 'this month', ...niceMax(Math.max(...s.map((x) => x.value))), showEndLabel: false });
+      out.push({
+        id: 'flags',
+        title: 'Flags raised',
+        aside: 'Per month',
+        kind: 'column',
+        series: s,
+        headline: fmt(s[s.length - 1].value),
+        delta: 'this month',
+        ...niceMax(Math.max(...s.map((x) => x.value))),
+        showEndLabel: false,
+      });
     }
     const st = {};
     (status.data?.data ?? []).forEach((r) => {
@@ -97,7 +130,17 @@ const HealthReport = () => {
     });
     const sv = Object.entries(st).map(([k, v]) => ({ label: humanize(k), value: v }));
     if (sv.length) {
-      out.push({ id: 'status', title: 'Accounts by status', aside: 'All account types', kind: 'column', series: sv, headline: fmt(st.active || 0), delta: 'active', ...niceMax(Math.max(...sv.map((x) => x.value))), showEndLabel: false });
+      out.push({
+        id: 'status',
+        title: 'Accounts by status',
+        aside: 'All account types',
+        kind: 'column',
+        series: sv,
+        headline: fmt(st.active || 0),
+        delta: 'active',
+        ...niceMax(Math.max(...sv.map((x) => x.value))),
+        showEndLabel: false,
+      });
     }
     return out;
   }, [growth.data, flags.data, status.data]);
@@ -106,16 +149,34 @@ const HealthReport = () => {
   const error = growth.error || flags.error || status.error;
   return (
     <div className="flex flex-col gap-[30px]">
-      <AgencyPageHero title="Platform health report" subtitle="Monthly figures from the reporting service. Aggregated, no personal data." />
-      <nav aria-label="Breadcrumb" className="flex items-center gap-[8px] font-sans text-[14px] leading-[17px]">
-        <Link to="/admin/reports" className="font-semibold text-[#387440] no-underline hover:underline">
+      <AgencyPageHero
+        title="Platform health report"
+        subtitle="Monthly figures from the reporting service. Aggregated, no personal data."
+      />
+      <nav
+        aria-label="Breadcrumb"
+        className="flex items-center gap-[8px] font-sans text-[14px] leading-[17px]"
+      >
+        <Link
+          to="/admin/reports"
+          className="font-semibold text-[#387440] no-underline hover:underline"
+        >
           Reports
         </Link>
-        <span aria-hidden="true" className="text-[#595959]">›</span>
-        <span aria-current="page" className="font-medium text-[#1c2a21]">Platform health</span>
+        <span aria-hidden="true" className="text-[#595959]">
+          ›
+        </span>
+        <span aria-current="page" className="font-medium text-[#1c2a21]">
+          Platform health
+        </span>
       </nav>
       {loading || (error && !charts.length) ? (
-        <AdminLoadNotice loading={loading} error={error} status={growth.status || flags.status} onRetry={() => [growth, flags, status].forEach((x) => x.reload())} />
+        <AdminLoadNotice
+          loading={loading}
+          error={error}
+          status={growth.status || flags.status}
+          onRetry={() => [growth, flags, status].forEach((x) => x.reload())}
+        />
       ) : (
         <div className="grid grid-cols-1 gap-[24px] xl:grid-cols-2">
           {charts.map((c) => (
@@ -124,7 +185,8 @@ const HealthReport = () => {
         </div>
       )}
       <p className="m-0 font-sans text-[13px] leading-[16px] text-[#595959]">
-        The reporting service groups by month; weekly figures and verification decisions aren’t available yet.
+        The reporting service groups by month; weekly figures and verification decisions aren’t
+        available yet.
       </p>
     </div>
   );
@@ -147,10 +209,18 @@ const Builder = ({ role }) => {
     setBusy(true);
     setError('');
     try {
-      const p = { dateFrom: from ? new Date(from).toISOString() : undefined, dateTo: to ? new Date(to).toISOString() : undefined };
+      const p = {
+        dateFrom: from ? new Date(from).toISOString() : undefined,
+        dateTo: to ? new Date(to).toISOString() : undefined,
+      };
       if (kind === 'export') {
         const res = await exportReport(type, { ...p, exportFormat: 'csv' });
-        if (res?.status === 'pending_approval') toast('Export needs approval', res.message || 'A second Super Admin must approve it.', 'info');
+        if (res?.status === 'pending_approval')
+          toast(
+            'Export needs approval',
+            res.message || 'A second Super Admin must approve it.',
+            'info'
+          );
         else {
           downloadExport({ ...res, exportFormat: 'csv' }, `gth-${type}`);
           toast('Export downloaded', `${res?.rowCount ?? ''} rows.`);
@@ -158,7 +228,8 @@ const Builder = ({ role }) => {
       } else {
         const res = await generateReport(type, p);
         setResult(res);
-        if (res?.status === 'queued') toast('Report queued', res.message || 'It’s too large to show here.', 'info');
+        if (res?.status === 'queued')
+          toast('Report queued', res.message || 'It’s too large to show here.', 'info');
       }
     } catch (e) {
       setError(adminError(e));
@@ -187,10 +258,26 @@ const Builder = ({ role }) => {
       >
         <div className="grid grid-cols-1 gap-[14px] md:grid-cols-3">
           <Select label="Report" required options={TYPES} value={type} onChange={setType} />
-          <TextInput label="From" optional type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
-          <TextInput label="To" optional type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+          <TextInput
+            label="From"
+            optional
+            type="date"
+            value={from}
+            onChange={(e) => setFrom(e.target.value)}
+          />
+          <TextInput
+            label="To"
+            optional
+            type="date"
+            value={to}
+            onChange={(e) => setTo(e.target.value)}
+          />
         </div>
-        {error ? <p role="alert" className="m-0 font-sans text-[14px] font-semibold text-[#902b20]">{error}</p> : null}
+        {error ? (
+          <p role="alert" className="m-0 font-sans text-[14px] font-semibold text-[#902b20]">
+            {error}
+          </p>
+        ) : null}
         <div className="flex flex-wrap gap-[12px]">
           <button
             type="submit"
@@ -209,7 +296,8 @@ const Builder = ({ role }) => {
       {result ? (
         <section className="flex flex-col gap-[10px] rounded-[24px] border border-solid border-[#e1eae2] bg-white p-[20px]">
           <p className="m-0 font-sans text-[15px] font-semibold text-[#1c2a21]">
-            {TYPES.find((t) => t.value === result.reportType)?.label ?? humanize(result.reportType)} · {result.rowCount} rows · {humanize(result.status)}
+            {TYPES.find((t) => t.value === result.reportType)?.label ?? humanize(result.reportType)}{' '}
+            · {result.rowCount} rows · {humanize(result.status)}
           </p>
           {rows.length ? (
             <div className="overflow-auto">
@@ -217,7 +305,10 @@ const Builder = ({ role }) => {
                 <thead>
                   <tr>
                     {cols.map((c) => (
-                      <th key={c} className="border-b border-solid border-[#e1eae2] px-[10px] py-[8px] text-left font-semibold text-[#595959]">
+                      <th
+                        key={c}
+                        className="border-b border-solid border-[#e1eae2] px-[10px] py-[8px] text-left font-semibold text-[#595959]"
+                      >
                         {humanize(c)}
                       </th>
                     ))}
@@ -227,7 +318,10 @@ const Builder = ({ role }) => {
                   {rows.map((r, i) => (
                     <tr key={i}>
                       {cols.map((c) => (
-                        <td key={c} className="border-b border-solid border-[#f2f2f2] px-[10px] py-[7px] text-[#1c2a21]">
+                        <td
+                          key={c}
+                          className="border-b border-solid border-[#f2f2f2] px-[10px] py-[7px] text-[#1c2a21]"
+                        >
                           {typeof r[c] === 'number' ? fmt(r[c]) : humanize(String(r[c] ?? '—'))}
                         </td>
                       ))}
@@ -238,7 +332,9 @@ const Builder = ({ role }) => {
             </div>
           ) : (
             <p className="m-0 font-sans text-[14px] text-[#737373]">
-              {result.status === 'queued' ? 'This report was queued. The backend can’t return queued results yet.' : 'No rows for this range.'}
+              {result.status === 'queued'
+                ? 'This report was queued. The backend can’t return queued results yet.'
+                : 'No rows for this range.'}
             </p>
           )}
         </section>

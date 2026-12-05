@@ -110,7 +110,7 @@ const AdminSidebar = ({
       </div>
       {rail ? (
         <Link
-          to="/admin/settings/roles"
+          to="/admin/handbook"
           aria-label={session.staff.handbookTitle ?? 'Staff handbook'}
           title={session.staff.handbookTitle ?? 'Staff handbook'}
           className="mt-auto flex size-[44px] items-center justify-center rounded-[10px] bg-[#ebf1ec] text-[#387440] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"

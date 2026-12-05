@@ -15,7 +15,6 @@ import {
   AdminUserTileIcon,
 } from '../settings/settingsIcons.jsx';
 
-
 const log = debug('AuditLogView');
 
 /*
@@ -285,20 +284,24 @@ const AuditLogView = ({ data, config: AUDIT, onOpen, onExport, onMore, canExport
           <AdminClockIcon className="size-[18px] shrink-0 text-[#c8951a]" />
           {AUDIT.banner}
         </p>
-        {AUDIT.body ? AUDIT.body : EVENTS.length === 0 ? (
-          <p className="m-0 rounded-[22px] border border-solid border-[#e1eae2] bg-white px-[18px] py-[16px] font-sans text-[14px] text-[#737373]">No events match these filters.</p>
+        {AUDIT.body ? (
+          AUDIT.body
+        ) : EVENTS.length === 0 ? (
+          <p className="m-0 rounded-[22px] border border-solid border-[#e1eae2] bg-white px-[18px] py-[16px] font-sans text-[14px] text-[#737373]">
+            No events match these filters.
+          </p>
         ) : (
-        <ul className="m-0 flex list-none flex-col gap-[4px] rounded-[22px] border border-solid border-[#e1eae2] bg-white p-0">
-          {EVENTS.map((e) => (
-            <EventRow
-              key={e.id}
-              event={e}
-              masked={masked}
-              onOpen={onOpen}
-              onSave={(ev) => log('save (no flow drawn)', ev.id)}
-            />
-          ))}
-        </ul>
+          <ul className="m-0 flex list-none flex-col gap-[4px] rounded-[22px] border border-solid border-[#e1eae2] bg-white p-0">
+            {EVENTS.map((e) => (
+              <EventRow
+                key={e.id}
+                event={e}
+                masked={masked}
+                onOpen={onOpen}
+                onSave={(ev) => log('save (no flow drawn)', ev.id)}
+              />
+            ))}
+          </ul>
         )}
         {AUDIT.more && !AUDIT.body ? (
           <AgencyButton size="md" className="self-center" onClick={onMore}>

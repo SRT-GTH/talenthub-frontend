@@ -81,10 +81,36 @@ const ParentInviteWelcomeSection = () => {
   log('mount');
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const ward = useWardDisplay();
+  const liveWard = useWardDisplay();
+  // Design states with no real invite (no frame draws them, so each is a URL): ?state=loading | incomplete | opted-out | linked.
+  const seed = searchParams.get('state');
+  const seeded = ['loading', 'incomplete', 'opted-out', 'linked', 'opt-out-sent'].includes(seed)
+    ? seed
+    : null;
+  const ward = seeded
+    ? {
+        ...liveWard,
+        ...(seed === 'opted-out' ? { status: 'opted_out' } : {}),
+        ...(seed === 'linked' ? { parentAccountExists: true } : {}),
+      }
+    : liveWard;
   // 'loading' | 'ready' | 'error'
-  const [state, setState] = useState(() => (getInvite()?.invite ? 'ready' : 'loading'));
-  const [loadError, setLoadError] = useState('');
+  const [state, setState] = useState(() =>
+    seed === 'loading'
+      ? 'loading'
+      : seed === 'incomplete'
+        ? 'error'
+        : seeded
+          ? 'ready'
+          : getInvite()?.invite
+            ? 'ready'
+            : 'loading'
+  );
+  const [loadError, setLoadError] = useState(
+    seed === 'incomplete'
+      ? 'This link is incomplete. Open the link in your notification email again.'
+      : ''
+  );
   const [optOutOpen, setOptOutOpen] = useState(false);
 
   // The notice email links here with ?token=<ward token>. Load the invite, then
@@ -94,6 +120,10 @@ const ParentInviteWelcomeSection = () => {
   useEffect(() => {
     const token = searchParams.get('token');
     const wantsOptOut = searchParams.get('action') === 'opt-out';
+    if (seeded) {
+      log('design state:', seeded);
+      return;
+    }
     if (!token) {
       if (!getInvite()?.invite) {
         setLoadError('This link is incomplete. Open the link in your notification email again.');
@@ -238,6 +268,15 @@ const ParentInviteWelcomeSection = () => {
           ))}
         </div>
 
+        {state === 'loading' && (
+          <p
+            role="status"
+            data-testid="invite-loading"
+            className="rounded-[10px] border border-[#e6e6e6] bg-[#fefefd] px-3 py-2 font-sans text-[13px] leading-5 text-[#70706e]"
+          >
+            Opening your invite… This takes a few seconds.
+          </p>
+        )}
         {state === 'error' && <ApiErrorNote message={loadError} className="max-w-none" />}
         {ready && optedOut && (
           <p
@@ -250,9 +289,23 @@ const ParentInviteWelcomeSection = () => {
           </p>
         )}
         {ready && ward.parentAccountExists && (
-          <p className="font-sans text-[12px] leading-5 text-[#70706e]">
-            A parent account is already linked to {ward.firstName}. If it&apos;s yours, log in
-            below.
+          <p
+            role="status"
+            data-testid="invite-account-linked"
+            className="rounded-[10px] border border-[#c1d4c4] bg-[#ebf1ec]/60 px-3 py-2 font-sans text-[13px] leading-5 text-[#2a5730]"
+          >
+            A parent account is already linked to {ward.firstName}. If it&apos;s yours,{' '}
+            <button
+              type="button"
+              onClick={() => {
+                log('account already linked: log in');
+                navigate('/onboarding/parent-login');
+              }}
+              className="font-bold underline hover:no-underline"
+            >
+              log in
+            </button>{' '}
+            to manage them.
           </p>
         )}
 
@@ -309,7 +362,14 @@ const ParentInviteWelcomeSection = () => {
           </button>
         </p>
       </div>
-      <ParentOptOutModal isOpen={optOutOpen} onClose={() => setOptOutOpen(false)} />
+      <ParentOptOutModal
+        isOpen={optOutOpen || seed === 'opt-out-sent'}
+        initialDone={seed === 'opt-out-sent'}
+        onClose={() => {
+          setOptOutOpen(false);
+          if (seed === 'opt-out-sent') setSearchParams({}, { replace: true });
+        }}
+      />
     </div>
   );
 };

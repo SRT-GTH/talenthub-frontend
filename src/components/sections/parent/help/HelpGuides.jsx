@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { debug } from '../../../../utils/debug.js';
 import ParentButton from '../ParentButton.jsx';
 import ParentTextField from '../ParentTextField.jsx';
-import { ARTICLES } from './data/articleData.js';
 import { HELP_COPY, HELP_TOPICS } from './data/helpData.js';
 
 const log = debug('HelpGuides');
@@ -13,18 +12,9 @@ const log = debug('HelpGuides');
  * cards in three columns (300 wide, gap 16, white r24, p20, 56px spot art, 15/600 title over a 12.5 line); right (360) the mint "Talk to the GTH parent team" card (#ebf1ec, r24, p22, 64px art, 16/600 title,
  * 12.5 line, "Chat on WhatsApp" primary, "Report a concern" secondary).
  * Props: onReport() — "Report a concern" (the page opens PH-03).
- * ⚠️ ASSUMPTION: the search filters the six topics by title and text as you type; a topic card without a designed article opens the screen where that job is done (TOPIC_TO); "Chat on WhatsApp" opens wa.me when VITE_SUPPORT_WHATSAPP is set; "Report a concern" opens the report dialog.
+ * ⚠️ ASSUMPTION: the search filters the six topics by title and text as you type; every topic card opens its article (`/parent/help/:topicId`, data/articleData.js); "Chat on WhatsApp" opens wa.me when VITE_SUPPORT_WHATSAPP is set; "Report a concern" opens the report dialog.
  * Layout: the contact card sits right from 1280px, above the topics below that; the topic grid is 3 / 2 / 1 columns.
  */
-// Topics with no designed article open the screen where that job is done (⚠️ ASSUMPTION: the Parents file draws only the opting-out article).
-const TOPIC_TO = {
-  flagging: '/parent/wards',
-  certificates: '/parent/review?tab=certificates',
-  evaluating: '/parent/evaluate',
-  wallets: '/parent/wallets',
-  'turns-18': '/parent/wards',
-};
-
 // Same support line as the public FAQ (FaqHelp.jsx): wa.me only once VITE_SUPPORT_WHATSAPP is set; until then the button stays inert rather than invent a number.
 const WHATSAPP_NUMBER = String(import.meta.env.VITE_SUPPORT_WHATSAPP || '').replace(/\D/g, '');
 
@@ -67,15 +57,14 @@ const HelpGuides = ({ onReport }) => {
               {HELP_COPY.noMatch}
             </p>
           ) : (
-            <ul className="m-0 grid list-none grid-cols-1 items-start gap-[16px] p-0 min-[640px]:grid-cols-2 min-[1100px]:grid-cols-3 min-[1280px]:grid-cols-[repeat(3,300px)]">
+            <ul className="m-0 grid list-none grid-cols-1 items-start gap-[16px] p-0 min-[640px]:grid-cols-2 min-[1100px]:grid-cols-3 min-[1280px]:grid-cols-2 min-[1560px]:grid-cols-[repeat(3,minmax(0,300px))]">
               {topics.map((t) => (
                 <li key={t.id}>
                   <button
                     type="button"
                     onClick={() => {
-                      const to = ARTICLES[t.id] ? `/parent/help/${t.id}` : TOPIC_TO[t.id];
-                      log('topic', t.id, '->', to);
-                      if (to) navigate(to);
+                      log('topic', t.id);
+                      navigate(`/parent/help/${t.id}`);
                     }}
                     className={`flex w-full cursor-pointer flex-col items-start gap-[8px] p-[20px] text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440] ${CARD}`}
                   >

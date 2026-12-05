@@ -48,7 +48,7 @@ import {
 import { COMPANIES } from './talentHomeCoreData.js';
 import { HomeCardChrome } from './EditHomePanel.jsx';
 import { useHomeLayout } from './TabsHomeLayoutStore.js';
-import { CardSkeleton, ShimmerStyle } from './TalentHomeStates.jsx';
+import { CardEmpty, CardError, CardSkeleton, ShimmerStyle } from './TalentHomeStates.jsx';
 import CircleButton from '../talentCommunity/circle/CircleButton.jsx';
 import { CircleUsersIcon } from '../talentCommunity/circle/circleIcons.jsx';
 // The home card's own Figma photos (the My circle exports crop and name these people differently).
@@ -995,6 +995,57 @@ const HomeColumns = ({ home, content }) => {
       <RecruiterCard data={content.recruiters} onSeeAll={() => home.update({ tab: 'recruiter' })} />
     ) : null,
   };
+  // Per-card empty / error states (no frame is drawn): `?cardstate=matched:error,recent-activity:empty` shows that card's
+  // error ("Try again" clears it) or empty box, the same shells the home loading states use. ⚠️ ASSUMPTION: copy is ours.
+  const CARD_STATE_COPY = {
+    matched: [
+      'matches',
+      'No matches yet',
+      'Finish your profile and new roles that fit you will show up here.',
+    ],
+    applications: ['applications', 'No applications yet', 'Roles you apply to are tracked here.'],
+    'recent-activity': ['activity', 'Nothing new yet', 'Likes, views and replies show up here.'],
+    'job-readiness': [
+      'readiness',
+      'No score yet',
+      'Your job readiness score appears once your profile has more in it.',
+    ],
+    'recruiter-activity': [
+      'recruiters',
+      'No recruiter activity yet',
+      'When a recruiter looks at your profile you will see it here.',
+    ],
+  };
+  const cardStates = Object.fromEntries(
+    (new URLSearchParams(window.location.search).get('cardstate') || '')
+      .split(',')
+      .map((pair) => pair.split(':'))
+      .filter(([id, kind]) => CARD_STATE_COPY[id] && ['empty', 'error'].includes(kind))
+  );
+  Object.entries(cardStates).forEach(([id, kind]) => {
+    const [, title, body] = CARD_STATE_COPY[id];
+    log('card state', id, kind);
+    cards[id] =
+      kind === 'error' ? (
+        <CardError title="We couldn’t load this" body="Check your connection and try again.">
+          <button
+            type="button"
+            onClick={() => {
+              const rest = Object.entries(cardStates)
+                .filter(([key]) => key !== id)
+                .map(([key, value]) => `${key}:${value}`)
+                .join(',');
+              home.update({ cardstate: rest || null });
+            }}
+            className="min-h-[24px] cursor-pointer rounded-full border border-solid border-[#1c2a21] bg-white px-[16px] py-[6px] text-[14px] font-semibold"
+          >
+            Try again
+          </button>
+        </CardError>
+      ) : (
+        <CardEmpty title={title} body={body} />
+      );
+  });
   const column = (ids) =>
     layout.onPage
       .filter((c) => ids.includes(c.id) && cards[c.id])

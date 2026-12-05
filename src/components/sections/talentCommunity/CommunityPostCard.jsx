@@ -1,5 +1,7 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { classNames } from '../../../utils/classNames.js';
+import useDismissableLayer from '../../../hooks/useDismissableLayer.js';
+import { MenuDivider, MenuPanel, MenuRow } from '../../ui/MenuPanel.jsx';
 import { debug } from '../../../utils/debug.js';
 import CommunityMeAvatar from './CommunityMeAvatar.jsx';
 import {
@@ -33,6 +35,7 @@ const log = debug('CommunityPostCard');
  *   to         path of the post page (the comment button, the images and the time link there via onOpen).
  *   onOpen(post)    open the post (comment button / image click). onLike / onDislike / onSave / onShare / onMore(post):
  *                   optional; like / save also toggle locally. onMore opens the report flow on the feed pages.
+ *   onReport(post)  an open post: ⋯ opens a menu (Save, Share, Report post) instead of going straight to onMore; Report calls this.
  *   showMore   false hides the ⋯ button (the author's own post waiting for a moderator has nothing to report).
  *   onPurpose  (moderators) the purpose badge becomes a button that opens "Change purpose" (US-5.2.2-01/04).
  *   children   rendered after the action row inside the card (C-07 comment thread, gap 20).
@@ -111,6 +114,7 @@ const CommunityPostCard = ({
   onSave,
   onShare,
   onMore,
+  onReport,
   onPurpose,
   showMore = true,
   className,
@@ -120,6 +124,9 @@ const CommunityPostCard = ({
   const purpose = post.purpose ? PURPOSE_BY_VALUE[post.purpose] : null;
   const [disliked, setDisliked] = useState(false);
   const [saved, setSaved] = useState(Boolean(post.saved));
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef(null);
+  useDismissableLayer(menuRef, menuOpen, () => setMenuOpen(false));
   const likes = post.likes + (liked && !post.liked ? 1 : 0) - (!liked && post.liked ? 1 : 0);
   const dim = actionsOpacity ?? (locked ? 0.45 : undefined);
   const images = post.images ?? [];
@@ -230,20 +237,60 @@ const CommunityPostCard = ({
           <span className="font-sans text-[12px] leading-[14px] text-[#737373]">{post.time}</span>
         </div>
         {showMore ? (
-          <button
-            type="button"
-            aria-label="More options"
-            onClick={() => {
-              log('more', post.id);
-              onMore?.(post);
-            }}
-            className={classNames(
-              'inline-flex size-[24px] shrink-0 cursor-pointer items-center justify-center rounded-[8px] border-0 bg-transparent p-0 text-[#737373]',
-              FOCUS_RING
-            )}
-          >
-            <CmMoreIcon className="size-[20px]" />
-          </button>
+          <span ref={menuRef} className="relative inline-flex">
+            <button
+              type="button"
+              aria-label="More options"
+              aria-haspopup={onReport ? 'menu' : undefined}
+              aria-expanded={onReport ? menuOpen : undefined}
+              onClick={() => {
+                log('more', post.id, onReport ? 'menu' : 'direct');
+                if (onReport) setMenuOpen((v) => !v);
+                else onMore?.(post);
+              }}
+              className={classNames(
+                'inline-flex size-[24px] shrink-0 cursor-pointer items-center justify-center rounded-[8px] border-0 bg-transparent p-0 text-[#737373]',
+                FOCUS_RING
+              )}
+            >
+              <CmMoreIcon className="size-[20px]" />
+            </button>
+            {onReport && menuOpen ? (
+              <MenuPanel
+                role="menu"
+                aria-label="Post options"
+                className="absolute right-0 top-[30px] z-10 w-[200px]"
+              >
+                <MenuRow
+                  role="menuitem"
+                  label={saved ? 'Remove from saved' : 'Save post'}
+                  onClick={() => {
+                    setMenuOpen(false);
+                    toggleSave();
+                  }}
+                />
+                <MenuRow
+                  role="menuitem"
+                  label="Share post"
+                  onClick={() => {
+                    log('menu share', post.id);
+                    setMenuOpen(false);
+                    onShare?.(post);
+                  }}
+                />
+                <MenuDivider />
+                <MenuRow
+                  role="menuitem"
+                  label="Report post"
+                  onClick={() => {
+                    log('menu report', post.id);
+                    setMenuOpen(false);
+                    onReport(post);
+                  }}
+                />
+              </MenuPanel>
+            ) : null}
+          </span>
         ) : null}
       </header>
 

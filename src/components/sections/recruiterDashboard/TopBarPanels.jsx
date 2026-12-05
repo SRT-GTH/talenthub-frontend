@@ -248,7 +248,7 @@ export const RecruiterNotificationsPanel = ({ empty = false, onClose, onNavigate
   );
 };
 
-export const LanguageMenu = ({ value = 'en', onChange, onClose }) => {
+export const LanguageMenu = ({ value = 'en', onChange, onClose, className }) => {
   const ref = useRef(null);
   useDismiss(ref, onClose);
   return (
@@ -256,7 +256,10 @@ export const LanguageMenu = ({ value = 'en', onChange, onClose }) => {
       ref={ref}
       role="menu"
       aria-label={LANGUAGE_MENU.label}
-      className="absolute top-[calc(100%+8px)] right-0 z-50 flex w-[300px] max-w-[calc(100vw-24px)] flex-col rounded-[14px] border border-solid border-[#e5e8e3] bg-white p-[12px] shadow-[0_16px_40px_-8px_rgba(15,15,10,0.2),0_2px_6px_rgba(15,15,10,0.06)]"
+      className={classNames(
+        'absolute top-[calc(100%+8px)] right-0 z-50 flex w-[300px] max-w-[calc(100vw-24px)] flex-col rounded-[14px] border border-solid border-[#e5e8e3] bg-white p-[12px] shadow-[0_16px_40px_-8px_rgba(15,15,10,0.2),0_2px_6px_rgba(15,15,10,0.06)]',
+        className
+      )}
     >
       <div className="px-[8px] pt-[4px] pb-[8px] font-sans text-[12px] leading-[20px] font-semibold tracking-[0.2px] text-[#575755]">
         {LANGUAGE_MENU.label}

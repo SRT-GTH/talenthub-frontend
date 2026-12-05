@@ -1,8 +1,12 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { classNames } from '../../../utils/classNames.js';
 import { debug } from '../../../utils/debug.js';
 import { useUiStyle } from '../../../hooks/useUiStyle.js';
+import useDismissableLayer from '../../../hooks/useDismissableLayer.js';
+import { MenuDivider, MenuPanel, MenuRow } from '../../ui/MenuPanel.jsx';
+import InlineState from '../../ui/InlineState.jsx';
+import TimeSelect from '../../ui/TimeSelect.jsx';
 import NotifButton from './NotifButton.jsx';
 import NotificationRow from './NotificationRow.jsx';
 import { useNotificationFeed } from './useNotificationFeed.js';
@@ -11,6 +15,8 @@ import {
   COMING_UP,
   FEED_COPY,
   FILTERS,
+  FILTER_EMPTY,
+  PING_OPTIONS,
   PAGE_GROUPS,
   PAGE_HEADER,
   PING_SETTINGS,
@@ -66,8 +72,47 @@ const Sticker = ({ tone = 'mint', children, className }) => (
   </span>
 );
 
-const FilterRail = ({ active, onSelect, counts, className }) => {
-  const [quiet, setQuiet] = useState(true);
+/*
+ * Quiet hours and ping settings keep their choices on this device (localStorage). The signed-in settings page has the full per-channel
+ * matrix (GET / PUT /settings/notifications); these two cards have no field there, so they are saved locally until the backend has one.
+ */
+const PREFS_KEY = 'gth:notif-page-prefs';
+const DEFAULT_PREFS = {
+  quiet: { on: true, from: '10:00 PM', to: '7:00 AM' },
+  pings: Object.fromEntries(PING_SETTINGS.rows.map((r) => [r.label, r.value])),
+};
+const readPrefs = () => {
+  try {
+    const raw = JSON.parse(window.localStorage.getItem(PREFS_KEY) || 'null');
+    if (raw?.quiet && raw?.pings)
+      return {
+        quiet: { ...DEFAULT_PREFS.quiet, ...raw.quiet },
+        pings: { ...DEFAULT_PREFS.pings, ...raw.pings },
+      };
+  } catch {
+    /* storage can throw: use the defaults */
+  }
+  return DEFAULT_PREFS;
+};
+const usePagePrefs = () => {
+  const [prefs, setPrefs] = useState(readPrefs);
+  const update = (patch) =>
+    setPrefs((current) => {
+      const next = { ...current, ...patch };
+      try {
+        window.localStorage.setItem(PREFS_KEY, JSON.stringify(next));
+      } catch {
+        /* ignore */
+      }
+      log('prefs saved', next);
+      return next;
+    });
+  return [prefs, update];
+};
+
+const FilterRail = ({ active, onSelect, counts, className, prefs, updatePrefs }) => {
+  const quiet = prefs.quiet.on;
+  const setQuiet = (fn) => updatePrefs({ quiet: { ...prefs.quiet, on: fn(prefs.quiet.on) } });
   return (
     <aside
       aria-label={FEED_COPY.railTitle}
@@ -157,8 +202,27 @@ const FilterRail = ({ active, onSelect, counts, className }) => {
           </button>
         </div>
         <p className="m-0 font-sans text-[12.5px] leading-[18px] text-[#999999]">
-          {QUIET_HOURS.body}
+          {prefs.quiet.from === DEFAULT_PREFS.quiet.from &&
+          prefs.quiet.to === DEFAULT_PREFS.quiet.to
+            ? QUIET_HOURS.body
+            : `${prefs.quiet.from} – ${prefs.quiet.to}. We hold pings so you can sleep `}
         </p>
+        {quiet ? (
+          <div className="flex flex-wrap gap-[8px]">
+            <TimeSelect
+              label="From"
+              value={prefs.quiet.from}
+              className="min-w-0 flex-1 basis-[110px] [&>button]:w-full"
+              onChange={(from) => updatePrefs({ quiet: { ...prefs.quiet, from } })}
+            />
+            <TimeSelect
+              label="To"
+              value={prefs.quiet.to}
+              className="min-w-0 flex-1 basis-[110px] [&>button]:w-full"
+              onChange={(to) => updatePrefs({ quiet: { ...prefs.quiet, to } })}
+            />
+          </div>
+        ) : null}
       </div>
     </aside>
   );
@@ -282,6 +346,67 @@ const FeedError = ({ onRetry }) => (
   </div>
 );
 
+/* One "Your ping settings" row: the pill opens a MenuPanel of how often it pings (Instant / Daily digest / Weekly digest / Off) and a link to the full settings. */
+const PingRow = ({ row, value, onChange, onMore }) => {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  useDismissableLayer(ref, open, () => setOpen(false));
+  const loud = value === 'Instant';
+  return (
+    <div ref={ref} className="relative flex items-center gap-[8px] py-[6px]">
+      <span className="flex-1 font-sans text-[13.5px] font-medium leading-[16px] text-[#1c2a21]">
+        {row.label}
+      </span>
+      <button
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={`${row.label}: ${value}`}
+        onClick={() => setOpen((o) => !o)}
+        className={classNames(
+          'inline-flex min-h-[24px] cursor-pointer items-center gap-[4px] rounded-full border border-solid px-[10px] py-[4px] font-sans text-[12px] font-semibold leading-[14px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green',
+          loud
+            ? 'border-[rgba(28,42,33,0.35)] bg-[#ebf1ec] text-[#2d5d33]'
+            : 'border-[rgba(28,42,33,0.35)] bg-[#f8f8f4] text-[#595959]'
+        )}
+      >
+        {value}
+        <img src={pingChevron} alt="" aria-hidden="true" className="size-[12px]" />
+      </button>
+      {open ? (
+        <MenuPanel
+          role="menu"
+          aria-label={`${row.label} pings`}
+          className="absolute right-0 top-[36px] z-10 w-[200px]"
+        >
+          {PING_OPTIONS.map((option) => (
+            <MenuRow
+              key={option}
+              role="menuitemradio"
+              aria-checked={value === option}
+              label={option}
+              selected={value === option}
+              onClick={() => {
+                onChange(option);
+                setOpen(false);
+              }}
+            />
+          ))}
+          <MenuDivider />
+          <MenuRow
+            role="menuitem"
+            label="All notification settings"
+            onClick={() => {
+              setOpen(false);
+              onMore();
+            }}
+          />
+        </MenuPanel>
+      ) : null}
+    </div>
+  );
+};
+
 const NotificationsScreen = ({ home, feed: sharedFeed }) => {
   const navigate = useNavigate();
   const { uiStyle } = useUiStyle();
@@ -293,8 +418,12 @@ const NotificationsScreen = ({ home, feed: sharedFeed }) => {
   });
   const feed = sharedFeed ?? ownFeed;
   // "Newest first" select: the Figma prototype only flips the pill to its open state (no list is drawn),
-  // so the menu is the native one with the two orders. ⚠️ ASSUMPTION: "Oldest first" is the only other order.
+  // so the menu is our MenuPanel with the two orders. ⚠️ ASSUMPTION: "Oldest first" is the only other order.
   const [order, setOrder] = useState('newest');
+  const [prefs, updatePrefs] = usePagePrefs();
+  const [sortOpen, setSortOpen] = useState(false);
+  const sortRef = useRef(null);
+  useDismissableLayer(sortRef, sortOpen, () => setSortOpen(false));
   const items = order === 'oldest' ? [...feed.select(filter)].reverse() : feed.select(filter);
   const groups = order === 'oldest' ? [...PAGE_GROUPS].reverse() : PAGE_GROUPS;
   const empty = feed.ready && items.length === 0;
@@ -325,6 +454,8 @@ const NotificationsScreen = ({ home, feed: sharedFeed }) => {
           active={filter}
           onSelect={setFilter}
           counts={feed.counts}
+          prefs={prefs}
+          updatePrefs={updatePrefs}
           className="max-lg:hidden"
         />
 
@@ -371,24 +502,44 @@ const NotificationsScreen = ({ home, feed: sharedFeed }) => {
               )}
             </h2>
             <span className="min-w-0 flex-1" />
-            <label className="relative inline-flex h-[34px] cursor-pointer items-center gap-[6px] rounded-full border border-solid border-[#e1eae2] bg-white pl-[14px] pr-[12px] font-sans text-[13px] font-semibold leading-[16px] text-[#595959] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand-green">
-              <span aria-hidden="true">
-                {order === 'oldest' ? FEED_COPY.sortOldest : FEED_COPY.sort}
-              </span>
-              <img src={selectChevron} alt="" aria-hidden="true" className="size-[14px]" />
-              <select
+            <div ref={sortRef} className="relative">
+              <button
+                type="button"
+                aria-haspopup="menu"
+                aria-expanded={sortOpen}
                 aria-label={FEED_COPY.sortLabel}
-                value={order}
-                onChange={(e) => {
-                  log('sort', e.target.value);
-                  setOrder(e.target.value);
-                }}
-                className="absolute inset-0 size-full cursor-pointer appearance-none rounded-full opacity-0"
+                onClick={() => setSortOpen((o) => !o)}
+                className="inline-flex h-[34px] cursor-pointer items-center gap-[6px] rounded-full border border-solid border-[#e1eae2] bg-white pl-[14px] pr-[12px] font-sans text-[13px] font-semibold leading-[16px] text-[#595959] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green"
               >
-                <option value="newest">{FEED_COPY.sort}</option>
-                <option value="oldest">{FEED_COPY.sortOldest}</option>
-              </select>
-            </label>
+                {order === 'oldest' ? FEED_COPY.sortOldest : FEED_COPY.sort}
+                <img src={selectChevron} alt="" aria-hidden="true" className="size-[14px]" />
+              </button>
+              {sortOpen && (
+                <MenuPanel
+                  role="menu"
+                  aria-label={FEED_COPY.sortLabel}
+                  className="absolute right-0 top-[40px] z-10 w-[180px]"
+                >
+                  {[
+                    ['newest', FEED_COPY.sort],
+                    ['oldest', FEED_COPY.sortOldest],
+                  ].map(([value, label]) => (
+                    <MenuRow
+                      key={value}
+                      role="menuitemradio"
+                      aria-checked={order === value}
+                      label={label}
+                      selected={order === value}
+                      onClick={() => {
+                        log('sort', value);
+                        setOrder(value);
+                        setSortOpen(false);
+                      }}
+                    />
+                  ))}
+                </MenuPanel>
+              )}
+            </div>
             <NotifButton size="sm" tone="secondary" onClick={feed.markAllRead}>
               {FEED_COPY.markAllRead}
             </NotifButton>
@@ -412,6 +563,20 @@ const NotificationsScreen = ({ home, feed: sharedFeed }) => {
             <FeedSkeleton />
           ) : feed.error ? (
             <FeedError onRetry={feed.refresh} />
+          ) : empty && filter !== 'all' && filter !== 'unread' && FILTER_EMPTY[filter] ? (
+            <div className="flex flex-1 items-center justify-center p-[24px]">
+              <InlineState
+                title={FILTER_EMPTY[filter].title}
+                className="w-full max-w-[520px]"
+                actions={
+                  <NotifButton size="md" tone="secondary" onClick={() => setFilter('all')}>
+                    {FILTER_EMPTY.seeAll}
+                  </NotifButton>
+                }
+              >
+                {FILTER_EMPTY[filter].body}
+              </InlineState>
+            </div>
           ) : empty ? (
             <InboxZero onExplore={() => navigate('/home')} onAll={() => setFilter('all')} />
           ) : (
@@ -569,29 +734,19 @@ const NotificationsScreen = ({ home, feed: sharedFeed }) => {
               <img src={pingSettings} alt="" aria-hidden="true" className="size-[16px]" />
             </div>
             {PING_SETTINGS.rows.map((r) => (
-              <div key={r.label} className="flex items-center gap-[8px] py-[6px]">
-                <span className="flex-1 font-sans text-[13.5px] font-medium leading-[16px] text-[#1c2a21]">
-                  {r.label}
-                </span>
-                <button
-                  type="button"
-                  aria-label={`${r.label}: ${r.value}. Change in notification settings`}
-                  onClick={() => {
-                    // The ping pills have no menu of their own; Settings › Notifications holds these controls.
-                    log('ping setting -> /settings/notifications', r.label);
-                    navigate('/settings/notifications');
-                  }}
-                  className={classNames(
-                    'inline-flex cursor-pointer items-center gap-[4px] rounded-full border border-solid px-[10px] py-[4px] font-sans text-[12px] font-semibold leading-[14px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green',
-                    r.on
-                      ? 'border-[rgba(28,42,33,0.35)] bg-[#ebf1ec] text-[#2d5d33]'
-                      : 'border-[rgba(28,42,33,0.35)] bg-[#f8f8f4] text-[#595959]'
-                  )}
-                >
-                  {r.value}
-                  <img src={pingChevron} alt="" aria-hidden="true" className="size-[12px]" />
-                </button>
-              </div>
+              <PingRow
+                key={r.label}
+                row={r}
+                value={prefs.pings[r.label] ?? r.value}
+                onChange={(value) => {
+                  log('ping setting', r.label, value);
+                  updatePrefs({ pings: { ...prefs.pings, [r.label]: value } });
+                }}
+                onMore={() => {
+                  log('ping settings -> /settings/notifications');
+                  navigate('/settings/notifications');
+                }}
+              />
             ))}
           </section>
         </div>

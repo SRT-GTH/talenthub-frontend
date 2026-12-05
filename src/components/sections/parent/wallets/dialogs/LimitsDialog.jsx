@@ -11,15 +11,16 @@ const log = debug('LimitsDialog');
 /*
  * LimitsDialog — PWa-05 "Abena’s limits" (Figma 10042:2958): 520 wide, p28, gap16, r24; 24/600 title + green-tone close, 14 intro, two fields side by side (225 each, gap 12: "Ask me above (GHS)" 50 /
  * "Monthly limit (GHS)" 200, helpers "Most parents use GHS 50" / "Resets on the 1st"), a #f8f8f4 info card (r14, p14, 18px shield, 12.5/500) "Withdrawals to mobile money unlock at 18…", "Cancel" + "Save limits".
- * Props: ward, limits { askAbove, monthly }, onClose, onSave({ askAbove, monthly }).
+ * Props: ward, limits { askAbove, monthly }, initial { askAbove, monthly, check } (frame URL seeds; check shows the errors at once), onClose, onSave({ askAbove, monthly }).
  * Validation (⚠️ ASSUMPTION, not drawn): both amounts must be above 0 and the monthly limit may not be below the ask-above amount; the message sits in the field's error state.
  */
-const toNumber = (s) => (s.trim() === '' ? NaN : Number(s));
+const toNumber = (s) => (s.trim() === '' ? NaN : Number(s.replace(/,/g, '')));
+const notNumber = (s) => s.trim() !== '' && Number.isNaN(toNumber(s));
 
-const LimitsDialog = ({ ward, limits, onClose, onSave }) => {
-  const [askAbove, setAskAbove] = useState(String(limits.askAbove));
-  const [monthly, setMonthly] = useState(String(limits.monthly));
-  const [tried, setTried] = useState(false);
+const LimitsDialog = ({ ward, limits, initial, onClose, onSave }) => {
+  const [askAbove, setAskAbove] = useState(initial?.askAbove ?? String(limits.askAbove));
+  const [monthly, setMonthly] = useState(initial?.monthly ?? String(limits.monthly));
+  const [tried, setTried] = useState(Boolean(initial?.check));
   const a = toNumber(askAbove);
   const m = toNumber(monthly);
   const aBad = !(a > 0);
@@ -50,7 +51,9 @@ const LimitsDialog = ({ ward, limits, onClose, onSave }) => {
             inputMode="decimal"
             value={askAbove}
             onChange={(e) => setAskAbove(e.target.value)}
-            error={tried && (aBad ? C.errorAmount : orderBad ? C.errorOrder : undefined)}
+            error={
+              tried && (notNumber(askAbove) ? C.errorNumber : aBad ? C.errorAmount : undefined)
+            }
             helperText={C.askAboveHelper}
           />
         </div>
@@ -61,7 +64,16 @@ const LimitsDialog = ({ ward, limits, onClose, onSave }) => {
             inputMode="decimal"
             value={monthly}
             onChange={(e) => setMonthly(e.target.value)}
-            error={tried && mBad ? C.errorAmount : undefined}
+            error={
+              tried &&
+              (notNumber(monthly)
+                ? C.errorNumber
+                : mBad
+                  ? C.errorAmount
+                  : orderBad
+                    ? C.errorOrder
+                    : undefined)
+            }
             helperText={C.monthlyHelper}
           />
         </div>

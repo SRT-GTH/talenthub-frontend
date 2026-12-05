@@ -13,6 +13,7 @@ import {
   HISTORY,
   LIMITS_COPY,
   PAGE,
+  TOP_UP_BUTTON,
   ghs,
   requestRow,
   walletLine,
@@ -26,8 +27,8 @@ const log = debug('WalletsOverview');
  * right (360) the "Limits" card (p22 gap14: 18/600 title, a #f8f8f4 r14 panel of three 14px rows with #387440 600 values, "Change limits").
  * The request row (#faf4e8 r16 p16 gap14, 22px wallet icon, 15/600 over 13) is "Abena wants to pay GHS 90.00" with Decline + Approve while pending, then "You approved…" on mint (chip Approved),
  * "You declined…" (chip Declined) or "Request expired…" (chip Expired) on #f8f8f4. Once Elliot’s wallet is open his card is "Elliot’s Starter wallet" with his balance (PWa-08b).
- * Props: wards { abena, elliot } (wardsData), wallets (walletsStore state), onApprove, onDecline, onLimits, onOpenElliot.
- * ⚠️ ASSUMPTION: Elliot’s card is a button that opens PWa-08 (the frames draw no control there); top-up is started from the Wallet tab of the ward page, as PW-12 draws it.
+ * Props: wards { abena, elliot } (wardsData), wallets (walletsStore state), onApprove, onDecline, onLimits, onTopUp (the "Top up Abena" button on her wallet card, opens ?modal=topup; no frame draws it), onOpenElliot.
+ * ⚠️ ASSUMPTION: Elliot’s card is a button that opens PWa-08 (the frames draw no control there); top-up is also started from the Wallet tab of the ward page, as PW-12 draws it, and by the "Top up" button on the wallet card (⚠️ ASSUMPTION).
  * Layout: the Limits card sits right from 1024px and below the wallet cards under it; the request row wraps its buttons under the text on a phone.
  */
 const CARD =
@@ -42,7 +43,15 @@ const Photo = ({ src }) => (
   />
 );
 
-const WalletsOverview = ({ wards, wallets, onApprove, onDecline, onLimits, onOpenElliot }) => {
+const WalletsOverview = ({
+  wards,
+  wallets,
+  onApprove,
+  onDecline,
+  onLimits,
+  onTopUp,
+  onOpenElliot,
+}) => {
   const abena = wallets.abena;
   const elliot = wallets.elliot;
   const r = abena.request;
@@ -79,6 +88,18 @@ const WalletsOverview = ({ wards, wallets, onApprove, onDecline, onLimits, onOpe
                   {walletLine(abena)}
                 </p>
               </div>
+              {onTopUp ? (
+                <ParentButton
+                  variant="secondary"
+                  className="ml-auto"
+                  onClick={() => {
+                    log('top up', { ward: wards.abena.id });
+                    onTopUp();
+                  }}
+                >
+                  {TOP_UP_BUTTON(wards.abena)}
+                </ParentButton>
+              ) : null}
             </div>
 
             <div

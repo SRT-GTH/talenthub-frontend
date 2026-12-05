@@ -6,7 +6,7 @@ import { FOOTER_LINKS } from './publicDataNav.js';
  * PublicFooter — Figma "T8 · Public footer" (tablet 8508:351146, mobile 8515:155), Focused style.
  *   >= md : row 1 "Ghana Talent Hub · all figures come from the live GTH database" + 5 links; row 2 privacy line + © line
  *   <  md : two-column links (Methodology · Partners · Opportunities · Monthly digest · Contact), one short note, ©
- * Props: onModal(name) opens the digest modal. Mobile labels follow the mobile frame ("Partners", "Opportunities").
+ * Accessibility and Privacy open the site-wide pages /accessibility and /privacy (landing footer pages). Props: onModal(name) opens the digest modal. Mobile labels follow the mobile frame ("Partners", "Opportunities").
  */
 
 const LINK =
@@ -62,7 +62,16 @@ const PublicFooter = ({ onModal }) => (
           Counts under 5 are shown as “&lt;5” to protect privacy. No personal data is shown on
           public pages.
         </p>
-        <p className="m-0">© 2026 Ghana Talent Hub · Accessibility · Privacy</p>
+        <p className="m-0 flex flex-wrap items-center gap-x-[8px]">
+          <span>© 2026 Ghana Talent Hub ·</span>
+          <Link to="/accessibility" className={LINK}>
+            Accessibility
+          </Link>
+          <span aria-hidden="true">·</span>
+          <Link to="/privacy" className={LINK}>
+            Privacy
+          </Link>
+        </p>
       </div>
     </div>
     <div className="flex flex-col gap-[12px] px-[16px] pt-[24px] pb-[96px] md:hidden">
@@ -80,8 +89,14 @@ const PublicFooter = ({ onModal }) => (
         All figures come from the live GTH database. Counts under 5 show as “&lt;5”. No personal
         data on public pages.
       </p>
-      <p className="m-0 font-sans text-[12px] leading-[14px] text-[#595959]">
-        © 2026 Ghana Talent Hub
+      <p className="m-0 flex flex-wrap items-center gap-x-[8px] font-sans text-[12px] leading-[14px] text-[#595959]">
+        <span>© 2026 Ghana Talent Hub</span>
+        <Link to="/accessibility" className={LINK}>
+          Accessibility
+        </Link>
+        <Link to="/privacy" className={LINK}>
+          Privacy
+        </Link>
       </p>
     </div>
   </footer>

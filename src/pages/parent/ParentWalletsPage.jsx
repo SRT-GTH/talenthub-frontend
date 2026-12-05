@@ -47,6 +47,7 @@ const ParentWalletsPage = () => {
         onApprove={() => open('approve')}
         onDecline={() => open('decline')}
         onLimits={() => open('limits')}
+        onTopUp={() => open('topup')}
         onOpenElliot={() => open('open-wallet')}
       />
       <WalletsLayer ward={WARDS.abena} openWalletFor={WARDS.elliot} />

@@ -143,9 +143,9 @@ const WalletHome = ({ wallet }) => {
           sticker={payday ? PAYDAY_HOME.sticker : COMING_IN.sticker}
           link={COMING_IN.link}
           onLink={() => {
-            // Figma prototype: Home "See payouts →" opens W-26 Payout · Gig in escrow.
-            log('see payouts -> escrow payout');
-            wallet.update({ view: 'escrow' });
+            // "See payouts →" opens the payouts list; a gig row in the list opens W-26 Payout · Gig in escrow.
+            log('see payouts -> payouts list');
+            wallet.update({ view: 'payouts' });
           }}
         />
         <div className="grid gap-[16px] sm:grid-cols-2">

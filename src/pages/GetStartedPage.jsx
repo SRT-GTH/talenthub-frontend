@@ -19,6 +19,8 @@ import { debug } from '../utils/debug.js';
 import { classNames } from '../utils/classNames.js';
 import { useUiStyle } from '../hooks/useUiStyle.js';
 import AuthFooter from '../components/shared/AuthFooter.jsx';
+import WatchTutorial from '../components/ui/WatchTutorial.jsx';
+import RoleTutorialModal from '../components/shared/RoleTutorialModal.jsx';
 import gridBg from '../assets/getStarted/grid.jpg';
 
 const log = debug('GetStartedPage');
@@ -204,6 +206,7 @@ const GetStartedPage = () => {
     const role = frameSeed('role');
     return ROLES.some((r) => r.id === role) ? role : null;
   });
+  const [tutorialOpen, setTutorialOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(() => frameSeed() === 'loading');
   log('selectedRole:', selectedRole, 'isLoading:', isLoading);
 
@@ -441,6 +444,22 @@ const GetStartedPage = () => {
             </p>
           </div>
         </div>
+
+        {/* ⚠️ ASSUMPTION: Figma draws no tutorial on the role-selection screen. The button mirrors where login shows it
+            (bottom-right of the screen); on phones it sits centred under the content. List as not designed. */}
+        <WatchTutorial
+          onClick={() => {
+            log('watch tutorial clicked');
+            setTutorialOpen(true);
+          }}
+          aria-label="Watch role-selection tutorial"
+          className="z-10 max-md:mx-auto max-md:mb-6 md:absolute md:bottom-8 md:right-8"
+        />
+        <RoleTutorialModal
+          role="roleSelect"
+          isOpen={tutorialOpen}
+          onClose={() => setTutorialOpen(false)}
+        />
       </section>
       <AuthFooter />
     </div>

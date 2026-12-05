@@ -71,3 +71,11 @@ Staging probe (unauthenticated: 401 = route exists, 404 = none): the generic acc
 - **Log out** (bug fixed): it used to show PS-06b without ending the session. Now POST `/users/logout` (waits at most 3 s), clears the local tokens, resets the parent store, then `?state=logged-out`; "See you soon, <first name>" when signed in.
 - **Accessibility / Language**: their own `state` is stored as `sstate` (`settingsState.sectionUpdate`), because any `?state=` turns `/parent/*` into a design frame and would drop live mode mid-edit. With live settings they save through `/settings/preferences`.
 - Figma prototype links (canvas JSON `transitionNodeID`, read 2026-11-25): nav items → their tabs, Log out → PS-06, Close parent account → PS-07, PS-06 → PS-06b, PS-07 → PS-07b. All match the app ✅ VERIFIED.
+
+## Figma re-check 2026-11-29 (parent-fig-3, focused 1728 wide, `framecmp`) ✅ VERIFIED
+
+PS-01 3.2, PS-02 2.5, PS-03 3.0, PS-04 3.6, PS-05 3.0, PS-06 2.2, PS-06b 1.1, PS-07 3.7, PS-07b 0.9 (%). Click-through: nav, role cards, the notification matrix (28 cells, both toggles, "Turn everything off for 24 hours"), Save changes (shows Saved), password dialog, log out (goes to `?state=logged-out` after the server call, up to 3 s) and close account (disabled until CLOSE is typed) all react. Still inert, each with no design or endpoint: **Change photo**, **Download PDF**, Security **Disconnect**.
+
+## Build queue 2026-11-30 (parent slice): status messages
+
+Status lines (no frames) reproduce from `?status=` in the demo: `saved` (Account), `paused` (Notifications, "Paused for 24 hours", the button turns into "Resume now"), `download-requested` and `report-unavailable` (Data and account; the PDF button says the ward progress report is not available yet), `break-on` (the "Pause non-urgent notifications" switch now says what it did, local only), and `close-unavailable` with `?modal=close-account&confirm=CLOSE` (the dialog shows "Closing a parent account is not available online yet…", also the live behaviour). `LiveSaveStatus` got a grey `info` tone and `useSaveAction` an optional initial status (add-only). Copy in `settings/data/settingsData.js` `STATUS_LINES`.

@@ -10,6 +10,8 @@ const ForParentsSchoolsPage = lazy(() => import('./pages/landing/ForParentsSchoo
 const StoriesPage = lazy(() => import('./pages/landing/StoriesPage.jsx'));
 const FaqPage = lazy(() => import('./pages/landing/FaqPage.jsx'));
 const ComingSoonPage = lazy(() => import('./pages/landing/ComingSoonPage.jsx'));
+// Footer pages (About us, Blog, Careers, Press, Contact, Privacy, Cookies, Child safety, Accessibility): one template, copy in landing/content/ContentPagesData.js.
+const ContentPage = lazy(() => import('./pages/landing/ContentPage.jsx'));
 const HomePage = lazy(() => import('./pages/HomePage.jsx'));
 const LoginPage = lazy(() => import('./pages/LoginPage.jsx'));
 // 2-step verification (MFA Phase 2): set up / manage, and the forced set-up when an admin's grace period is over.
@@ -162,6 +164,9 @@ const CommunityOwnerPage = lazy(
 // My circle (networking) — another talent's profile (agent: my-circle). The My circle view itself is /community?view=circle.
 const CircleProfilePage = lazy(
   () => import('./pages/talentCommunity/circle/CircleProfilePage.jsx')
+);
+const RecruiterNotificationsPage = lazy(
+  () => import('./pages/recruiterHome/RecruiterNotificationsPage.jsx')
 );
 const RecruiterHomePage = lazy(() => import('./pages/recruiterHome/RecruiterHomePage.jsx'));
 const TalentHomePage = lazy(() => import('./pages/talentHome/TalentHomePage.jsx'));
@@ -1098,6 +1103,78 @@ function App() {
                     </Suspense>
                   }
                 />
+                <Route
+                  path={'/about'}
+                  element={
+                    <Suspense fallback={<RouteFallback />}>
+                      <ContentPage page="about" />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path={'/blog'}
+                  element={
+                    <Suspense fallback={<RouteFallback />}>
+                      <ContentPage page="blog" />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path={'/careers'}
+                  element={
+                    <Suspense fallback={<RouteFallback />}>
+                      <ContentPage page="careers" />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path={'/press'}
+                  element={
+                    <Suspense fallback={<RouteFallback />}>
+                      <ContentPage page="press" />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path={'/contact'}
+                  element={
+                    <Suspense fallback={<RouteFallback />}>
+                      <ContentPage page="contact" />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path={'/privacy'}
+                  element={
+                    <Suspense fallback={<RouteFallback />}>
+                      <ContentPage page="privacy" />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path={'/cookies'}
+                  element={
+                    <Suspense fallback={<RouteFallback />}>
+                      <ContentPage page="cookies" />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path={'/child-safety'}
+                  element={
+                    <Suspense fallback={<RouteFallback />}>
+                      <ContentPage page="childSafety" />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path={'/accessibility'}
+                  element={
+                    <Suspense fallback={<RouteFallback />}>
+                      <ContentPage page="accessibility" />
+                    </Suspense>
+                  }
+                />
                 {/* Talent Messages — Figma canvas "Talent Messages" 7387:104275 (T-MSG, H, A, L frames, Playful + Focused).
             Frames are query params (see messagesState.js / wiki/talent-messages.md). Outside MainLayout. */}
                 <Route
@@ -1522,6 +1599,16 @@ function App() {
                   element={
                     <Suspense fallback={<RouteFallback />}>
                       <RecruiterHomePage />
+                    </Suspense>
+                  }
+                />
+
+                {/* Recruiter notifications: the shared full notifications screen in the recruiter shell. */}
+                <Route
+                  path={'/recruiter/notifications'}
+                  element={
+                    <Suspense fallback={<RouteFallback />}>
+                      <RecruiterNotificationsPage />
                     </Suspense>
                   }
                 />

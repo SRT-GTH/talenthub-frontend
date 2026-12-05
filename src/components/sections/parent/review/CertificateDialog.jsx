@@ -10,9 +10,9 @@ const log = debug('CertificateDialog');
  * CertificateDialog — PR-02 "Abena’s certificate" (Figma 10034:145407, modal 10034:146057): 640 wide, r24, p32, gap16. Head: 26/600 title (-0.13) over a 15 #575755 line + the grey 36px close;
  * the preview (#faf4e8, r18, p24, centred: Spot · Certificate 72, 20/600 "Certificate of Completion", 13 line, green 13/600 "Open full file (PDF, 420 KB)"); the white "Self-reported · not verified
  * by GTH" pill; a 14 #575755 note; "Decline with a note" (secondary) + "Approve" (primary), right aligned.
- * Props: onClose, onApprove, onDecline. ⚠️ ASSUMPTION: "Open full file" only logs (no file viewer is drawn; the mock has no PDF).
+ * Props: onClose, onApprove, onDecline, onOpenFile. "Open full file" opens the CertificateViewer dialog (`?modal=certificate-file`, ⚠️ ASSUMPTION: no frame draws it; the mock has no PDF, so it says the file is not available yet).
  */
-const CertificateDialog = ({ onClose, onApprove, onDecline }) => (
+const CertificateDialog = ({ onClose, onApprove, onDecline, onOpenFile }) => (
   <DialogCard
     label={CERTIFICATE.title}
     onClose={onClose}
@@ -39,7 +39,10 @@ const CertificateDialog = ({ onClose, onApprove, onDecline }) => (
       <p className="m-0 text-[13px] leading-[16px] text-[#575755]">{CERTIFICATE.previewLine}</p>
       <button
         type="button"
-        onClick={() => log('open full file (no viewer drawn)')}
+        onClick={() => {
+          log('open full file');
+          onOpenFile?.();
+        }}
         className="cursor-pointer border-0 bg-transparent p-0 font-sans text-[13px] leading-[16px] font-semibold text-brand-green focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green"
       >
         {CERTIFICATE.file}

@@ -59,7 +59,10 @@ const toIndex = (size, [row, col]) => (row - 1) * size + (col - 1);
 /* the drawn Figma frames (`?f=`) and `?demo=1`: the local cages and mock scoring */
 const useSumGridMock = ({ level, frame }) => {
   const g = useGameV2Params();
-  const seed = frame ? (SUM_GRID_FRAMES[frame] ?? null) : null;
+  // a saved game (`?resume=1`) boots the drawn part-filled board with its clock running ⚠️ ASSUMPTION; a Figma frame stays frozen
+  const resumed = !frame && g.resume;
+  const seed = frame ? (SUM_GRID_FRAMES[frame] ?? null) : resumed ? SUM_GRID_FRAMES['SG-01'] : null;
+  const drawn = Boolean(frame && seed);
   const cfg = SUM_GRID_LEVELS[seed?.level ?? level] ?? SUM_GRID_LEVELS.intermediate;
   const { size } = cfg;
 
@@ -101,7 +104,7 @@ const useSumGridMock = ({ level, frame }) => {
   });
   const { values, notes, selected, notesOn, lastEdit } = entry;
 
-  const [frozen, setFrozen] = useState(Boolean(seed));
+  const [frozen, setFrozen] = useState(drawn);
   const [info, setInfo] = useState(null);
   const [submitMsg, setSubmitMsg] = useState(null);
   const [wrongSubmits, setWrongSubmits] = useState(0);
@@ -111,7 +114,7 @@ const useSumGridMock = ({ level, frame }) => {
   const clock = useGameClock({
     start: seed?.clockSeconds ?? 0,
     direction: 'up',
-    running: !seed && !g.modal && !solved,
+    running: !drawn && !g.modal && !solved,
   });
 
   const clashes = useMemo(() => findRowColClashes(values, size), [values, size]);

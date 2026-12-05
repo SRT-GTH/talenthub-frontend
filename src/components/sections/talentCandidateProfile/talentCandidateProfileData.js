@@ -429,3 +429,56 @@ export const CANDIDATES = {
     },
   },
 };
+
+/*
+ * deriveCandidate: a profile for a person who has no drawn profile of their own (a dashboard talent, a pipeline applicant, a
+ * screening result). The caller passes what it knows in the URL (`?name=&headline=&fit=&kind=applicant&back=`); the page is the
+ * same layout as the drawn profiles. The detail sections are the sample ones and say so, so no invented person is shown as real.
+ * `kind=applicant` uses the applicant layout (View in Pipeline / Message), anything else the sourced layout (Invite / Save).
+ */
+export const deriveCandidate = ({ id, name, headline = '', fit = '', kind = '', back = '' }) => {
+  if (!name) return null;
+  const base = CANDIDATES[kind === 'applicant' ? 'ama-boateng' : 'kofi-amankwah'];
+  const firstName = name.split(' ')[0];
+  const percent = Number.parseInt(fit, 10);
+  const safeBack = back.startsWith('/recruiter/') ? back : '';
+  const backLabel = safeBack.startsWith('/recruiter/home')
+    ? 'Back to Home'
+    : safeBack.startsWith('/recruiter/job-screening')
+      ? 'Back to Screening'
+      : safeBack.startsWith('/recruiter/application-pipeline')
+        ? 'Back to Pipeline'
+        : base.crumb.backLabel;
+  return {
+    ...base,
+    id,
+    name,
+    firstName,
+    headline,
+    meta: '',
+    chips: [],
+    verifiedSkills: false,
+    crumb: { backLabel, trail: `${backLabel.replace('Back to ', '')} / ${name}`, position: '' },
+    applied: base.applied
+      ? {
+          ...base.applied,
+          title: 'Applied through GTH',
+          body: 'Open the application to see the stage and the screening result.',
+        }
+      : undefined,
+    about: 'Sample details are shown below until this talent’s full profile is connected.',
+    skillsNote: 'Sample details',
+    match: {
+      ...base.match,
+      ...(Number.isFinite(percent) ? { percent } : {}),
+      verdict: Number.isFinite(percent) ? 'Match' : 'Sample',
+      note: 'Sample match details.',
+    },
+    history: {
+      heading: `YOUR HISTORY WITH ${firstName.toUpperCase()}`,
+      line: 'No applications or messages yet.',
+      viewedBy: '',
+    },
+    backTo: safeBack || undefined,
+  };
+};

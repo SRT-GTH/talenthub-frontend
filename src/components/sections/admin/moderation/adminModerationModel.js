@@ -16,8 +16,14 @@ export const FLAG_TABS = [
 ];
 /** What each backend flag status means to staff. */
 export const statusLabel = (st) =>
-  ({ open: 'Pending', under_review: 'In review', escalated: 'Escalated', approved: 'Removed', resolved: 'Dismissed', rejected: 'Dismissed' })[st] ||
-  humanize(st);
+  ({
+    open: 'Pending',
+    under_review: 'In review',
+    escalated: 'Escalated',
+    approved: 'Removed',
+    resolved: 'Dismissed',
+    rejected: 'Dismissed',
+  })[st] || humanize(st);
 
 export const FLAG_CHIPS = [
   { id: 'all', label: 'All' },
@@ -27,7 +33,8 @@ export const FLAG_CHIPS = [
 const SYSTEM_REPORTERS = ['admin', 'system', 'super_admin', 'senior_admin', 'content_moderator'];
 export const isSystemFlag = (f) => SYSTEM_REPORTERS.includes(f?.flaggedByType);
 
-export const flagTitle = (f) => `Flag ${docId(f).slice(-6).toUpperCase()} · ${humanize(f.flagReason || 'reported')}`;
+export const flagTitle = (f) =>
+  `Flag ${docId(f).slice(-6).toUpperCase()} · ${humanize(f.flagReason || 'reported')}`;
 
 export const flagRow = (f, base = '/admin/moderation/flags') => {
   const id = docId(f);
@@ -39,13 +46,17 @@ export const flagRow = (f, base = '/admin/moderation/flags') => {
     sticker: escalated ? 'Escalated' : f.isHidden ? 'Hidden' : null,
     sub: [
       humanize(f.resourceType),
-      isSystemFlag(f) ? 'system flag' : `reported by a ${humanize(f.flaggedByType || 'user').toLowerCase()}`,
+      isSystemFlag(f)
+        ? 'system flag'
+        : `reported by a ${humanize(f.flaggedByType || 'user').toLowerCase()}`,
       `${timeAgo(f.createdAt)}`,
     ].join(' · '),
     chips: [
       { label: statusLabel(f.status), tone: escalated ? 'amber' : 'green' },
       f.metadata?.purposeTag ? { label: humanize(f.metadata.purposeTag), tone: 'grey' } : null,
-      f.appealStatus ? { label: `Appeal ${humanize(f.appealStatus).toLowerCase()}`, tone: 'amber' } : null,
+      f.appealStatus
+        ? { label: `Appeal ${humanize(f.appealStatus).toLowerCase()}`, tone: 'amber' }
+        : null,
     ].filter(Boolean),
     pill: { label: f.status === 'open' ? 'Open' : 'View', strong: f.status === 'open' },
     age: shortDate(f.createdAt),
@@ -68,6 +79,18 @@ export const findFlag = async (id) => {
 };
 
 export const RESOLVE_ACTIONS = {
-  dismiss: { action: 'dismiss', title: 'Dismiss this flag?', body: 'The content stays up and the flag closes. The reporter isn’t told who reviewed it.', primary: 'Dismiss flag', tone: 'red' },
-  remove: { action: 'approve', title: 'Remove this content?', body: 'The content is hidden from everyone and the flag closes as removed. A Senior Admin can restore it later.', primary: 'Remove content', tone: 'red' },
+  dismiss: {
+    action: 'dismiss',
+    title: 'Dismiss this flag?',
+    body: 'The content stays up and the flag closes. The reporter isn’t told who reviewed it.',
+    primary: 'Dismiss flag',
+    tone: 'red',
+  },
+  remove: {
+    action: 'approve',
+    title: 'Remove this content?',
+    body: 'The content is hidden from everyone and the flag closes as removed. A Senior Admin can restore it later.',
+    primary: 'Remove content',
+    tone: 'red',
+  },
 };

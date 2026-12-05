@@ -10,12 +10,13 @@ import { useParentMe, useParentWardsDetail } from '../live/parentLive.js';
 import { flagRows, wardView } from '../live/parentLiveView.js';
 import AssessmentResults from './AssessmentResults.jsx';
 import CertificateDialog from './CertificateDialog.jsx';
+import CertificateViewer from './CertificateViewer.jsx';
 import EvaluationDetail from './EvaluationDetail.jsx';
 import HideEvaluationDialog from './HideEvaluationDialog.jsx';
 import ReasonNoteDialog from './ReasonNoteDialog.jsx';
 import ReviewCaughtUp from './ReviewCaughtUp.jsx';
 import ReviewQueue from './ReviewQueue.jsx';
-import { useReviewState } from './reviewState.js';
+import { isSafeFileUrl, useReviewState } from './reviewState.js';
 import { ASSESSMENT, DECLINE, FLAG_RESULT, TABS, TOAST } from './data/reviewData.js';
 import { PARENT_PAGE_TEXT } from '../../../../copy/portals/parentCopy.js';
 
@@ -206,6 +207,13 @@ const ReviewPage = () => {
           onClose={() => update({ modal: null })}
           onApprove={approveCertificate}
           onDecline={() => update({ modal: 'decline' })}
+          onOpenFile={() => update({ modal: 'certificate-file' })}
+        />
+      ) : null}
+      {rv.modal === 'certificate-file' ? (
+        <CertificateViewer
+          url={isSafeFileUrl(rv.file) ? rv.file : undefined}
+          onClose={() => update({ modal: 'certificate', file: null })}
         />
       ) : null}
       {rv.modal === 'decline' ? (

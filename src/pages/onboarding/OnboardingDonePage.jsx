@@ -26,6 +26,7 @@ import { debug } from '../../utils/debug.js';
 import TermsModal from '../../components/shared/TermsModal.jsx';
 import PrivacyPolicyModal from '../../components/shared/PrivacyPolicyModal.jsx';
 import { readDoneSummary } from '../../services/onboardingReview.js';
+import { isLoggedIn } from '../../services/auth.api.js';
 
 const log = debug('OnboardingDonePage');
 
@@ -62,6 +63,17 @@ const STEPS = [
   ['Contact', 'Phone verified'],
   ['Address', 'Kumasi, Ashanti Region'],
   ['Education', 'KNUST · Year 2'],
+];
+
+/* demo preview of the under-18 page: /onboarding/talent/done?minor=1 (the live page reads the saved summary instead) */
+const DEMO_MINOR_STEPS = [
+  ['Role', 'Student'],
+  ['Date of birth', 'Verified · under 18'],
+  ['Personal info', 'Abena Mensah'],
+  ['Contact', 'Phone verified'],
+  ['Address', 'Kumasi, Ashanti Region'],
+  ['Education', 'Year 11 · Kumasi Girls SHS'],
+  ['Parent or guardian', 'Notified by email'],
 ];
 
 const liveSteps = (s) => [
@@ -159,7 +171,9 @@ const OnboardingDonePage = () => {
   const navigate = useNavigate();
   const [live] = useState(readDoneSummary);
   const name = live?.firstName || (live ? 'friend' : DEMO.name);
-  const steps = live ? liveSteps(live) : STEPS;
+  const demoMinor = !live && new URLSearchParams(window.location.search).get('minor') === '1';
+  const minor = Boolean(live?.isMinor || demoMinor);
+  const steps = live ? liveSteps(live) : demoMinor ? DEMO_MINOR_STEPS : STEPS;
   const next = live && live.photoUploaded ? NEXT.filter((n) => n.id !== 'photo') : NEXT;
   const [copied, setCopied] = useState(false);
   // 'privacy' | 'terms' | null — footer links open the legal summary modals in place.
@@ -185,8 +199,13 @@ const OnboardingDonePage = () => {
     setCopied(true);
   };
 
-  const heroLine = live?.isMinor
-    ? "Log in and build your profile. We've emailed your parent or guardian about GTH."
+  // under 18: the line follows what really happened to the parent or guardian (emailed, or only added)
+  const guardianLine =
+    live && !live.guardianNotified
+      ? 'Your parent or guardian has been added to your account.'
+      : "We've emailed your parent or guardian about GTH.";
+  const heroLine = minor
+    ? `${live ? 'Log in and build your profile. ' : 'Build your profile when you are ready. '}${guardianLine}`
     : live
       ? 'Log in and build your profile so recruiters and institutions can find you.'
       : 'Recruiters and institutions across Ghana can now discover you.';
@@ -218,7 +237,7 @@ const OnboardingDonePage = () => {
           />
         ))}
         <div className="mx-auto flex max-w-[760px] flex-col items-center px-6 pt-[52px] pb-24 text-center">
-          {live ? null : (
+          {live || demoMinor ? null : (
             <div className="relative flex size-[148px] flex-col items-center justify-center rounded-full border-4 border-[rgba(255,255,255,0.12)] bg-white shadow-[0_0_0_10px_rgba(255,255,255,0.06),0_0_0_22px_rgba(255,255,255,0.03),0_12px_34px_rgba(0,0,0,0.15)] playful:shadow-[0_0_0_10px_rgba(255,255,255,0.06),0_0_0_22px_rgba(255,255,255,0.03),0_20px_48px_rgba(0,0,0,0.3)]">
               <span className="font-ui text-[11px] font-bold uppercase tracking-[1px] text-[#6b6b6b]">
                 Talent Score
@@ -265,7 +284,7 @@ const OnboardingDonePage = () => {
           <h1
             className={classNames(
               'font-semibold text-white playful:font-heading',
-              live ? 'mt-2' : 'mt-[42px]'
+              live || demoMinor ? 'mt-2' : 'mt-[42px]'
             )}
             style={{
               fontSize: 'clamp(2rem, 4vw, 2.625rem)',
@@ -281,7 +300,11 @@ const OnboardingDonePage = () => {
           </h1>
 
           <p className="mt-5 max-w-[640px] text-[16px] text-white opacity-85 max-md:text-[14px]">
-            {live ? 'Your account is ready. ' : 'Your profile is live. '}
+            {live
+              ? 'Your account is ready. '
+              : demoMinor
+                ? 'Your account is ready. '
+                : 'Your profile is live. '}
             <strong className="font-semibold">{heroLine}</strong>
           </p>
         </div>
@@ -342,7 +365,7 @@ const OnboardingDonePage = () => {
           </div>
 
           {/* Stats (demo only: no points, badges or rank exist before the profile is built) */}
-          {live ? null : (
+          {live || demoMinor ? null : (
             <dl className={classNames(CARD, 'grid grid-cols-3 px-6 py-5 max-md:px-3')}>
               {[
                 [statBonusIco, null, 'Welcome bonus', 'text-[#785910]'],
@@ -427,7 +450,7 @@ const OnboardingDonePage = () => {
                     <span className="text-[15px] font-semibold text-[#1c2a21]">{item.title}</span>
                     <span className="text-[13px] text-[#70706e]">{item.body}</span>
                   </span>
-                  {item.points && !live ? <PointsPill value={item.points} /> : null}
+                  {item.points && !live && !demoMinor ? <PointsPill value={item.points} /> : null}
                   <Img src={chevronIco} size={18} />
                 </li>
               ))}
@@ -471,11 +494,12 @@ const OnboardingDonePage = () => {
               rightIcon={<ArrowRightIcon />}
               onClick={() => {
                 // Activation doesn't sign the person in: live goes to login (the dashboard follows); demo as drawn.
-                log('go to dashboard', live ? '-> /login' : '-> /');
-                navigate(live ? '/login' : '/');
+                const to = live ? (isLoggedIn() ? '/home' : '/login') : '/';
+                log('go to dashboard', to);
+                navigate(to);
               }}
             >
-              {live ? 'Log in to my dashboard' : 'Go to my dashboard'}
+              Go to my dashboard
             </Button>
             <button
               type="button"

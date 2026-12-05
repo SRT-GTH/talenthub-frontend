@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import Button from '../../ui/Button.jsx';
 import BannerToast from '../../ui/BannerToast.jsx';
 import InlineState from '../../ui/InlineState.jsx';
@@ -15,6 +15,7 @@ import { BackArrowIcon, ChevronRightIcon } from './talentCandidateProfileIcons.j
 import {
   CANDIDATES,
   DEFAULT_JOB_ID,
+  deriveCandidate,
   INVITE_ALLOWANCE,
   INVITE_SENT,
   JOBS,
@@ -64,7 +65,18 @@ const TalentCandidateProfileSection = () => {
   const navigate = useNavigate();
   const { candidateId } = useParams();
   const { get, set } = useCandidateProfileState();
-  const candidate = CANDIDATES[candidateId];
+  const [query] = useSearchParams();
+  // A person with no drawn profile (dashboard talent, pipeline applicant, screening result): same page, sample detail sections.
+  const candidate =
+    CANDIDATES[candidateId] ??
+    deriveCandidate({
+      id: candidateId,
+      name: query.get('name') || '',
+      headline: query.get('headline') || '',
+      fit: query.get('fit') || '',
+      kind: query.get('kind') || '',
+      back: query.get('back') || '',
+    });
   // A toast action navigates away and then the toast calls onClose; without this flag the close would rewrite
   // this page's URL on top of the navigation and the user would stay here.
   const leavingRef = useRef(false);
@@ -127,9 +139,11 @@ const TalentCandidateProfileSection = () => {
   const stageLabel = PIPELINE_STAGES.find((stage) => stage.value === pipelineStage)?.label;
 
   const closeAll = { modal: '', menu: '' };
-  const backTo = isApplicant
-    ? '/recruiter/messages'
-    : `/recruiter/talent-search?job=${get('job') || DEFAULT_JOB_ID}`;
+  const backTo = candidate.backTo
+    ? candidate.backTo
+    : isApplicant
+      ? '/recruiter/messages'
+      : `/recruiter/talent-search?job=${get('job') || DEFAULT_JOB_ID}`;
 
   let historyLine = candidate.history.line;
   if (!isApplicant && stageLabel) {

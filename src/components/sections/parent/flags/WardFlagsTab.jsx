@@ -1,6 +1,8 @@
 import { debug } from '../../../../utils/debug.js';
 import ParentButton from '../ParentButton.jsx';
 import WardChip from '../wards/WardChip.jsx';
+import ParentStateCard from '../states/ParentStateCard.jsx';
+import spotCaughtUp from '../../../../assets/parent/spot-caught-up.svg';
 import TabRow from '../wards/tabs/TabRow.jsx';
 import refreshIcon from '../../../../assets/parent/wards-refresh.svg';
 import flagTileIcon from '../../../../assets/parent/flag-tile.svg';
@@ -12,6 +14,7 @@ const log = debug('WardFlagsTab');
 /*
  * WardFlagsTab — the Flags tab, PW-05 "Ward · Flags tracker" (Figma 10034:140037): left a white card (r24, p 8 / 22, gap 14) of flag rows — a 40px #eef4ef tile (r12) with a 20px icon, the field name 15/600 over
  * a 13 #575755 line, a status chip, and the green "Review fix" button (r10, p 12 / 18) only on a corrected flag; right a 360px "Flag statuses" key card (r24, p22) with the four chips and one line each.
+ * No flags: a calm "No flags yet" card points to the Profile tab (no frame; ParentStateCard).
  * Props: ward ({ firstName }), flags (flagsStore flags), onReview(flag) — opens the PW-06 dialog.
  * Layout: key card right from 1280px, below the list otherwise. Status chip: white for Pending / Corrected / Re-reviewing, green for Approved (same chips as the Profile tab).
  */
@@ -39,6 +42,23 @@ const WardFlagsTab = ({ ward, flags, onReview }) => {
         aria-label="Flags"
         className={`flex w-full min-w-0 flex-1 flex-col gap-[14px] px-[22px] py-[8px] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440] max-sm:px-[14px] ${CARD}`}
       >
+        {flags.length === 0 ? (
+          <ParentStateCard
+            size="compact"
+            spot={spotCaughtUp}
+            role="status"
+            title="No flags yet"
+            className="my-[14px] border-0 shadow-none"
+            actions={
+              <ParentButton variant="secondary" to={{ search: '?tab=profile' }}>
+                Review profile
+              </ParentButton>
+            }
+          >
+            You have not flagged anything on {ward.firstName}’s profile. If a detail looks wrong,
+            open Profile and press Flag next to it.
+          </ParentStateCard>
+        ) : null}
         <ul className="m-0 flex list-none flex-col gap-[14px] p-0">
           {flags.map((flag, i) => (
             <TabRow

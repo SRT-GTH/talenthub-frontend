@@ -5,6 +5,8 @@ import WardChip from './WardChip.jsx';
 import { STATUS_LEGEND, WARD_LIST } from './data/wardsData.js';
 import { PARENT_PAGE_TEXT } from '../../../../copy/portals/parentCopy.js';
 import { ParentSkeleton as Sk } from '../states/ParentHomeLoading.jsx';
+import ParentStateCard from '../states/ParentStateCard.jsx';
+import spotWard from '../../../../assets/parent/spot-ward.svg';
 
 const log = debug('WardsAll');
 
@@ -123,46 +125,64 @@ const WardsAll = ({
       </div>
 
       <div className="flex flex-col gap-[20px]">
-        <ul className="m-0 flex list-none flex-col gap-[16px] rounded-[24px] border border-solid border-[#e7e7e7] bg-white px-[22px] py-[8px] shadow-[0_5px_8.5px_rgba(28,42,33,0.03)]">
-          {status === 'loading' ? (
-            <>
-              <li className="sr-only" role="status">
-                Loading your wards…
-              </li>
-              <SkeletonRows />
-            </>
-          ) : null}
-          {status === 'error' ? (
-            <li
-              role="alert"
-              className="flex flex-wrap items-center justify-between gap-[12px] py-[14px] font-sans text-[15px] leading-normal text-[#575755]"
-            >
-              <span>
-                We couldn’t load your wards.{' '}
-                {error ? <span className="text-[#c0392b]">{error}</span> : null}
-              </span>
-              {onRetry ? (
-                <ParentButton
-                  variant="secondary"
-                  onClick={() => {
-                    log('try again');
-                    onRetry();
-                  }}
-                >
-                  Try again
+        {status === 'error' ? (
+          <ParentStateCard
+            role="alert"
+            title="We couldn’t load your wards"
+            actions={
+              <>
+                {onRetry ? (
+                  <ParentButton
+                    onClick={() => {
+                      log('try again');
+                      onRetry();
+                    }}
+                  >
+                    Try again
+                  </ParentButton>
+                ) : null}
+                <ParentButton variant="secondary" to="/parent/help">
+                  Open Help
                 </ParentButton>
-              ) : null}
-            </li>
-          ) : null}
-          {status === 'ready' && list.length === 0 && empty ? (
-            <li className="py-[14px] font-sans text-[15px] leading-normal text-[#575755]">
-              {empty}
-            </li>
-          ) : null}
-          {list.map((w, i) => (
-            <WardRow key={w.id} ward={w} last={i === list.length - 1} />
-          ))}
-        </ul>
+              </>
+            }
+          >
+            Check your internet and try again.{error ? ` ${error}` : ''} Your wards and anything
+            waiting for your OK are safe.
+          </ParentStateCard>
+        ) : status === 'ready' && list.length === 0 ? (
+          <ParentStateCard
+            spot={spotWard}
+            role="status"
+            title="No ward linked yet"
+            actions={
+              <ParentButton
+                onClick={() => {
+                  log('Link a ward (empty)');
+                  onLink?.();
+                }}
+              >
+                Link a ward
+              </ParentButton>
+            }
+          >
+            {empty || 'Link your child with their 6-character code and they will show up here.'}
+          </ParentStateCard>
+        ) : (
+          <ul className="m-0 flex list-none flex-col gap-[16px] rounded-[24px] border border-solid border-[#e7e7e7] bg-white px-[22px] py-[8px] shadow-[0_5px_8.5px_rgba(28,42,33,0.03)]">
+            {status === 'loading' ? (
+              <>
+                <li className="sr-only" role="status">
+                  Loading your wards…
+                </li>
+                <SkeletonRows />
+              </>
+            ) : null}
+            {list.map((w, i) => (
+              <WardRow key={w.id} ward={w} last={i === list.length - 1} />
+            ))}
+          </ul>
+        )}
 
         <section
           aria-label="Ward statuses"

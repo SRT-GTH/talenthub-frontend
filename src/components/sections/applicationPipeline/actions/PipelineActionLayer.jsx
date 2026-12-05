@@ -15,8 +15,14 @@ import {
   INTERVIEW_SCHEDULED_TOAST,
   MOVE_NOTIFY_COPY,
   NOT_PROGRESSED_TOAST,
+  OFFER_ACCEPTED_COPY,
   OFFER_SENT_TOAST,
+  POSTING_CLOSED_TOAST,
+  POSTING_KEPT_OPEN_TOAST,
+  SEND_FAILED_TEXT,
   STAGE_LABELS,
+  UNDO_DONE_TOAST,
+  UPDATE_SENT_TOAST,
   fallbackDetail,
 } from './pipelineActionData.js';
 import { debug } from '../../../../utils/debug.js';
@@ -56,6 +62,8 @@ const PipelineActionLayer = ({ board }) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const [liveToast, setLiveToast] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [submitError, setSubmitError] = useState(null);
   const modal = searchParams.get('modal');
   const drawer = searchParams.get('drawer');
   const toast = searchParams.get('toast');
@@ -82,6 +90,22 @@ const PipelineActionLayer = ({ board }) => {
     },
     [setSearchParams]
   );
+  // Demo send: a short "Sending..." state, then the result. `?fail=1` forces the error state so it can be shown.
+  const submit = (label, run) => {
+    log('submit start', { label });
+    setSubmitError(null);
+    setBusy(true);
+    window.setTimeout(() => {
+      setBusy(false);
+      if (paramsRef.current.get('fail') === '1') {
+        log.error('submit failed (forced by ?fail=1)', { label });
+        setSubmitError(SEND_FAILED_TEXT);
+        return;
+      }
+      log('submit done', { label });
+      run();
+    }, 600);
+  };
   const closeAll = useCallback(
     (extra = {}) =>
       write({ ...Object.fromEntries(CLOSE_KEYS.map((key) => [key, null])), ...extra }),
@@ -114,8 +138,9 @@ const PipelineActionLayer = ({ board }) => {
         message={MOVE_NOTIFY_COPY.message(first)}
         actionLabel={MOVE_NOTIFY_COPY.action}
         onAction={() => {
-          log('branch: send update (no follow-up drawn)', { id: card.id });
-          closeAll();
+          log('branch: send update', { id: card.id });
+          setLiveToast(true);
+          closeAll({ toast: 'update-sent', candidate: card.id });
         }}
         onClose={() => closeAll()}
         duration={liveToast ? 8000 : 0}
@@ -135,8 +160,54 @@ const PipelineActionLayer = ({ board }) => {
                 ? null
                 : searchParams.get('scenario'),
             moved: removeMoved(card.id),
+            toast: 'undo-done',
+            candidate: card.id,
           });
         }}
+        onClose={() => closeAll()}
+        duration={liveToast ? 8000 : 0}
+      />
+    );
+  } else if (toast === 'update-sent' && card) {
+    toastNode = (
+      <PipelineToast
+        title={UPDATE_SENT_TOAST.title(card.name)}
+        message={UPDATE_SENT_TOAST.message(card.name.split(' ')[0])}
+        actionLabel={UPDATE_SENT_TOAST.action}
+        onAction={() => navigate('/recruiter/messages')}
+        onClose={() => closeAll()}
+        duration={liveToast ? 8000 : 0}
+      />
+    );
+  } else if (toast === 'undo-done' && card) {
+    toastNode = (
+      <PipelineToast
+        title={UNDO_DONE_TOAST.title(card.name)}
+        message={UNDO_DONE_TOAST.message}
+        actionLabel={UNDO_DONE_TOAST.action}
+        onAction={() => closeAll()}
+        onClose={() => closeAll()}
+        duration={liveToast ? 8000 : 0}
+      />
+    );
+  } else if (toast === 'posting-closed') {
+    toastNode = (
+      <PipelineToast
+        title={POSTING_CLOSED_TOAST.title}
+        message={POSTING_CLOSED_TOAST.message(OFFER_ACCEPTED_COPY.otherActiveCandidates)}
+        actionLabel={POSTING_CLOSED_TOAST.action}
+        onAction={() => navigate('/recruiter/job-postings')}
+        onClose={() => closeAll()}
+        duration={liveToast ? 8000 : 0}
+      />
+    );
+  } else if (toast === 'posting-kept-open') {
+    toastNode = (
+      <PipelineToast
+        title={POSTING_KEPT_OPEN_TOAST.title}
+        message={POSTING_KEPT_OPEN_TOAST.message}
+        actionLabel={POSTING_KEPT_OPEN_TOAST.action}
+        onAction={() => closeAll()}
         onClose={() => closeAll()}
         duration={liveToast ? 8000 : 0}
       />
@@ -189,8 +260,15 @@ const PipelineActionLayer = ({ board }) => {
         }}
         onLink={(linkId) => {
           if (linkId === 'conversation') navigate('/recruiter/messages');
-          else if (linkId === 'profile') navigate(`/recruiter/talent-search/${drawerCard.id}`);
-          else log('branch: link has no target in the mock', { linkId });
+          else if (linkId === 'profile') {
+            const q = new URLSearchParams({
+              name: drawerCard.name || '',
+              headline: drawerCard.role || '',
+              kind: 'applicant',
+              back: '/recruiter/application-pipeline',
+            });
+            navigate(`/recruiter/talent-search/${drawerCard.id}${drawerCard.name ? `?${q}` : ''}`);
+          } else log('branch: link has no target in the mock', { linkId });
         }}
       />
     );
@@ -210,12 +288,16 @@ const PipelineActionLayer = ({ board }) => {
           defaultTo={
             to === 'screening' || to === 'shortlisted' || to === 'interview' ? to : undefined
           }
+          busy={busy}
+          submitError={submitError}
           onCancel={() => closeAll()}
           onConfirm={({ to: target }) =>
-            closeAll({
-              moved: addMoved(cards.map((item) => [item.id, target])),
-              selected: null,
-            })
+            submit('bulk move', () =>
+              closeAll({
+                moved: addMoved(cards.map((item) => [item.id, target])),
+                selected: null,
+              })
+            )
           }
         />
       );
@@ -225,20 +307,24 @@ const PipelineActionLayer = ({ board }) => {
       <NotProgressingDialog
         candidate={card}
         jobTitleShort={JOB_TITLE_SHORT}
+        busy={busy}
+        submitError={submitError}
         onCancel={() => closeAll()}
-        onConfirm={() => {
-          setLiveToast(true);
-          const isMarcus = card.id === 'marcus-thorne';
-          closeAll({
-            toast: 'not-progressed-sent',
-            candidate: card.id,
-            selected: null,
-            scroll: 'end',
-            ...(isMarcus
-              ? { scenario: searchParams.get('scenario') ?? 'marcus-not-progressed' }
-              : { moved: addMoved([[card.id, 'not-progressed']]) }),
-          });
-        }}
+        onConfirm={() =>
+          submit('not progressing', () => {
+            setLiveToast(true);
+            const isMarcus = card.id === 'marcus-thorne';
+            closeAll({
+              toast: 'not-progressed-sent',
+              candidate: card.id,
+              selected: null,
+              scroll: 'end',
+              ...(isMarcus
+                ? { scenario: searchParams.get('scenario') ?? 'marcus-not-progressed' }
+                : { moved: addMoved([[card.id, 'not-progressed']]) }),
+            });
+          })
+        }
       />
     );
   } else if (modal === 'extend-offer' && card) {
@@ -267,8 +353,21 @@ const PipelineActionLayer = ({ board }) => {
       <OfferAcceptedDialog
         candidate={card}
         jobTitleShort={JOB_TITLE_SHORT}
+        busy={busy}
+        submitError={submitError}
         onCancel={() => closeAll()}
-        onConfirm={() => closeAll({ moved: addMoved([[card.id, 'hired']]), scroll: 'end' })}
+        onConfirm={({ choice }) =>
+          submit('offer accepted', () => {
+            setLiveToast(true);
+            const result =
+              choice === 'close'
+                ? { toast: 'posting-closed' }
+                : choice === 'keep-open'
+                  ? { toast: 'posting-kept-open' }
+                  : {};
+            closeAll({ moved: addMoved([[card.id, 'hired']]), scroll: 'end', ...result });
+          })
+        }
       />
     );
   } else if (modal === 'offer-declined' && card) {

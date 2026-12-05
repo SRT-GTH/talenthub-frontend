@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CANDIDATES } from '../talentCandidateProfile/talentCandidateProfileData.js';
 import Button from '../../ui/Button.jsx';
+import InlineState from '../../ui/InlineState.jsx';
+import { SortMenu } from './ScreeningMenus.jsx';
 import { classNames } from '../../../utils/classNames.js';
 import { debug } from '../../../utils/debug.js';
 import { ApplyingToArrowheadIcon } from './jobScreeningIcons.jsx';
@@ -10,10 +12,13 @@ import {
   AVATAR_TONES,
   CLOSE_APPLICANTS,
   DONT_APPLICANTS,
+  LOAD_MORE_TEXT,
   MEET_APPLICANTS,
   NONE_STATE,
   RESULTS_TEXT,
   SELECTION_FOOTER,
+  SORT_OPTIONS,
+  TAB_EMPTY,
   WAITING_STATE,
 } from './screeningFlowData.js';
 
@@ -89,12 +94,21 @@ const STAT_TONES = { screened: '#111111', meet: '#2a5730', close: '#463409', don
 
 /* "View profile". Signed in: `onOpen` opens the live applicant (pipeline data). Demo: the applicant's drawn profile (TS-19 Ama
    Boateng, TS-11 Kofi Amankwah), otherwise the applicant's pipeline drawer. ⚠️ ASSUMPTION: Figma links neither. */
-const profileTo = (id) =>
-  CANDIDATES[id]
-    ? `/recruiter/talent-search/${id}`
+const profileTo = (id, row) => {
+  if (CANDIDATES[id]) return `/recruiter/talent-search/${id}`;
+  // Anyone else: the same profile page, with what the row knows (see deriveCandidate).
+  const q = new URLSearchParams({
+    name: row?.name || '',
+    headline: row?.role || '',
+    kind: 'applicant',
+    back: '/recruiter/job-screening',
+  });
+  return row?.name
+    ? `/recruiter/talent-search/${id}?${q}`
     : `/recruiter/application-pipeline?drawer=${id}`;
+};
 
-const ViewProfile = ({ id, onOpen }) =>
+const ViewProfile = ({ id, row, onOpen }) =>
   onOpen ? (
     <a
       href="#view-profile"
@@ -109,8 +123,8 @@ const ViewProfile = ({ id, onOpen }) =>
     </a>
   ) : (
     <Link
-      to={profileTo(id)}
-      onClick={() => log('branch', { action: 'view-profile', id, to: profileTo(id) })}
+      to={profileTo(id, row)}
+      onClick={() => log('branch', { action: 'view-profile', id, to: profileTo(id, row) })}
       className="font-sans text-[14px] leading-[24px] font-medium tracking-[0.2px] whitespace-nowrap text-[#387440] no-underline hover:underline"
     >
       {RESULTS_TEXT.viewProfile}
@@ -138,17 +152,29 @@ const ScreeningResults = ({
 }) => {
   const meetRows = live ? live.rows.meet : MEET_APPLICANTS;
   const [selected, setSelected] = useState(() => new Set(meetRows.map((row) => row.id)));
+  const [sort, setSort] = useState('match');
+  const [sortOpen, setSortOpen] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [reachedEnd, setReachedEnd] = useState(false);
   const rows = useMemo(() => {
     const source = live
       ? live.rows[tab] || []
       : { meet: MEET_APPLICANTS, close: CLOSE_APPLICANTS, dont: DONT_APPLICANTS }[tab];
     const needle = query.trim().toLowerCase();
-    return needle ? source.filter((row) => row.name.toLowerCase().includes(needle)) : source;
-  }, [tab, query, live]);
+    const found = needle ? source.filter((row) => row.name.toLowerCase().includes(needle)) : source;
+    if (sort === 'match') return found;
+    const pct = (row) => parseFloat(String(row.match)) || 0;
+    return [...found].sort(
+      sort === 'lowest' ? (a, b) => pct(a) - pct(b) : (a, b) => a.name.localeCompare(b.name)
+    );
+  }, [tab, query, live, sort]);
   const selectedMeet = meetRows.filter((row) => selected.has(row.id)).map((row) => row.id);
   // Live: show LIVE_PAGE rows at a time; "Load more" adds the next page (a new tab or search starts again).
   const [shown, setShown] = useState(LIVE_PAGE);
-  useEffect(() => setShown(LIVE_PAGE), [tab, query]);
+  useEffect(() => {
+    setShown(LIVE_PAGE);
+    setReachedEnd(false);
+  }, [tab, query]);
   const visibleRows = live ? rows.slice(0, shown) : rows;
   const total = { meet: counts.meet, close: counts.close, dont: counts.dont }[tab];
   const columns = RESULTS_TEXT.columns[tab];
@@ -371,14 +397,33 @@ const ScreeningResults = ({
                   className="min-w-0 flex-1 border-0 bg-transparent p-0 font-sans text-[14.5px] leading-[24px] text-[#111] outline-none placeholder:text-[#999999]"
                 />
               </label>
-              <button
-                type="button"
-                onClick={() => log('branch', { action: 'sort', wired: false })}
-                className="flex h-[51px] w-[200px] cursor-pointer items-center justify-between gap-[8px] rounded-[10px] border border-solid border-[#cccccc] bg-white px-[16px] text-left font-sans text-[14px] leading-[20px] tracking-[0.2px] text-[#595959] shadow-[0_2.5px_0_0_#bfbfbf] max-md:w-full"
-              >
-                {RESULTS_TEXT.sort}
-                <ApplyingToArrowheadIcon className="size-[20px] shrink-0 text-brand-green" />
-              </button>
+              <div className="relative max-md:w-full">
+                <button
+                  type="button"
+                  aria-haspopup="listbox"
+                  aria-expanded={sortOpen}
+                  onClick={() => {
+                    log('branch', { action: 'sort menu', open: !sortOpen });
+                    setSortOpen((open) => !open);
+                  }}
+                  className="flex h-[51px] w-[200px] cursor-pointer items-center justify-between gap-[8px] rounded-[10px] border border-solid border-[#cccccc] bg-white px-[16px] text-left font-sans text-[14px] leading-[20px] tracking-[0.2px] text-[#595959] shadow-[0_2.5px_0_0_#bfbfbf] max-md:w-full"
+                >
+                  {`Sort: ${SORT_OPTIONS.find((option) => option.id === sort)?.label}`}
+                  <ApplyingToArrowheadIcon className="size-[20px] shrink-0 text-brand-green" />
+                </button>
+                {sortOpen ? (
+                  <SortMenu
+                    value={sort}
+                    className="absolute top-[calc(100%+6px)] right-0 z-30 w-[240px]"
+                    onClose={() => setSortOpen(false)}
+                    onPick={(id) => {
+                      log('branch: sort picked', { id });
+                      setSort(id);
+                      setSortOpen(false);
+                    }}
+                  />
+                ) : null}
+              </div>
             </div>
           </div>
 
@@ -410,7 +455,14 @@ const ScreeningResults = ({
               <span />
             </div>
 
-            {rows.length === 0 ? (
+            {rows.length === 0 && !query && TAB_EMPTY[tab] ? (
+              <div className="p-[8px]">
+                <InlineState tone="mint" title={TAB_EMPTY[tab].title}>
+                  {TAB_EMPTY[tab].body}
+                </InlineState>
+              </div>
+            ) : null}
+            {rows.length === 0 && (query || !TAB_EMPTY[tab]) ? (
               <p className="m-0 border-t border-solid border-[#e5e8e3] px-[16px] py-[32px] text-center font-sans text-[14px] leading-[24px] text-[#575755]">
                 {query
                   ? `No applicants match “${query}”`
@@ -488,6 +540,7 @@ const ScreeningResults = ({
                   <div className="ml-auto flex items-center justify-end gap-[8px] lg:ml-0">
                     <ViewProfile
                       id={row.id}
+                      row={row}
                       onOpen={live ? () => live.onViewProfile(row) : undefined}
                     />
                     {tab === 'close' ? (
@@ -537,14 +590,26 @@ const ScreeningResults = ({
               </span>
               <button
                 type="button"
-                hidden={Boolean(live) && visibleRows.length >= rows.length}
+                hidden={rows.length === 0 && !live}
+                disabled={loadingMore || reachedEnd}
+                aria-busy={loadingMore || undefined}
                 onClick={() => {
-                  log('branch', { action: 'load-more', wired: Boolean(live) });
-                  if (live) setShown((n) => n + LIVE_PAGE);
+                  const more = Boolean(live) && visibleRows.length < rows.length;
+                  log('branch', { action: 'load-more', more });
+                  setLoadingMore(true);
+                  window.setTimeout(() => {
+                    setLoadingMore(false);
+                    if (more) setShown((n) => n + LIVE_PAGE);
+                    else setReachedEnd(true);
+                  }, 500);
                 }}
                 className="cursor-pointer border-0 bg-transparent p-0 font-sans text-[14px] leading-[24px] font-medium tracking-[0.2px] text-[#387440] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green"
               >
-                {RESULTS_TEXT.loadMore}
+                {loadingMore
+                  ? LOAD_MORE_TEXT.loading
+                  : reachedEnd
+                    ? LOAD_MORE_TEXT.end
+                    : RESULTS_TEXT.loadMore}
               </button>
             </div>
           </section>

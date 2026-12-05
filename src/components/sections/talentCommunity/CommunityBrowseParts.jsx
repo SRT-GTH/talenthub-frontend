@@ -471,6 +471,11 @@ export const NoResults = ({ term, asked, needed, requested, onRequest, onClear }
             <CommunityButton tone="secondary" disabled={requested} onClick={onRequest}>
               {requested ? 'Request sent' : COPY.noResults.request}
             </CommunityButton>
+            {COPY.noResults.clear && onClear ? (
+              <CommunityButton tone="secondary" onClick={onClear}>
+                {COPY.noResults.clear}
+              </CommunityButton>
+            ) : null}
           </>
         ) : (
           <>

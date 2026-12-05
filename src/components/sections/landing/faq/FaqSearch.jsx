@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { FaqSearchIcon } from './FaqIcons.jsx';
 import { FAQ_HERO } from './FaqData.js';
 import { debug } from '../../../../utils/debug.js';
@@ -8,15 +8,14 @@ const log = debug('FaqSearch');
 /*
  * FaqSearch — hero "Search" field (Figma 7797:31728, 760x56, r24, white, 1.4px ink border + hard 5px shadow, pad 14/14/14/22, gap 10):
  * 20px search icon #595959, placeholder 16/400 #595959, "⌘K" hint chip (45x26, #f7f8f4, 1px #e7e7e7).
- * ⚠️ Figma draws only the field, no results state: typing is logged, nothing is filtered.
+ * The query lives in FaqPage; FaqAnswers swaps the answers for the matching questions while it is not empty (FaqSearchResults).
  */
 // Mac shows "⌘K" (as drawn); other systems show "Ctrl K" so the hint matches the keyboard (⚠️ ASSUMPTION: Figma draws ⌘K only).
 const IS_MAC =
   typeof navigator !== 'undefined' &&
   /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
-const FaqSearch = () => {
-  const [value, setValue] = useState('');
+const FaqSearch = ({ value, onChange }) => {
   const inputRef = useRef(null);
 
   // ⌘K / Ctrl+K anywhere on the page focuses the search field
@@ -37,7 +36,8 @@ const FaqSearch = () => {
       role="search"
       onSubmit={(e) => {
         e.preventDefault();
-        log('search submitted (inert: no results state in Figma)', { length: value.length });
+        log('search submitted', { length: value.length });
+        document.getElementById('faq-results')?.focus();
       }}
       className="mt-[18px] flex h-14 w-full max-w-[760px] items-center gap-[10px] rounded-[24px] border-[1.4px] border-[#1c2a21]/[.32] bg-white py-[14px] pl-[22px] pr-[14px] shadow-[5px_5px_0_rgba(28,42,33,0.2),0_10px_24px_rgba(28,42,33,0.06)]"
     >
@@ -48,7 +48,7 @@ const FaqSearch = () => {
         aria-keyshortcuts={IS_MAC ? 'Meta+K' : 'Control+K'}
         value={value}
         onChange={(e) => {
-          setValue(e.target.value);
+          onChange(e.target.value);
           log('search input', { length: e.target.value.length });
         }}
         placeholder={FAQ_HERO.searchPlaceholder}

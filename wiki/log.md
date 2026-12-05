@@ -1,3 +1,57 @@
+## [2026-12-05] feat | Build queue built: everything that needs no designer
+
+- Built from existing patterns by five builders (misc, parent, recruiter in two runs, talent in two parts); the list is in assumptions-and-built-states.md ("Build queue result"). Parent SMS / WhatsApp previews (PN-05 to PN-07) now use the drawn text and colours, read from Figma over REST.
+- Fixed the recruiter security spec: Log out now calls POST /users/logout first, so the spec mocks it.
+- Verified: full `eslint src tests` clean, `vite build` passes. Browser checks were done per screen by each builder. Not run: the whole e2e suite and the full responsive sweep (only the specs and routes named in each builder's report). Stale wiki pages to refresh: recruiter-application-pipeline, recruiter-job-screening-flow, recruiter-community-clubs (they still describe the old behaviour).
+- New backend gaps: backend-integration-gaps.md, "New gaps from the build queue (2026-12-05)".
+
+## [2026-11-30] docs | missing-designs.md cut to real design needs
+
+- Only new features with no frame stay for the designer (Share my story, Apply step 2, recruiter public profile, invoice, tour, market report and lists, Who viewed list, parent inbox, tutorial video and steps, one prototype link). Everything that reuses a drawn screen or component moved to a build queue in assumptions-and-built-states.md; copy-only items listed as content to write.
+
+## [2026-11-30] docs | missing-designs.md rewritten for the designer
+
+- `missing-designs.md` now lists only screens and states with no Figma frame, by portal, in plain language (no routes, file names, assumptions or what-the-app-does notes). The previous content, with all assumptions, chosen destinations and built-from-pattern states, moved unchanged to `assumptions-and-built-states.md` for developers.
+
+## [2026-11-30] feat | Parent Customize, Review profile, Newest first menu; docs
+
+- **Parent home Customize** now works like the talent Edit home (`/parent?edit=1`: banner, Drag, Hide/Show, "Add a card" tray). The talent pieces are reused: `createHomeLayoutStore` in `TabsHomeLayoutStore.js` (talent store unchanged), optional `layout` prop on `EditHomeBanner`, `HomeCardChrome`, `EditHomeTray`; parent cards in `parent/home/parentHomeLayout.js`. Verified in the browser (banner, hide chip, tray, Done).
+- **Review profile** (ward header) always opens `?tab=profile` (was only when the ward had flags).
+- **Notifications "Newest first"** is a real menu now (`ui/MenuPanel` rows, Newest / Oldest first, closes on outside click); was a native select.
+- **Docs:** parent controls waiting for integration (Invite by SMS, Mark all read, Account and Data tab buttons, Invite a teacher, certificate viewer, WhatsApp, Customize persistence) added to backend-integration-gaps; See all, the 5 missing help articles and top-bar messages added to missing-designs. Top-bar messages opens the talent inbox for a parent who is also a talent.
+
+## [2026-11-29] fix | Parent: Write my own, See all unwired, Buddy panel handover
+
+- **Milestone "Write my own"** (`/parent/notifications/milestone`) opens a text box (`ParentTextField`, 200 characters); Send reaction is disabled while it is empty and the toast quotes the typed message. Not sent anywhere (no endpoint).
+- **Home "Who viewed Abena" › See all** unwired on purpose (was a guess at the Activity tab); recorded in missing-designs.
+- **Ask Buddy panel stayed on screen while the full chat loaded** ("Opening Career Buddy…"): the panel is a portal on `<body>`, which React does not hide while a lazy route suspends, and a plain state change is not re-rendered in the hidden old page. History and Expand now `flushSync` an unmount before navigating (`ParentBuddyPanel.jsx`). ✅ VERIFIED in the browser (panel gone within 30 ms); `parent-buddy`, `parent-career-buddy`, `parent-wiring` specs 33 passed. ❓ Not checked: other portals' side panels that navigate to a lazy page may show the same.
+
+## [2026-11-29] fix | Talent welcome screen gets the tutorial button
+
+- `/onboarding/talent/welcome` had no Watch Tutorial button: its panel is the `simple` variant, which never draws the shared one, and the step panels draw their own circle. `TalentWelcomePanelContent.jsx` now draws the same button-only circle (`StageWatchTutorial`), which opens the talent tutorial. ⚠️ ASSUMPTION: the welcome frame was not checked for it. The labelled "Watch Tutorial" card was removed from all talent steps on 2026-10-16 (commit 3c5406c) because the Figma frames hide the label (opacity 0); not restored. ❓ Product owner: bring the label card back?
+
+## [2026-11-29] feat | One tutorial dialog for every role
+
+- New `shared/RoleTutorialModal.jsx` + `roleTutorials.js` replace the two near-copies; `LoginTutorialModal` and `ParentTutorialModal` are thin wrappers. Flow: video, "Got It" or play, step 1 … last step, "Done". Talent keeps its Figma-drawn look and copy (old and new render 0.000 % different); the parent video differs 0.097 % (chapter 3 copy only).
+- Parent: Figma's step 1 was the talent role-picker copy; replaced with the parent's own four steps. Recruiter no longer shows the talent tutorial; institution's Watch Tutorial opens a tutorial (it only logged); `/get-started` has a tutorial button and tutorial. Copy not in Figma is listed in missing-designs P3.
+- ✅ VERIFIED: `npm run lint` clean; new `tests/e2e/tutorials.spec.js` 10 passed (5 roles × open, Got It, steps, Done, Esc); production build; dialogs checked at 375 and 768 (no horizontal scroll, no tap target under 24 px). ⚠️ Not compared with Figma by percentage (the talent frames did not export over REST).
+
+## [2026-11-29] fix | Parent Figma follow-up: tutorial, dev status, comments, Career Buddy
+
+- **Tools:** the Figma MCP was unreachable at first (its tool list failed to load; the Figma token itself was fine, REST worked throughout) and later loaded but dropped calls, so REST was used for the data: file structure, `devStatus` and comments.
+- **Dev status (all 18 parent and onboarding pages, depth 3):** one frame is Ready for dev, "Security" on Parents onboarding PATH A, which the app builds. No frame is Completed. **Comments:** 13, all open, all 2026-10-19/20 review chatter on other frames (Home, Opt out, To review, Evaluate, bulk onboarding); nothing contradicts the build.
+- **Tutorial (see missing-designs, Parent):** cannot be settled from the file (same section, no status, no comments, one save). The stepper frames look unfinished. The app builds both views, so nothing changed. Decision left to design.
+- **Career Buddy re-diff:** 9 frames, 3.9–4.5 % after two fixes. `WardAccountSetupModal.jsx`: Bricolage Grotesque semibold headings (accent word upright), password modal 574 wide, scrim #1C2A21 at 70 % (frames CB-07 6.3 → 4.0 %, CB-08 7.2 → 3.9 %). ✅ VERIFIED: `parent-buddy.spec.js` 8 passed, `parent-career-buddy.spec.js` 7 passed, eslint and prettier clean. The layout gate filter matched no routes, so it was not run for these pages (width change only).
+
+## [2026-11-29] fix | Parent Figma comparison and click-through (3 agents)
+
+- **Figma:** all parent frames re-compared (Focused, 0.5x, framecmp). Slices 2 and 3 are under 5.5 % everywhere (remaining diff: 52 px browser strip, scrims, sample data). Slice 1 sign-up frames were 9 to 19 % and are now about 4 to 9 %: photo crop and heart badge on Welcome, one-line headings, 64 px CTA gap, centring, flow A breadcrumb labels (14 px, `large`), consent and code scrims 50 % to 70 %, Done page fonts (Bricolage 600 instead of Instrument Serif). What still stays above 5 %: Figma draws different login photos, a grey Link-ward CTA, a text lock-up instead of the logo in Flow B, overlapping text layers on Done.
+- **Click-through (demo, signed out):** every control on every parent screen tried. Fixed: Welcome "Create" first click only dismissed the toast; Home "Who viewed › See all" was log-only; ward Activity and Crew filter chips did nothing; Ask Buddy History and Expand opened nothing (now the full-page parent Career Buddy, ⚠️ ASSUMPTION); Help topic grid ran under the support card at 1440; switch-space menu overflowed phones.
+- **Still does nothing (justified):** Home Customize, Invite a teacher, Invite by SMS, certificate Open full file, Mark all read, Change photo, Download PDF, Disconnect, WhatsApp, Language pick (not saved), Career Buddy Copy / Edit / Regenerate (shared demo).
+- **Shared components (additive):** `Toast` `nonBlocking`, `OnboardingPanel` `photoFit`, `ParentOnboardingBreadcrumb` `large`, `FilterChips` `onChange`; `SwitchSpaceMenu` clamped to the viewport.
+- **Verification:** `npm run lint` clean; production build to D: passes; agents reported parent e2e 196 + 60 + 236 passed. The responsive gate does not cover `/parent`, the sign-up routes or the chrome pop-ups; the parent `?panel=a11y` pop-up still has 10.5 to 11 px text at 375 and 768 (shared talent `A11yPanel`, not fixed).
+- **Not done:** nothing checked as a real signed-in parent; Career Buddy frames exported but not re-diffed; PN-05/06/07 not built. Gaps: `backend-integration-gaps.md` §4, designs: `missing-designs.md` (Parent).
+
 ## [2026-11-28] feat | Parent auth and dashboard inspection (3 agents)
 
 - **Sign-up and login (`parent-signup.spec.js`, 1 new):** flow A is live end to end (contact code, register, two-step login) and verified on staging; verification upload, ward lookup and the Done ward stay simulated. Parent login is real (shared code step and danger toast extracted to `talentAuth/LoginSteps.jsx`). Flow B Back buttons go to the previous step by name. Done and Welcome opt-out links wired (⚠️ ASSUMPTION for the no-account opt-out).

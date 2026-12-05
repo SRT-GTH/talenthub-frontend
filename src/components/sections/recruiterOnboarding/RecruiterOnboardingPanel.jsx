@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import OnboardingPanel from '../../shared/OnboardingPanel.jsx';
-import LoginTutorialModal from '../talentAuth/LoginTutorialModal.jsx';
+import RoleTutorialModal from '../../shared/RoleTutorialModal.jsx';
 import photoGold from '../../../assets/recruiter-onboarding/recruiter-panel-photo-gold.webp';
 import photoPink from '../../../assets/recruiter-onboarding/recruiter-panel-photo-pink.webp';
 import photoGreen from '../../../assets/recruiter-onboarding/recruiter-panel-photo-green.webp';
@@ -315,7 +315,7 @@ const RecruiterOnboardingPanel = ({ variant = 'profile', copy: copyOverride, ...
   // `copy` may override any of chipTitle / chipSub / cardSub / wideGdpr.
   const copy = { ...base, ...copyOverride };
   log('mount', { variant, resolved: base === RECRUITER_PANEL_COPY[variant] });
-  // The tutorial button opens the onboarding tutorial (the talent panel's and login's "How to register on GTH"; no recruiter tutorial is drawn, ⚠️ ASSUMPTION)
+  // The tutorial button opens the recruiter sign-up tutorial (not drawn in Figma: copy is ⚠️ ASSUMPTION, see roleTutorials.js)
   // unless the step passes its own onWatchTutorial.
   const [tutorialOpen, setTutorialOpen] = useState(false);
   return (
@@ -350,7 +350,11 @@ const RecruiterOnboardingPanel = ({ variant = 'profile', copy: copyOverride, ...
         }}
         {...rest}
       />
-      <LoginTutorialModal isOpen={tutorialOpen} onClose={() => setTutorialOpen(false)} />
+      <RoleTutorialModal
+        role="recruiter"
+        isOpen={tutorialOpen}
+        onClose={() => setTutorialOpen(false)}
+      />
     </>
   );
 };

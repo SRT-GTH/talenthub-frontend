@@ -18,7 +18,7 @@ import NotificationsTab from './NotificationsTab.jsx';
 import RolesTab from './RolesTab.jsx';
 import SecurityTab from './SecurityTab.jsx';
 import SettingsResult from './SettingsResult.jsx';
-import { NAV } from './data/settingsData.js';
+import { CLOSE_UNAVAILABLE_TEXT, NAV } from './data/settingsData.js';
 import { useSettingsState } from './settingsState.js';
 
 const log = debug('ParentSettings');
@@ -36,8 +36,7 @@ const log = debug('ParentSettings');
  */
 // Tabs that read GET /settings/overview: they wait for it (loading / error note) when live.
 const NEEDS_OVERVIEW = ['account', 'notifications', 'accessibility', 'language', 'security'];
-const CLOSE_UNAVAILABLE =
-  'Closing a parent account is not available online yet. Ask us from Help and we will close it for you.';
+const CLOSE_UNAVAILABLE = CLOSE_UNAVAILABLE_TEXT;
 const TABS = {
   account: AccountTab,
   roles: RolesTab,
@@ -110,6 +109,7 @@ const SettingsPage = () => {
             key={live ? 'live' : 'demo'}
             settings={{
               state: st.sectionState,
+              seed: live ? '' : st.seed,
               update: st.sectionUpdate,
               ...(live ? { live } : {}),
             }}
@@ -130,7 +130,9 @@ const SettingsPage = () => {
           value={st.confirm}
           onChange={(text) => st.update({ confirm: text }, { replace: true })}
           onKeep={() => st.update({ modal: null, confirm: null })}
-          error={closeError}
+          error={
+            closeError || (!live && st.seed === 'close-unavailable' ? CLOSE_UNAVAILABLE : null)
+          }
           onConfirm={() => {
             // No endpoint closes only the parent role (POST /settings/deactivate turns the whole account off, My career too).
             if (live) {

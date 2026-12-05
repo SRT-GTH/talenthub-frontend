@@ -18,6 +18,8 @@ const log = debug('gamesV2State');
  *   …&modal=quit|timeup|offline                         GV-06 / GV-07 / GV-08, drawn by GameV2Shell over the game
  *   …&view=result[&f=GV-10|GV-11|GV-12]                 result card (GameV2Result); GV-11 = under 18, GV-12 = Makola Haggle play style
  *   &help=1                                             Help pop-over (shared HelpPopover)
+ *   &end=win|lose|draw|time|quit                        previews the end screen (GameV2EndCard) over the board of any game
+ *   &resume=1                                           boots a saved game (every game: a run part-way through, with its clock running)
  *
  * <id> ∈ memory-match pattern-pulse word-shuffle switch-sort three-in-a-row grid-logic sum-grid tower-shift errand-run
  *        chess-tactics chess-match crisis-room makola-haggle.   (The legacy Arcade games keep `/skills-lab/games/<id>`.)
@@ -40,6 +42,7 @@ export const GAME_V2_IDS = [
 export const GAME_V2_LEVELS = ['beginner', 'intermediate', 'advanced', 'expert'];
 export const GAME_V2_MODES = ['ranked', 'practice'];
 export const GAME_V2_MODALS = ['quit', 'timeup', 'offline'];
+export const GAME_V2_ENDS = ['win', 'lose', 'draw', 'time', 'quit'];
 
 const RESULT_KEY = 'gth:gv2-result';
 
@@ -73,6 +76,7 @@ export const useGameV2Params = () => {
   const view = params.get('view') === 'result' ? 'result' : 'play';
   const frame = params.get('f');
   const resume = params.get('resume') === '1';
+  const end = pick(params.get('end'), GAME_V2_ENDS, null);
 
   const update = useCallback(
     (patch) => {
@@ -104,7 +108,7 @@ export const useGameV2Params = () => {
       } catch {
         /* private mode: the result card falls back to its drawn mock */
       }
-      update({ view: 'result', modal: null, f: null });
+      update({ view: 'result', modal: null, f: null, end: null });
     },
     [gameId, mode, level, update]
   );
@@ -119,7 +123,7 @@ export const useGameV2Params = () => {
   const again = useCallback(
     (extra = {}) => {
       const next = new URLSearchParams(params);
-      ['view', 'modal', 'f'].forEach((k) => next.delete(k));
+      ['view', 'modal', 'f', 'end', 'resume'].forEach((k) => next.delete(k));
       Object.entries(extra).forEach(([k, v]) => next.set(k, String(v)));
       navigate(`/skills-lab/play/${gameId}?${next.toString()}`, { replace: true });
     },
@@ -134,6 +138,7 @@ export const useGameV2Params = () => {
       level,
       frame,
       resume,
+      end,
       modal,
       view,
       update,
@@ -150,6 +155,7 @@ export const useGameV2Params = () => {
       level,
       frame,
       resume,
+      end,
       modal,
       view,
       update,

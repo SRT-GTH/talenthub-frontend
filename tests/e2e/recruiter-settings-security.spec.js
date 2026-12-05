@@ -162,6 +162,10 @@ test('SR-14 profile menu, SR-16 log out, SR-27 logged out', async ({ page }) => 
   await dlg.getByRole('button', { name: 'Stay' }).click();
   await expect(page).not.toHaveURL(/modal=logout/);
   await page.getByRole('button', { name: /Profile menu/ }).click();
+  // Log out now ends the session on the server first (POST /users/logout); this spec has no backend.
+  await page.route('**/users/logout', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: '{}' })
+  );
   await page.getByRole('menuitem', { name: 'Log out' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Log out' }).click();
   await expect(page).toHaveURL(/state=logged-out/);

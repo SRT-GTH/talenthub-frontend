@@ -188,6 +188,13 @@ export const MILESTONE = {
   view: 'View Abena',
   viewTo: '/parent/wards/abena',
   send: 'Send reaction',
+  // ⚠️ ASSUMPTION (no frame draws the text box): label, hint and limit of the box that opens under the chips for "Write my own".
+  writeOwn: {
+    label: 'Your message to Abena',
+    placeholder: 'Write something for Abena',
+    help: 'She’ll see it on her home.',
+    max: 200,
+  },
   toastTitle: 'Sent to Abena',
   // ⚠️ ASSUMPTION: PN-03b draws only the "Well done!" toast; the other reactions reuse the same sentence with their own label.
   toastDetail: (label) => `“${label}” — she’ll see it on her home.`,

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { debug } from '../../../utils/debug.js';
+import BannerToast from '../../ui/BannerToast.jsx';
 import { JobsToastCheckGlyph } from './JobsDialogIcons.jsx';
 import { FOCUS_RING } from './jobsDialogUtils.js';
 import JobsNotifPopover from './JobsNotifPopover.jsx';
@@ -94,6 +95,27 @@ const WithdrawnToast = ({ jobs }) => {
  * Esc / scrim click / Cancel -> `jobs.update({ modal: null })`. Mock only: confirms log and close (Withdraw
  * also navigates to the Applied tab with the toast).
  */
+/*
+ * SaveFailedToast — the heart / Save on a role did not go through (the request failed). A warning banner (ui/BannerToast) with "Try again"
+ * that repeats the same save or unsave. No Figma frame: ⚠️ ASSUMPTION for the copy.
+ */
+const SaveFailedToast = ({ data }) => {
+  const failed = data.saveFailed;
+  return (
+    <BannerToast
+      tone="warning"
+      title={failed.wasSaved ? 'Couldn’t remove this role' : 'Couldn’t save this role'}
+      message="Check your connection and try again."
+      actionLabel="Try again"
+      onAction={() => {
+        log('retry save', failed.id);
+        data.toggleSave(failed.id).catch(() => {});
+      }}
+      onClose={data.clearSaveFailed}
+    />
+  );
+};
+
 const JobsDialogs = ({ jobs }) => {
   const modal = jobs?.modal ?? null;
 
@@ -110,6 +132,7 @@ const JobsDialogs = ({ jobs }) => {
       {modal === 'report' && <ReportDialog jobs={jobs} />}
       {modal === 'withdraw' && <WithdrawDialog jobs={jobs} />}
       {jobs?.withdrawn && !modal && <WithdrawnToast jobs={jobs} />}
+      {jobs?.data?.saveFailed ? <SaveFailedToast data={jobs.data} /> : null}
     </>
   );
 };

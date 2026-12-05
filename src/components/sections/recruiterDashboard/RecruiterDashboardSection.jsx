@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useRecruiterShell } from '../../../hooks/useRecruiterShell.js';
 import { fetchReceivedApplications } from '../../../services/recruiterPipeline.api.js';
 import { liveHero, liveJobs, livePipeline } from './liveDashboard.js';
@@ -51,6 +51,8 @@ import {
   FEEDBACK_TOASTS,
   NOTIFICATIONS_PANEL,
 } from './recruiterDashboardData.js';
+import { EditHomeBanner, EditHomeTray, HomeCardChrome } from '../talentHome/EditHomePanel.jsx';
+import { useRecruiterHomeLayout } from './recruiterHomeLayout.js';
 import { useRecruiterDashboardState } from './useRecruiterDashboardState.js';
 
 const log = debug('RecruiterDashboard');
@@ -133,6 +135,25 @@ const RecruiterDashboardSection = () => {
     jobs: isLive ? shell.jobList : [],
     region: liveRegionName,
   });
+  const [editParams, setEditParams] = useSearchParams();
+  const layout = useRecruiterHomeLayout();
+  const editing = editParams.get('edit') === '1';
+  const setEditing = (on) => {
+    const next = new URLSearchParams(window.location.search);
+    if (on) next.set('edit', '1');
+    else next.delete('edit');
+    setEditParams(next, { replace: true });
+  };
+  const editHome = { update: ({ edit }) => setEditing(Boolean(edit)) };
+  const customize = () => {
+    log('Customize: edit home on');
+    setEditing(true);
+  };
+  const card = (id, node) => (
+    <HomeCardChrome key={id} id={id} editing={editing} layout={layout}>
+      {node}
+    </HomeCardChrome>
+  );
   const switchTimer = useRef(null);
   const go = (what, to) => {
     log('navigate', { what, to });
@@ -274,6 +295,285 @@ const RecruiterDashboardSection = () => {
       (toast === 'offline' ? NOTIFICATIONS_PANEL.offline : null))
     : null;
 
+  const blocks = {
+    jobs: (
+      <>
+        <div className="grid grid-cols-[minmax(0,900fr)_minmax(0,413fr)] items-stretch gap-[16px] max-xl:grid-cols-1">
+          <ActiveJobsWidget
+            org={org.name}
+            {...(jobsLive
+              ? {
+                  jobs: jobsLive,
+                  chip: `${jobsLive.length} active`,
+                  onViewAll: () => navigate('/recruiter/job-postings'),
+                }
+              : {})}
+            readOnly={pending}
+            sort={{
+              value: sortValue,
+              onChange: (value) => set({ sort: value === 'urgent' ? '' : value }),
+              open: get('menu') === 'sort',
+              onOpenChange: (open) => set({ menu: open ? 'sort' : '' }),
+            }}
+            menuJobId={menuJobId}
+            onMenu={(id) => set({ jobMenu: id })}
+            onRowAction={handleRowAction}
+            pausedIds={pausedIds}
+            jobsState={isLive && !jobsLive.length ? 'empty' : jobsState}
+            onStateAction={(kind) => {
+              log('branch: jobs state action', kind);
+              if (kind === 'error') set({ jobs: '' });
+              else if (JOBS_STATE_TARGETS[kind]) go(`jobs ${kind}`, JOBS_STATE_TARGETS[kind]);
+            }}
+          />
+          <VerificationWidget
+            org={org.name}
+            live={isLive ? shell.kyb || { documents: [] } : null}
+            readOnly={pending}
+            variant={
+              isLive
+                ? shell.kyb?.verified
+                  ? 'verified'
+                  : ''
+                : ['verified', 'rejected', 'owner'].includes(get('verify'))
+                  ? get('verify')
+                  : ''
+            }
+            onUpload={() => set({ dialog: 'upload', step: 'choose' })}
+            onNotifyOwner={() => {
+              log('branch: notify the org owner (confirm in place, no endpoint yet)');
+              set({ toast: 'ownerNotified' });
+            }}
+          />
+        </div>
+      </>
+    ),
+    pipeline: (
+      <>
+        <div className="grid grid-cols-[minmax(0,900fr)_minmax(0,413fr)] items-stretch gap-[16px] max-xl:grid-cols-1">
+          <PipelineWidget
+            live={pipelineLive}
+            readOnly={pending}
+            state={
+              isLive
+                ? !pipelineLive
+                  ? 'loading'
+                  : pipelineLive.empty
+                    ? 'empty'
+                    : ''
+                : pipelineState
+            }
+            selectedStage={get('stage')}
+            window={get('window', '30d')}
+            onWindowChange={(value) => set({ window: value === '30d' ? '' : value })}
+            jobFilter={
+              isLive ? null : (
+                <FilterSelect
+                  label={pipelineJobOption.label}
+                  icon={dashIcons.briefcaseFilter}
+                  options={pipelineOptions}
+                  value={pipelineJob}
+                  onChange={(value) => set({ pipelineJob: value === 'all' ? '' : value })}
+                  open={get('menu') === 'pipeline'}
+                  onOpenChange={(open) => set({ menu: open ? 'pipeline' : '' })}
+                  menuLabel={PIPELINE_FILTER.label}
+                  width={260}
+                  ariaLabel="Filter pipeline by opportunity"
+                />
+              )
+            }
+            onStage={(id) => set({ stage: get('stage') === id ? '' : id })}
+            onInvite={() => {
+              log('invite recommended talents: scroll to the talents widget');
+              document
+                .getElementById('dash-talents')
+                ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}
+          />
+          {isLive ? (
+            <FeedbackWidget
+              live={{ pending: extras.pending }}
+              tab="give"
+              onLeaveFeedback={(id) => {
+                const item = extras.pending.find((p) => p.id === id);
+                navigate(
+                  `/recruiter/application-pipeline?posting=${item?.jobId || ''}&feedback=${id}`
+                );
+              }}
+            />
+          ) : (
+            <FeedbackWidget
+              readOnly={pending}
+              tab={get('feedback', 'give')}
+              onTabChange={(value) => set({ feedback: value === 'give' ? '' : value })}
+              mine={<MyFeedbackPanel />}
+              withdrewId={get('withdrew')}
+              onLeaveFeedback={(id) => set({ dialog: 'feedback', candidate: id })}
+            />
+          )}
+        </div>
+      </>
+    ),
+    talents: (
+      <>
+        {isLive && extras.openJobs.length ? (
+          <TalentsWidget
+            state={
+              extras.talents.status === 'loading' || extras.talents.status === 'idle'
+                ? 'loading'
+                : extras.talents.status === 'empty'
+                  ? 'empty'
+                  : ''
+            }
+            cards={extras.talents.cards}
+            canSave={false}
+            groupLabel={`Top matches for ${extras.openJobs.find((j) => j.id === extras.jobId)?.title || 'your posting'}`}
+            groupCount={`${extras.talents.cards.length} candidate${extras.talents.cards.length === 1 ? '' : 's'}`}
+            seeAllTo={`/recruiter/talent-search?job=${extras.jobId}&tab=top-matches`}
+            jobFilter={
+              extras.openJobs.length > 1 ? (
+                <FilterSelect
+                  label={`Job: ${extras.openJobs.find((j) => j.id === extras.jobId)?.title || ''}`}
+                  icon={dashIcons.briefcaseFilter}
+                  options={extras.openJobs.map((j) => ({
+                    value: j.id,
+                    label: j.title,
+                    icon: dashIcons.jobFilterOptionBriefcase,
+                  }))}
+                  value={extras.jobId}
+                  onChange={(value) => {
+                    extras.setTalentJobId(value);
+                    set({ menu: '' });
+                  }}
+                  open={get('menu') === 'talents'}
+                  onOpenChange={(open) => set({ menu: open ? 'talents' : '' })}
+                  menuLabel={TALENT_FILTER.label}
+                  width={260}
+                  ariaLabel="Recommended talents for which posting"
+                />
+              ) : null
+            }
+            onView={() => navigate(`/recruiter/talent-search?job=${extras.jobId}&tab=top-matches`)}
+            onInvite={() =>
+              navigate(`/recruiter/talent-search?job=${extras.jobId}&tab=top-matches`)
+            }
+            onRefine={() => navigate(`/recruiter/job-postings/${extras.jobId}/edit`)}
+          />
+        ) : null}
+        {isLive ? null : (
+          <TalentsWidget
+            readOnly={pending}
+            state={talentsState}
+            savedIds={savedIds}
+            hintId={get('hint')}
+            onHint={(id) => set({ hint: id })}
+            jobFilter={
+              <FilterSelect
+                label={`Job: ${talentsJobOption.label}`}
+                icon={dashIcons.briefcaseFilter}
+                options={talentOptions}
+                value={talentsJob}
+                onChange={(value) =>
+                  set({ talentsJob: value === 'junior-accountant' ? '' : value })
+                }
+                open={get('menu') === 'talents'}
+                onOpenChange={(open) => set({ menu: open ? 'talents' : '' })}
+                menuLabel={TALENT_FILTER.label}
+                width={260}
+                ariaLabel="Filter recommended talents by job"
+              />
+            }
+            onInvite={(id) => set({ dialog: 'invite', talent: id })}
+            onSave={handleSave}
+            onView={(id) => {
+              // The talent profile page (the candidate profile screens); the card passes what it knows. Hidden-identity cards have no name: they stay on the dashboard.
+              const card = TALENTS.cards.find((c) => c.id === id);
+              if (!card?.name) {
+                set({ hint: id });
+                return;
+              }
+              const q = new URLSearchParams({
+                name: card.name,
+                headline: card.sub || '',
+                fit: String(parseInt(card.fit, 10) || ''),
+                back: '/recruiter/home',
+              });
+              go(`view talent ${id}`, `/recruiter/talent-search/${id}?${q}`);
+            }}
+            onRefine={() => go('edit job descriptions', '/recruiter/job-postings')}
+          />
+        )}
+      </>
+    ),
+    skills: (
+      <>
+        {isLive ? (
+          <SkillsWidget
+            liveBands={extras.skills.bands}
+            subtitle={`Last 30 days · ${liveRegionName || 'All of Ghana'} · postings on Ghana Talent Hub by role`}
+            state={extras.skills.status === 'live' && !extras.skills.bands.length ? 'sparse' : ''}
+            stateCopy={{
+              subtitle: `Last 30 days · ${liveRegionName || 'All of Ghana'}`,
+              title: 'No postings to rank yet',
+              body: `${liveRegionName || 'Ghana Talent Hub'} had no published postings in the last 30 days.`,
+              ...(liveRegionName ? {} : { action: 'Refresh' }),
+            }}
+            footnote="Counts every employer’s published postings; pay is per month in GHS where posted."
+            onSwitchNational={() => set({ region: '' })}
+            filters={
+              <FilterSelect
+                label={liveRegionName || 'Ghana · National'}
+                icon={dashIcons.mapPinRegion}
+                options={regionOptions}
+                value={liveRegion}
+                onChange={(value) => set({ region: value === 'national' ? '' : value, menu: '' })}
+                open={get('menu') === 'region'}
+                onOpenChange={(open) => set({ menu: open ? 'region' : '' })}
+                width={260}
+                ariaLabel="Region"
+              />
+            }
+          />
+        ) : null}
+        {isLive ? null : (
+          <SkillsWidget
+            readOnly={pending}
+            national={region === 'national'}
+            state={skillsState}
+            onSwitchNational={() => set({ region: 'national' })}
+            onClearIndustry={() => set({ industry: '' })}
+            filters={
+              <>
+                <FilterSelect
+                  label={regionLabel}
+                  icon={dashIcons.mapPinRegion}
+                  options={regionOptions}
+                  value={region}
+                  onChange={(value) => set({ region: value === 'accra' ? '' : value })}
+                  open={get('menu') === 'region'}
+                  onOpenChange={(open) => set({ menu: open ? 'region' : '' })}
+                  width={260}
+                  ariaLabel="Region"
+                />
+                <FilterSelect
+                  label={industryLabel}
+                  icon={dashIcons.buildingIndustry}
+                  options={industryOptions}
+                  value={industry}
+                  onChange={(value) => set({ industry: value === 'all' ? '' : value })}
+                  open={get('menu') === 'industry'}
+                  onOpenChange={(open) => set({ menu: open ? 'industry' : '' })}
+                  width={220}
+                  ariaLabel="Industry"
+                />
+              </>
+            }
+          />
+        )}
+      </>
+    ),
+  };
+
   return (
     <DashboardShell
       orgSlot={orgSwitcher}
@@ -305,8 +605,9 @@ const RecruiterDashboardSection = () => {
                 const to = RECRUITER_NOTIFICATION_TARGETS[action];
                 if (to) go(`notification ${action}`, to);
                 else {
-                  log('notifications panel action (no screen for it):', action);
-                  if (action === 'expand') set({ panel: '' });
+                  log('notifications panel action:', action);
+                  // Mark all as read: the "All caught up" view (confirm in place; no endpoint call from the demo panel).
+                  if (action === 'mark-all-read') set({ panel: 'notifications-empty' });
                 }
               }}
             />
@@ -354,11 +655,13 @@ const RecruiterDashboardSection = () => {
               </Callout>
             ) : null}
 
+            {editing && !noOrg ? <EditHomeBanner home={editHome} layout={layout} /> : null}
+
             <DashHero
               data={hero}
               summary={isLive ? hero.summary : noOrg ? HERO.noOrg : HERO.summary(org.name)}
               onQuickAction={(id) => go(`quick action ${id}`, QUICK_ACTION_TARGETS[id])}
-              onCustomize={() => log('customize (no screen drawn in this canvas)')}
+              onCustomize={customize}
             />
 
             {noOrg ? (
@@ -369,268 +672,10 @@ const RecruiterDashboardSection = () => {
               />
             ) : (
               <>
-                <div className="grid grid-cols-[minmax(0,900fr)_minmax(0,413fr)] items-stretch gap-[16px] max-xl:grid-cols-1">
-                  <ActiveJobsWidget
-                    org={org.name}
-                    {...(jobsLive
-                      ? {
-                          jobs: jobsLive,
-                          chip: `${jobsLive.length} active`,
-                          onViewAll: () => navigate('/recruiter/job-postings'),
-                        }
-                      : {})}
-                    readOnly={pending}
-                    sort={{
-                      value: sortValue,
-                      onChange: (value) => set({ sort: value === 'urgent' ? '' : value }),
-                      open: get('menu') === 'sort',
-                      onOpenChange: (open) => set({ menu: open ? 'sort' : '' }),
-                    }}
-                    menuJobId={menuJobId}
-                    onMenu={(id) => set({ jobMenu: id })}
-                    onRowAction={handleRowAction}
-                    pausedIds={pausedIds}
-                    jobsState={isLive && !jobsLive.length ? 'empty' : jobsState}
-                    onStateAction={(kind) => {
-                      log('branch: jobs state action', kind);
-                      if (kind === 'error') set({ jobs: '' });
-                      else if (JOBS_STATE_TARGETS[kind])
-                        go(`jobs ${kind}`, JOBS_STATE_TARGETS[kind]);
-                    }}
-                  />
-                  <VerificationWidget
-                    org={org.name}
-                    live={isLive ? shell.kyb || { documents: [] } : null}
-                    readOnly={pending}
-                    variant={
-                      isLive
-                        ? shell.kyb?.verified
-                          ? 'verified'
-                          : ''
-                        : ['verified', 'rejected', 'owner'].includes(get('verify'))
-                          ? get('verify')
-                          : ''
-                    }
-                    onUpload={() => set({ dialog: 'upload', step: 'choose' })}
-                    onNotifyOwner={() =>
-                      log('notify the org owner (no screen drawn in this canvas)')
-                    }
-                  />
+                <div className="flex flex-col gap-[16px]">
+                  {layout.onPage.map((c) => card(c.id, blocks[c.id]))}
                 </div>
-
-                <div className="grid grid-cols-[minmax(0,900fr)_minmax(0,413fr)] items-stretch gap-[16px] max-xl:grid-cols-1">
-                  <PipelineWidget
-                    live={pipelineLive}
-                    readOnly={pending}
-                    state={
-                      isLive
-                        ? !pipelineLive
-                          ? 'loading'
-                          : pipelineLive.empty
-                            ? 'empty'
-                            : ''
-                        : pipelineState
-                    }
-                    selectedStage={get('stage')}
-                    window={get('window', '30d')}
-                    onWindowChange={(value) => set({ window: value === '30d' ? '' : value })}
-                    jobFilter={
-                      isLive ? null : (
-                        <FilterSelect
-                          label={pipelineJobOption.label}
-                          icon={dashIcons.briefcaseFilter}
-                          options={pipelineOptions}
-                          value={pipelineJob}
-                          onChange={(value) => set({ pipelineJob: value === 'all' ? '' : value })}
-                          open={get('menu') === 'pipeline'}
-                          onOpenChange={(open) => set({ menu: open ? 'pipeline' : '' })}
-                          menuLabel={PIPELINE_FILTER.label}
-                          width={260}
-                          ariaLabel="Filter pipeline by opportunity"
-                        />
-                      )
-                    }
-                    onStage={(id) => set({ stage: get('stage') === id ? '' : id })}
-                    onInvite={() => {
-                      log('invite recommended talents: scroll to the talents widget');
-                      document
-                        .getElementById('dash-talents')
-                        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    }}
-                  />
-                  {isLive ? (
-                    <FeedbackWidget
-                      live={{ pending: extras.pending }}
-                      tab="give"
-                      onLeaveFeedback={(id) => {
-                        const item = extras.pending.find((p) => p.id === id);
-                        navigate(
-                          `/recruiter/application-pipeline?posting=${item?.jobId || ''}&feedback=${id}`
-                        );
-                      }}
-                    />
-                  ) : (
-                    <FeedbackWidget
-                      readOnly={pending}
-                      tab={get('feedback', 'give')}
-                      onTabChange={(value) => set({ feedback: value === 'give' ? '' : value })}
-                      mine={<MyFeedbackPanel />}
-                      withdrewId={get('withdrew')}
-                      onLeaveFeedback={(id) => set({ dialog: 'feedback', candidate: id })}
-                    />
-                  )}
-                </div>
-
-                {isLive && extras.openJobs.length ? (
-                  <TalentsWidget
-                    state={
-                      extras.talents.status === 'loading' || extras.talents.status === 'idle'
-                        ? 'loading'
-                        : extras.talents.status === 'empty'
-                          ? 'empty'
-                          : ''
-                    }
-                    cards={extras.talents.cards}
-                    canSave={false}
-                    groupLabel={`Top matches for ${extras.openJobs.find((j) => j.id === extras.jobId)?.title || 'your posting'}`}
-                    groupCount={`${extras.talents.cards.length} candidate${extras.talents.cards.length === 1 ? '' : 's'}`}
-                    seeAllTo={`/recruiter/talent-search?job=${extras.jobId}&tab=top-matches`}
-                    jobFilter={
-                      extras.openJobs.length > 1 ? (
-                        <FilterSelect
-                          label={`Job: ${extras.openJobs.find((j) => j.id === extras.jobId)?.title || ''}`}
-                          icon={dashIcons.briefcaseFilter}
-                          options={extras.openJobs.map((j) => ({
-                            value: j.id,
-                            label: j.title,
-                            icon: dashIcons.jobFilterOptionBriefcase,
-                          }))}
-                          value={extras.jobId}
-                          onChange={(value) => {
-                            extras.setTalentJobId(value);
-                            set({ menu: '' });
-                          }}
-                          open={get('menu') === 'talents'}
-                          onOpenChange={(open) => set({ menu: open ? 'talents' : '' })}
-                          menuLabel={TALENT_FILTER.label}
-                          width={260}
-                          ariaLabel="Recommended talents for which posting"
-                        />
-                      ) : null
-                    }
-                    onView={() =>
-                      navigate(`/recruiter/talent-search?job=${extras.jobId}&tab=top-matches`)
-                    }
-                    onInvite={() =>
-                      navigate(`/recruiter/talent-search?job=${extras.jobId}&tab=top-matches`)
-                    }
-                    onRefine={() => navigate(`/recruiter/job-postings/${extras.jobId}/edit`)}
-                  />
-                ) : null}
-                {isLive ? null : (
-                  <TalentsWidget
-                    readOnly={pending}
-                    state={talentsState}
-                    savedIds={savedIds}
-                    hintId={get('hint')}
-                    onHint={(id) => set({ hint: id })}
-                    jobFilter={
-                      <FilterSelect
-                        label={`Job: ${talentsJobOption.label}`}
-                        icon={dashIcons.briefcaseFilter}
-                        options={talentOptions}
-                        value={talentsJob}
-                        onChange={(value) =>
-                          set({ talentsJob: value === 'junior-accountant' ? '' : value })
-                        }
-                        open={get('menu') === 'talents'}
-                        onOpenChange={(open) => set({ menu: open ? 'talents' : '' })}
-                        menuLabel={TALENT_FILTER.label}
-                        width={260}
-                        ariaLabel="Filter recommended talents by job"
-                      />
-                    }
-                    onInvite={(id) => set({ dialog: 'invite', talent: id })}
-                    onSave={handleSave}
-                    onView={(id) => {
-                      // ⚠️ ASSUMPTION: the dashboard's talents have no profile page of their own; talent search for their name (as the top-bar search's people rows).
-                      const name = TALENTS.cards.find((card) => card.id === id)?.name ?? '';
-                      go(
-                        `view talent ${id}`,
-                        `/recruiter/talent-search?q=${encodeURIComponent(name)}`
-                      );
-                    }}
-                    onRefine={() => go('edit job descriptions', '/recruiter/job-postings')}
-                  />
-                )}
-
-                {isLive ? (
-                  <SkillsWidget
-                    liveBands={extras.skills.bands}
-                    subtitle={`Last 30 days · ${liveRegionName || 'All of Ghana'} · postings on Ghana Talent Hub by role`}
-                    state={
-                      extras.skills.status === 'live' && !extras.skills.bands.length ? 'sparse' : ''
-                    }
-                    stateCopy={{
-                      subtitle: `Last 30 days · ${liveRegionName || 'All of Ghana'}`,
-                      title: 'No postings to rank yet',
-                      body: `${liveRegionName || 'Ghana Talent Hub'} had no published postings in the last 30 days.`,
-                      ...(liveRegionName ? {} : { action: 'Refresh' }),
-                    }}
-                    footnote="Counts every employer’s published postings; pay is per month in GHS where posted."
-                    onSwitchNational={() => set({ region: '' })}
-                    filters={
-                      <FilterSelect
-                        label={liveRegionName || 'Ghana · National'}
-                        icon={dashIcons.mapPinRegion}
-                        options={regionOptions}
-                        value={liveRegion}
-                        onChange={(value) =>
-                          set({ region: value === 'national' ? '' : value, menu: '' })
-                        }
-                        open={get('menu') === 'region'}
-                        onOpenChange={(open) => set({ menu: open ? 'region' : '' })}
-                        width={260}
-                        ariaLabel="Region"
-                      />
-                    }
-                  />
-                ) : null}
-                {isLive ? null : (
-                  <SkillsWidget
-                    readOnly={pending}
-                    national={region === 'national'}
-                    state={skillsState}
-                    onSwitchNational={() => set({ region: 'national' })}
-                    onClearIndustry={() => set({ industry: '' })}
-                    filters={
-                      <>
-                        <FilterSelect
-                          label={regionLabel}
-                          icon={dashIcons.mapPinRegion}
-                          options={regionOptions}
-                          value={region}
-                          onChange={(value) => set({ region: value === 'accra' ? '' : value })}
-                          open={get('menu') === 'region'}
-                          onOpenChange={(open) => set({ menu: open ? 'region' : '' })}
-                          width={260}
-                          ariaLabel="Region"
-                        />
-                        <FilterSelect
-                          label={industryLabel}
-                          icon={dashIcons.buildingIndustry}
-                          options={industryOptions}
-                          value={industry}
-                          onChange={(value) => set({ industry: value === 'all' ? '' : value })}
-                          open={get('menu') === 'industry'}
-                          onOpenChange={(open) => set({ menu: open ? 'industry' : '' })}
-                          width={220}
-                          ariaLabel="Industry"
-                        />
-                      </>
-                    }
-                  />
-                )}
+                {editing ? <EditHomeTray layout={layout} /> : null}
               </>
             )}
           </>

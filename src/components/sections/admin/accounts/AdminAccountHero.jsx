@@ -8,7 +8,6 @@ import { SHELF } from '../../talentProfile/profileTabsStyles.js';
 import { ProfileChip, Tag } from '../../talentProfile/ProfileTabsUi.jsx';
 import AgencyButton from '../../agency/AgencyButton.jsx';
 
-
 /*
  * AdminAccountHero — the profile hero of the account detail (Figma 7.1.2a "hero" 8623:~, 1329 x 322, r24, 1px border; the talent profile header in its
  * recruiter-preview form): green cover 150 with the status chip (#ebf1ec, 13/700 #1f4a2b), 132 round avatar (-66 overlap), name 37/600 + "Verified" pill,

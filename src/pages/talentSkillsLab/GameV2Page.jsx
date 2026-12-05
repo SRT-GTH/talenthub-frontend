@@ -3,6 +3,7 @@ import HelpPopover from '../../components/sections/notifications/HelpPopover.jsx
 import GameV2Result from '../../components/sections/talentSkillsLab/gamesV2/GameV2Result.jsx';
 import GameV2Shell from '../../components/sections/talentSkillsLab/gamesV2/GameV2Shell.jsx';
 import { useGameV2Params } from '../../components/sections/talentSkillsLab/gamesV2/gamesV2State.js';
+import { isLiveGames } from '../../components/sections/talentSkillsLab/gamesV2/live/gameKeys.js';
 import UiStyleScope from '../../components/shared/UiStyleScope.jsx';
 import '../../styles/talentA11y.css';
 import { debug } from '../../utils/debug.js';
@@ -26,6 +27,18 @@ const FOUND = import.meta.glob('../../components/sections/talentSkillsLab/gamesV
 });
 const GAMES = Object.assign({}, ...Object.values(FOUND).map((m) => m.GAMES_V2 ?? {}));
 const META = Object.assign({}, ...Object.values(FOUND).map((m) => m.GAMES_V2_META ?? {}));
+
+/*
+ * A saved game (`?resume=1`, mock / demo only; live resumes the server run). These four boot the drawn mid-game board, whose clock
+ * (where there is one) starts when the player makes the first move; the other nine read `resume` in their own hook.
+ * ⚠️ ASSUMPTION: what a "saved" game looks like is ours; Figma draws only the Pattern Pulse resume dialog.
+ */
+const RESUME_FRAMES = {
+  'memory-match': 'GV-04',
+  'word-shuffle': 'WS-01',
+  'chess-tactics': 'CT-01',
+  'chess-match': 'CM-01',
+};
 
 const GameV2Page = () => {
   const g = useGameV2Params();
@@ -72,7 +85,9 @@ const GameV2Page = () => {
       </GameV2Shell>
     );
   } else {
-    body = <Game frame={g.frame} />;
+    body = (
+      <Game frame={g.frame ?? (g.resume && !isLiveGames() ? RESUME_FRAMES[g.gameId] : null)} />
+    );
   }
 
   return (

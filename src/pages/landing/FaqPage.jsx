@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import LandingShell from '../../components/sections/landing/shared/LandingShell.jsx';
 import PageHero from '../../components/sections/landing/shared/PageHero.jsx';
 import FaqAnswers from '../../components/sections/landing/faq/FaqAnswers.jsx';
@@ -12,6 +13,7 @@ const log = debug('FaqPage');
 
 /* P-06 FAQ — Figma 7797:31009 (tablet 7815:300988, mobile 7815:302216). Hero (+ search) → Answers → Still need help → S10 → S11. */
 const FaqPage = () => {
+  const [query, setQuery] = useState('');
   log('mount');
   return (
     <LandingShell>
@@ -25,9 +27,9 @@ const FaqPage = () => {
         mobileBreak
         subtitle={FAQ_HERO.subtitle}
       >
-        <FaqSearch />
+        <FaqSearch value={query} onChange={setQuery} />
       </PageHero>
-      <FaqAnswers />
+      <FaqAnswers query={query} onClearQuery={() => setQuery('')} />
       <FaqHelp />
     </LandingShell>
   );

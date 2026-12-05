@@ -1,3 +1,4 @@
+import InstitutionGateNotice from '../../components/sections/institution/InstitutionGateNotice.jsx';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useInstitutionState } from '../../components/sections/institution/institutionState.js';
@@ -112,6 +113,9 @@ const InstitutionAccreditationPage = () => {
         onChangeMode={() => data.update({ view: data.view === 'list' && !hasDocs ? null : 'list' })}
       />
       <main className="flex min-h-0 flex-1 flex-col" aria-label="Accreditation documents">
+        <div className="px-[clamp(16px,3.7vw,64px)] empty:hidden [&>*]:mt-[16px]">
+          <InstitutionGateNotice />
+        </div>
         <InstitutionAccredHero />
         <div className="flex flex-col gap-[32px] px-[clamp(16px,3.7vw,64px)] py-[40px] lg:flex-row lg:items-start lg:gap-[64px]">
           <div className="min-w-0 flex-1">

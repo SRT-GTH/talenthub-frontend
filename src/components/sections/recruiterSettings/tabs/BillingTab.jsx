@@ -1,7 +1,9 @@
 import { useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { debug } from '../../../../utils/debug.js';
 import Button from '../../../ui/Button.jsx';
+import Callout from '../../../ui/Callout.jsx';
+import warningIcon from '../../../../assets/ui/banner-toast-warning.svg';
 import { GroupCard, SettingRow } from '../../talentSettings/SettingsBUi.jsx';
 import { CalendarIcon, UploadArrowIcon } from '../hiring/hiringIcons.jsx';
 import { BILLING } from '../hiring/hiringData.js';
@@ -52,7 +54,22 @@ const liveBilling = (shell) => {
 const PLAN_ROUTE = '/onboarding/recruiter/plan';
 const PAYMENT_ROUTE = '/onboarding/recruiter/payment';
 
-const BAR_TONES = { green: 'bg-[#387440]', amber: 'bg-[#c8951a]' };
+const BAR_TONES = { green: 'bg-[#387440]', amber: 'bg-[#c8951a]', red: 'bg-[#c0392b]' };
+
+// Usage warnings: at 80 % of a limit a gold callout, at the limit a red one, each with an Upgrade action.
+// Demo only: `?usage=near` shows the invites at 45 / 50, `?usage=full` the job posts at 20 / 20.
+const withDemoUsage = (items, mode) =>
+  items.map((item) => {
+    if (mode === 'near' && item.id === 'invites') return { ...item, used: 45 };
+    if (mode === 'full' && item.id === 'job-posts') return { ...item, used: item.limit };
+    return item;
+  });
+const usageLevel = (item) => {
+  if (item.unlimited || !item.limit) return 'ok';
+  const ratio = item.used / item.limit;
+  return ratio >= 1 ? 'full' : ratio >= 0.8 ? 'near' : 'ok';
+};
+const lowerLabel = (label) => label.charAt(0).toLowerCase() + label.slice(1);
 
 // Plain green text link of the billing rows (Figma "Link · Change" / "Link · Download": 14/24 500, optional leading glyph).
 const GreenLink = ({ onClick, label, children, className = '' }) => (
@@ -110,7 +127,20 @@ const UsageCard = ({ item }) => {
 const BillingTab = () => {
   const navigate = useNavigate();
   const shell = useRecruiterShell();
+  const [params] = useSearchParams();
   const live = shell ? liveBilling(shell) : null;
+  const usage = withDemoUsage(
+    live ? live.usage : BILLING.usage,
+    live ? null : params.get('usage')
+  ).map((item) => {
+    const level = usageLevel(item);
+    return {
+      ...item,
+      level,
+      tone: level === 'full' ? 'red' : level === 'near' ? 'amber' : item.tone,
+    };
+  });
+  const warnings = usage.filter((item) => item.level !== 'ok');
   const go = (to, what) => {
     log('hand-off', what, '->', to);
     navigate(to);
@@ -157,10 +187,34 @@ const BillingTab = () => {
           </div>
         </div>
         <div className="grid w-full grid-cols-3 gap-[16px] max-lg:grid-cols-1">
-          {(live ? live.usage : BILLING.usage).map((item) => (
+          {usage.map((item) => (
             <UsageCard key={item.id} item={item} />
           ))}
         </div>
+        {warnings.map((item) => (
+          <Callout
+            key={item.id}
+            tone={item.level === 'full' ? 'danger' : 'warning'}
+            icon={warningIcon}
+            title={
+              item.level === 'full'
+                ? `You’ve used all your ${lowerLabel(item.label)}`
+                : `You’re close to your ${lowerLabel(item.label)} limit`
+            }
+            className="w-full"
+            action={
+              <Button
+                variant="tertiary"
+                size="lg"
+                onClick={() => go(`${PLAN_ROUTE}?state=enterprise`, `upgrade for ${item.id}`)}
+              >
+                {BILLING.plan.upgrade}
+              </Button>
+            }
+          >
+            {`${item.used} of ${item.limit} used. Upgrade your plan to get more.`}
+          </Callout>
+        ))}
       </GroupCard>
 
       {live && !billingV2Enabled() ? (

@@ -52,7 +52,14 @@ const padFor = (size) => PAD_LAYOUTS[size] ?? PAD_LAYOUTS[9];
 /* the drawn Figma frames (`?f=`) and `?demo=1`: the local puzzle and mock scoring */
 const useGridLogicMock = ({ level, frame }) => {
   const g = useGameV2Params();
-  const seed = frame ? (GRID_LOGIC_FRAMES[frame] ?? null) : null;
+  // a saved game (`?resume=1`) boots the drawn part-filled board with its clock running ⚠️ ASSUMPTION; a Figma frame stays frozen
+  const resumed = !frame && g.resume;
+  const seed = frame
+    ? (GRID_LOGIC_FRAMES[frame] ?? null)
+    : resumed
+      ? GRID_LOGIC_FRAMES['GL-01']
+      : null;
+  const drawn = Boolean(frame && seed);
   const cfg = GRID_LOGIC_LEVELS[seed?.level ?? level] ?? GRID_LOGIC_LEVELS.intermediate;
   const { size } = cfg;
   const shape = useMemo(() => boxShape(size), [size]);
@@ -87,7 +94,7 @@ const useGridLogicMock = ({ level, frame }) => {
   });
   const { values, notes, selected, notesOn, lastEdit } = entry;
 
-  const [frozen, setFrozen] = useState(Boolean(seed)); // frame-only printed values apply until the first action
+  const [frozen, setFrozen] = useState(drawn); // frame-only printed values apply until the first action
   const [info, setInfo] = useState(null);
   const [submitMsg, setSubmitMsg] = useState(null);
   const [wrongSubmits, setWrongSubmits] = useState(0);
@@ -97,7 +104,7 @@ const useGridLogicMock = ({ level, frame }) => {
   const clock = useGameClock({
     start: seed?.clockSeconds ?? 0,
     direction: 'up',
-    running: !seed && !g.modal && !finished,
+    running: !drawn && !g.modal && !finished,
   });
 
   const clashes = useMemo(() => findClashes(values, size, shape), [values, size, shape]);

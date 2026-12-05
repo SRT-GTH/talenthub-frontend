@@ -169,7 +169,7 @@ const ParentIdentityCapturedModal = ({ data, onClose }) => {
       role="dialog"
       aria-modal="true"
       aria-labelledby="parent-identity-captured-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#1c2a21]/50 p-4 max-sm:items-end max-sm:p-0"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#1c2a21]/70 p-4 max-sm:items-end max-sm:p-0"
       onClick={handleBackdropClick}
     >
       {/* Card */}

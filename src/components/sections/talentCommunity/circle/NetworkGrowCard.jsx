@@ -25,20 +25,27 @@ const NetworkGrowCard = ({ grow, onStep, className }) => {
       >
         {grow.title}
       </h2>
-      <div
-        role="progressbar"
-        aria-label={grow.title}
-        aria-valuemin={0}
-        aria-valuemax={total}
-        aria-valuenow={grow.doneCount}
-        className="h-[8px] w-full overflow-hidden rounded-[8px] bg-[#edf0eb] playful:border playful:border-solid playful:border-[#1c2a21]"
-      >
+      {grow.hideBar ? null : (
         <div
-          className="h-full rounded-[8px] bg-[#387440]"
-          style={{ width: `${(grow.doneCount / total) * 100}%` }}
-        />
-      </div>
-      <p className="m-0 -mt-[6px] font-sans text-[12px] font-semibold leading-[14px] text-[#785910]">
+          role="progressbar"
+          aria-label={grow.title}
+          aria-valuemin={0}
+          aria-valuemax={total}
+          aria-valuenow={grow.doneCount}
+          className="h-[8px] w-full overflow-hidden rounded-[8px] bg-[#edf0eb] playful:border playful:border-solid playful:border-[#1c2a21]"
+        >
+          <div
+            className="h-full rounded-[8px] bg-[#387440]"
+            style={{ width: `${(grow.doneCount / total) * 100}%` }}
+          />
+        </div>
+      )}
+      <p
+        className={classNames(
+          'm-0 font-sans text-[12px] font-semibold leading-[14px] text-[#785910]',
+          grow.hideBar ? '-mt-[10px]' : '-mt-[6px]'
+        )}
+      >
         {grow.progressPlayful ? (
           <>
             <span className="playful:hidden">{grow.progress}</span>

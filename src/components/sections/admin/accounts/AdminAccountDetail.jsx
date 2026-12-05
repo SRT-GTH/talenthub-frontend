@@ -17,14 +17,21 @@ const log = debug('AdminAccountDetail');
 
 const Row = ({ label, value }) => (
   <div className="flex flex-wrap gap-x-[12px] gap-y-[2px] border-t border-solid border-[#eef2ee] py-[10px] first:border-t-0">
-    <span className="w-[160px] shrink-0 font-sans text-[13px] leading-[18px] text-[#737373]">{label}</span>
+    <span className="w-[160px] shrink-0 font-sans text-[13px] leading-[18px] text-[#737373]">
+      {label}
+    </span>
     <span className="min-w-0 flex-1 font-sans text-[14px] leading-[18px] font-medium break-words text-[#1c2a21]">
       {value ?? '—'}
     </span>
   </div>
 );
 
-const fmt = (v) => (v === null || v === undefined || v === '' ? '—' : typeof v === 'object' ? JSON.stringify(v) : String(v));
+const fmt = (v) =>
+  v === null || v === undefined || v === ''
+    ? '—'
+    : typeof v === 'object'
+      ? JSON.stringify(v)
+      : String(v);
 
 const AdminAccountDetail = ({
   account,
@@ -48,7 +55,12 @@ const AdminAccountDetail = ({
     <div className="flex flex-col gap-[20px] pt-[12px]">
       <AdminAccountBar bar={account.bar} onMessage={onMessage} onActions={onActions} />
       <div className="flex flex-col gap-[clamp(12px,0.926vw,16px)]">
-        <AdminAccountHero account={account} cover={account.cover} primary={primary} onMessage={onMessage} />
+        <AdminAccountHero
+          account={account}
+          cover={account.cover}
+          primary={primary}
+          onMessage={onMessage}
+        />
         <TabLayout
           tab="overview"
           left={
@@ -75,23 +87,47 @@ const AdminAccountDetail = ({
                   ) : null}
                   {a.mergedInto ? <Row label="Merged into" value={String(a.mergedInto)} /> : null}
                   <Row label="Under 18" value={a.isMinor ? 'Yes' : 'No'} />
-                  <Row label="Region" value={[a.locality || a.district, a.region].filter(Boolean).join(', ')} />
-                  <Row label="Education" value={[a.educationLevel, a.educationInstitution].filter(Boolean).join(' · ')} />
-                  <Row label="Onboarding" value={a.onboardingState ? humanize(a.onboardingState.status || a.onboardingState.step || 'started') : null} />
+                  <Row
+                    label="Region"
+                    value={[a.locality || a.district, a.region].filter(Boolean).join(', ')}
+                  />
+                  <Row
+                    label="Education"
+                    value={[a.educationLevel, a.educationInstitution].filter(Boolean).join(' · ')}
+                  />
+                  <Row
+                    label="Onboarding"
+                    value={
+                      a.onboardingState
+                        ? humanize(a.onboardingState.status || a.onboardingState.step || 'started')
+                        : null
+                    }
+                  />
                   <Row label="Joined" value={shortDate(a.createdAt)} />
-                  <Row label="Last sign-in" value={a.lastLogin ? `${shortDate(a.lastLogin)} (${timeAgo(a.lastLogin)})` : 'Never'} />
+                  <Row
+                    label="Last sign-in"
+                    value={
+                      a.lastLogin ? `${shortDate(a.lastLogin)} (${timeAgo(a.lastLogin)})` : 'Never'
+                    }
+                  />
                   <Row label="Account id" value={account.id} />
                 </div>
               </ProfileCard>
               <ProfileCard title="Admin history">
                 {account.overrides.length === 0 ? (
-                  <p className="m-0 font-sans text-[14px] text-[#737373]">No field overrides on this account.</p>
+                  <p className="m-0 font-sans text-[14px] text-[#737373]">
+                    No field overrides on this account.
+                  </p>
                 ) : (
                   <ul className="m-0 flex list-none flex-col gap-[12px] p-0">
                     {account.overrides.map((o, i) => (
-                      <li key={`${o.fieldName}-${o.overriddenAt}`} className="flex flex-wrap items-center gap-[10px]">
+                      <li
+                        key={`${o.fieldName}-${o.overriddenAt}`}
+                        className="flex flex-wrap items-center gap-[10px]"
+                      >
                         <span className="min-w-0 flex-1 font-sans text-[14px] leading-[19px] text-[#1c2a21]">
-                          <strong>{humanize(o.fieldName)}</strong>: {fmt(o.oldValue)} → {fmt(o.newValue)}
+                          <strong>{humanize(o.fieldName)}</strong>: {fmt(o.oldValue)} →{' '}
+                          {fmt(o.newValue)}
                           <span className="block text-[12.5px] text-[#737373]">
                             {shortDate(o.overriddenAt)} · {o.reason}
                             {o.reversedAt ? ` · reversed ${shortDate(o.reversedAt)}` : ''}
@@ -121,8 +157,13 @@ const AdminAccountDetail = ({
                 ) : (
                   <ul className="m-0 flex list-none flex-col gap-[10px] p-0">
                     {events.map((e) => (
-                      <li key={e._id || e.id} className="flex flex-wrap gap-x-[10px] font-sans text-[13.5px] leading-[18px]">
-                        <span className="min-w-0 flex-1 font-semibold text-[#1c2a21]">{humanize(e.action)}</span>
+                      <li
+                        key={e._id || e.id}
+                        className="flex flex-wrap gap-x-[10px] font-sans text-[13.5px] leading-[18px]"
+                      >
+                        <span className="min-w-0 flex-1 font-semibold text-[#1c2a21]">
+                          {humanize(e.action)}
+                        </span>
                         <span className="text-[#737373]">
                           {humanize(e.actorType)} · {timeAgo(e.createdAt)}
                         </span>

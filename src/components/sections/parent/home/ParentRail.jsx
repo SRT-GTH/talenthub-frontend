@@ -147,7 +147,9 @@ const ParentRail = ({
           iconClass="h-[16px] w-[17px]"
           title={<span id="parent-viewers-title">{VIEWERS.title}</span>}
           linkLabel="See all"
-          onLink={() => log('Who viewed: See all')}
+          // Deliberately unwired: no viewers screen is drawn and no page fits (the ward Activity tab is not a list of viewers).
+          // Listed in wiki/missing-designs.md; give it a destination once the screen exists.
+          onLink={() => log('Who viewed: See all (no destination yet)')}
         />
         <p className="m-0 font-sans text-[13px] leading-normal font-medium text-[#595959]">
           {VIEWERS.sub}

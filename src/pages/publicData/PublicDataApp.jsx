@@ -16,6 +16,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
  *   /data/methodology                       8.7
  *   /data/report                            8.8.1 v2 A4 landscape report (print)
  *   /data/digest/unsubscribed               8.8.3f
+ *   /data/search?q=  /data/contact          search results (regions, partners, opportunities) and the contact page (not drawn)
  *   /data/error  /data/maintenance  /data/*   8.9.3  500 / maintenance / 404
  * Share, Download PDF and the digest are modals (?modal=share|download|digest) mounted by the pages that draw them.
  */
@@ -32,6 +33,8 @@ const PublicOpportunitiesPage = lazy(() => import('./PublicOpportunitiesPage.jsx
 const PublicMethodologyPage = lazy(() => import('./PublicMethodologyPage.jsx'));
 const PublicReportPage = lazy(() => import('./PublicReportPage.jsx'));
 const PublicDigestUnsubscribedPage = lazy(() => import('./PublicDigestUnsubscribedPage.jsx'));
+const PublicSearchPage = lazy(() => import('./PublicSearchPage.jsx'));
+const PublicContactPage = lazy(() => import('./PublicContactPage.jsx'));
 const PublicStatusPage = lazy(() => import('./PublicStatusPage.jsx'));
 // Dev-only gallery of the shared primitives (never part of the production routes).
 const PublicUiGalleryPage = import.meta.env.DEV
@@ -59,6 +62,8 @@ const PublicDataApp = () => (
       <Route path="partners/:partnerId" element={<PublicPartnersPage />} />
       <Route path="opportunities" element={<PublicOpportunitiesPage />} />
       <Route path="opportunities/:opportunityId" element={<PublicOpportunitiesPage />} />
+      <Route path="search" element={<PublicSearchPage />} />
+      <Route path="contact" element={<PublicContactPage />} />
       <Route path="methodology" element={<PublicMethodologyPage />} />
       <Route path="report" element={<PublicReportPage />} />
       <Route path="digest/unsubscribed" element={<PublicDigestUnsubscribedPage />} />

@@ -32,9 +32,25 @@ const TILE_ICONS = {
   palette: AdminTplPaletteIcon,
 };
 
-const TemplatesView = ({ data, onOpen, onNew, cards, filters, sub, query = '', onQuery, canCreate = true, notice }) => {
+const TemplatesView = ({
+  data,
+  onOpen,
+  onNew,
+  cards,
+  filters,
+  sub,
+  query = '',
+  onQuery,
+  canCreate = true,
+  notice,
+}) => {
   const filter = data.params.get('chip') ?? 'all';
-  const TEMPLATES = { ...DESIGN, sub: sub ?? DESIGN.sub, filters: filters ?? DESIGN.filters, cards: cards ?? DESIGN.cards };
+  const TEMPLATES = {
+    ...DESIGN,
+    sub: sub ?? DESIGN.sub,
+    filters: filters ?? DESIGN.filters,
+    cards: cards ?? DESIGN.cards,
+  };
   return (
     <div className="flex flex-col gap-[28px] pt-[4px]">
       <div className="flex flex-col gap-[16px]">
@@ -92,14 +108,14 @@ const TemplatesView = ({ data, onOpen, onNew, cards, filters, sub, query = '', o
               />
             </label>
             {canCreate ? (
-            <button
-              type="button"
-              onClick={onNew}
-              className="inline-flex h-[49px] cursor-pointer items-center gap-[7px] rounded-[12px] border-2 border-solid border-[#2a5730] bg-[#387440] px-[24px] font-sans text-[14px] leading-[17px] font-medium text-white shadow-[0_4px_0_#2a5730] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
-            >
-              <AdminPlusIcon className="size-[18px]" />
-              {TEMPLATES.create}
-            </button>
+              <button
+                type="button"
+                onClick={onNew}
+                className="inline-flex h-[49px] cursor-pointer items-center gap-[7px] rounded-[12px] border-2 border-solid border-[#2a5730] bg-[#387440] px-[24px] font-sans text-[14px] leading-[17px] font-medium text-white shadow-[0_4px_0_#2a5730] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
+              >
+                <AdminPlusIcon className="size-[18px]" />
+                {TEMPLATES.create}
+              </button>
             ) : null}
           </div>
         </div>
@@ -155,23 +171,23 @@ const TemplatesView = ({ data, onOpen, onNew, cards, filters, sub, query = '', o
             );
           })}
           {canCreate ? (
-          <li className="min-w-0">
-            <button
-              type="button"
-              onClick={onNew}
-              className="flex h-[360px] w-full cursor-pointer flex-col items-center gap-[11px] rounded-[14px] border-2 border-dashed border-[#d6d1c2] bg-transparent px-[23px] pt-[44px] text-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
-            >
-              <span className="grid size-[64px] place-items-center rounded-full bg-[#f0eee8] text-[#737373]">
-                <AdminTplPlusIcon className="size-[19px]" />
-              </span>
-              <span className="pt-[16px] font-sans text-[24px] leading-[30px] font-semibold text-[#1c2a21]">
-                {TEMPLATES.blank.title}
-              </span>
-              <span className="px-[18px] pt-[8px] font-sans text-[14px] leading-[22px] text-[#737373]">
-                {TEMPLATES.blank.text}
-              </span>
-            </button>
-          </li>
+            <li className="min-w-0">
+              <button
+                type="button"
+                onClick={onNew}
+                className="flex h-[360px] w-full cursor-pointer flex-col items-center gap-[11px] rounded-[14px] border-2 border-dashed border-[#d6d1c2] bg-transparent px-[23px] pt-[44px] text-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
+              >
+                <span className="grid size-[64px] place-items-center rounded-full bg-[#f0eee8] text-[#737373]">
+                  <AdminTplPlusIcon className="size-[19px]" />
+                </span>
+                <span className="pt-[16px] font-sans text-[24px] leading-[30px] font-semibold text-[#1c2a21]">
+                  {TEMPLATES.blank.title}
+                </span>
+                <span className="px-[18px] pt-[8px] font-sans text-[14px] leading-[22px] text-[#737373]">
+                  {TEMPLATES.blank.text}
+                </span>
+              </button>
+            </li>
           ) : null}
         </ul>
       </div>

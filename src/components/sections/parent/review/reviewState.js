@@ -6,6 +6,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
  *   tab=all|certificates|evaluations|corrections|payments   the tab (default all)
  *   view=assessment                                         PR-04 / PR-04b: the personality results page (⚠️ ASSUMPTION: no queue row opens it, so it is URL-only)
  *   modal=certificate|decline|hide|flag-result              PR-02 / PR-02b / PR-03b / PR-04b
+ *   modal=certificate-file[&file=<https url>]               the certificate file viewer over PR-02 (no frame; without `file` it says the file is not available yet)
  *   toast=certificate-approved|evaluation-sent              PR-06 / PR-03c
  *   done=<list>   what the parent has already dealt with: certificate | certificate-declined | evaluation | evaluation-hidden (a toast URL carries the state it shows)
  *   flagged=<list> assessment traits already flagged; trait=<id> the trait the flag dialog is about
@@ -14,8 +15,13 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
  * `update(patch, { replace })` merges into the query string (null / '' removes a key); `urlFor(patch)` returns the query string a link would carry.
  */
 const TABS = ['all', 'certificates', 'evaluations', 'corrections', 'payments'];
-const MODALS = ['certificate', 'decline', 'hide', 'flag-result'];
+const MODALS = ['certificate', 'certificate-file', 'decline', 'hide', 'flag-result'];
 const TOASTS = ['certificate-approved', 'evaluation-sent'];
+
+/** A file link that is safe to show: https, or a path on this site. */
+export const isSafeFileUrl = (url) =>
+  typeof url === 'string' &&
+  (/^https:\/\//i.test(url) || (/^\/(?!\/)/.test(url) && !url.includes('..')));
 
 const list = (v) => (v ? v.split(',').filter(Boolean) : []);
 
@@ -39,6 +45,7 @@ export const useReviewState = () => {
       reason: params.get('reason') ?? '',
       note: params.get('note') ?? '',
       check: params.get('check') === '1',
+      file: params.get('file') ?? '',
       rail: params.get('rail') === 'collapsed' ? 'collapsed' : '',
     };
   }, [params]);

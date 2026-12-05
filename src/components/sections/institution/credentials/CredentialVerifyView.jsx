@@ -3,6 +3,9 @@ import { Link, useNavigate } from 'react-router-dom';
 import { debug } from '../../../../utils/debug.js';
 import { apiMessage, verifyCredential } from '../../../../services/institutionPortal.api.js';
 import Button from '../../../ui/Button.jsx';
+import InlineState from '../../../ui/InlineState.jsx';
+import SkeletonBlock from '../../../ui/SkeletonBlock.jsx';
+import { WarningIcon } from '../../../shared/assets.jsx';
 import { RecordsIconArrowr } from '../records/recordsIcons.jsx';
 import {
   CredentialsIconCheckcircle30,
@@ -19,6 +22,8 @@ const log = debug('CredentialVerifyView');
  * Breadcrumb · title · sentence · the check form · the result card (status banner, detail rows, "Checked …" footer) · three "how it works" tiles.
  * Live: GET /api/verify/:number (no sign-in). An unknown number shows "No credential with that ID" (not drawn; same card in grey).
  * /institution/verify (no number) shows only the form. Props: credentialId (the number from the URL).
+ * While it checks a card-shaped skeleton shows; if the check itself fails (no connection, service down) an error card with Try again shows
+ * (different from "No credential with that ID", which is a real answer).
  */
 const BANNERS = {
   valid: {
@@ -171,14 +176,41 @@ const CredentialVerifyView = ({ credentialId }) => {
         </Button>
       </form>
       {error ? (
-        <p role="alert" className="m-0 text-[14px] leading-[20px] text-[#902b20]">
-          {error}
-        </p>
+        <InlineState
+          tone="danger"
+          iconNode={<WarningIcon />}
+          title="We couldn’t check that credential"
+          className="max-w-[900px] bg-white"
+          actions={
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => {
+                log('retry check', text.trim());
+                setError('');
+                setResult(null);
+                verifyCredential(text.trim())
+                  .then(setResult)
+                  .catch((err) => setError(apiMessage(err)));
+              }}
+            >
+              Try again
+            </Button>
+          }
+        >
+          {error} This is a problem on our side or with your connection, not a sign that the
+          credential is false.
+        </InlineState>
       ) : null}
       {credentialId && !result && !error ? (
-        <p className="m-0 text-[14px] text-[#737373]" role="status">
-          Checking {credentialId}…
-        </p>
+        <div
+          role="status"
+          aria-label={`Checking ${credentialId}`}
+          className="flex max-w-[900px] flex-col gap-[12px]"
+        >
+          <SkeletonBlock className="h-[76px] w-full rounded-[24px]" />
+          <SkeletonBlock className="h-[180px] w-full rounded-[24px]" />
+        </div>
       ) : null}
       {result ? (
         <section

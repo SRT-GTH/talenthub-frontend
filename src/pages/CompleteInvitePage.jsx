@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import NoticeScreen, { NoticeLink } from '../components/shared/NoticeScreen.jsx';
+import PublicPageFrame from '../components/shared/PublicPageFrame.jsx';
 import { apiMessage, completeInvite, inviteInfo } from '../services/institutionPortal.api.js';
 import { debug } from '../utils/debug.js';
 
@@ -10,15 +12,32 @@ const log = debug('CompleteInvitePage');
  * member). GET /api/institution-signup/invite/:token says who invited them and whether the link still works; the person chooses a password (8+ characters
  * with a number or symbol) and, when the invite has no phone number, adds theirs. POST /api/users/complete-invite/:token creates the account; they then
  * sign in at /login, where school staff land in the school portal and students on their own home.
+ * An invite that cannot be used (not valid, already used, cancelled, expired) or that could not be looked up shows a NoticeScreen with the way out.
+ * Preview any of those without an invite: /auth/complete-invite/demo?state=not-found | used | cancelled | expired | error.
  */
 
 const RULE = /[^A-Za-z]/;
 const REASON = {
-  'not-found':
-    'This invite link is not valid. Check that you opened the whole link from the email.',
-  used: 'This invite was already used. Sign in with the email address it was sent to.',
-  cancelled: 'This invite was cancelled. Ask whoever invited you to send a new one.',
-  expired: 'This invite has expired. Ask whoever invited you to send it again.',
+  'not-found': {
+    kind: 'warning',
+    title: 'This invite link isn’t valid',
+    text: 'Check that you opened the whole link from the email. If the link was split over two lines, copy and paste all of it.',
+  },
+  used: {
+    kind: 'done',
+    title: 'This invite was already used',
+    text: 'Your account is set up. Sign in with the email address the invite was sent to.',
+  },
+  cancelled: {
+    kind: 'warning',
+    title: 'This invite was cancelled',
+    text: 'Whoever invited you withdrew it. Ask them to send a new one.',
+  },
+  expired: {
+    kind: 'expired',
+    title: 'This invite has expired',
+    text: 'Invite links stop working after a while. Ask whoever invited you to send it again.',
+  },
 };
 
 const Field = ({ id, label, type = 'text', value, onChange, autoComplete, hint, placeholder }) => (
@@ -45,6 +64,8 @@ const Field = ({ id, label, type = 'text', value, onChange, autoComplete, hint, 
 const CompleteInvitePage = () => {
   const { token } = useParams();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const demoState = token === 'demo' ? params.get('state') : null;
   const [info, setInfo] = useState(null);
   const [loadError, setLoadError] = useState('');
   const [phone, setPhone] = useState('');
@@ -55,6 +76,12 @@ const CompleteInvitePage = () => {
   const [done, setDone] = useState(false);
 
   const load = useCallback(async () => {
+    if (demoState) {
+      log('demo state', demoState);
+      if (demoState === 'error') setLoadError('The service did not answer.');
+      else setInfo({ valid: false, reason: demoState });
+      return;
+    }
     try {
       setInfo(await inviteInfo(token));
     } catch (err) {
@@ -69,7 +96,7 @@ const CompleteInvitePage = () => {
       log.error('invite lookup failed:', status, err?.message);
       setLoadError(apiMessage(err));
     }
-  }, [token]);
+  }, [token, demoState]);
 
   useEffect(() => {
     load();
@@ -109,32 +136,50 @@ const CompleteInvitePage = () => {
         ? `join Ghana Talent Hub as a student of ${info.organisation}`
         : `join ${info?.organisation} on Ghana Talent Hub`;
 
+  if (loadError) {
+    return (
+      <NoticeScreen
+        kind="expired"
+        title="We couldn’t open this invite"
+        message={`${loadError} Check your connection and try again.`}
+        actions={
+          <div className="flex flex-wrap justify-center gap-[10px]">
+            <button
+              type="button"
+              onClick={() => {
+                log('retry invite lookup');
+                setLoadError('');
+                load();
+              }}
+              className="h-[44px] cursor-pointer rounded-[10px] border-0 bg-[#387440] px-[18px] font-sans text-[15px] font-semibold text-white"
+            >
+              Try again
+            </button>
+            <NoticeLink to="/login">Go to sign in</NoticeLink>
+          </div>
+        }
+      />
+    );
+  }
+  if (info && !info.valid) {
+    const r = REASON[info.reason] || REASON['not-found'];
+    log('invite cannot be used:', info.reason);
+    return (
+      <NoticeScreen
+        kind={r.kind}
+        title={r.title}
+        message={r.text}
+        actions={<NoticeLink to="/login">Go to sign in</NoticeLink>}
+      />
+    );
+  }
+
   return (
-    <main className="mx-auto flex min-h-[80vh] w-full max-w-[460px] flex-col justify-center gap-[20px] px-[16px] py-[40px] font-sans">
-      <p className="m-0 text-[13px] font-semibold tracking-[0.6px] text-[#387440] uppercase">
-        Ghana Talent Hub
-      </p>
-      {loadError ? (
-        <p role="alert" className="m-0 text-[15px] text-[#902b20]">
-          We couldn’t open this invite. {loadError}{' '}
-          <Link to="/login" className="font-semibold text-[#387440] underline">
-            Go to sign in
-          </Link>
+    <PublicPageFrame width="sm">
+      {!info ? (
+        <p role="status" className="m-0 text-[14px] text-[#595959]">
+          Opening your invite…
         </p>
-      ) : !info ? (
-        <p className="m-0 text-[14px] text-[#595959]">Loading…</p>
-      ) : !info.valid ? (
-        <>
-          <h1 className="m-0 text-[24px] leading-[30px] font-semibold text-[#1c2a21]">
-            This invite can’t be used
-          </h1>
-          <p className="m-0 text-[15px] leading-[24px] text-[#4b5563]">
-            {REASON[info.reason] || REASON['not-found']}
-          </p>
-          <Link to="/login" className="text-[15px] font-semibold text-[#387440] underline">
-            Go to sign in
-          </Link>
-        </>
       ) : done ? (
         <>
           <h1 className="m-0 text-[24px] leading-[30px] font-semibold text-[#1c2a21]">
@@ -207,7 +252,7 @@ const CompleteInvitePage = () => {
           </form>
         </>
       )}
-    </main>
+    </PublicPageFrame>
   );
 };
 

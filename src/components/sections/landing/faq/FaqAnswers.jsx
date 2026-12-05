@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import LandingFaqItem from '../shared/LandingFaqItem.jsx';
+import FaqSearchResults from './FaqSearchResults.jsx';
 import { FAQ_CATEGORIES, FAQ_DEFAULT_OPEN, FAQ_GROUPS } from './FaqData.js';
 import { classNames } from '../../../../utils/classNames.js';
 import { smoothScrollTo } from '../../../../utils/smoothScrollTo.js';
@@ -73,7 +74,8 @@ const Categories = ({ active, onSelect }) => (
  * Row gap 40: Categories (320) | groups column 1000 (gap 36; group = Bricolage 29/600 title + gap 24 + items). First item drawn open.
  * Accordion: one open at a time. Topic click highlights it and scrolls to its group when that group exists (the last four topics have none drawn).
  */
-const FaqAnswers = () => {
+const FaqAnswers = ({ query = '', onClearQuery }) => {
+  const searching = query.trim().length > 0;
   const [active, setActive] = useState(FAQ_CATEGORIES[0].id);
   const [openId, setOpenId] = useState(FAQ_DEFAULT_OPEN);
   log('render', { active, openId });
@@ -82,6 +84,17 @@ const FaqAnswers = () => {
     const cat = FAQ_CATEGORIES.find((c) => c.id === id);
     log('category selected', { id, group: cat?.group });
     setActive(id);
+    if (searching) {
+      onClearQuery?.();
+      // the groups come back on the next render; scroll once they exist
+      setTimeout(() => {
+        if (cat?.group)
+          smoothScrollTo(document.getElementById(`faq-group-${cat.group}`), {
+            offset: topicsOffset,
+          });
+      }, 60);
+      return;
+    }
     if (cat?.group) {
       // land the group title below the fixed nav and, under xl, below the sticky topic row (smooth on iOS too)
       smoothScrollTo(document.getElementById(`faq-group-${cat.group}`), { offset: topicsOffset });
@@ -92,39 +105,43 @@ const FaqAnswers = () => {
     <section className="bg-[linear-gradient(180deg,#fbf3e4_0%,#f1ede2_100%)] px-5 py-14 md:px-10 md:py-[72px] xl:px-24 xl:py-[100px]">
       <div className="mx-auto flex w-full max-w-[1536px] flex-col gap-5 md:gap-7 xl:flex-row xl:items-start xl:gap-10">
         <Categories active={active} onSelect={selectCategory} />
-        <div className="flex min-w-0 flex-1 flex-col gap-5 md:gap-9 xl:max-w-[1000px]">
-          {FAQ_GROUPS.map((g) => (
-            <section
-              key={g.id}
-              id={`faq-group-${g.id}`}
-              aria-labelledby={`faq-title-${g.id}`}
-              className="flex scroll-mt-[124px] flex-col gap-6"
-            >
-              <h2
-                id={`faq-title-${g.id}`}
-                className="m-0 font-heading text-[clamp(24px,calc(17px+0.8vw),29px)] font-semibold leading-[1.2] text-[#1c2a21]"
+        {searching ? (
+          <FaqSearchResults query={query} onClear={() => onClearQuery?.()} />
+        ) : (
+          <div className="flex min-w-0 flex-1 flex-col gap-5 md:gap-9 xl:max-w-[1000px]">
+            {FAQ_GROUPS.map((g) => (
+              <section
+                key={g.id}
+                id={`faq-group-${g.id}`}
+                aria-labelledby={`faq-title-${g.id}`}
+                className="flex scroll-mt-[124px] flex-col gap-6"
               >
-                {g.title}
-              </h2>
-              <div className="flex flex-col gap-6">
-                {g.items.map((item) => (
-                  <LandingFaqItem
-                    key={item.id}
-                    id={item.id}
-                    question={item.q}
-                    answer={item.a}
-                    open={openId === item.id}
-                    onToggle={() => {
-                      const next = openId === item.id ? null : item.id;
-                      log('accordion toggle', { id: item.id, open: next !== null });
-                      setOpenId(next);
-                    }}
-                  />
-                ))}
-              </div>
-            </section>
-          ))}
-        </div>
+                <h2
+                  id={`faq-title-${g.id}`}
+                  className="m-0 font-heading text-[clamp(24px,calc(17px+0.8vw),29px)] font-semibold leading-[1.2] text-[#1c2a21]"
+                >
+                  {g.title}
+                </h2>
+                <div className="flex flex-col gap-6">
+                  {g.items.map((item) => (
+                    <LandingFaqItem
+                      key={item.id}
+                      id={item.id}
+                      question={item.q}
+                      answer={item.a}
+                      open={openId === item.id}
+                      onToggle={() => {
+                        const next = openId === item.id ? null : item.id;
+                        log('accordion toggle', { id: item.id, open: next !== null });
+                        setOpenId(next);
+                      }}
+                    />
+                  ))}
+                </div>
+              </section>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

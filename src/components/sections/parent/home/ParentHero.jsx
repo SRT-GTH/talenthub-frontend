@@ -62,6 +62,7 @@ const ParentHero = ({
   stats = [],
   date = HOME_DATE,
   salutation = 'Good evening',
+  onCustomize,
 }) => (
   <section
     aria-label="Today"
@@ -116,7 +117,7 @@ const ParentHero = ({
     </ul>
     <button
       type="button"
-      onClick={() => log('Customize (hero)')}
+      onClick={onCustomize}
       className="absolute top-[17px] right-[24px] flex cursor-pointer items-center gap-[6px] rounded-full border border-solid border-[#e7e7e7] bg-white px-[10px] py-[6px] font-sans text-[12px] leading-normal font-semibold whitespace-nowrap text-[#387440] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
     >
       <img src={functionIcon} alt="" className="size-[14px]" />

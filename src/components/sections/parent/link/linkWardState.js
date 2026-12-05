@@ -5,6 +5,7 @@ import { useSearchParams } from 'react-router-dom';
  * useLinkWardState — URL state of /parent/link-ward (every Figma frame is a URL). Keys:
  *   name, dob (8 digits), rel (relationship id)   the search form
  *   result=none                                    forces the "No match yet" block (PW-07c draws the same inputs as PW-07)
+ *   check=1                                        shows the field errors at once (the empty form after "Search"; no frame)
  *   step=sent                                      PW-08 "Request sent to Kwesi"
  *   modal=code | code-error | code-expired | institution     PW-07b / PW-07e / PW-07f / PW-07d
  *   code                                           the characters typed in the link-code boxes
@@ -22,6 +23,7 @@ export const useLinkWardState = () => {
       dob: (params.get('dob') ?? '').replace(/\D/g, '').slice(0, 8),
       rel: params.get('rel') ?? '',
       result: params.get('result') === 'none' ? 'none' : '',
+      check: params.get('check') === '1',
       step: params.get('step') === 'sent' ? 'sent' : 'search',
       modal: MODALS.includes(modal) ? modal : '',
       code: (params.get('code') ?? '')

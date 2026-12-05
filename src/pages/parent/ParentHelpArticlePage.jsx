@@ -5,7 +5,7 @@ import HelpArticle from '../../components/sections/parent/help/HelpArticle.jsx';
 import { ARTICLES } from '../../components/sections/parent/help/data/articleData.js';
 
 /*
- * ParentHelpArticlePage — /parent/help/:topicId (Figma canvas "Parent · 10 Help and safety" 10057:67418). Only `opting-out` is drawn (PH-02 10053:3343); any other topic shows a short
+ * ParentHelpArticlePage — /parent/help/:topicId (Figma canvas "Parent · 10 Help and safety" 10057:67418). Only `opting-out` is drawn (PH-02 10053:3343); the other five articles are written content (help/data/articleData.js); an unknown topic shows a short
  * "not designed yet" note inside the chrome with a way back, so the Help page never dead-ends. Sidebar "Help and guides" active.
  */
 const ParentHelpArticlePage = () => {

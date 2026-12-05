@@ -55,3 +55,11 @@ Five tabs with counts (the active tab's chip is amber, a 0 chip is hidden except
 3. The "pill" in `AssessmentResults` / `CertificateDialog` ≈ `ui/StatusPill` (white / mint variants) and `link/RelationChips`.
 4. Card shells (white r24 + #e7e7e7 hairline + soft shadow) are repeated in `ReviewQueue`, `EvaluationDetail`, `AssessmentResults`, `ReviewCaughtUp`, `link/LinkWardSearch`, `link/LinkWardSent` → one `ParentCard`.
 5. `ParentRailCollapsed` / `ParentSidebar` share the nav icon map (`ICONS`) and nav data.
+
+## Figma pass (2026-11-29) ✅ VERIFIED
+
+Re-measured: PR-01 2.3 %, PR-07 1.6 %, PR-08 1.3 %, PR-09 1.6 %, PR-01c 2.2 %, PR-02 1.6 %, PR-06 2.2 %, PR-02b 3.3 %, PR-03 2.6 %, PR-03c 2.2 %, PR-03b 3.8 %, PR-04 2.9 %, PR-04b 3.0 %, PR-05 1.6 %. Clicked: the five tabs (the current tab is inert by design), Review / Check / Decide (opens the Ward wallets approve dialog), Approve · send to Elliot, Don't show Elliot, certificate Approve / Decline with a note, assessment Flag, Back to Home. Still log-only: certificate dialog **Open full file** (the mock has no PDF; no viewer drawn).
+
+## Build queue 2026-11-30 (parent slice): certificate viewer
+
+"Open full file" in the certificate dialog opens `CertificateViewer` (`?modal=certificate-file`): the file (an image, or a PDF in a frame, with "Open in a new tab") when a safe link exists (`?file=<https url or /path>`, checked by `isSafeFileUrl` in `reviewState.js`), otherwise a calm "The file is not available yet" state; Close returns to the certificate dialog. The mock certificate has no file, so the demo opens on the not-available state. 🔗 EXTERNAL: the backend has to send the certificate file URL on the pending certificate before the file state is live. ⚠️ ASSUMPTION (no frame).

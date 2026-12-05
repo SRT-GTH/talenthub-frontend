@@ -7,7 +7,10 @@ import SkillsLabDialogs from '../../components/sections/talentSkillsLab/SkillsLa
 import SkillsLabFrame from '../../components/sections/talentSkillsLab/SkillsLabFrame.jsx';
 import { useSkillsLabState } from '../../components/sections/talentSkillsLab/skillsLabState.js';
 import { getLabDetail } from '../../components/sections/talentSkillsLab/skillsLabData.js';
-import { isSkillsLabDemo, useLiveHub } from '../../components/sections/talentSkillsLab/skillsLabHubData.js';
+import {
+  isSkillsLabDemo,
+  useLiveHub,
+} from '../../components/sections/talentSkillsLab/skillsLabHubData.js';
 import { liveLabDetail } from '../../components/sections/talentSkillsLab/liveLabDetail.js';
 
 const log = debug('LabDetailPage');
@@ -38,7 +41,10 @@ const LabDetailPage = () => {
   return (
     <SkillsLabFrame skills={skills}>
       {live && live.status === 'loading' ? (
-        <p role="status" className="mx-auto w-full max-w-[1433px] px-[clamp(12px,3vw,52px)] pt-[32px] font-sans text-[15px] text-[#595959]">
+        <p
+          role="status"
+          className="mx-auto w-full max-w-[1433px] px-[clamp(12px,3vw,52px)] pt-[32px] font-sans text-[15px] text-[#595959]"
+        >
           Loading the lab…
         </p>
       ) : detail ? (

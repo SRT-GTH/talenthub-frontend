@@ -395,7 +395,12 @@ export const measuresLine = (game) => {
 
 // Resume dialog copy: "You have a ranked Pattern Pulse game in progress: round 5 of 8, saved 2 hours ago. It’s kept for 22 more hours."
 export const resumeSentence = (game) => {
-  const s = game.status.kind === 'in-progress' ? game.status : gameV2ById('pattern-pulse').status;
+  // the drawn saved game is Pattern Pulse; any other game opened here (mock hub) borrows its timing, never its round count
+  const drawn = gameV2ById('pattern-pulse').status;
+  const s =
+    game.status.kind === 'in-progress'
+      ? game.status
+      : { ...drawn, resumeRound: game.id === 'pattern-pulse' ? drawn.resumeRound : undefined };
   const mode = s.mode === 'practice' ? 'practice' : 'ranked';
   const plural = (n) => (n === 1 ? 'hour' : 'hours');
   const saved =

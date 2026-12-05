@@ -1,5 +1,7 @@
 import { debug } from '../../../../utils/debug.js';
 import WardChip from '../wards/WardChip.jsx';
+import ParentStateCard from '../states/ParentStateCard.jsx';
+import spotSearch from '../../../../assets/parent/spot-search.svg';
 import flagIcon from '../../../../assets/parent/flag-field.svg';
 import { FLAGS_COPY, PROFILE_GROUPS } from './data/flagsData.js';
 
@@ -26,6 +28,20 @@ const FieldChip = ({ field, flag }) => {
 const WardProfileTab = ({ flags, onFlag, groups = PROFILE_GROUPS }) => {
   log('render', { flags: flags.length });
   const flagFor = (fieldId) => flags.find((f) => f.fieldId === fieldId);
+  if (groups.every((g) => g.fields.length === 0)) {
+    // No frame: the ward has not filled in a profile yet.
+    return (
+      <ParentStateCard
+        size="compact"
+        spot={spotSearch}
+        role="status"
+        title="Nothing on the profile yet"
+      >
+        When your ward adds their school, skills and interests, you can read them here and flag
+        anything that looks wrong.
+      </ParentStateCard>
+    );
+  }
 
   return (
     <section

@@ -31,6 +31,7 @@ export const RECRUITER_NOTIFICATION_TARGETS = {
   details: '/recruiter/application-pipeline?stage=interview',
   'search-talents': '/recruiter/talent-search',
   settings: '/recruiter/settings?tab=notifications',
+  expand: '/recruiter/notifications',
 };
 
 /*

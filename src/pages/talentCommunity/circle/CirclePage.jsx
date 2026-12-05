@@ -22,6 +22,7 @@ import CircleToast from '../../../components/sections/talentCommunity/circle/Cir
 import LiveCircleFeed from '../../../components/sections/talentCommunity/circle/LiveCircleFeed.jsx';
 import LiveRecommendationsForYou from '../../../components/sections/talentCommunity/circle/LiveRecommendationsForYou.jsx';
 import NetworkHiddenNotice from '../../../components/sections/talentCommunity/circle/NetworkHiddenNotice.jsx';
+import NetworkGrowCard from '../../../components/sections/talentCommunity/circle/NetworkGrowCard.jsx';
 import NetworkSideColumn from '../../../components/sections/talentCommunity/circle/NetworkSideColumn.jsx';
 import {
   useCircleLinks,
@@ -462,15 +463,35 @@ const CirclePage = () => {
           items: liveDiscover?.items ?? [],
         }
     : DISCOVER_RESPONSE.suggestions;
+  // Live "Grow your crew": only the link-up step can be measured (the crew count); the other three have no data yet, so they
+  // stay as to-do prompts (never ticked) and the bar is left out instead of claiming "n of 4 done".
+  const liveGrow = {
+    ...(V.grow ?? {}),
+    progress: 'Four ways to grow your crew',
+    progressPlayful: undefined,
+    hideBar: true,
+    doneCount: 0,
+    steps: (V.grow?.steps ?? []).map((step) =>
+      step.id === 'link-up-five'
+        ? {
+            ...step,
+            done: total >= 5,
+            body: total >= 5 ? 'Your crew is five or more' : `${total} of 5 so far`,
+          }
+        : { ...step, done: false }
+    ),
+  };
   const liveSide = (
-    <CircleSidePanel
-      className="lg:sticky lg:top-[16px]"
-      tiles={[
-        { value: total, label: 'In your crew' },
-        { value: pendingCount, label: 'Invitations' },
-        { value: sentRows.length, label: 'Link-ups sent' },
-      ]}
-    />
+    <div className="flex min-w-0 flex-col gap-[18px] lg:sticky lg:top-[16px]">
+      <CircleSidePanel
+        tiles={[
+          { value: total, label: 'In your crew' },
+          { value: pendingCount, label: 'Invitations' },
+          { value: sentRows.length, label: 'Link-ups sent' },
+        ]}
+      />
+      {V.grow?.steps?.length ? <NetworkGrowCard grow={liveGrow} onStep={growStep} /> : null}
+    </div>
   );
 
   /* ---- body per view ------------------------------------------------------------------------------------------ */

@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { debug } from '../../../../../utils/debug.js';
 import { useGameV2Params } from '../gamesV2State.js';
+import { gameEndCopy } from '../gamesV2EndData.js';
 import GameV2Shell from '../GameV2Shell.jsx';
 import GameV2LiveGate from '../live/GameV2LiveGate.jsx';
 import { isLiveGames } from '../live/gameKeys.js';
@@ -109,6 +110,18 @@ const ThreeInARowView = ({ m }) => {
       footer={footer}
       timeUp={{ summary: `You have won ${wins} of ${total} games against Kwaku so far.` }}
       onSeeResult={m.finishNow}
+      end={
+        m.over && lastGame
+          ? {
+              ...gameEndCopy(
+                'three-in-a-row',
+                wins > losses ? 'win' : wins < losses ? 'lose' : 'draw'
+              ),
+              stats: [{ label: 'Games won', value: `${wins} of ${total}` }],
+              onSeeResult: m.finishNow,
+            }
+          : null
+      }
     >
       <ThreeInARowHead
         eyebrow={`GAME ${m.gameIndex + 1} · ${GAME_LEVEL_LABEL(m.level ?? g.level)}`}
@@ -149,7 +162,12 @@ const ThreeInARowView = ({ m }) => {
 /* the drawn Figma frames (`?f=`) and `?demo=1`: the local mock match */
 const MockThreeInARow = ({ frame }) => {
   const g = useGameV2Params();
-  const m = useThreeInARowMatch({ level: g.level, frame, paused: Boolean(g.modal) });
+  const m = useThreeInARowMatch({
+    level: g.level,
+    frame,
+    paused: Boolean(g.modal),
+    resume: g.resume && !frame,
+  });
   const view = {
     ...m,
     total: TR_GAMES,

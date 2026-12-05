@@ -78,3 +78,11 @@ Flow A (self-serve) is no longer simulated end to end. `services/parentSignup.ap
 Destinations added: Flow A welcome **I Have Concerns — Opt-Out Instead** → the invite's opt-out dialog when the email link was opened in this tab, else `/onboarding/parent-invited?action=opt-out` (explains to open the email link) ⚠️ ASSUMPTION. Flow B **Back** buttons go to the previous step by name (were `navigate(-1)`).
 
 Shared: the code step and the danger toast moved from `pages/LoginPage.jsx` to `components/sections/talentAuth/LoginSteps.jsx` (`LoginOtpStep` with `accentClassName`, `AuthErrorToast` with `hideOnDesktop`), used by both log-ins.
+
+## Click-through 2026-11-29 (slice 1: sign-up, log-in, chrome, Home)
+
+Every control on the sign-up (A and B), log-in, top bar, sidebar, rail, switch menu and Home states was clicked in a browser; the full table is in the pass report. Home **Who viewed Abena › See all** was wired to `/parent/wards/abena?tab=activity` and is now UNWIRED (2026-11-29: no viewers screen exists and the Activity tab is not a list of viewers; see missing-designs; `home/ParentRail.jsx`). The sign-up toasts (welcome, link ward) no longer swallow the first click (`ui/Toast` `nonBlocking`). Still log-only: Home **Customize** (two places, no screen drawn).
+
+## Build queue 2026-11-30 (parent slice): sign-up and log-in states
+
+URL states (no frames), all demo-only: `/onboarding/parent-login?state=code` (the emailed-code step) and `?state=wrong-details` (the wrong email / phone / password message); `/onboarding/parent-welcome?state=opt-out` (flow A: the "Opt out with your link" dialog, `ParentOptOutNoLinkModal`, now what "I Have Concerns — Opt-Out Instead" opens when no invite link is open in the tab; it used to go to the invited welcome's "link is incomplete" error); `/onboarding/parent-done?state=no-account` (Done page when no account was created, `ParentNoAccountDone`; the opt-out dialog's "What happens next" goes there too); flow B welcome `/onboarding/parent-invited?state=loading | incomplete | opted-out | linked | opt-out-sent` (the link incomplete / loading / ward paused / "a parent account is already linked" notes, now with a Log in link, and the opt-out confirmation). ⚠️ ASSUMPTION for all copy.

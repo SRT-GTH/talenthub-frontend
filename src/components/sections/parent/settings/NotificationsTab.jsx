@@ -6,7 +6,7 @@ import { GroupCard, SettingRow, SettingsToggle } from '../../talentSettings/Sett
 import LiveSaveStatus from '../../talentSettings/LiveSaveStatus.jsx';
 import { useSaveAction } from '../../talentSettings/useSaveAction.js';
 import Button from '../../../ui/Button.jsx';
-import { NOTIFICATIONS } from './data/settingsData.js';
+import { NOTIFICATIONS, STATUS_LINES } from './data/settingsData.js';
 
 const log = debug('SettingsNotificationsTab');
 
@@ -67,12 +67,17 @@ const NotificationsTab = ({ settings }) => {
   const [from, setFrom] = useState(ln?.quiet?.from || quiet.from);
   const [to, setTo] = useState(ln?.quiet?.to || quiet.to);
   const [weeklyOn, setWeeklyOn] = useState(typeof ln?.weekly === 'boolean' ? ln.weekly : true);
-  const { busy, status, setStatus, run } = useSaveAction();
-  const paused = Boolean(ln?.pausedUntil);
+  const { busy, status, setStatus, run } = useSaveAction(
+    live ? null : (STATUS_LINES[settings?.seed] ?? null)
+  );
+  // Demo: the pause is local (the live page reads it from the server).
+  const [demoPaused, setDemoPaused] = useState(!live && settings?.seed === 'paused');
+  const paused = live ? Boolean(ln?.pausedUntil) : demoPaused;
 
   const send = (body, okText) => {
     if (!live) {
       log('demo save (nothing sent)', Object.keys(body));
+      if ('pause' in body) setDemoPaused(Boolean(body.pause));
       setStatus({ tone: 'ok', text: okText });
       return;
     }

@@ -173,3 +173,15 @@ export const CAUGHT_UP = {
 };
 
 export const MIN_NOTE = 10;
+
+// The certificate file viewer (no frame draws it): the file when a link exists, a calm "not available yet" otherwise.
+export const CERTIFICATE_VIEWER = {
+  title: 'Certificate file',
+  imageAlt: 'The certificate your ward added',
+  frameTitle: 'Certificate file',
+  newTab: 'Open in a new tab',
+  close: 'Close',
+  missingTitle: 'The file is not available yet',
+  missingBody:
+    'We do not have a copy of this certificate to show you. You can still approve or decline it from the details.',
+};

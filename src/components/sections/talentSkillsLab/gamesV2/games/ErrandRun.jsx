@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { debug } from '../../../../../utils/debug.js';
 import GameV2Shell from '../GameV2Shell.jsx';
 import { useGameClock } from '../useGameClock.js';
+import { gameEndCopy } from '../gamesV2EndData.js';
 import { useGameV2Params } from '../gamesV2State.js';
 import ErrandMap from '../errandRun/ErrandMap.jsx';
 import ErrandRoutePanel from '../errandRun/ErrandRoutePanel.jsx';
@@ -77,11 +78,23 @@ const useErrandRunMock = (frame) => {
   const g = useGameV2Params();
   const seed = frame ? ERRAND_SEEDS[frame] : null;
   const level = seed ? 'intermediate' : g.level;
-  const [run, setRun] = useState(() =>
-    seed
-      ? { ...seed, times: [], costs: [] }
-      : { mapIdx: 1, route: [], status: 'play', results: [], times: [], costs: [] }
-  );
+  const [run, setRun] = useState(() => {
+    if (seed) return { ...seed, times: [], costs: [] };
+    if (g.resume) {
+      // a saved game (`?resume=1`): map 1 planned on the shortest route, map 2 waiting ⚠️ ASSUMPTION (invented)
+      const first = generateErrandMap(level, 1);
+      const shortest = shortestRoute(first.stops).cost;
+      return {
+        mapIdx: 2,
+        route: [],
+        status: 'play',
+        results: ['shortest'],
+        times: [{ elapsed: 40, limit: errandTimeLimit(first.stops.length) }],
+        costs: [{ total: shortest, best: shortest }],
+      };
+    }
+    return { mapIdx: 1, route: [], status: 'play', results: [], times: [], costs: [] };
+  });
   const [frozen, setFrozen] = useState(Boolean(seed));
 
   const map = useMemo(() => generateErrandMap(level, run.mapIdx), [level, run.mapIdx]);
@@ -276,6 +289,20 @@ const useErrandRunMock = (frame) => {
         },
     timeUpSummary: `You planned ${run.costs.length} of ${ERRAND_MAPS_PER_RUN} maps before time ran out.`,
     onSeeResult: seeResultEarly,
+    // the last map is planned: the map stays, the end card sums up the run
+    end:
+      done && run.mapIdx >= ERRAND_MAPS_PER_RUN
+        ? {
+            ...gameEndCopy('errand-run', 'win'),
+            stats: [
+              {
+                label: 'On the shortest route',
+                value: `${run.results.filter((r) => r === 'shortest').length} of ${ERRAND_MAPS_PER_RUN}`,
+              },
+            ],
+            onSeeResult: nextMap,
+          }
+        : null,
     mapProps: {
       stops: map.stops,
       visited: run.route,
@@ -305,6 +332,7 @@ const ErrandRunBoard = ({ e }) => (
     footer={e.footer}
     timeUp={{ summary: e.timeUpSummary }}
     onSeeResult={e.onSeeResult}
+    end={e.end}
   >
     <GameV2Head
       eyebrow={e.eyebrow}

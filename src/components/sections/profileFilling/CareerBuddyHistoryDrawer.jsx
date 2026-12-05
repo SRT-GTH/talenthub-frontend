@@ -271,7 +271,7 @@ const ActionsMenu = ({ top, chat, onRename, onPin, onDelete }) => (
       className={classNames(MENU_ITEM, FOCUS_RING)}
     >
       <BuddyIconPin className="size-[16px]" />
-      Pin to top
+      {chat.pinned ? 'Unpin' : 'Pin to top'}
     </button>
     <span className="mx-[2px] h-px bg-[#e7e7e7]" aria-hidden="true" />
     <button

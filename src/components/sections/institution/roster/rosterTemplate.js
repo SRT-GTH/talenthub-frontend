@@ -13,7 +13,8 @@ export const TEMPLATE_CSV =
   'student_name,ghana_card,programme,index_number,dob,year_group,guardian_phone,email\n';
 const DEFAULT_FILE = 'gth-class-list-template.csv';
 
-const cell = (v) => (/[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v ?? ''));
+const cell = (v) =>
+  /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v ?? '');
 
 /** The current template ({ fileName, instructions, columns, includeExampleRow }), or null when it can't be loaded. */
 export const loadRosterTemplate = async () => {

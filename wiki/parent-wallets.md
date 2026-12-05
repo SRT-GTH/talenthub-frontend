@@ -88,3 +88,13 @@ The `wallets` params are `modal`, `view`, `toast` (own values only) and `w…` d
 
 - Staging has no ward-wallet endpoint (probed `/parent/wallets`, `/parent/wards/:id/wallet|payments`, `/parent/payments…`, `/parent/top-up`, `/parent/wards/:id/limits`: all 404). ✅ VERIFIED: signed in, `/parent/wallets` now shows `states/ParentNotYet` ("Ward wallets are not available yet. Nothing has been charged or paid.", the live ward Wallet tab's line) instead of Emma's mock wallets. Frame URLs and signed-out visits keep the mock.
 - Figma prototype links (`transitionNodeID`): Decline → PWa-04, Approve → PWa-02, Change limits → PWa-05, PWa-02 Decline → PWa-04. Match the app ✅ VERIFIED. The other links are whole-frame "click to advance" demo links.
+
+## Figma re-check 2026-11-29 (parent-fig-3, focused 1728 wide, `framecmp`) ✅ VERIFIED
+
+All 15 frames re-rendered and diffed against fresh 0.5x exports: PWa-01 2.3, PWa-02 2.3, PWa-02c 2.6, PWa-03 2.4, PWa-04 3.1, PWa-04b 2.3, PWa-07 2.3, PWa-05 2.2, PWa-05b 2.1, PWa-06 3.1, PWa-06b 3.5, PWa-06c 2.3, PWa-06d 3.3, PWa-08 3.8, PWa-08b 2.3, PW-12 3.1 (%). Nothing over the ~5 % line; no change needed. Every button on the page and in the dialogs was clicked at 1440: all lead somewhere (dialogs, toasts, `?modal=` URLs); no inert control.
+
+## Build queue 2026-11-30 (parent slice)
+
+- Top-up entry on the page: "Top up Abena" button on her wallet card (`WalletsOverview` `onTopUp` → `?modal=topup`). ⚠️ ASSUMPTION: the frames start a top-up from the ward page's Wallet tab only.
+- Field errors (no frames) reproduce from `wcheck=1`: `?modal=limits&wmonthly=0&wcheck=1` (above 0, "numbers only", monthly below ask-above), `?modal=topup&wamount=abc&wcheck=1` (numbers only / above 0), `?modal=decline&wreason=other&wnote=&wcheck=1` (the note is asked for when the reason is Other). Seeds `waskabove`, `wmonthly`, `wamount`, `wnote`, `wreason`.
+- Other decline-reason chips: each chip is a state by URL, `?modal=decline&wreason=talk | expensive | later | other` (the note follows the chip; Figma draws only "Let's talk first").

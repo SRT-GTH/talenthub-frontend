@@ -36,8 +36,9 @@ const TRAY_ICONS = {
   chart: AddCardProfileCompletenessChartIcon,
 };
 
-export const EditHomeBanner = ({ home }) => {
-  const layout = useHomeLayout();
+export const EditHomeBanner = ({ home, layout: own }) => {
+  const talentLayout = useHomeLayout();
+  const layout = own ?? talentLayout;
   return (
     <section
       aria-label={EDIT_BANNER.title}
@@ -106,8 +107,9 @@ const EditControls = ({ id, hidden, layout, onDragKey }) => (
   </div>
 );
 
-export const HomeCardChrome = ({ id, editing, className, children }) => {
-  const layout = useHomeLayout();
+export const HomeCardChrome = ({ id, editing, className, layout: own, children }) => {
+  const talentLayout = useHomeLayout();
+  const layout = own ?? talentLayout;
   const [moving, setMoving] = useState(false);
   const card = layout.cards.find((c) => c.id === id);
   if (!card || card.state === 'available') return null;
@@ -175,8 +177,9 @@ export const HomeCardChrome = ({ id, editing, className, children }) => {
   );
 };
 
-export const EditHomeTray = () => {
-  const layout = useHomeLayout();
+export const EditHomeTray = ({ layout: own }) => {
+  const talentLayout = useHomeLayout();
+  const layout = own ?? talentLayout;
   return (
     <section
       aria-labelledby="eh-tray"

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import ParentNoAccountDone from './ParentNoAccountDone.jsx';
 import ParentOptOutModal from './ParentOptOutModal.jsx';
 import { getInvite, useWardDisplay } from '../../../services/parentInvite.api.js';
 import { ArrowRightIcon } from '../../shared/assets.jsx';
@@ -157,6 +158,7 @@ const ParentSuccessSection = () => {
   log('mount');
   const navigate = useNavigate();
   const { state } = useLocation();
+  const [searchParams] = useSearchParams();
   const live = useWardDisplay();
   const [optOutOpen, setOptOutOpen] = useState(false);
   // Invited flow: the real ward. Flow A (still a static demo) keeps its sample.
@@ -180,6 +182,9 @@ const ParentSuccessSection = () => {
     navigate(needsLogin ? parentLogin() : '/parent');
   };
 
+  // No account was created (the parent opted out with the link and stopped there; `?state=no-account` for the design).
+  const noAccount = Boolean(state?.noAccount) || searchParams.get('state') === 'no-account';
+
   const handleOptOut = (e) => {
     e.preventDefault();
     log('opt-out instead clicked', { invited });
@@ -188,6 +193,8 @@ const ParentSuccessSection = () => {
     // (each ward page has Opt out). ⚠️ ASSUMPTION: no screen is drawn for this hand-off.
     else navigate(needsLogin ? parentLogin('/parent/wards') : '/parent/wards');
   };
+
+  if (noAccount) return <ParentNoAccountDone optedOut={Boolean(state?.optedOut)} />;
 
   return (
     <div className="flex flex-1 items-start justify-center overflow-y-auto max-md:overflow-visible px-6 py-12 md:py-16 max-md:px-4 max-md:py-4">
@@ -215,20 +222,17 @@ const ParentSuccessSection = () => {
 
           {/* Headline — Figma 2952:96787 */}
           <h1
-            className="font-display font-normal max-md:text-[24px]! max-md:leading-tight! max-md:tracking-[-0.5px]!"
+            className="font-heading font-semibold max-md:text-[24px]! max-md:leading-tight! max-md:tracking-[-0.5px]!"
             style={{
               fontSize: 'clamp(2rem, 3.4vw, 2.75rem)',
-              lineHeight: 1,
-              letterSpacing: '-2px',
+              lineHeight: 1.2,
+              letterSpacing: '-0.02em',
               color: '#111',
             }}
           >
             Your parent account
             <br />
-            is{' '}
-            <span className="italic" style={{ color: '#967014' }}>
-              activated.
-            </span>
+            is <span style={{ color: '#967014' }}>activated.</span>
           </h1>
 
           {/* Subtitle — Figma 2952:96788 */}

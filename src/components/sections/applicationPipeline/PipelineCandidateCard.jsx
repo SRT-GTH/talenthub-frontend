@@ -93,7 +93,7 @@ const PipelineCandidateCard = ({
       }}
       onDragEnd={() => onDragEnd?.()}
       className={classNames(
-        'group relative flex flex-col gap-[14px] rounded-[10px] bg-white px-[16px] py-[14px] shadow-[0_1px_2px_0_rgba(0,0,0,0.08)] max-lg:px-[12px] max-lg:py-[12px]',
+        'group relative flex flex-col gap-[14px] rounded-[10px] bg-white px-[16px] py-[14px] shadow-[0_1px_2px_0_rgba(0,0,0,0.08)] transition-shadow hover:shadow-[0_4px_12px_0_rgba(0,82,43,0.14)] focus-within:shadow-[0_4px_12px_0_rgba(0,82,43,0.14)] max-lg:px-[12px] max-lg:py-[12px]',
         selected
           ? 'border-2 border-[#387540] px-[15px] py-[13px] max-lg:px-[11px] max-lg:py-[11px]'
           : 'border border-[#00522b]/10',
