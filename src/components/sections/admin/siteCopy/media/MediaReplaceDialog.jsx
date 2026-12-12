@@ -29,7 +29,16 @@ const Thumb = ({ src, label }) =>
     </span>
   );
 
-const MediaReplaceDialog = ({ asset, replacement, onPick, onReplace, onCancel, onClose }) => {
+// replacement null (the real library before a file is picked): a "Choose a file" tile, Replace stays off. busy: the upload runs.
+const MediaReplaceDialog = ({
+  asset,
+  replacement,
+  onPick,
+  onReplace,
+  onCancel,
+  onClose,
+  busy = false,
+}) => {
   const [keepAlt, setKeepAlt] = useState(true);
   const inputRef = useRef(null);
   const noun = assetNoun(asset);
@@ -69,7 +78,13 @@ const MediaReplaceDialog = ({ asset, replacement, onPick, onReplace, onCancel, o
           title="Choose a different file"
           className="cursor-pointer rounded-[10px] border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
         >
-          <Thumb src={replacement.src} label="The new file" />
+          {replacement ? (
+            <Thumb src={replacement.src} label="The new file" />
+          ) : (
+            <span className="grid h-[100px] w-[200px] max-w-full place-items-center rounded-[10px] border-2 border-dashed border-[#cccccc] bg-[#f8f8f4] text-[13px] font-semibold text-[#387440]">
+              Choose a file
+            </span>
+          )}
         </button>
       </div>
       <p className="m-0 text-[15px] leading-[22px] text-[#575755]">
@@ -89,8 +104,12 @@ const MediaReplaceDialog = ({ asset, replacement, onPick, onReplace, onCancel, o
         <MediaButton variant="secondary" className="flex-1" onClick={onCancel}>
           Cancel
         </MediaButton>
-        <MediaButton className="flex-1" onClick={() => onReplace({ keepAlt: hasAlt && keepAlt })}>
-          Replace file
+        <MediaButton
+          className="flex-1"
+          disabled={!replacement || busy}
+          onClick={() => onReplace({ keepAlt: hasAlt && keepAlt })}
+        >
+          {busy ? 'Replacing…' : 'Replace file'}
         </MediaButton>
       </div>
     </MediaDialogShell>

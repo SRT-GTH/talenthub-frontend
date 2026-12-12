@@ -12,11 +12,28 @@ const log = debug('copyBundle');
  * Staff preview: a page opened with `?copyPreview=<token>` (Site copy → Preview) gets the drafts instead, and never stores them.
  */
 
-const REFRESH_MS = 60 * 1000;
+// Round 2 (WP-R2-12): check every 30 s (the backend answers `unchanged` from one small query and caches 20 s), so a publish
+// reaches open pages within a minute. The request may take its time (stale-while-revalidate: the page shows the last bundle
+// meanwhile) and a failed one is retried after 10 s instead of waiting for the next check.
+const REFRESH_MS = 30 * 1000;
+const RETRY_MS = 10 * 1000;
+const BUNDLE_TIMEOUT_MS = 60 * 1000;
 const CACHE_KEY = 'gth:copy-bundle';
 const subs = new Set();
 let inflight = null;
 let fetchedAt = 0;
+let retryTimer = null;
+
+/** The product names the code ships with (backend utils/platformCopy.js DEFAULT_TERMS), used until a bundle has arrived. */
+export const DEFAULT_TERMS = {
+  assistant: { name: 'Career Buddy', short: 'Buddy' },
+  platform: { name: 'Ghana Talent Hub', short: 'GTH' },
+  community: { name: 'Community', plural: 'Communities' },
+  circle: { name: 'My circle' },
+  skillsLab: { name: 'Skills Lab' },
+  journey: { name: 'Profile journey' },
+  wallet: { name: 'Wallet' },
+};
 
 export const copyPreviewToken = () => {
   try {
@@ -62,12 +79,21 @@ export const loadCopyBundle = ({ force = false } = {}) => {
   if (inflight) return inflight;
   if (!force && state.loaded && Date.now() - fetchedAt < REFRESH_MS) return Promise.resolve(state);
   const token = copyPreviewToken();
+  // `since`: the backend answers { unchanged } when nothing was published since the bundle this browser holds.
+  const params = token
+    ? { preview: token }
+    : state.version !== null && state.version !== undefined
+      ? { since: state.version }
+      : {};
+  window.clearTimeout(retryTimer);
   inflight = api
-    .get('/copy/bundle', { params: token ? { preview: token } : {} })
+    .get('/copy/bundle', { params, timeout: BUNDLE_TIMEOUT_MS })
     .then((res) => {
       const b = res?.data ?? res;
       fetchedAt = Date.now();
-      if (b && !b.unchanged) {
+      if (b?.unchanged) {
+        if (!state.loaded) state = { ...state, loaded: true };
+      } else if (b) {
         state = {
           loaded: true,
           version: b.version ?? null,
@@ -95,9 +121,12 @@ export const loadCopyBundle = ({ force = false } = {}) => {
       return state;
     })
     .catch((e) => {
-      // The page keeps its own (or the last saved) text when the copy service is unreachable.
-      log('bundle unavailable, using the built-in text', e?.message);
+      // The page keeps its own (or the last saved) text when the copy service is unreachable; try again soon.
+      log('bundle unavailable, keeping the text on screen', e?.message);
       fetchedAt = Date.now();
+      if (typeof window !== 'undefined') {
+        retryTimer = window.setTimeout(() => loadCopyBundle({ force: true }), RETRY_MS);
+      }
       return state;
     })
     .finally(() => {
@@ -140,7 +169,7 @@ const TOKEN_RE = /\{([a-z][a-zA-Z0-9]*)(?:\.(name|short|plural))?\}/g;
 export const fillTerms = (text, terms = state.terms) => {
   if (typeof text !== 'string' || !text.includes('{')) return text;
   return text.replace(TOKEN_RE, (all, key, form) => {
-    const t = terms?.[key];
+    const t = terms?.[key] ?? DEFAULT_TERMS[key];
     if (!t) return all;
     if (form === 'short') return t.short || t.name;
     if (form === 'plural') return t.plural || t.name;

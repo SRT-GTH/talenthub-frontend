@@ -5,6 +5,7 @@ import { isLoggedIn } from '../../../services/auth.api.js';
 import { debug } from '../../../utils/debug.js';
 import { classNames } from '../../../utils/classNames.js';
 import Button from '../../ui/Button.jsx';
+import { useTermText } from '../../../copy/useTerm.js';
 import careerBuddyTile from '../../../assets/talent-home/career-buddy-robot.png';
 import {
   TalentHomeActivityCheckCircleIcon,
@@ -478,9 +479,11 @@ const ActivityCard = ({ data }) => {
 
 const BuddyCard = ({ data }) => {
   const navigate = useNavigate();
+  // The card is titled with the assistant's published name ({assistant}, Round 2 WP-R2-12).
+  const title = useTermText(data.title);
   return (
     <section
-      aria-label="Career Buddy"
+      aria-label={title}
       className={classNames(
         'relative flex flex-col gap-[14px] rounded-[24px] bg-gradient-to-r from-[#2e6436] to-[#387440] p-[clamp(14px,1.3vw,22px)]',
         CARD_INK
@@ -497,7 +500,7 @@ const BuddyCard = ({ data }) => {
           />
         </span>
         <span className="flex flex-col gap-[2px] leading-[normal] text-white">
-          <span className="text-[16px] font-semibold">{data.title}</span>
+          <span className="text-[16px] font-semibold">{title}</span>
           <span className="text-[12px] font-medium">{data.sub}</span>
         </span>
       </div>

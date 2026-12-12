@@ -22,7 +22,7 @@ const HistoryVersionRow = ({
 }) => {
   const original = Boolean(version.original);
   const line = original
-    ? `${version.when} · ${version.release ?? 'Release 2.0'} · All fields`
+    ? [version.when, version.release, 'All fields'].filter(Boolean).join(' · ')
     : [version.who, version.when, changedLabels(version, meta).join(', ')]
         .filter(Boolean)
         .join(' · ');
@@ -82,16 +82,17 @@ const HistoryVersionRow = ({
           >
             Compare
           </button>
-          <button
-            type="button"
-            disabled={!canRestore}
-            aria-label={`Restore version ${version.version}`}
-            title={canRestore ? undefined : 'Your role can read the history but not publish'}
-            onClick={onRestore}
-            className="inline-flex min-h-[32px] cursor-pointer items-center rounded-[10px] border-0 bg-[#1c2a21] px-[12px] py-[8px] font-sans text-[13.5px] leading-[16px] font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440] disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            Restore
-          </button>
+          {/* Round 2 (WP-R2-12): roles that can't publish don't get a Restore that does nothing; the panel says why. */}
+          {canRestore ? (
+            <button
+              type="button"
+              aria-label={`Restore version ${version.version}`}
+              onClick={onRestore}
+              className="inline-flex min-h-[32px] cursor-pointer items-center rounded-[10px] border-0 bg-[#1c2a21] px-[12px] py-[8px] font-sans text-[13.5px] leading-[16px] font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
+            >
+              Restore
+            </button>
+          ) : null}
         </span>
       )}
     </li>

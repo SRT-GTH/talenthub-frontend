@@ -6,6 +6,7 @@ import { CARD_SOFT, Chip, CtaButton } from './coreUi.jsx';
 import HomeColumns from './HomeColumns.jsx';
 import { BUDDY_INTRO, CORE_CONTENT } from './talentHomeCoreData.js';
 import { useLiveJourney } from '../engagementShell/useLiveJourney.js';
+import { useTermText } from '../../../copy/useTerm.js';
 
 // Round 2 (TD09-06): no pay question for under-18s; they get a learning one instead.
 const PAY_CHIP = /\bpay\b|salary|earn/i;
@@ -21,6 +22,8 @@ const log = debug('CareerBuddyIntroCard');
  */
 const CareerBuddyIntroCard = ({ home }) => {
   const navigate = useNavigate();
+  // The title names the assistant ("Meet {assistant}"): the published product name, also before the copy is bound.
+  const title = useTermText(BUDDY_INTRO.title);
   const journey = useLiveJourney();
   const isMinor = Boolean(home.live && journey?.isMinor);
   const chips = isMinor
@@ -38,7 +41,7 @@ const CareerBuddyIntroCard = ({ home }) => {
 
   return (
     <section
-      aria-label={BUDDY_INTRO.title}
+      aria-label={title}
       className={classNames(
         'flex min-w-0 flex-col gap-[14px] rounded-[24px] bg-white p-[clamp(14px,1.6vw,22px)]',
         CARD_SOFT
@@ -56,7 +59,7 @@ const CareerBuddyIntroCard = ({ home }) => {
           </span>
         </span>
         <span className="flex min-w-0 flex-col gap-[2px] leading-[normal]">
-          <h2 className="text-[17px] font-semibold text-[#1c2a21]">{BUDDY_INTRO.title}</h2>
+          <h2 className="text-[17px] font-semibold text-[#1c2a21]">{title}</h2>
           <p className="text-[13px] text-[#595959]">{BUDDY_INTRO.sub}</p>
         </span>
       </div>

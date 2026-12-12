@@ -146,6 +146,7 @@ export const useMediaUploads = (initial = {}) => {
             : { width: null, height: null, src: null };
         return {
           id: `up-${Date.now()}-${counter}`,
+          file, // the real upload sends it on "Save to library" (live mode, useMediaLibrary)
           name: file.name,
           bytes: file.size,
           kind,

@@ -28,11 +28,16 @@ const applyTo = (section, state) => {
     if (!parent || typeof parent !== 'object' || Object.isFrozen(parent)) return;
     const k = f.dataPath[f.dataPath.length - 1];
     const v = values[f.path];
+    // Round 2 (WP-R2-12): a default that names a product ("Meet {assistant}") shows the published name too.
+    const ownText = fillTerms(f.original, state.terms);
     try {
       if (typeof v === 'string' && v.trim()) {
         const text = keepEdges(f.original, fillTerms(fromStoredText(v), state.terms));
         parent[k] = text;
         f.lastWritten = text;
+      } else if (ownText !== f.original) {
+        parent[k] = ownText;
+        f.lastWritten = ownText;
       } else if (f.lastWritten !== undefined) {
         // Only put back what this module changed: live data written over the defaults since then stays.
         if (parent[k] === f.lastWritten) parent[k] = f.original;

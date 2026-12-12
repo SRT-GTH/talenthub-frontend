@@ -26,6 +26,7 @@ import {
 } from '../profileFilling/useCareerBuddyLive.jsx';
 import buddy42 from '../../../assets/talent-home/flows/career-buddy-avatar-42.png';
 import buddy26 from '../../../assets/talent-home/flows/career-buddy-avatar-26.png';
+import { useTerm } from '../../../copy/useTerm.js';
 
 const log = debug('CareerBuddyFirstChat');
 
@@ -175,6 +176,8 @@ const CareerBuddyFirstChat = ({ home }) => {
   // Real account -> real Career Buddy; demo states (?state=...) keep the Figma script.
   const live = Boolean(home?.live) && LIVE_AVAILABLE;
   const L = useCareerBuddyLive({ enabled: live });
+  // The panel header names the assistant with its published name (Site copy > Product names, Round 2 WP-R2-12).
+  const assistant = useTerm('assistant');
   log('mount', { live });
 
   const close = () => {
@@ -283,7 +286,7 @@ const CareerBuddyFirstChat = ({ home }) => {
           </span>
           <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
             <h2 id="nu-chat-title" className="m-0 text-[16px] font-semibold text-white">
-              Career Buddy
+              {assistant.name}
             </h2>
             <p className="m-0 flex items-center gap-[6px] text-[12px] font-medium whitespace-nowrap text-white max-[360px]:text-[11px]">
               <OnlineStatusDotIcon className="size-[8px] shrink-0" />
@@ -432,7 +435,7 @@ const CareerBuddyFirstChat = ({ home }) => {
               type="text"
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
-              aria-label="Message Career Buddy"
+              aria-label={`Message ${assistant.name}`}
               placeholder="Ask anything about jobs or your profile…"
               className="min-w-0 flex-1 bg-transparent text-[14px] text-[#1c2a21] outline-none placeholder:text-[#595959]"
             />
@@ -448,7 +451,7 @@ const CareerBuddyFirstChat = ({ home }) => {
           </button>
         </form>
         <p className="m-0 shrink-0 bg-white px-[clamp(12px,1.16vw,20px)] pb-[14px] text-[12px] leading-[16px] text-[#595959]">
-          Career Buddy can make mistakes. Your chats are saved to History.
+          {assistant.name} can make mistakes. Your chats are saved to History.
         </p>
       </div>
     </FlowPortal>

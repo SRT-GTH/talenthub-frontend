@@ -458,10 +458,10 @@ const SiteCopyBrowse = ({ ctx, data }) => {
       <SiteCopyPagesCard
         title={isEmails ? 'TEMPLATES' : LIST_TITLES.browse}
         meta={
-          isEmails
-            ? `${portal.pages} templates`
-            : isCopyLive()
-              ? `${liveSectionCount(portal.id)} sections`
+          isCopyLive()
+            ? `${liveSectionCount(portal.id)} sections`
+            : isEmails
+              ? `${portal.pages} templates`
               : `${portal.pages} pages`
         }
       >
@@ -480,7 +480,14 @@ const SiteCopyBrowse = ({ ctx, data }) => {
     if (isEmails && selSection && ui.open.length) {
       const key = selSection.id.split('.')[1];
       right = EMAIL_PREVIEW[key] ? <SiteCopyEmailPreview preview={EMAIL_PREVIEW[key]} /> : null;
-    } else if (!isEmails && !firstTour && portal.id === 'public' && ui.open.includes('home')) {
+    } else if (
+      // The page overview is a drawing of the Home page with sample names and dates: mock mode only (ADR-15).
+      !isCopyLive() &&
+      !isEmails &&
+      !firstTour &&
+      portal.id === 'public' &&
+      ui.open.includes('home')
+    ) {
       const home = pages.find((p) => p.id === 'home');
       right = (
         <SiteCopyPagePreview
