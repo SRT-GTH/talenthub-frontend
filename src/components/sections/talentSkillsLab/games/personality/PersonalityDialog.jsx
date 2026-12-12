@@ -14,6 +14,7 @@ import { useLabText } from '../../labFormat.js';
 import { DOODLE_STAR_PATH, FOCUS_RING, INK_CARD } from '../../labPlayStyles.js';
 import { CONFETTI } from '../../skillsLabLabsData.js';
 import { useReportGameResult } from '../../useReportGameResult.js';
+import { withServerXp } from '../../skillGames/gameKitUtils.js';
 
 const log = debug('PersonalityDialog');
 
@@ -96,7 +97,15 @@ const GameCompleteDialog = ({ result, onClose, onSecondary, onPrimary, onNext })
   const titleId = useId();
   const { t } = useLabText();
   // The dialog opens once a personality game is finished: save the run (no skill is verified by these games).
-  useReportGameResult(result, { kind: 'personality' });
+  // Live (award !== null): the EARNED stat is what the server wrote (first play only); the next game's drawn
+  // "+50 XP" is left out (Round 2 WP-R2-08: every promised XP is a ledger row).
+  const award = useReportGameResult(result, { kind: 'personality' });
+  const stats = award ? withServerXp(result, award).stats : result.stats;
+  const nextSub = result.next
+    ? award
+      ? String(result.next.sub || '').replace(/\s*·\s*\+\d+\s*\{xp\}/, '')
+      : result.next.sub
+    : null;
   usePlayfulDialogA11y({
     open: true,
     dialogRef,
@@ -181,7 +190,7 @@ const GameCompleteDialog = ({ result, onClose, onSecondary, onPrimary, onNext })
           </div>
 
           <div className="grid grid-cols-3 gap-[10px]">
-            {result.stats.map((stat) => {
+            {stats.map((stat) => {
               const tone = STAT_TONE[stat.tone] ?? STAT_TONE.green;
               return (
                 <div
@@ -227,7 +236,7 @@ const GameCompleteDialog = ({ result, onClose, onSecondary, onPrimary, onNext })
                   {result.next.title}
                 </span>
                 <span className="text-[12px] leading-[14px] font-normal text-[#595959]">
-                  {t(result.next.sub)}
+                  {t(nextSub)}
                 </span>
               </span>
               <button

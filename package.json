@@ -22,6 +22,7 @@
     "audit:responsive": "node scripts/responsive-audit.mjs",
     "audit:density": "node scripts/density-audit.mjs",
     "audit:text": "node scripts/text-size-audit.mjs",
+    "audit:xp": "node scripts/xp-literal-audit.mjs",
     "audit:figma": "node scripts/figma-geometry-audit.mjs",
     "audit:figma:fetch": "node scripts/figma-fetch.mjs --all --images"
   },

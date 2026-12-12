@@ -58,13 +58,16 @@ const HeaderDecor = ({
       <img src={headSparkle} alt="" className="size-[15px]" />
       {STREAK_PAGE_COPY.header.sticker}
     </span>
-    <span
-      className="absolute left-[430px] top-[36px] inline-flex items-center gap-[6px] whitespace-nowrap rounded-full border-[1.5px] border-solid border-[#c8951a] bg-[#faf4e8] px-[12px] py-[7px] font-sans text-[12px] font-semibold leading-[14px] tracking-[0.2px] text-[#c8951a] shadow-[0_3px_0_rgba(200,149,26,0.45)]"
-      style={{ transform: 'rotate(2deg)' }}
-    >
-      <img src={headFlame} alt="" className="size-[15px]" />
-      {week}
-    </span>
+    {/* Live: the XP ledger's "this week" (= GET /xp thisWeek); null when it couldn't be read: no pill, no guess. */}
+    {week ? (
+      <span
+        className="absolute left-[430px] top-[36px] inline-flex items-center gap-[6px] whitespace-nowrap rounded-full border-[1.5px] border-solid border-[#c8951a] bg-[#faf4e8] px-[12px] py-[7px] font-sans text-[12px] font-semibold leading-[14px] tracking-[0.2px] text-[#c8951a] shadow-[0_3px_0_rgba(200,149,26,0.45)]"
+        style={{ transform: 'rotate(2deg)' }}
+      >
+        <img src={headFlame} alt="" className="size-[15px]" />
+        {week}
+      </span>
+    ) : null}
     <img src={headDoodleGold} alt="" className="absolute left-[574px] top-0 size-[22px]" />
     <img src={headDoodleGreen} alt="" className="absolute left-[316px] top-[46px] size-[12px]" />
     <img

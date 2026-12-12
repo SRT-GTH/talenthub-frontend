@@ -164,13 +164,17 @@ export const useGameRun = ({ enabled = true, finishDelayMs = 900 } = {}) => {
           difficulty: data.difficulty,
         });
         applyRun(data);
+        // Round 2 (WP-R2-08, F-04): a resumed run whose time ran out comes back finished, with its result card.
+        if (data.card) showCard(data.card, 0);
+        else if (data.view?.finished) submit();
       } catch (err) {
         if (seq !== startSeq.current) return;
         const code = gameErrorCode(err);
         log('start failed', code);
         if (code === 'GAME_IN_PROGRESS') {
           setS((x) => ({ ...x, status: 'conflict', conflict: gameErrorData(err) }));
-        } else if (code === 'GAME_COOLDOWN') {
+        } else if (code === 'GAME_COOLDOWN' || code === 'RANKED_USED') {
+          // RANKED_USED: "Start again" on a ranked run used this week's ranked play (F-05); practice is open.
           setS((x) => ({
             ...x,
             status: 'cooldown',
@@ -184,7 +188,7 @@ export const useGameRun = ({ enabled = true, finishDelayMs = 900 } = {}) => {
         }
       }
     },
-    [gameKey, applyRun]
+    [gameKey, applyRun, showCard, submit]
   );
 
   // one run per game / mode / level
@@ -203,11 +207,13 @@ export const useGameRun = ({ enabled = true, finishDelayMs = 900 } = {}) => {
     const runId = runRef.current;
     if (!runId) return;
     try {
-      applyRun(await fetchGameRun(runId));
+      const data = await fetchGameRun(runId);
+      applyRun(data);
+      if (data.card) showCard(data.card, 0);
     } catch (err) {
       log.error('reload failed', gameErrorMessage(err));
     }
-  }, [applyRun]);
+  }, [applyRun, showCard]);
 
   const sendNow = useCallback(
     async (action, { quiet = false } = {}) => {

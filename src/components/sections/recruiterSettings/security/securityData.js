@@ -227,9 +227,8 @@ export const MENU_ACCOUNT = {
   name: 'Kwame Asante',
   email: 'k.asante89@silverrocktech.com',
   strength: 100,
-  tier: 'Top Recruiter',
+  // Round 2 (WP-R2-08): no "Top Recruiter" tier and no "+50pts" invite reward (recruiters have no gamification, CQ-10).
   applicants: 4,
   savedTalents: 3,
   language: 'English (GH)',
-  inviteReward: '+50pts',
 };

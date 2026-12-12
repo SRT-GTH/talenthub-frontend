@@ -27,3 +27,25 @@ export const fetchXpSummary = async () => {
 
 export const fetchXpHistory = async (limit = 50) =>
   unwrap(await api.get('/xp/history', { params: { limit } }))?.events ?? [];
+
+/*
+ * GET /xp/catalogue — every XP amount GTH pays (backend utils/xp.js, Round 2 WP-R2-08):
+ *   { streakDay, streakMilestones: [{ days, xp }], profileStages: { avatar, interests, personality, … },
+ *     profileMilestones, quests, weeklyChallenge, labs, rankedGames, arcadeGames: [{ gameId, xp, rule }], noXp: [...] }
+ * Screens promise XP only from here or from an award response (`xpAward`), so a "+n" on screen is the row the ledger
+ * writes (PO 3 Nov 2026). Fetched once per page load; a failed read gives null and the screen shows no number.
+ */
+let catalogue = null;
+export const fetchXpCatalogue = () => {
+  if (!catalogue) {
+    catalogue = api
+      .get('/xp/catalogue')
+      .then((res) => unwrap(res))
+      .catch((err) => {
+        log('catalogue failed', err?.response?.status || err?.message);
+        catalogue = null;
+        return null;
+      });
+  }
+  return catalogue;
+};

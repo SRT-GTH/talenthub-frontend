@@ -42,8 +42,11 @@ export const chessView = ({ attempt, draft, puzzle, t }) => {
       view.status = { tone: 'ok', text: `${puzzle.word} · ${puzzle.san}` };
       view.feedback = {
         tone: 'correct',
-        title: t(`${puzzle.word} · +{n} {xp}`, { n: flow.correctXp }),
-        sticker: t('+{n} {xp}', { n: flow.correctXp }),
+        // Live labs pay XP when finished (correctXp 0): no per-puzzle "+n" then (Round 2 WP-R2-08).
+        title: flow.correctXp
+          ? t(`${puzzle.word} · +{n} {xp}`, { n: flow.correctXp })
+          : puzzle.word,
+        sticker: flow.correctXp ? t('+{n} {xp}', { n: flow.correctXp }) : null,
         body: puzzle.explain,
       };
       view.kofiSub = 'White · won';

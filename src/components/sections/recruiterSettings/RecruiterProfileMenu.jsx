@@ -26,7 +26,8 @@ const log = debug('RecruiterProfileMenu');
  * RecruiterProfileMenu - SR-14 "Profile menu · open (recruiter, no mode switch)" (Figma 10161:82623, menu 10161:82917 "GTH · Profile menu", 340 wide): the top-bar profile chip's menu, `?menu=open` on any Settings tab,
  * rendered into `DashboardTopNav` through `panels.profileMenu` (absolute under the chip, right edge on the nav's gutter). It reuses the talent `ProfileMenu` rows (`MenuItem`, `Divider`: 44px rows, r12, green hover) with the recruiter copy:
  * header (avatar, "Kwame Asante" + Verified, email, "Profile 100%" bar + "Top Recruiter"), View my recruiter profile, Preview as talent, View applicants 4, Saved talents 3 | Settings, Accessibility, Language English (GH) | Help and support,
- * Send feedback, Invite a friend +50pts | Log out | Privacy, Terms, "Keyboard: ↑ ↓ to move, Esc to close". There is no mode switch.
+ * Send feedback, Invite a friend | Log out | Privacy, Terms, "Keyboard: ↑ ↓ to move, Esc to close". There is no mode switch.
+ * Round 2 (WP-R2-08): the drawn "Top Recruiter" tier and "+50pts" invite reward are gone (recruiters have no gamification).
  * Rows: Settings / Accessibility / Language switch the Settings tab; Help and support = ?help=page, Send feedback = ?modal=feedback, Invite a friend = ?modal=invite (built by the help / dialogs builder); Log out = ?modal=logout.
  * ⚠️ ASSUMPTIONS (no destination is drawn): View my recruiter profile -> Settings > Account; Privacy / Terms open the shared PrivacyPolicyModal / TermsModal (as the landing footer); Preview as talent only closes the menu (no recruiter profile page exists); View applicants -> /recruiter/application-pipeline; Saved talents -> /recruiter/talent-search.
  * Esc and an outside click close it; ArrowUp / ArrowDown / Home / End move between the rows. Props: settings (useRecruiterSettingsState()).
@@ -171,9 +172,11 @@ const RecruiterProfileMenu = ({ settings }) => {
             <p className="m-0 shrink-0 font-sans text-[12.5px] font-semibold whitespace-nowrap text-[#387440]">
               {`Profile ${me.strength}%`}
             </p>
-            <span className="flex shrink-0 items-center rounded-[999px] border border-solid border-[rgba(28,42,33,0.12)] bg-[#387440] px-[8px] py-[3px] font-sans text-[11px] font-medium whitespace-nowrap text-[#ebf1ec] max-lg:text-[12px]">
-              {me.tier}
-            </span>
+            {me.tier ? (
+              <span className="flex shrink-0 items-center rounded-[999px] border border-solid border-[rgba(28,42,33,0.12)] bg-[#387440] px-[8px] py-[3px] font-sans text-[11px] font-medium whitespace-nowrap text-[#ebf1ec] max-lg:text-[12px]">
+                {me.tier}
+              </span>
+            ) : null}
           </div>
         </div>
 
@@ -245,12 +248,14 @@ const RecruiterProfileMenu = ({ settings }) => {
             label: 'Invite a friend',
             onActivate: () => act('invite', { modal: 'invite-friend' }),
           })}
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute top-[103.5px] right-[13px] flex items-center rounded-[999px] border border-solid border-[rgba(28,42,33,0.12)] bg-[#387440] px-[8px] py-[3px] font-sans text-[11px] font-medium whitespace-nowrap text-[#ebf1ec] max-lg:text-[12px]"
-          >
-            {me.inviteReward}
-          </span>
+          {me.inviteReward ? (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-[103.5px] right-[13px] flex items-center rounded-[999px] border border-solid border-[rgba(28,42,33,0.12)] bg-[#387440] px-[8px] py-[3px] font-sans text-[11px] font-medium whitespace-nowrap text-[#ebf1ec] max-lg:text-[12px]"
+            >
+              {me.inviteReward}
+            </span>
+          ) : null}
         </div>
 
         <Divider />

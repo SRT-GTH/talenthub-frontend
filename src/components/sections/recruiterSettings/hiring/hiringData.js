@@ -212,12 +212,7 @@ export const NOTIFICATION_ROWS = [
     description: 'A summary at 8:00 AM',
     on: [false, true, false],
   },
-  {
-    id: 'streak',
-    title: 'Hiring streak reminders',
-    description: 'If your streak is at risk',
-    on: [true, false, false],
-  },
+  // Round 2 (WP-R2-08): no "Hiring streak reminders" — recruiters have no streaks (PO 24 Oct, ADR-04, CQ-10).
 ];
 
 /* ---------- Plan and billing (SR-11) ---------- */
@@ -317,7 +312,7 @@ export const A11Y_TOGGLES = {
     {
       id: 'motion',
       title: 'Reduce motion',
-      description: 'Turns off animations and the streak flame',
+      description: 'Turns off animations',
     },
     {
       id: 'dyslexia',

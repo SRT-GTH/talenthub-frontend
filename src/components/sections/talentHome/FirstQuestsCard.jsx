@@ -11,6 +11,7 @@ import {
 } from '../../shared/assets.jsx';
 import { saveStreakReminders } from '../../../services/streak.api.js';
 import { reloadStreak, useLiveStreak } from '../talentStreak/useLiveStreak.js';
+import { useXpCatalogue, xpPlus } from '../talentXp/useXpCatalogue.js';
 import { CARD_INK, DualPill, HEAD, Points } from './coreUi.jsx';
 import { FIRST_QUESTS } from './talentHomeCoreData.js';
 
@@ -32,11 +33,15 @@ const QUEST_ICON = {
  *   - streak reminders are done when the daily nudge is on (GET /streak). A tap turns it on
  *     (PUT /streak/reminders) and rolls back if the save fails; once on, a tap opens /streak to manage it.
  * The Figma demo states (?state=day1, no live data) keep the designed values.
+ *
+ * Round 2 (WP-R2-08, PO 3 Nov: every promised XP is a ledger row): live, each quest shows the XP its journey stage pays
+ * (GET /xp/catalogue profileStages), and turning on streak reminders shows none (it earns no XP).
  */
 const FirstQuestsCard = ({ home }) => {
   const navigate = useNavigate();
   const live = Boolean(home.snapshot?.live);
   const streak = useLiveStreak({ enabled: live && home.stateKey === 'day1' });
+  const catalogue = useXpCatalogue({ enabled: live && home.stateKey === 'day1' });
   const [reminderSaving, setReminderSaving] = useState(false);
   const [reminderOverride, setReminderOverride] = useState(null);
   log('render', { state: home.stateKey, live });
@@ -48,6 +53,12 @@ const FirstQuestsCard = ({ home }) => {
   const dailyOn =
     reminderOverride ??
     Boolean((streak.data?.reminders || []).find((r) => r.id === 'daily')?.enabled);
+
+  const ptsOf = (q) => {
+    if (!live) return q.pts;
+    if (!q.stage) return null; // reminders: no XP
+    return xpPlus(catalogue?.profileStages?.[q.stage]);
+  };
 
   const isDone = (q) => {
     if (!live) return Boolean(q.done);
@@ -109,6 +120,7 @@ const FirstQuestsCard = ({ home }) => {
       <ul className="m-0 flex list-none flex-col gap-[14px] p-0">
         {FIRST_QUESTS.quests.map((q) => {
           const done = isDone(q);
+          const pts = ptsOf(q);
           const Icon = done ? QUEST_ICON.check : QUEST_ICON[q.icon];
           const meta =
             q.id === 'reminders'
@@ -148,9 +160,11 @@ const FirstQuestsCard = ({ home }) => {
                   </span>
                   <span className="text-[12px] text-[#595959]">{meta}</span>
                 </span>
-                <DualPill focused={done ? 'white' : 'amber'} playful="white">
-                  <Points n={q.pts} />
-                </DualPill>
+                {pts ? (
+                  <DualPill focused={done ? 'white' : 'amber'} playful="white">
+                    <Points n={pts} />
+                  </DualPill>
+                ) : null}
               </button>
             </li>
           );

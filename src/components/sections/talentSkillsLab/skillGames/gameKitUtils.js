@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { createContext, useEffect, useRef, useState } from 'react';
 import { debug } from '../../../../utils/debug.js';
 
 const log = debug('gameKitUtils');
@@ -148,6 +148,33 @@ export const buildGameResult = (cfg) => {
     refresher: refresherRow,
     actions: { secondary: 'Back to Skills Lab', primary: 'Retake with new questions' },
   };
+};
+
+/*
+ * Round 2 (WP-R2-08, PO 3 Nov: every promised XP is a ledger row). A live game pays one amount, on its first play
+ * (pass or not), and nothing on a replay; it never pays per round. So, live:
+ *   - GameXpLive (true inside a live GameFrame) hides the drawn per-round "+25 XP" pills;
+ *   - withServerXp() puts the XP the server wrote (POST …/result → xpAward) on the results modal instead of the
+ *     drawn total ("+95 XP" for Sprint Stack, "+0 XP" for a failed Chart Detective, whatever the ledger paid).
+ */
+export const GameXpLive = createContext(false);
+
+export const withServerXp = (result, award) => {
+  if (!result || !Array.isArray(result.stats)) return result;
+  const stats = result.stats.map((s) => {
+    const v = String(s.value || '');
+    if (!v.startsWith('+') || !v.includes('{xp}')) return s; // only the "+n {xp}" stat
+    if (!award || award.status === 'pending') return { ...s, value: '… {xp}', label: 'SAVING' };
+    if (award.status === 'failed') return { ...s, value: '— {xp}', label: 'NOT SAVED' };
+    const n = Math.max(0, Number(award.awarded) || 0);
+    return {
+      ...s,
+      value: `+${n} {xp}`,
+      label:
+        n > 0 ? 'EARNED · FIRST PLAY' : award.reason === 'replay' ? 'PAID ON FIRST PLAY' : 'EARNED',
+    };
+  });
+  return { ...result, stats };
 };
 
 /* Topic rows ("Strong" first, then "Review") from per-round topic + ok flags. */
