@@ -47,8 +47,9 @@ export const OPT_OUT_COPY = {
   paused: {
     title: (w) => `${w.firstName}’s access is paused`,
     // PO-02: "Opted out by you today, 15:20 · reason: Safety concerns · her profile is hidden and her data is kept"
-    sub: (w, time, reason) =>
-      `Opted out by you today, ${time}${reason ? ` · reason: ${reason}` : ''} · ${w.possessive} profile is hidden and ${w.possessive} data is kept`,
+    // `when` (live): "today, 15:20" or "on 3 Dec"; the frames print "today, <time>".
+    sub: (w, time, reason, when) =>
+      `Opted out by you ${when || `today, ${time}`}${reason ? ` · reason: ${reason}` : ''} · ${w.possessive} profile is hidden and ${w.possessive} data is kept`,
     chip: 'Opted out',
     restore: 'Restore access',
     happensTitle: 'What happens now',
@@ -69,6 +70,40 @@ export const OPT_OUT_COPY = {
       `${cap(w.pronoun)}’ll get a message that ${w.possessive} access is back. You can opt out again later.`,
     notNow: 'Not now',
     confirm: 'Restore access',
+  },
+  // US-7.2-03 (Round 2): the second step of opt-out and restore. ⚠️ ASSUMPTION: no frame draws this step; it reuses the dialog look.
+  code: {
+    title: (w, purpose) =>
+      purpose === 'restore'
+        ? `Confirm restoring ${w.firstName}’s access`
+        : `Confirm opting ${w.firstName} out`,
+    intro: (sentTo) =>
+      `We sent a 6-digit code to ${sentTo || 'your email'}. Enter it to confirm. It works for 10 minutes.`,
+    label: '6-digit code',
+    help: 'After 3 wrong codes you’ll need to wait 15 minutes.',
+    resend: 'Send a new code',
+    resent: (sentTo) => `We sent a new code to ${sentTo || 'your email'}.`,
+    cancel: 'Cancel',
+    confirm: (w, purpose) => (purpose === 'restore' ? 'Restore access' : `Opt out ${w.firstName}`),
+    sending: 'Sending a code…',
+    checking: 'Checking…',
+    limitTitle: 'You’ve reached today’s limit',
+    sendFailed: 'We couldn’t send the code',
+  },
+  // Round 2 (ADR-32): a ward paused by someone else, or held by GTH, has no Restore button.
+  held: {
+    otherGuardian: (w) =>
+      `Another parent or guardian paused ${w.firstName}’s access. Only they can restore it.`,
+    suspendedTitle: (w) => `GTH has paused ${w.firstName}’s account`,
+    suspendedSub: (w) =>
+      `${cap(w.possessive)} profile is hidden from recruiters, schools and clubs while our team looks into it. ${cap(w.possessive)} data is kept. Contact GTH support to ask about it.`,
+    deactivatedTitle: (w) => `${w.firstName}’s account is turned off`,
+    deactivatedSub: (w) =>
+      `${cap(w.pronoun)} turned it off or asked to delete it. ${cap(w.possessive)} profile is hidden. Signing in again turns it back on.`,
+    suspendedChip: 'Paused by GTH',
+    deactivatedChip: 'Turned off',
+    byOther: (w, when, reason) =>
+      `Opted out by another guardian ${when}${reason ? ` · reason: ${reason}` : ''} · ${w.possessive} profile is hidden and ${w.possessive} data is kept`,
   },
   toast: {
     restored: (w) => ({

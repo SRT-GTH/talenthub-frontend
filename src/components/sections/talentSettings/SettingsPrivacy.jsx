@@ -18,9 +18,10 @@ import {
   unblock as unblockApi,
 } from '../../../services/settings.api.js';
 
-/* Live privacy (GET /settings/overview `privacy`) -> this screen's local shape, and the blocked list -> dialog rows. */
+/* Live privacy (GET /settings/overview `privacy`) -> this screen's local shape, and the blocked list -> dialog rows.
+ * ADR-28 (Round 2): a talent who never picked a visibility has none stored; the screen shows "GTH default (...)". */
 const fromLive = (p) => ({
-  visibility: p.visibility,
+  visibility: p.visibility || 'default',
   employer: p.see.employer,
   salary: p.see.salary,
   city: p.see.city,
@@ -106,6 +107,22 @@ const SettingsPrivacy = ({ settings }) => {
   // Live (PUT /settings/privacy, /settings/blocked) unless `?demo=1`.
   const live = settings?.live?.overview ? settings.live : null;
 
+  // ADR-28: what the GTH default is for this talent ({ visibility: verified | everyone }, from the overview).
+  const defaultVisibility = live?.overview?.privacyDefault?.visibility || null;
+  const options = live
+    ? [
+        {
+          id: 'default',
+          title: `GTH default (${
+            PRIVACY_VISIBILITY.options.find((o) => o.id === defaultVisibility)?.title ||
+            'set by GTH'
+          })`,
+          desc: 'You haven’t picked one yet, so GTH’s setting applies. Pick an option below to choose for yourself.',
+        },
+        ...PRIVACY_VISIBILITY.options,
+      ]
+    : PRIVACY_VISIBILITY.options;
+
   const initial = () =>
     live
       ? fromLive(live.overview.privacy)
@@ -173,7 +190,8 @@ const SettingsPrivacy = ({ settings }) => {
       try {
         const next = fromLive(
           await live.savePrivacy({
-            visibility: cur.visibility,
+            // MS01-17: only a visibility the talent changed is sent, so saving another setting never stores one.
+            ...(cur.visibility !== saved.visibility ? { visibility: cur.visibility } : {}),
             see: {
               employer: cur.employer,
               salary: cur.salary,
@@ -248,7 +266,7 @@ const SettingsPrivacy = ({ settings }) => {
             hiddenSelected || blockedOpen ? 'gap-[10px]' : 'gap-[16px]'
           )}
         >
-          {PRIVACY_VISIBILITY.options.map((option) => (
+          {options.map((option) => (
             <VisibilityOption
               key={option.id}
               option={option}

@@ -5,6 +5,11 @@ import careerBuddyTile from '../../../assets/talent-home/career-buddy-robot.png'
 import { CARD_SOFT, Chip, CtaButton } from './coreUi.jsx';
 import HomeColumns from './HomeColumns.jsx';
 import { BUDDY_INTRO, CORE_CONTENT } from './talentHomeCoreData.js';
+import { useLiveJourney } from '../engagementShell/useLiveJourney.js';
+
+// Round 2 (TD09-06): no pay question for under-18s; they get a learning one instead.
+const PAY_CHIP = /\bpay\b|salary|earn/i;
+const MINOR_CHIP = 'What can I learn this year?';
 
 const log = debug('CareerBuddyIntroCard');
 
@@ -16,7 +21,12 @@ const log = debug('CareerBuddyIntroCard');
  */
 const CareerBuddyIntroCard = ({ home }) => {
   const navigate = useNavigate();
-  log('render', { state: home.stateKey });
+  const journey = useLiveJourney();
+  const isMinor = Boolean(home.live && journey?.isMinor);
+  const chips = isMinor
+    ? BUDDY_INTRO.chips.map((c) => (PAY_CHIP.test(c) ? MINOR_CHIP : c))
+    : BUDDY_INTRO.chips;
+  log('render', { state: home.stateKey, isMinor });
 
   if (home.stateKey !== 'day1') {
     return (
@@ -54,7 +64,7 @@ const CareerBuddyIntroCard = ({ home }) => {
         {BUDDY_INTRO.message}
       </p>
       <div className="-mx-[clamp(14px,1.6vw,22px)] flex gap-[8px] overflow-x-auto px-[clamp(14px,1.6vw,22px)] [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden">
-        {BUDDY_INTRO.chips.map((label) => (
+        {chips.map((label) => (
           <Chip
             key={label}
             as="button"

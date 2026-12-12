@@ -141,7 +141,8 @@ export const toCard = (j, now = Date.now()) => {
     title: j.title,
     location: j.location || '',
     type: j.typeLabel || '',
-    pay: j.pay || 'Pay not listed',
+    // Round 2 (TD09-06): under-18s get no pay line at all (payHidden), not "Pay not listed".
+    pay: j.payHidden ? null : j.pay || 'Pay not listed',
     match: j.match || 0,
     why: (j.why || []).slice(0, 3),
     posted: postedOf(j.posted, now),
