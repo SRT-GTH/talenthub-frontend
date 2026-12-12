@@ -35,6 +35,7 @@ export const COLUMNS = {
     ['onTrack', 'On track', 'count'],
     ['needSupport', 'Need support', 'count'],
     ['inactive', 'Inactive 30+ days', 'count'],
+    ['newStudents', 'New, not active yet', 'count'],
   ],
 };
 COLUMNS.home = COLUMNS.students.filter(([k]) => k !== 'waiting');

@@ -295,7 +295,7 @@ export const institutionUpdateStudent = (id, patch) =>
   api.patch(`/institution/students/${id}`, patch).then(body);
 export const institutionAddStudent = (payload) =>
   api.post('/institution/students', payload, { timeout: 60000 }).then(body);
-/** Checks (commit false) or adds (commit true) a class list; opts: { defaultLevel, fileName }. */
+/** Checks (commit false) or adds (commit true) a class list; opts: { defaultLevel, defaultGrade, fileName }. */
 export const institutionImportStudents = (rows, commit, invite = true, opts = {}) =>
   api
     .post(
@@ -305,6 +305,8 @@ export const institutionImportStudents = (rows, commit, invite = true, opts = {}
         commit,
         invite,
         ...(opts.defaultLevel ? { defaultLevel: opts.defaultLevel } : {}),
+        // Round 2: WP-R2-10 — the year group of rows that leave Grade empty
+        ...(opts.defaultGrade ? { defaultGrade: opts.defaultGrade } : {}),
         ...(opts.fileName ? { fileName: opts.fileName } : {}),
       },
       { timeout: 300000 }

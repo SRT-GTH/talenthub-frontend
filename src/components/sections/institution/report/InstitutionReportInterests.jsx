@@ -8,8 +8,9 @@ import { useInstitutionReport } from './reportContext.js';
 
 /*
  * InstitutionReportInterests — page 5 (Figma 11.3.5 v2, 8914:290): top-10 career interests as bar rows (first emphasised), the green "1 in 2" highlight tile
- * and the three year groups (SHS 1-3) with their bars, then the multiple-interests note. Live: interests of the students counted, the
- * verified-skill share and the roster by form. Props: pages (total).
+ * and the roster by year group (ADR-11 names, up to four rows; by level when there are more) with their bars, then the multiple-interests
+ * note. A year group of 1-4 students prints "<5" with no share and no bar (Round 2: WP-R2-10). Live: interests of the students counted,
+ * the verified-skill share and the roster by year group. Props: pages (total).
  */
 
 const InstitutionReportInterests = ({ pages }) => {
@@ -45,7 +46,7 @@ const InstitutionReportInterests = ({ pages }) => {
         {D.yearsTitle}
       </h2>
       {D.years.map((row, index) => {
-        const top = 416 + index * 78;
+        const top = 416 + index * (D.years.length > 3 ? 56 : 78);
         return (
           <div key={row.label}>
             <p
@@ -66,12 +67,14 @@ const InstitutionReportInterests = ({ pages }) => {
             >
               {row.hint}
             </p>
-            <span className="rounded-[4px] bg-[#ebf1ec]" style={at(782, top + 44, 293, 6)}>
-              <span
-                className="block h-[6px] rounded-[4px] bg-[#387440]"
-                style={{ width: row.bar }}
-              />
-            </span>
+            {row.suppressed ? null : (
+              <span className="rounded-[4px] bg-[#ebf1ec]" style={at(782, top + 44, 293, 6)}>
+                <span
+                  className="block h-[6px] rounded-[4px] bg-[#387440]"
+                  style={{ width: row.bar }}
+                />
+              </span>
+            )}
           </div>
         );
       })}

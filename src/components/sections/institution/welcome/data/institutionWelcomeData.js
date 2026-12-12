@@ -26,7 +26,7 @@ export const TOUR_STEPS = [
     id: 1,
     target: 'quick-students',
     title: 'Start with your students',
-    text: 'Add your roster by CSV or one at a time. Every Ghana Card is checked and duplicates are flagged first.',
+    text: 'Add your roster by CSV or one at a time. Every row is checked and duplicates are flagged first.',
     next: 'Next',
   },
   {

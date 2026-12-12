@@ -13,6 +13,8 @@
  */
 
 export const FIX_LIMIT = 5;
+/** US-1.1.3-01: a class list file is at most 5 MB (09 ID04-12: a 5,242,881-byte file was checked like any other). */
+export const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
 export const parseCsv = (input) => {
   const text = String(input || '').replace(/^\uFEFF/, '');
