@@ -140,7 +140,7 @@ const buildVariant = (s) => {
       {
         icon: iconTrend,
         title: 'Post your first job',
-        body: `Jobs show your name and ${org}.`,
+        body: org ? `Jobs show your name and ${org}.` : 'Jobs show your name.',
         cta: 'Post a job',
         to: '/recruiter/job-postings/new',
       },
@@ -154,7 +154,7 @@ const buildVariant = (s) => {
       {
         icon: iconBuilding,
         title: 'Set up your organisation page',
-        body: `Add a logo and description so talent recognise ${org}.`,
+        body: `Add a logo and description so talent recognise ${org || 'you'}.`,
         cta: 'Open',
         to: '/recruiter/settings?tab=organisation',
       },

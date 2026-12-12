@@ -52,7 +52,7 @@ const SideCard = ({ h }) => (
 export const ParentLoadingMain = () => (
   <div
     role="status"
-    aria-label="Getting Abena and Elliot’s updates"
+    aria-label="Getting your wards’ updates"
     className="mx-auto flex w-full max-w-[1376px] flex-col gap-[16px]"
   >
     <div
@@ -96,14 +96,15 @@ export const ParentLoadingMain = () => (
   </div>
 );
 
-// The "Getting Abena and Elliot's updates…" pill under the top bar (Figma 10047:148025, left 904.5).
+// The loading pill under the top bar (Figma 10047:148025, left 904.5). Figma names the sample wards ("Getting Abena and
+// Elliot's updates…"); it shows before any ward is known, so it never names one (ADR-15, PD01-03, PD12-06).
 export const ParentLoadingNote = () => (
   <div className="absolute top-[78px] left-[52.34%] z-30 flex items-center gap-[8px] rounded-[100px] border border-solid border-[rgba(28,42,33,0.1)] bg-white px-[14px] py-[10px] max-xl:left-1/2 max-xl:-translate-x-1/2">
     <span className="relative block size-[16px] shrink-0 motion-safe:animate-spin">
       <img src={spinner} alt="" className="absolute top-[2.42%] left-0 block w-full max-w-none" />
     </span>
     <span className="font-sans text-[13px] leading-[normal] font-semibold whitespace-nowrap text-[#1c2a21]">
-      Getting Abena and Elliot’s updates…
+      Getting your wards’ updates…
     </span>
   </div>
 );

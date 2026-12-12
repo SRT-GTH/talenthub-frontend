@@ -317,6 +317,15 @@ export const A11Y_PREVIEW = {
   tip: 'Shortcut: the accessibility button in the top bar opens these settings from any page.',
 };
 
+// Signed-in sessions (ADR-15, PD12-04): the same card as a plain example, with no real-looking company or match score.
+export const A11Y_PREVIEW_EXAMPLE = {
+  ...A11Y_PREVIEW,
+  label: 'PREVIEW · EXAMPLE POST',
+  title: 'Junior Data Analyst',
+  meta: 'Example company · Accra · On-site',
+  body: 'This is how a job post reads with your settings.',
+};
+
 export const A11Y_ACTIONS = { reset: 'Reset to default', save: 'Save changes' };
 export const A11Y_CHANGED = 'Changed';
 export const A11Y_TOAST = {

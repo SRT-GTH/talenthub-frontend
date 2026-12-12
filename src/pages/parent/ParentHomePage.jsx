@@ -82,7 +82,15 @@ const ParentHomePage = () => {
       {state === 'busy' ? <ParentOverview live={me.live ? me.data : null} /> : null}
       {state === 'caught-up' ? <ParentOverview variant="caughtUp" /> : null}
       {state === 'offline' ? <ParentOverview offline /> : null}
-      {state === 'none' ? <ParentNoWard /> : null}
+      {state === 'none' ? (
+        <ParentNoWard
+          name={
+            me.live
+              ? me.data?.parent?.firstName || String(me.data?.parent?.name || '').split(' ')[0]
+              : 'Emma'
+          }
+        />
+      ) : null}
       {state === 'first' ? <ParentFirstVisit /> : null}
       {state === 'error' ? <ParentHomeError onRetry={retry} /> : null}
       {/* PN-05b (Figma 10079:1025): the in-app notice over the home, `?notice=abena-joined`. */}

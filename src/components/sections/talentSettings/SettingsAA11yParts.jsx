@@ -5,7 +5,14 @@ import {
   SettingsASliderThumbIcon,
   SettingsAVolumeIcon,
 } from '../../shared/assets.jsx';
-import { A11Y_PREVIEW, A11Y_READING, A11Y_TEXT_MAX, A11Y_TEXT_MIN } from './talentSettingsAData.js';
+import { showSample } from '../../../utils/sampleMode.js';
+import {
+  A11Y_PREVIEW as A11Y_PREVIEW_SAMPLE,
+  A11Y_PREVIEW_EXAMPLE,
+  A11Y_READING,
+  A11Y_TEXT_MAX,
+  A11Y_TEXT_MIN,
+} from './talentSettingsAData.js';
 
 const FOCUS =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]';
@@ -94,6 +101,8 @@ export const SettingsASegmented = ({ options, value, onChange, label }) => (
 
 /* Live preview card + shortcut tip (Figma "preview col"). Reacts to the settings on the left. */
 export const SettingsAPreview = ({ prefs }) => {
+  // The drawn "Data Analyst Intern · MTN Ghana · You match 94%" is sample data: demo and preview pages only.
+  const A11Y_PREVIEW = showSample() ? A11Y_PREVIEW_SAMPLE : A11Y_PREVIEW_EXAMPLE;
   const scale = prefs.textSize / 115;
   const px = (n) => `${(n * scale).toFixed(2)}px`;
   const roomy = prefs.dyslexia;

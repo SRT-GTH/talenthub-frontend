@@ -38,6 +38,10 @@ export const staffFromUser = (user, role) => {
     shortName: parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1][0]}.` : display,
     monogram: monogramOf(display),
     title: base.roleLabel,
+    // ADR-15 (AD01-02, AD01-07): the role's SLA and queue numbers have no backend yet, so a signed-in staff member sees
+    // "—", never the drawn 92% / 14 My queue / 3 Claimed / 22 Done today.
+    slaPct: null,
+    stats: base.stats.map((s) => ({ ...s, value: '—' })),
   };
 };
 

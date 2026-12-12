@@ -8,13 +8,14 @@ const log = debug('ParentNoWard');
 /*
  * ParentNoWard — PD-01c "Parent home · No linked ward yet" (Figma 10034:2499): "Welcome, Emma" 34/600 + #999 sub, one empty card (r24, p48, gap 24): the 96 ward spot, "No ward linked yet" 26/600,
  * the 15 #575755 explainer (620 wide), "Find my ward" + "I have a link code", and the green institution link.
- * Props: none. ⚠️ ASSUMPTION: the two buttons and the institution link only log — Figma draws none of the screens they open.
+ * Props: name (the parent's first name; the drawn "Emma" only on demo pages, ADR-15 PD01-16; no name → "Welcome").
+ * ⚠️ ASSUMPTION: the two buttons and the institution link only log — Figma draws none of the screens they open.
  */
-const ParentNoWard = () => (
+const ParentNoWard = ({ name = '' }) => (
   <div className="mx-auto flex w-full max-w-[1329px] flex-col gap-[24px]">
     <div className="flex flex-col gap-[3px]">
       <h1 className="m-0 font-sans text-[34px] leading-[1.2] font-semibold tracking-[-0.68px] text-[#1c2a21] max-sm:text-[28px]">
-        Welcome, Emma
+        {name ? `Welcome, ${name}` : 'Welcome'}
       </h1>
       <p className="m-0 font-sans text-[16px] leading-[24px] tracking-[0.2px] text-[#999]">
         Link your child to see their progress and support them.

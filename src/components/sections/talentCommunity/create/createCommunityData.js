@@ -526,9 +526,22 @@ export const buildOwnedCommunity = (status = 'live', { requests = 0 } = {}) => {
   };
 };
 
+/* The signed-in person as the owner row of a community they made (never the drawn "Kofi Agyekum", ADR-15). */
+const selfOwner = () => {
+  let name = '';
+  try {
+    const u = JSON.parse(window.localStorage.getItem('th:user-profile') || 'null') || {};
+    name = [u.firstName, u.lastName].filter(Boolean).join(' ').trim() || u.name || '';
+  } catch {
+    name = '';
+  }
+  return { id: 'me', name: name || 'You', avatar: null, online: true };
+};
+
 /* A community made from the wizard (POST /communities): one member (you), under review. */
 export const buildSubmittedCommunity = (draft, id) => {
   const base = buildOwnedCommunity('under-review');
+  const me = selfOwner();
   return {
     ...base,
     id,
@@ -542,7 +555,8 @@ export const buildSubmittedCommunity = (draft, id) => {
     ownRules: draft.ownRules,
     checkFirstPosts: draft.checkFirstPosts,
     allowEvents: draft.allowEvents,
-    moderators: [base.moderators[0]],
+    moderators: [{ ...base.moderators[0], ...me }],
+    members: [{ ...base.members[0], ...me }],
     invitedMentor: null,
     inviteLink: `gth.gh/c/${id}`,
   };

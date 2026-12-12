@@ -1,7 +1,8 @@
 import api from './api.js';
 import { STORAGE_KEYS } from '../constants/storageKeys.js';
 import { debug } from '../utils/debug.js';
-import { clearSetupHint, saveSetupHint } from './mfa.api.js';
+import { saveSetupHint } from './mfa.api.js';
+import { clearSessionData, quietSessionEnd } from './sessionEnd.js';
 
 const log = debug('auth.api');
 
@@ -133,18 +134,16 @@ export const resetPassword = async ({ token, newPassword }) => {
  * the refresh token can't mint a new one. `otherDevices: true` also ends the account's other sessions
  * first (POST /settings/sessions/revoke-others, the "Also log out on my other devices" box).
  *
- * logout() only clears this browser: the tokens and profile, the 2-step hint, and personal data other
- * screens keep here (Career Buddy chats and notes, everything in sessionStorage such as bulk-upload rows),
- * so the next person on a shared computer sees none of it. Before clearing it keeps the first name in
- * memory (never stored) for the logged-out pages: loggedOutFirstName().
+ * logout() only clears this browser (services/sessionEnd.js clearSessionData): the tokens and profile, the
+ * 2-step hint, and personal data other screens keep here (assessment drafts, Career Buddy chats and notes, the
+ * home welcome flag, everything in sessionStorage such as bulk-upload rows), so the next person on a shared
+ * computer sees none of it. Before clearing it keeps the first name in memory (never stored) for the
+ * logged-out pages: loggedOutFirstName(). After a logout in this tab the next sign-in reloads the app
+ * (signInNeedsReload), so screens that keep data in memory start empty for the next person.
  */
 const LOGOUT_TIMEOUT_MS = 8000;
-const PERSONAL_KEY_PREFIXES = [
-  'careerBuddy.threads.',
-  'careerBuddy.chatMeta.',
-  'careerBuddy.personality.',
-];
 let lastFirstName = null;
+let endedInThisTab = false;
 
 const storedFirstName = () => {
   try {
@@ -156,24 +155,11 @@ const storedFirstName = () => {
   }
 };
 
-const clearPersonalData = () => {
-  try {
-    for (let i = localStorage.length - 1; i >= 0; i -= 1) {
-      const key = localStorage.key(i);
-      if (key && PERSONAL_KEY_PREFIXES.some((p) => key.startsWith(p))) localStorage.removeItem(key);
-    }
-  } catch {
-    // storage unavailable: nothing to clear
-  }
-  try {
-    sessionStorage.clear();
-  } catch {
-    // storage unavailable: nothing to clear
-  }
-};
-
 /** First name of the person who just logged out in this tab, or null (unknown, or the page was reloaded). */
 export const loggedOutFirstName = () => lastFirstName;
+
+/** True once someone logged out in this tab: the next sign-in loads the app afresh instead of navigating inside it. */
+export const signInNeedsReload = () => endedInThisTab;
 
 export const logout = () => {
   log('logout');
@@ -182,12 +168,9 @@ export const logout = () => {
     localStorage.getItem(STORAGE_KEYS.userProfile)
   ) {
     lastFirstName = storedFirstName();
+    endedInThisTab = true;
   }
-  localStorage.removeItem(STORAGE_KEYS.authToken);
-  localStorage.removeItem(STORAGE_KEYS.refreshToken);
-  localStorage.removeItem(STORAGE_KEYS.userProfile);
-  clearSetupHint();
-  clearPersonalData();
+  clearSessionData({ session: true });
 };
 
 /** Ends this login session on the server, then clears this browser. Never throws; waits at most a few seconds. */
@@ -196,6 +179,8 @@ export const endSession = async ({ otherDevices = false } = {}) => {
     localStorage.getItem(STORAGE_KEYS.authToken) || localStorage.getItem(STORAGE_KEYS.refreshToken)
   );
   if (signedIn) {
+    // Calls the page still makes now get 401: that is this logout, not a session ended under the page.
+    quietSessionEnd();
     if (otherDevices) {
       try {
         await api.post('/settings/sessions/revoke-others', null, { timeout: LOGOUT_TIMEOUT_MS });
@@ -210,6 +195,7 @@ export const endSession = async ({ otherDevices = false } = {}) => {
     } catch (err) {
       log('server logout failed', err?.response?.status);
     }
+    quietSessionEnd();
   }
   logout();
 };

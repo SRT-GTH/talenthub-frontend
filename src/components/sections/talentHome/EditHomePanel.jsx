@@ -6,6 +6,7 @@ import { LIFT, DISPLAY, Sticker } from './TabsParts.jsx';
 import { useHomeLayout } from './TabsHomeLayoutStore.js';
 import { EDIT_BANNER, ADD_CARD_TRAY, EDIT_CHROME } from './talentHomeTabsData.js';
 import { smoothLayout } from '../../../utils/smoothLayout.js';
+import { showSample } from '../../../utils/sampleMode.js';
 import {
   EditBannerDragHandleIcon,
   EditCardDragHandleIcon,
@@ -177,6 +178,8 @@ export const HomeCardChrome = ({ id, editing, className, children }) => {
 
 export const EditHomeTray = () => {
   const layout = useHomeLayout();
+  // The drawn values ("7 verified", "The Architect", "Keep it at 100%") are sample data: demo and preview only (TD02-07).
+  const sample = showSample();
   return (
     <section
       aria-labelledby="eh-tray"
@@ -212,7 +215,11 @@ export const EditHomeTray = () => {
                 ) : null}
                 <span className="flex flex-col gap-[4px] whitespace-nowrap leading-normal playful:gap-px">
                   <span className="text-[14px] font-semibold text-[#1c2a21]">{c.label}</span>
-                  {meta ? <span className="text-[12px] text-[#595959]">{meta.sub}</span> : null}
+                  {meta ? (
+                    <span className="text-[12px] text-[#595959]">
+                      {sample ? meta.sub : meta.about}
+                    </span>
+                  ) : null}
                 </span>
                 <span className="flex h-[26px] w-[25px] items-center justify-center rounded-[13px] bg-[#387440]">
                   <AddCardPlusIcon className="size-[14px]" />
