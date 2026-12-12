@@ -37,12 +37,15 @@ const PER = {
 
 const money = (n) => Number(n).toLocaleString('en-GH', { maximumFractionDigits: 0 });
 const payLabel = (s) => {
-  if (!s || (s.min == null && s.max == null)) return '';
+  // WP-R2-05: the stored pay type, and a note when talents don't see the range.
+  if (s?.payType === 'unpaid') return 'Unpaid';
+  if (!s || (s.min == null && s.max == null)) return s?.payType === 'stipend' ? 'Stipend' : '';
   const range =
     s.min != null && s.max != null && s.min !== s.max
       ? `${money(s.min)}–${money(s.max)}`
       : money(s.min ?? s.max);
-  return `${s.currency || 'GHS'} ${range} ${PER[s.type] || ''}`.trim();
+  const label = `${s.currency || 'GHS'} ${range} ${PER[s.type] || ''}`.trim();
+  return s.showPayRange === false ? `${label} · hidden from talent` : label;
 };
 const dayLabel = (iso) => {
   const d = new Date(iso);

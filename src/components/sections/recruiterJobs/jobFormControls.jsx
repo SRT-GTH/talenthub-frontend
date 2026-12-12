@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { classNames } from '../../../utils/classNames.js';
 import useDismissableLayer from '../../../hooks/useDismissableLayer.js';
 import { CheckGlyph, CheckTick, ChevronSelect, CloseGlyph } from './jobIcons.jsx';
@@ -296,7 +296,8 @@ export const CheckRow = ({ checked, onChange, label, hint, bold, disabled = fals
   </label>
 );
 
-export const SkillPill = ({ name, required, onRemove }) => (
+/* onToggle (optional): selecting the name switches the skill between required and nice to have (WP-R2-05). */
+export const SkillPill = ({ name, required, onRemove, onToggle }) => (
   <span
     className={classNames(
       'inline-flex h-[28px] items-center gap-[6px] rounded-full border border-solid px-[12px] font-sans text-[12px] leading-[16px] font-medium',
@@ -305,8 +306,22 @@ export const SkillPill = ({ name, required, onRemove }) => (
         : 'border-[#dbded9] bg-white text-[#575755]'
     )}
   >
-    {name}
-    {required ? ' (required)' : ''}
+    {onToggle ? (
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-label={required ? `Make ${name} nice to have` : `Make ${name} required`}
+        className="cursor-pointer border-0 bg-transparent p-0 font-sans text-[12px] leading-[16px] font-medium text-current"
+      >
+        {name}
+        {required ? ' (required)' : ''}
+      </button>
+    ) : (
+      <>
+        {name}
+        {required ? ' (required)' : ''}
+      </>
+    )}
     <button
       type="button"
       aria-label={`Remove ${name}`}
@@ -317,6 +332,125 @@ export const SkillPill = ({ name, required, onRemove }) => (
     </button>
   </span>
 );
+
+/*
+ * SkillInput — "Add a skill" (WP-R2-05; it ignored typing before: value="" and a no-op onChange). Type and press Enter
+ * (commas add several), or pick a suggestion with the mouse or the arrow keys. onAdd(text) returns '' when the skill was
+ * added, or the reason it wasn't, which is shown under the box. Suggestions leave out skills already on the posting.
+ */
+export const SkillInput = ({
+  id,
+  skills = [],
+  onAdd,
+  placeholder,
+  suggestions = [],
+  maxLength,
+}) => {
+  const ref = useRef(null);
+  const [text, setText] = useState('');
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(-1);
+  const [problem, setProblem] = useState('');
+  useDismissableLayer(ref, open, () => setOpen(false));
+  const typed = text.trim();
+  const needle = typed.toLowerCase();
+  const have = new Set(skills.map((s) => String(s?.name ?? s).toLowerCase()));
+  const matches = suggestions
+    .filter((s) => !have.has(s.toLowerCase()) && (!needle || s.toLowerCase().includes(needle)))
+    .slice(0, 8);
+  const items = [
+    ...(typed && !have.has(needle) && !matches.some((s) => s.toLowerCase() === needle)
+      ? [{ value: typed, label: `Add “${typed}”` }]
+      : []),
+    ...matches.map((s) => ({ value: s, label: s })),
+  ];
+  const listId = `${id}-options`;
+  const shown = open && items.length > 0;
+  const commit = (value) => {
+    const reason = onAdd?.(value) || '';
+    setProblem(reason);
+    setActive(-1);
+    if (!reason) setText('');
+  };
+  const onKeyDown = (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      if (shown && active >= 0 && items[active]) commit(items[active].value);
+      else if (typed) commit(text);
+    } else if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      setOpen(true);
+      setActive((i) => Math.min(items.length - 1, i + 1));
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      setActive((i) => Math.max(-1, i - 1));
+    } else if (event.key === 'Escape') {
+      setOpen(false);
+      setActive(-1);
+    }
+  };
+  return (
+    <div ref={ref} className="relative flex min-w-0 flex-col gap-[6px]">
+      <input
+        id={id}
+        type="text"
+        role="combobox"
+        autoComplete="off"
+        aria-expanded={shown}
+        aria-controls={listId}
+        aria-autocomplete="list"
+        aria-activedescendant={shown && active >= 0 ? `${listId}-${active}` : undefined}
+        aria-invalid={problem ? true : undefined}
+        value={text}
+        maxLength={maxLength}
+        placeholder={placeholder}
+        onFocus={() => setOpen(true)}
+        onChange={(event) => {
+          setText(event.target.value);
+          setOpen(true);
+          setActive(-1);
+          if (problem) setProblem('');
+        }}
+        onKeyDown={onKeyDown}
+        className={classNames(
+          BOX,
+          'font-medium outline-none placeholder:text-[#999] focus:border-[#387440] focus:bg-[#fffdf3]',
+          problem ? BOX_ERROR : BOX_NORMAL
+        )}
+      />
+      {shown ? (
+        <div
+          id={listId}
+          role="listbox"
+          className="absolute top-[50px] left-0 z-30 flex max-h-[320px] min-w-full flex-col overflow-y-auto rounded-[12px] border border-solid border-[#e1eae2] bg-white p-[6px] shadow-[0_12px_32px_rgba(15,15,10,0.14)]"
+        >
+          {items.map((item, index) => (
+            <button
+              key={item.value}
+              id={`${listId}-${index}`}
+              type="button"
+              role="option"
+              aria-selected={index === active}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => commit(item.value)}
+              className={classNames(
+                'flex w-full cursor-pointer items-center rounded-[8px] border-0 px-[10px] py-[8px] text-left font-sans text-[14px] leading-[20px] text-[#111] hover:bg-[#f3f8f4]',
+                index === active ? 'bg-[#f3f8f4]' : 'bg-transparent'
+              )}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      ) : null}
+      {problem ? (
+        <p role="alert" className="m-0 font-sans text-[12px] leading-[16px] text-[#c0392b]">
+          {problem}
+        </p>
+      ) : null}
+    </div>
+  );
+};
 
 export const AreaBox = ({ id, value, onChange, placeholder, counter, rows = 3 }) => (
   <div className="flex flex-col">

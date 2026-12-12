@@ -57,6 +57,7 @@ const FIELD_LABEL = {
   deadline_past: 'a deadline in the future',
   salary: 'a valid salary (the minimum can’t be above the maximum)',
   category: 'a job type',
+  location: 'a location (a town or area, or “Remote · anywhere in Ghana”)',
 };
 
 /** Human copy for a failed post. */

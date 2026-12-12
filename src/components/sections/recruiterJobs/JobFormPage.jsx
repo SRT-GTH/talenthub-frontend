@@ -27,13 +27,15 @@ import {
   CREATE_JOB,
   EDIT_POSTING,
   JUNIOR_FRONTEND,
+  LIBRARY_TEMPLATES,
+  LIVE_JOB_FORM,
   PRODUCT_DESIGNER,
   SENIOR_UX,
 } from './jobFormData.js';
 
 import { isRecruiterSession, refreshRecruiterShell } from '../../../services/recruiterShell.api.js';
 import { jobPostErrorText, postJobFromBuddy } from '../../../services/recruiterJobs.api.js';
-import { fromOpportunity, toBuddyForm, toPostingUpdates } from './liveJobForm.js';
+import { fromOpportunity, normaliseSkills, toBuddyForm, toPostingUpdates } from './liveJobForm.js';
 import { useLivePosting } from './useLivePosting.js';
 import {
   fetchMyTemplates,
@@ -47,7 +49,7 @@ const CHANGE_FIELDS = [
   { key: 'title', label: 'Job title', notify: true },
   { key: 'location', label: 'Location', notify: true },
   { key: 'setup', label: 'Work setup', notify: true },
-  { keys: ['payType', 'min', 'max'], label: 'Pay', notify: true },
+  { keys: ['payType', 'min', 'max', 'showPay'], label: 'Pay', notify: true },
   { key: 'skills', label: 'Required skills', notify: true },
   { key: 'deadline', label: 'Deadline' },
   { key: 'employment', label: 'Employment type' },
@@ -92,10 +94,27 @@ const validate = (values, mode) => {
     errors.pay = `Minimum can’t be higher than maximum (GHS ${values.max})`;
   }
   if (mode === 'job' && !values.deadline.trim()) errors.deadline = CREATE_JOB.errors.deadline;
+  // WP-R2-05: Location is required to publish or to save a posting (the backend refuses it too: JOB_POST_INVALID).
+  if (mode !== 'template' && !String(values.location || '').trim()) {
+    errors.location = CREATE_JOB.errors.location;
+  }
   return errors;
 };
 
-const seedFor = (mode, params, routeId) => {
+/* Signed in (ADR-15): an empty form shows pay unless the recruiter unticks it; never a sample posting. */
+const liveBlank = () => ({ ...BLANK_FORM, showPay: true });
+/** A GTH library template (Job Templates card id) as form values, or null. */
+const libraryValues = (id) =>
+  LIBRARY_TEMPLATES[id] ? { ...liveBlank(), ...LIBRARY_TEMPLATES[id].fields } : null;
+
+const seedFor = (mode, params, routeId, live = false) => {
+  if (live) {
+    if (mode === 'template')
+      return { ...liveBlank(), templateName: '', category: '', includeScreening: false };
+    // Edit starts empty until the posting loads; a GTH template fills its own fields (WP-R2-05).
+    if (mode === 'job') return libraryValues(routeId || params.get('template')) || liveBlank();
+    return liveBlank();
+  }
   if (mode === 'edit') return { ...SENIOR_UX };
   if (mode === 'template') {
     const filled = params.get('state') === 'filled' || params.get('modal') === 'save';
@@ -139,33 +158,63 @@ const Eyebrow = ({ children }) => (
   </span>
 );
 
-const JobAside = ({ values, errors, onPublish, onPreview, onDraft }) => {
+/* Signed in: the checklist says what this form still needs (the drawn list said "5 skills (2 required)" on a blank form). */
+const liveChecklist = (values, errors) => {
+  const skills = normaliseSkills(values.skills);
+  const required = skills.filter((s) => s.required).length;
+  return [
+    { label: 'Title and type', ok: Boolean(values.title.trim() && values.employment) },
+    {
+      label: 'Location and pay',
+      ok: Boolean(String(values.location || '').trim() && values.payType) && !errors.pay,
+    },
+    { label: 'Description', ok: Boolean(values.about.trim()) },
+    {
+      label: skills.length
+        ? `${skills.length} ${skills.length === 1 ? 'skill' : 'skills'} (${required} required)`
+        : 'Skills',
+      ok: skills.length > 0,
+    },
+    { label: 'Deadline', ok: Boolean(values.deadline.trim()) },
+  ];
+};
+
+const JobAside = ({ values, errors, onPublish, onPreview, onDraft, live, applied }) => {
   const a = CREATE_JOB.aside;
-  const bad = new Set(Object.keys(errors).length ? CREATE_JOB.errors.checklistBad : []);
+  const failed = Object.keys(errors).length > 0;
+  const bad = new Set(failed ? CREATE_JOB.errors.checklistBad : []);
+  const items = live
+    ? liveChecklist(values, errors)
+    : a.checklist.map((label) => ({ label, ok: !bad.has(label) }));
+  const ready = items.every((i) => i.ok);
   return (
     <Aside>
       <AsideCard>
-        <Eyebrow>{a.status}</Eyebrow>
+        <Eyebrow>
+          {live ? (ready ? LIVE_JOB_FORM.ready : LIVE_JOB_FORM.notReady) : a.status}
+        </Eyebrow>
         <h2 className="m-0 font-heading text-[22px] leading-[26px] font-semibold tracking-[-0.44px] text-[#111]">
           {values.title || 'Untitled job'}
         </h2>
-        <span className="inline-flex w-fit items-center gap-[6px] rounded-full bg-[#ebf1ec] px-[10px] py-[4px] font-sans text-[12px] leading-[16px] font-medium text-[#2a5730]">
-          <FileGlyph size={12} />
-          {a.fromTemplate}
-        </span>
+        {live && !applied ? null : (
+          <span className="inline-flex w-fit items-center gap-[6px] rounded-full bg-[#ebf1ec] px-[10px] py-[4px] font-sans text-[12px] leading-[16px] font-medium text-[#2a5730]">
+            <FileGlyph size={12} />
+            {live ? LIVE_JOB_FORM.fromTemplate(applied.name) : a.fromTemplate}
+          </span>
+        )}
         <div className="flex flex-col gap-[12px]">
           <span className="font-sans text-[14px] leading-[20px] font-semibold text-[#111]">
             {a.checklistTitle}
           </span>
           <ul className="m-0 flex list-none flex-col gap-[10px] p-0">
-            {a.checklist.map((item) => {
-              const isBad = bad.has(item);
+            {items.map((item) => {
+              const isBad = !item.ok;
               return (
                 <li
-                  key={item}
+                  key={item.label}
                   className={classNames(
                     'flex items-center gap-[8px] font-sans text-[14px] leading-[20px]',
-                    isBad ? 'text-[#c0392b]' : 'text-[#111]'
+                    isBad ? (live && !failed ? 'text-[#575755]' : 'text-[#c0392b]') : 'text-[#111]'
                   )}
                 >
                   {isBad ? (
@@ -173,7 +222,7 @@ const JobAside = ({ values, errors, onPublish, onPreview, onDraft }) => {
                   ) : (
                     <CheckCircle size={16} className="text-[#2a5730]" />
                   )}
-                  {item}
+                  {item.label}
                 </li>
               );
             })}
@@ -268,9 +317,10 @@ const TemplateAside = ({
   );
 };
 
-const EditAside = ({ onSave, onCancel, changes, saving }) => {
+const EditAside = ({ onSave, onCancel, changes, saving, live, ready = true }) => {
   const a = EDIT_POSTING.aside;
-  const list = changes || a.changes;
+  // Signed in: only real changes (the drawn "Pay range: GBP 50k–60k → 55k–65k" list is a sample, ADR-15).
+  const list = changes || (live ? [] : a.changes);
   return (
     <Aside>
       <AsideCard>
@@ -298,7 +348,7 @@ const EditAside = ({ onSave, onCancel, changes, saving }) => {
         <div className="flex flex-col gap-[12px]">
           <JobButton
             onClick={onSave}
-            disabled={Boolean(saving) || (changes && !changes.length)}
+            disabled={Boolean(saving) || (changes && !changes.length) || !ready}
             className="w-full"
           >
             {saving ? 'Saving…' : a.save}
@@ -321,16 +371,24 @@ const JobFormPage = ({ mode = 'job' }) => {
   const { postingId } = useParams();
   // Back from the preview: the form comes back as it was typed (the preview hands the values back, ADR-15).
   const { state: routeState } = useLocation();
+  // Signed-in recruiter: "Publish job" creates the posting for real (POST /opportunities/from-buddy), and the form never
+  // starts from a sample posting (ADR-15).
+  const live = isRecruiterSession();
   const [values, setValues] = useState(
-    () => (mode !== 'edit' && routeState?.values) || seedFor(mode, params, '')
+    () => (mode !== 'edit' && routeState?.values) || seedFor(mode, params, '', live)
   );
+  // Signed in: the template this job started from (its name for the banner, its values for "Reset to template").
+  const [applied, setApplied] = useState(() => {
+    const id = params.get('template') || '';
+    return live && mode === 'job' && LIBRARY_TEMPLATES[id]
+      ? { name: LIBRARY_TEMPLATES[id].name, values: libraryValues(id) }
+      : null;
+  });
   const [visibility, setVisibility] = useState('team');
   const [notify, setNotify] = useState(true);
   const [ask, setAsk] = useState(false);
   const timers = useRef([]);
   const [step, setStep] = useState(1);
-  // Signed-in recruiter: "Publish job" creates the posting for real (POST /opportunities/from-buddy).
-  const live = isRecruiterSession();
   const [postError, setPostError] = useState(null);
   // Edit posting, signed in: the stored posting fills the form; Save sends only owner fields.
   const posting = useLivePosting(mode === 'edit' ? postingId : '');
@@ -347,6 +405,8 @@ const JobFormPage = ({ mode = 'job' }) => {
   // Create job from one of your saved templates (?template=<id>): its fields fill the form once.
   const templateParam = params.get('template');
   const [templateLoaded, setTemplateLoaded] = useState(false);
+  // Back from the preview the typed values win; the template still names the banner.
+  const cameBack = Boolean(routeState?.values);
   useEffect(() => {
     if (!live || mode !== 'job' || templateLoaded || !/^[a-f0-9]{24}$/i.test(templateParam || ''))
       return;
@@ -354,15 +414,17 @@ const JobFormPage = ({ mode = 'job' }) => {
     fetchMyTemplates()
       .then((rows) => {
         const t = rows.find((r) => String(r.id || r._id) === templateParam);
-        if (t)
-          setValues((prev) => ({
-            ...prev,
-            ...fromOpportunity(t.defaultFields || {}),
-            payHint: '',
-          }));
+        if (!t) {
+          log.error('template not found:', templateParam);
+          return;
+        }
+        // Skills arrive as { name, required } (fromOpportunity), so the chips have names (WP-R2-05).
+        const next = { ...liveBlank(), ...fromOpportunity(t.defaultFields || {}), payHint: '' };
+        setApplied({ name: t.name || 'Saved template', values: next });
+        if (!cameBack) setValues(next);
       })
       .catch((err) => log.error('template load failed:', err?.response?.status));
-  }, [live, mode, templateParam, templateLoaded]);
+  }, [live, mode, templateParam, templateLoaded, cameBack]);
 
   const update = useCallback(
     (patch) => {
@@ -396,10 +458,19 @@ const JobFormPage = ({ mode = 'job' }) => {
   const state = params.get('state') ?? '';
   const query = params.get('q') ?? '';
   const setMenu = (key) => update({ menu: key || null, q: key === 'location' ? query : null });
-  const errors = state === 'errors' ? validate(values, mode) : {};
   // A typed location counts even when no suggestion was picked.
   const withTypedLocation = () =>
     values.location || !query.trim() ? values : { ...values, location: query.trim() };
+  const errors = state === 'errors' ? validate(withTypedLocation(), mode) : {};
+  const errorCount = Object.keys(errors).length;
+  // Signed in, Edit posting: the same checks as Publish before saving (WP-R2-05: an emptied Location was saved).
+  const blockedByErrors = () => {
+    const found = validate(withTypedLocation(), mode);
+    if (!Object.keys(found).length) return false;
+    log('save blocked', found);
+    update({ state: 'errors', menu: null, modal: null });
+    return true;
+  };
 
   const saveDraft = () => {
     if (!live) {
@@ -448,7 +519,7 @@ const JobFormPage = ({ mode = 'job' }) => {
   };
 
   const publish = () => {
-    const found = validate(values, mode);
+    const found = validate(withTypedLocation(), mode);
     if (Object.keys(found).length) {
       log('publish blocked', found);
       update({ state: 'errors', menu: null });
@@ -525,7 +596,11 @@ const JobFormPage = ({ mode = 'job' }) => {
   // The preview draws what was typed, not the sample "Product Designer" (ADR-15).
   const openPreview = () =>
     navigate(previewTo, {
-      state: { values: withTypedLocation(), from: window.location.pathname },
+      state: {
+        values: withTypedLocation(),
+        // with ?template=…, so the banner still names the template after "Back to edit"
+        from: window.location.pathname + window.location.search,
+      },
     });
 
   return (
@@ -537,8 +612,14 @@ const JobFormPage = ({ mode = 'job' }) => {
           editLive
             ? `Job Postings / ${posting.view.title} / Edit`
             : isEdit
-              ? EDIT_POSTING.crumb
-              : (isTemplate ? BUILD_TEMPLATE : CREATE_JOB).crumb
+              ? live
+                ? LIVE_JOB_FORM.editCrumb
+                : EDIT_POSTING.crumb
+              : isTemplate
+                ? BUILD_TEMPLATE.crumb
+                : live
+                  ? LIVE_JOB_FORM.crumb(applied?.name)
+                  : CREATE_JOB.crumb
         }
       />
       {isEdit ? (
@@ -548,7 +629,9 @@ const JobFormPage = ({ mode = 'job' }) => {
           subtitle={
             editLive
               ? `${posting.view.title} · ${posting.view.status} · ${posting.view.pipeline.total}`
-              : EDIT_POSTING.subtitle
+              : live
+                ? ''
+                : EDIT_POSTING.subtitle
           }
         />
       ) : isTemplate ? (
@@ -561,7 +644,13 @@ const JobFormPage = ({ mode = 'job' }) => {
         <FlowHeading
           lead={CREATE_JOB.titleLead}
           accent={CREATE_JOB.titleAccent}
-          subtitle={CREATE_JOB.subtitle}
+          subtitle={
+            live
+              ? applied
+                ? LIVE_JOB_FORM.subtitleTemplate(applied.name)
+                : LIVE_JOB_FORM.subtitleBlank
+              : CREATE_JOB.subtitle
+          }
         />
       )}
 
@@ -587,6 +676,13 @@ const JobFormPage = ({ mode = 'job' }) => {
           title="This posting couldn’t be loaded"
           body="It may have been deleted, or it isn’t one of yours."
         />
+      ) : isEdit && live && errorCount ? (
+        <FlowBanner
+          tone="danger"
+          icon={<InfoCircle size={18} />}
+          title={LIVE_JOB_FORM.errorsTitle(errorCount, 'save')}
+          body={CREATE_JOB.errorBanner.body}
+        />
       ) : editLive && !posting.view.applicantCount ? null : isEdit ? (
         <FlowBanner
           tone="warning"
@@ -605,13 +701,31 @@ const JobFormPage = ({ mode = 'job' }) => {
           title={BUILD_TEMPLATE.banner.title}
           body={BUILD_TEMPLATE.banner.body}
         />
-      ) : Object.keys(errors).length ? (
+      ) : errorCount ? (
         <FlowBanner
           tone="danger"
           icon={<InfoCircle size={18} />}
-          title={CREATE_JOB.errorBanner.title}
+          title={live ? LIVE_JOB_FORM.errorsTitle(errorCount) : CREATE_JOB.errorBanner.title}
           body={CREATE_JOB.errorBanner.body}
         />
+      ) : live ? (
+        applied ? (
+          <FlowBanner
+            tone="success"
+            icon={<CheckCircle size={18} />}
+            title={LIVE_JOB_FORM.bannerTitle(applied.name)}
+            body={LIVE_JOB_FORM.bannerBody}
+            action={
+              <button
+                type="button"
+                onClick={() => setValues({ ...applied.values })}
+                className="cursor-pointer border-0 bg-transparent p-0 font-sans text-[14px] leading-[20px] font-medium whitespace-nowrap text-[#387440]"
+              >
+                {CREATE_JOB.banner.reset}
+              </button>
+            }
+          />
+        ) : null
       ) : values.title ? (
         <FlowBanner
           tone="success"
@@ -645,9 +759,13 @@ const JobFormPage = ({ mode = 'job' }) => {
           <EditAside
             changes={changes}
             saving={saving}
-            onSave={() =>
-              editLive && !posting.view.applicantCount ? saveEdits() : update({ modal: 'confirm' })
-            }
+            live={live}
+            ready={!live || editLive}
+            onSave={() => {
+              if (live && blockedByErrors()) return;
+              if (editLive && !posting.view.applicantCount) saveEdits();
+              else update({ modal: 'confirm' });
+            }}
             onCancel={() => navigate(backTo)}
           />
         ) : isTemplate ? (
@@ -665,6 +783,8 @@ const JobFormPage = ({ mode = 'job' }) => {
           <JobAside
             values={values}
             errors={errors}
+            live={live}
+            applied={applied}
             onPublish={publish}
             onPreview={openPreview}
             onDraft={saveDraft}
@@ -688,19 +808,14 @@ const JobFormPage = ({ mode = 'job' }) => {
           onSave={saveAsTemplate}
         />
       ) : null}
-      {isEdit && modal === 'confirm' ? (
+      {isEdit && modal === 'confirm' && (!live || editLive) ? (
         <ConfirmSaveDialog
           notify={notify}
           setNotify={setNotify}
           {...(editLive
             ? (() => {
                 const shown = (changes || []).filter((c) => c.notify);
-                const what = shown.map((c) =>
-                  c.label
-                    .split(':')[0]
-                    .replace(/ changed$/, '')
-                    .toLowerCase()
-                );
+                const what = shown.map((c) => c.label.split(':')[0].replace(/ changed$/, ''));
                 const n = posting.view.applicantCount;
                 return {
                   copy: {
@@ -708,7 +823,8 @@ const JobFormPage = ({ mode = 'job' }) => {
                       ? `${shown.length} change${shown.length === 1 ? '' : 's'} affect what applicants applied for.`
                       : 'These changes don’t affect what applicants applied for.',
                     notify: `Notify ${n === 1 ? 'the applicant' : `all ${n} applicants`} still in your pipeline`,
-                    notifyHint: `“${posting.view.company || 'We'} updated the ${what.join(' and ') || 'posting'} for ${posting.view.title}.”`,
+                    // The notice applicants get (backend notifyApplicantsOfEdit, US-6.1.1-06 wording).
+                    notifyHint: `“The opportunity you applied to has been updated${what.length ? ` (${what.join(', ')})` : ''}. Please review the latest requirements.”`,
                   },
                 };
               })()
