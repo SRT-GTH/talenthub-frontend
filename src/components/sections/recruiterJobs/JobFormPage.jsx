@@ -503,8 +503,28 @@ const JobFormPage = ({ mode = 'job' }) => {
       });
   };
 
+  /*
+   * An unfinished draft (status "draft") is saved as it stands, like "Save as draft" on a new posting: only a title is
+   * needed, so one change (the screening criteria, say) can be kept before the rest is filled in. Fields still empty
+   * are left out, so the stored draft keeps what it had. Publishing still runs every check.
+   */
+  const editingDraft = editLive && String(posting.raw?.status || '').toLowerCase() === 'draft';
+  const draftUpdates = (updates) => {
+    const out = { ...updates };
+    if (!String(out.description || '').trim()) {
+      delete out.description;
+      delete out.shortDescription;
+    }
+    if (!String(out.location?.address || '').trim()) delete out.location;
+    return out;
+  };
+
   // tell: send applicants a note naming the changes they'd notice (the confirm dialog's checkbox).
   const saveEdits = (tell = false) => {
+    if (editingDraft && !values.title.trim()) {
+      setPostError('Add a job title to save the draft.');
+      return;
+    }
     setSaving(true);
     setPostError(null);
     const noticeable = (changes || [])
@@ -512,7 +532,9 @@ const JobFormPage = ({ mode = 'job' }) => {
       .map((c) => c.label.split(':')[0].replace(/ changed$/, ''));
     updatePosting(
       postingId,
-      toPostingUpdates(withTypedLocation(), posting.raw),
+      editingDraft
+        ? draftUpdates(toPostingUpdates(withTypedLocation(), posting.raw))
+        : toPostingUpdates(withTypedLocation(), posting.raw),
       tell ? { changes: noticeable, askToConfirm: ask } : null
     )
       .then(() => navigate(`/recruiter/job-postings/${postingId}?saved=1`))
@@ -770,7 +792,7 @@ const JobFormPage = ({ mode = 'job' }) => {
             live={live}
             ready={!live || editLive}
             onSave={() => {
-              if (live && blockedByErrors()) return;
+              if (live && !editingDraft && blockedByErrors()) return;
               if (editLive && !posting.view.applicantCount) saveEdits();
               else update({ modal: 'confirm' });
             }}
