@@ -545,11 +545,44 @@ const Stat = ({ value, label, tone }) => (
 /*
  * StageCompleteDialog (GO-06, Figma "Modal · Stage complete" 8285:20420): confetti art, target medallion, Playful "STAGE 8 DONE"
  * sticker + star, heading, summary, three stats, unlocks, Stay here / Next: Pitch.
- * Props: goals, uiStyle, onClose (Stay here / close / Esc), onNext.
+ * Props: goals, uiStyle, onClose (Stay here / close / Esc), onNext, nextLabel (the next stage's button, "Next: Pitch").
+ * Signed in (`live`): `progress` (engagementShellData.stageCompleteProgress) replaces the drawn "Stage 8 of 9 · 8/9 · 89%"
+ * with the talent's own journey (JHS: 7 stages, no Pitch), and the unlocks name their primary goal instead of the Figma
+ * sample; while the journey is still loading the figures are left out rather than shown as the sample's.
  */
-export const StageCompleteDialog = ({ goals, uiStyle, onClose, onNext }) => {
+export const StageCompleteDialog = ({
+  goals,
+  uiStyle,
+  onClose,
+  onNext,
+  nextLabel = 'Next: Pitch',
+  progress = null,
+  live = false,
+}) => {
   const uid = useId();
   const xp = uiStyle === 'playful' ? 'XP' : 'pts';
+  const p = progress;
+  const stageNo = p ? p.n : live ? null : 8;
+  const toGo = !p
+    ? live
+      ? ''
+      : 'One stage to go.'
+    : p.left <= 0
+      ? 'Every stage done.'
+      : p.left === 1
+        ? 'One stage to go.'
+        : `${p.left} stages to go.`;
+  const unlocks = !live
+    ? UNLOCKS
+    : [
+        {
+          ...UNLOCKS[0],
+          text: goals[0]
+            ? `Recruiters looking for ${goalHeading(goals[0])} see you first.`
+            : 'Recruiters looking for your goal see you first.',
+        },
+        ...(p?.next?.id === 'pitch' ? [UNLOCKS[1]] : []),
+      ];
   return (
     <DialogShell
       onClose={onClose}
@@ -580,7 +613,7 @@ export const StageCompleteDialog = ({ goals, uiStyle, onClose, onNext }) => {
           <Icons.TargetIcon className="size-[1em]" />
         </span>
         <Sticker className="absolute top-[19px] left-[calc(50%+20px)] rotate-[-8deg]">
-          STAGE 8 DONE
+          {stageNo ? `STAGE ${stageNo} DONE` : 'STAGE DONE'}
         </Sticker>
         <DoodleStar
           sizePx={18}
@@ -589,13 +622,19 @@ export const StageCompleteDialog = ({ goals, uiStyle, onClose, onNext }) => {
       </div>
       <div className="flex flex-col gap-[18px] px-5 sm:px-8">
         <div className="flex flex-col items-center gap-2 text-center">
-          <p className={`${EYEBROW} text-[#387440]`}>STAGE 8 OF 9 COMPLETE</p>
+          <p className={`${EYEBROW} text-[#387440]`}>
+            {p
+              ? `STAGE ${p.n} OF ${p.total} COMPLETE`
+              : live
+                ? 'STAGE COMPLETE'
+                : 'STAGE 8 OF 9 COMPLETE'}
+          </p>
           <h2
             id={`${uid}-title`}
             className={`m-0 text-[clamp(26px,2.03vw,35px)] font-semibold leading-[1.19] text-[#111] ${HEADING_FONT}`}
           >
             <span className="text-[#1c2a21]">Aim set. </span>
-            <span className="text-[#387440]">One stage to go.</span>
+            <span className="text-[#387440]">{toGo}</span>
           </h2>
           <p className="m-0 font-sans text-[15px] leading-[22px] text-[#595959]">
             {goals.length} {goals.length === 1 ? 'goal' : 'goals'} with{' '}
@@ -604,16 +643,20 @@ export const StageCompleteDialog = ({ goals, uiStyle, onClose, onNext }) => {
           </p>
         </div>
         <div className="flex gap-[10px]">
-          <Stat
-            value={STAGE_COMPLETE_STATS.done}
-            label="Stages done"
-            tone={{ bg: 'bg-[#f7f8f4]', fg: 'text-[#1c2a21]' }}
-          />
-          <Stat
-            value={STAGE_COMPLETE_STATS.profile}
-            label="Profile"
-            tone={{ bg: 'bg-[#e8f2ed]', fg: 'text-[#165d3a]' }}
-          />
+          {p || !live ? (
+            <>
+              <Stat
+                value={p ? `${p.done}/${p.total}` : STAGE_COMPLETE_STATS.done}
+                label="Stages done"
+                tone={{ bg: 'bg-[#f7f8f4]', fg: 'text-[#1c2a21]' }}
+              />
+              <Stat
+                value={p ? `${p.percent}%` : STAGE_COMPLETE_STATS.profile}
+                label="Profile"
+                tone={{ bg: 'bg-[#e8f2ed]', fg: 'text-[#165d3a]' }}
+              />
+            </>
+          ) : null}
           <Stat
             value={`+${STAGE_COMPLETE_STATS.earned} ${xp}`}
             label="Earned"
@@ -622,7 +665,7 @@ export const StageCompleteDialog = ({ goals, uiStyle, onClose, onNext }) => {
         </div>
         <div className="flex flex-col gap-1">
           <p className={`${EYEBROW} text-[#595959]`}>WHAT YOU JUST UNLOCKED</p>
-          {UNLOCKS.map((u) => (
+          {unlocks.map((u) => (
             <div key={u.title} className="flex items-center gap-[14px] py-[10px]">
               <IconTile
                 icon={u.icon}
@@ -655,7 +698,7 @@ export const StageCompleteDialog = ({ goals, uiStyle, onClose, onNext }) => {
             rightIcon={<ArrowRightIcon />}
             onClick={onNext}
           >
-            Next: Pitch
+            {nextLabel}
           </Button>
         </div>
       </div>

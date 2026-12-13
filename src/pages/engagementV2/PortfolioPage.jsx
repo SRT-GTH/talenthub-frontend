@@ -8,9 +8,12 @@ import {
 } from '../../services/profileStages.api.js';
 import EngagementStageFrame from '../../components/sections/engagementShell/EngagementStageFrame.jsx';
 import {
+  JOURNEY_MAP_ROUTE,
   nextStageRoute,
+  prevStageOf,
   stageNumber,
 } from '../../components/sections/engagementShell/engagementShellData.js';
+import { useLiveJourney } from '../../components/sections/engagementShell/useLiveJourney.js';
 import Button from '../../components/ui/Button.jsx';
 import {
   AddAnotherProject,
@@ -58,6 +61,9 @@ const PortfolioPage = () => {
   const navigate = useNavigate();
   const ps = usePortfolioState();
   const [live] = useState(isLiveProfile);
+  // The stage before this one in the talent's journey: Work, or Skills for JHS talents (no Work stage).
+  const journey = useLiveJourney();
+  const prevStage = prevStageOf('portfolio', Boolean(journey?.jhs));
   /* Live: 'loading' | 'ready' | 'error'. Nothing can be edited or saved until the profile has loaded. */
   const [load, setLoad] = useState(live ? 'loading' : 'ready');
   const ready = load === 'ready';
@@ -191,12 +197,12 @@ const PortfolioPage = () => {
             variant="tertiary-subtle"
             size="lg"
             onClick={() => {
-              log('back to work');
-              navigate('/profile/filling/work');
+              log('back to', prevStage?.id || 'map');
+              navigate(prevStage?.route || JOURNEY_MAP_ROUTE);
             }}
             className="!py-[14px]"
           >
-            Back: Work
+            {prevStage ? `Back: ${prevStage.label}` : 'Back'}
           </Button>
         ),
         skipLabel: null,

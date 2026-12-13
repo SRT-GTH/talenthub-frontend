@@ -3,9 +3,13 @@ import { useNavigate } from 'react-router-dom';
 import Button from '../../components/ui/Button.jsx';
 import EngagementStageFrame from '../../components/sections/engagementShell/EngagementStageFrame.jsx';
 import {
+  JOURNEY_MAP_ROUTE,
   STAGE_BY_ID,
+  nextStageOf,
+  stageCompleteProgress,
   stageNumber,
 } from '../../components/sections/engagementShell/engagementShellData.js';
+import { useLiveJourney } from '../../components/sections/engagementShell/useLiveJourney.js';
 import {
   DeleteGoalDialog,
   GoalFormDialog,
@@ -22,6 +26,7 @@ import {
 } from '../../components/sections/engagementV2/goals/GoalsParts.jsx';
 import {
   ALMOST_ROWS,
+  ALMOST_ROWS_LAST,
   EMPTY_GOAL,
   HERO_CARD_ROWS,
   SEED_GOALS,
@@ -45,7 +50,9 @@ const log = debug('GoalsPage');
 /*
  * GoalsPage (stage 8, Figma GO-01..GO-06, Focused default + Playful). Route /profile/filling/goals; URL state is documented at
  * the top of goalsState.js. Add / edit / delete a goal, drag (or Arrow keys on the handle) to set priority (first = primary),
- * Next: Pitch opens the stage-complete dialog, which continues to the Pitch stage.
+ * Next: Pitch opens the stage-complete dialog, which continues to the Pitch stage. The next stage follows the talent's
+ * own journey (engagementShellData.nextStageOf): JHS talents have no Pitch, so Goals is their last stage, the button reads
+ * "Continue" and leads back to the journey map; the dialog's stage figures come from the live journey when signed in.
  * Live (signed in): goals load from the profile's user-sourced `desiredCareers` and every committed change (add, edit, delete,
  * reorder, Next) writes `desiredCareers` + `careerGoals` back (mappers in goalsData.js); never seeded.
  * Demo (signed out): component state only; the URL design frames (?state / ?modal) start with SEED_GOALS.
@@ -70,7 +77,11 @@ const GoalsPage = () => {
       ? st.modal
       : null;
   const hasGoals = goals.length > 0;
-  const pitchRoute = STAGE_BY_ID.pitch.route;
+  // Signed in: the talent's real journey (7 stages for JHS, no Pitch); demo: the drawn nine-stage one.
+  const journey = useLiveJourney();
+  const nextStage = nextStageOf('goals', Boolean(journey?.jhs));
+  const nextRoute = nextStage?.route || JOURNEY_MAP_ROUTE;
+  const nextLabel = nextStage ? `Next: ${nextStage.label}` : 'Continue';
   const certsRoute = STAGE_BY_ID.certs.route;
 
   useEffect(() => {
@@ -184,8 +195,8 @@ const GoalsPage = () => {
   };
 
   const skip = () => {
-    log('skip stage -> pitch');
-    navigate(pitchRoute);
+    log('skip stage ->', nextRoute);
+    navigate(nextRoute);
   };
 
   return (
@@ -194,7 +205,7 @@ const GoalsPage = () => {
       doneIds={STAGE_DONE_IDS}
       footer={{
         skipLabel: null,
-        continueLabel: 'Next: Pitch',
+        continueLabel: nextLabel,
         disabled: !hasGoals,
         onContinue: async () => {
           if (!(await persist(goals))) return;
@@ -260,7 +271,7 @@ const GoalsPage = () => {
           </div>
           <div className="flex flex-col gap-5">
             <RailCard title="Why goals matter" rows={WHY_ROWS} />
-            <RailCard title="Almost there" rows={ALMOST_ROWS} />
+            <RailCard title="Almost there" rows={nextStage ? ALMOST_ROWS : ALMOST_ROWS_LAST} />
           </div>
         </div>
       </div>
@@ -300,7 +311,10 @@ const GoalsPage = () => {
           goals={goals}
           uiStyle={uiStyle}
           onClose={() => showList({ state: 'list' })}
-          onNext={() => navigate(pitchRoute)}
+          onNext={() => navigate(nextRoute)}
+          nextLabel={nextLabel}
+          progress={live ? stageCompleteProgress(journey, 'goals') : null}
+          live={live}
         />
       ) : null}
     </EngagementStageFrame>

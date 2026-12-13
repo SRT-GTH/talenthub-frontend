@@ -8,7 +8,12 @@ import {
 } from '../../services/profileStages.api.js';
 import Button from '../../components/ui/Button.jsx';
 import EngagementStageFrame from '../../components/sections/engagementShell/EngagementStageFrame.jsx';
-import { STAGE_BY_ID } from '../../components/sections/engagementShell/engagementShellData.js';
+import {
+  JOURNEY_MAP_ROUTE,
+  STAGE_BY_ID,
+  nextStageOf,
+} from '../../components/sections/engagementShell/engagementShellData.js';
+import { useLiveJourney } from '../../components/sections/engagementShell/useLiveJourney.js';
 import AddSkillDialog from '../../components/sections/engagementV2/skills/AddSkillDialog.jsx';
 import SkillsEmptyScreen from '../../components/sections/engagementV2/skills/SkillsEmptyScreen.jsx';
 import SkillsLabFooter from '../../components/sections/engagementV2/skills/SkillsLabFooter.jsx';
@@ -51,6 +56,7 @@ const SkillsPage = () => {
   const navigate = useNavigate();
   const state = useSkillsState();
   const [live] = useState(isLiveProfile);
+  const journey = useLiveJourney();
   const [skills, setSkills] = useState(() =>
     !live && (state.list || state.modal) ? MOCK_SKILLS : []
   );
@@ -132,7 +138,9 @@ const SkillsPage = () => {
     }
   };
 
-  const next = STAGE_BY_ID.work.route;
+  // The next stage in this talent's journey: Work, or Portfolio for JHS talents (no Work stage).
+  const nextStage = nextStageOf('skills', Boolean(journey?.jhs));
+  const next = nextStage?.route || JOURNEY_MAP_ROUTE;
   const back = STAGE_BY_ID.personality.route;
   const openAdd = () => {
     log('open add dialog');
@@ -217,7 +225,7 @@ const SkillsPage = () => {
           : {
               left: backButton,
               autoSaved: false,
-              continueLabel: 'Next: Work',
+              continueLabel: nextStage ? `Next: ${nextStage.label}` : 'Continue',
               disabled: true,
               onSkip: () => navigate(next),
             }

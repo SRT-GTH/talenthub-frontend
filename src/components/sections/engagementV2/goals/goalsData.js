@@ -132,6 +132,15 @@ export const ALMOST_ROWS = [
   },
 ];
 
+/* Goals is the last stage of this talent's journey (JHS: no Pitch). */
+export const ALMOST_ROWS_LAST = [
+  {
+    icon: 'Diamond',
+    title: 'Last stage',
+    text: 'Finish Goals to reach Top Talent.',
+  },
+];
+
 export const EXAMPLE_GOAL = {
   title: 'Software Engineer · Fintech',
   meta: [
