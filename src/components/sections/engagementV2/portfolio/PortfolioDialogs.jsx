@@ -708,11 +708,29 @@ const STAT_TONES = [
   { bg: 'bg-[#faf4e8]', fg: 'text-[#785910]', label: 'EARNED', key: 'earned' },
 ];
 
-// `progress` (signed in, engagementShellData.stageCompleteProgress): this talent's own stage figures instead of the drawn ones.
-export const CompleteDialog = ({ count, pinnedTitle, onStay, onMilestone, progress = null }) => {
+/*
+ * `progress` (signed in, engagementShellData.stageCompleteProgress): this talent's own stage figures instead of the drawn
+ * ones. Signed in, the Top 20% wording and "See your milestone" show only when the milestone is really reached, and the
+ * main button is "Next: <next stage>" (`onNext`), so the footer's "Next: Certs" ends on Certs.
+ */
+export const CompleteDialog = ({
+  count,
+  pinnedTitle,
+  onStay,
+  onMilestone,
+  onNext = null,
+  progress = null,
+}) => {
   const { uiStyle } = useUiStyle();
   const p = progress;
-  const lead = pinnedTitle ? `${count} projects with ${pinnedTitle} pinned.` : `${count} projects.`;
+  const top20 = p ? p.top20 : true;
+  const noun = count === 1 ? 'project' : 'projects';
+  const lead = pinnedTitle ? `${count} ${noun} with ${pinnedTitle} pinned.` : `${count} ${noun}.`;
+  const sub = !p
+    ? 'Six stages done, so the Top 20% badge is now on your card.'
+    : top20
+      ? `${p.done} stages done, so the Top 20% badge is now on your card.`
+      : `${p.done} of ${p.total} stages done.`;
   return (
     <DialogShell
       labelledBy="pf-done-title"
@@ -767,11 +785,11 @@ export const CompleteDialog = ({ count, pinnedTitle, onStay, onMilestone, progre
             as="h2"
             id="pf-done-title"
             lead="Portfolio live. "
-            accent="Top 20% unlocked."
+            accent={top20 ? 'Top 20% unlocked.' : 'Stage done.'}
             className="text-[clamp(26px,2.03vw,35px)] leading-[1.19]"
           />
           <p id="pf-done-sub" className="m-0 font-sans text-[15px] leading-[22px] text-[#595959]">
-            {lead} Six stages done, so the Top 20% badge is now on your card.
+            {lead} {sub}
           </p>
         </div>
         <div className="grid grid-cols-3 gap-[10px] max-sm:grid-cols-1">
@@ -825,32 +843,39 @@ export const CompleteDialog = ({ count, pinnedTitle, onStay, onMilestone, progre
               </span>
             </span>
           </div>
-          <div className="flex items-center gap-[14px] py-[10px]">
-            <span className="flex size-[38px] shrink-0 items-center justify-center rounded-[12px] bg-[#ebf1ec]">
-              <MilestoneTrophyIcon className="size-[19px]" />
-            </span>
-            <span className="flex min-w-0 flex-col gap-[2px]">
-              <span className="font-sans text-[15px] leading-[18px] font-semibold text-[#1c2a21]">
-                Top 20% milestone
+          {top20 ? (
+            <div className="flex items-center gap-[14px] py-[10px]">
+              <span className="flex size-[38px] shrink-0 items-center justify-center rounded-[12px] bg-[#ebf1ec]">
+                <MilestoneTrophyIcon className="size-[19px]" />
               </span>
-              <span className="font-sans text-[13px] leading-[18px] text-[#595959]">
-                Badge on your card, higher in search, and leaderboards.
+              <span className="flex min-w-0 flex-col gap-[2px]">
+                <span className="font-sans text-[15px] leading-[18px] font-semibold text-[#1c2a21]">
+                  Top 20% milestone
+                </span>
+                <span className="font-sans text-[13px] leading-[18px] text-[#595959]">
+                  Badge on your card, higher in search, and leaderboards.
+                </span>
               </span>
-            </span>
-          </div>
+            </div>
+          ) : null}
         </div>
         <div className="grid grid-cols-2 gap-[12px] max-sm:grid-cols-1">
-          <Button variant="tertiary-subtle" size="lg" onClick={onStay} className="w-full">
-            Stay here
+          <Button
+            variant="tertiary-subtle"
+            size="lg"
+            onClick={onNext && top20 ? onMilestone : onStay}
+            className="w-full"
+          >
+            {onNext && top20 ? 'See your milestone' : 'Stay here'}
           </Button>
           <Button
             variant="primary"
             size="lg"
-            onClick={onMilestone}
+            onClick={onNext || onMilestone}
             className="w-full"
             rightIcon={<PortfolioArrowRightIcon className="size-full" />}
           >
-            See your milestone
+            {onNext ? `Next: ${p?.next?.label || 'Certs'}` : 'See your milestone'}
           </Button>
         </div>
       </div>

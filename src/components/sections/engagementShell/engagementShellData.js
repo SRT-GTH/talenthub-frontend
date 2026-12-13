@@ -84,6 +84,8 @@ export const stageCompleteProgress = (journey, stageId) => {
     done,
     left: total - done,
     percent: Math.round((done / total) * 100),
+    // Same rule as the server (utils/profileJourney.js): Top 20% at two thirds of the stages.
+    top20: done >= Math.round((total * 2) / 3),
     next: nextStageOf(stageId, Boolean(journey.jhs)),
   };
 };

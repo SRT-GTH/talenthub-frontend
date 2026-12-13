@@ -55,7 +55,7 @@ const log = debug('PortfolioPage');
  *     "Next: Certs" waits for the save and stays on the page if it fails.
  *   Signed out (demo): the ?state / ?modal design frames are seeded with SEED_PROJECTS held in page state.
  * Add / edit / delete / pin / drag-reorder work in both; the footer "Next: Certs" opens the stage-complete dialog (PF-06),
- * whose "See your milestone" goes to the Top 20% milestone. "Nothing to show yet? Skip this stage" goes to Certs.
+ * whose main button, signed in, is "Next: Certs" (opens Certs); "See your milestone" shows once Top 20% is reached. "Nothing to show yet? Skip this stage" goes to Certs.
  * Not drawn in Figma and therefore inert (log only): "Paste a link".
  */
 const PortfolioPage = () => {
@@ -305,6 +305,14 @@ const PortfolioPage = () => {
             log('see your milestone');
             navigate('/profile/engagement/milestone/top-20');
           }}
+          onNext={
+            live
+              ? () => {
+                  log('next stage after portfolio');
+                  navigate(nextStageRoute('portfolio'));
+                }
+              : null
+          }
         />
       ) : null}
     </EngagementStageFrame>
