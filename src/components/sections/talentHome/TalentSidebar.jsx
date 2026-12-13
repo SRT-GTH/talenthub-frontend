@@ -215,7 +215,7 @@ const TalentSidebar = ({ home, compact = false, className, activeId: activeIdPro
   const profile = getTalentProfile(home?.live, persona);
   const { journey } = data;
   const shelf = !data.flat;
-  const percent = journey.percent ?? ((journey.done ?? 0) / 9) * 100;
+  const percent = journey.percent ?? ((journey.done ?? 0) / (journey.total ?? 9)) * 100;
 
   log('render', { stateKey, tab: home?.tab, compact, chip: data.chip, shelf });
 
