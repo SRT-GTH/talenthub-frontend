@@ -151,6 +151,7 @@ export const toCard = (j, now = Date.now()) => {
     // live-only fields
     live: true,
     eligible: j.eligible !== false,
+    lock: lockLabelOf(j),
     ineligibleReason: j.ineligibleReason || null,
     ineligibleMessage: j.ineligibleMessage || null,
     openToYou: j.openToYou || null,
@@ -172,17 +173,17 @@ const LOCK_LABEL = {
   adults_only: 'Adults only',
   not_open_to_under18: 'Not open to under-18s',
   education_stage: 'Not open to you yet',
+  education_level: 'Not open to you yet',
   not_eligible: 'Not open to you',
 };
+/**
+ * The lock label for a job the jobs API answers `eligible: false` for (null when the talent may apply). Every list,
+ * card and search row uses this one, so a not-eligible answer is always labelled, whatever its reason.
+ */
+export const lockLabelOf = (j) =>
+  j && j.eligible === false ? LOCK_LABEL[j.ineligibleReason] || LOCK_LABEL.not_eligible : null;
 const metaOf = (j) =>
-  [
-    j.company?.name,
-    j.location,
-    j.typeLabel,
-    j.eligible === false ? LOCK_LABEL[j.ineligibleReason] || null : null,
-  ]
-    .filter(Boolean)
-    .join(' · ');
+  [j.company?.name, j.location, j.typeLabel, lockLabelOf(j)].filter(Boolean).join(' · ');
 
 /** Detail payload (feed job or GET /jobs/:id) -> the JOB_DETAILS[id] entry the detail screen reads. */
 export const toDetail = (j, all = [], now = Date.now()) => {

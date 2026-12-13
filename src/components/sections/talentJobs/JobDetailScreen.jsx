@@ -217,6 +217,9 @@ const BLOCKED_LABEL = {
   not_eligible: 'Not open to you',
 };
 
+// Live: the jobs API said this talent may not apply (feed card or the full posting, whichever says so).
+const isBlocked = (job, d) => JOBS_LIVE && (job?.eligible === false || d?.eligible === false);
+
 const Hero = ({ view, mode, saved, onSave, onApply, jobs }) => {
   const [copied, setCopied] = useState(false);
   const { job, d, confidential, line, sticker } = view;
@@ -234,12 +237,13 @@ const Hero = ({ view, mode, saved, onSave, onApply, jobs }) => {
 
   // Live: roles the talent cannot apply to (the eligibility rules by age and education level, ADR-06, or a higher
   // education level the posting asks for): Apply disabled, with the reason and what is open to them.
-  const blocked = JOBS_LIVE && !closed && !applied && !sent && job.eligible === false;
+  const blocked = !closed && !applied && !sent && isBlocked(job, d);
+  const reason = job.ineligibleReason || d.ineligibleReason;
   let primary;
   if (blocked) {
     primary = (
       <Button variant="primary" size="lg" disabled>
-        {BLOCKED_LABEL[job.ineligibleReason] || 'Not open to you yet'}
+        {BLOCKED_LABEL[reason] || 'Not open to you yet'}
       </Button>
     );
   } else if (closed) {
@@ -268,7 +272,7 @@ const Hero = ({ view, mode, saved, onSave, onApply, jobs }) => {
     ? [d.ineligibleMessage || job.ineligibleMessage, d.openToYou || job.openToYou]
         .filter(Boolean)
         .join(' ') ||
-      (job.ineligibleReason === 'education_level'
+      (reason === 'education_level'
         ? 'This role asks for a higher education level than yours.'
         : 'This role isn’t open to you yet.')
     : closed
@@ -850,6 +854,9 @@ const JobDetailScreen = ({ jobs }) => {
   const view = buildView(job);
   const tab = JOB_TAB_LIST.find((t) => t.id === jobs.tab) ?? JOB_TAB_LIST[0];
   const mode = { closed, applied, sent: apply === 'sent' };
+  // The apply step follows the same eligibility answer as the Apply button: a role the talent may not apply to never
+  // opens the apply dialog, also not from a link that carries `apply=`.
+  const blocked = !closed && !applied && apply !== 'sent' && isBlocked(job, view.d);
   const leave = () => {
     log('back to list');
     jobs.update({ job: null, apply: null, state: null, modal: null });
@@ -863,6 +870,10 @@ const JobDetailScreen = ({ jobs }) => {
     setDemoSaved((s) => !s);
   };
   const startApply = () => {
+    if (blocked) {
+      log('apply blocked: not eligible', job.id);
+      return;
+    }
     log('apply -> preview', job.id);
     jobs.update({ apply: 'preview' });
   };
@@ -915,7 +926,9 @@ const JobDetailScreen = ({ jobs }) => {
         </div>
       </div>
 
-      {apply ? <ApplyDialog jobs={jobs} view={view} kind={offline ? 'offline' : apply} /> : null}
+      {apply && !blocked ? (
+        <ApplyDialog jobs={jobs} view={view} kind={offline ? 'offline' : apply} />
+      ) : null}
     </div>
   );
 };
