@@ -62,7 +62,7 @@ const ProgressCard = ({ model }) => {
           <NextIcon className="size-[15px] shrink-0" />
           {allDone
             ? 'All 3 milestones unlocked'
-            : `Next milestone: ${next.label} · ${next.at - done} stages to go`}
+            : `Next milestone: ${next.label} · ${next.at - done} ${next.at - done === 1 ? 'stage' : 'stages'} to go`}
         </span>
         <div className="relative h-[34px] w-full max-w-[400px]">
           <div className="flex w-full gap-[5px]">
