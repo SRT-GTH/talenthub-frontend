@@ -12,6 +12,12 @@ import {
   GOAL_REQUIRED_MESSAGES,
   GOAL_TIMELINES,
   GOAL_TYPES,
+  MINOR_GOAL_AREAS,
+  MINOR_GOAL_PLACES,
+  MINOR_GOAL_REQUIRED_MESSAGES,
+  MINOR_GOAL_TIMELINES,
+  MINOR_GOAL_TYPES,
+  MINOR_UNLOCK,
   NOTES_MAX,
   STAGE_COMPLETE_STATS,
   UNLOCKS,
@@ -176,8 +182,19 @@ const PayField = ({ id, label, value, onChange }) => (
  * GoalFormDialog (GO-03 add / GO-04 edit; Figma "Modal · Add a goal" 8285:19644 / "Modal · Edit goal" 8285:19905):
  * role + type, industry + when, WHERE chips, private pay range, notes (200), primary checkbox, actions.
  * Props: goal (draft, EMPTY_GOAL for add), mode 'add' | 'edit', isPrimary, onSave(goal, makePrimary), onDelete, onClose.
+ * minor (under-18 talent, JHS and SHS alike): the kind of goal is one of MINOR_GOAL_TYPES (careers and guidance,
+ * assessments, building skills, volunteering, internship, finding a mentor), there is no pay range, and nothing on the
+ * form talks about recruiters. A kind the form does not offer is never carried over from a stored goal.
  */
-export const GoalFormDialog = ({ goal, mode, isPrimary, onSave, onDelete, onClose }) => {
+export const GoalFormDialog = ({
+  goal,
+  mode,
+  isPrimary,
+  onSave,
+  onDelete,
+  onClose,
+  minor = false,
+}) => {
   const uid = useId();
   const [draft, setDraft] = useState(goal);
   const [primary, setPrimary] = useState(isPrimary);
@@ -191,7 +208,8 @@ export const GoalFormDialog = ({ goal, mode, isPrimary, onSave, onDelete, onClos
     when: !draft.when,
   };
   // the message for each missing required field, only after a save attempt
-  const errorFor = (k) => (tried && missing[k] ? GOAL_REQUIRED_MESSAGES[k] : undefined);
+  const messages = minor ? MINOR_GOAL_REQUIRED_MESSAGES : GOAL_REQUIRED_MESSAGES;
+  const errorFor = (k) => (tried && missing[k] ? messages[k] : undefined);
   const fieldId = (k) => (k === 'title' ? `${uid}-title-input` : `${uid}-${k}`);
   const submit = (e) => {
     e.preventDefault();
@@ -206,9 +224,13 @@ export const GoalFormDialog = ({ goal, mode, isPrimary, onSave, onDelete, onClos
       return;
     }
     log('save', { mode, title: draft.title, primary });
-    onSave({ ...draft, title: draft.title.trim() }, primary);
+    onSave(
+      { ...draft, title: draft.title.trim(), ...(minor ? { min: null, max: null } : {}) },
+      primary
+    );
   };
   const withCurrent = (opts, v) => (v && !opts.includes(v) ? [...opts, v] : opts);
+  const places = minor ? withCurrent(MINOR_GOAL_PLACES, draft.where) : GOAL_PLACES;
 
   return (
     <DialogShell
@@ -241,16 +263,20 @@ export const GoalFormDialog = ({ goal, mode, isPrimary, onSave, onDelete, onClos
             )}
           </h2>
           <p className="m-0 font-sans text-[15px] leading-[22px] text-[#595959]">
-            {edit
-              ? 'Your primary goal. Changes update your matches within a few minutes.'
-              : 'One clear goal at a time, so recruiters know if you fit before they reach out.'}
+            {minor
+              ? edit
+                ? 'Change it as your plans change. What we suggest follows your goals.'
+                : 'One clear goal at a time, so what we suggest fits where you want to go.'
+              : edit
+                ? 'Your primary goal. Changes update your matches within a few minutes.'
+                : 'One clear goal at a time, so recruiters know if you fit before they reach out.'}
           </p>
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2 sm:gap-x-4">
           <div className="flex min-w-0 flex-col gap-2">
             <FieldLabel htmlFor={`${uid}-title-input`} required>
-              Role or opportunity
+              {minor ? 'What do you want to do?' : 'Role or opportunity'}
             </FieldLabel>
             <FieldErrorRow id={`${uid}-title-input`} error={errorFor('title')}>
               <div className={`${FIELD_BOX} ${errorFor('title') ? INVALID : ''}`}>
@@ -259,7 +285,11 @@ export const GoalFormDialog = ({ goal, mode, isPrimary, onSave, onDelete, onClos
                   value={draft.title}
                   aria-invalid={errorFor('title') ? true : undefined}
                   aria-describedby={errorFor('title') ? `${uid}-title-input-msg` : undefined}
-                  placeholder="e.g. Software Engineer, Product Designer, MSc"
+                  placeholder={
+                    minor
+                      ? 'e.g. Learn what a nurse does, get better at maths'
+                      : 'e.g. Software Engineer, Product Designer, MSc'
+                  }
                   onChange={(e) => set({ title: e.target.value })}
                   className="w-full min-w-0 border-0 bg-transparent p-0 font-sans text-[14px] font-medium leading-[20px] tracking-[0.2px] text-[#1c2a21] outline-none placeholder:font-normal placeholder:text-[#595959]"
                 />
@@ -268,19 +298,19 @@ export const GoalFormDialog = ({ goal, mode, isPrimary, onSave, onDelete, onClos
           </div>
           <SelectField
             id={`${uid}-type`}
-            label="Opportunity type"
+            label={minor ? 'Kind of goal' : 'Opportunity type'}
             value={draft.type}
-            options={withCurrent(GOAL_TYPES, draft.type)}
-            placeholder="Select a type"
+            options={minor ? MINOR_GOAL_TYPES : withCurrent(GOAL_TYPES, draft.type)}
+            placeholder={minor ? 'Select a kind of goal' : 'Select a type'}
             error={errorFor('type')}
             onChange={(v) => set({ type: v })}
           />
           <SelectField
             id={`${uid}-industry`}
-            label="Industry"
+            label={minor ? 'Area' : 'Industry'}
             value={draft.industry}
-            options={withCurrent(GOAL_INDUSTRIES, draft.industry)}
-            placeholder="Select an industry"
+            options={withCurrent(minor ? MINOR_GOAL_AREAS : GOAL_INDUSTRIES, draft.industry)}
+            placeholder={minor ? 'Select an area' : 'Select an industry'}
             error={errorFor('industry')}
             onChange={(v) => set({ industry: v })}
           />
@@ -288,7 +318,7 @@ export const GoalFormDialog = ({ goal, mode, isPrimary, onSave, onDelete, onClos
             id={`${uid}-when`}
             label="When"
             value={draft.when}
-            options={withCurrent(GOAL_TIMELINES, draft.when)}
+            options={withCurrent(minor ? MINOR_GOAL_TIMELINES : GOAL_TIMELINES, draft.when)}
             placeholder="Select a timeline"
             error={errorFor('when')}
             onChange={(v) => set({ when: v })}
@@ -298,7 +328,7 @@ export const GoalFormDialog = ({ goal, mode, isPrimary, onSave, onDelete, onClos
         <div className="flex flex-col gap-[14px]">
           <p className={`${EYEBROW} text-[#595959]`}>WHERE</p>
           <div className="flex flex-wrap gap-2" role="group" aria-label="Where">
-            {GOAL_PLACES.map((p) => {
+            {places.map((p) => {
               const on = draft.where === p;
               return (
                 <button
@@ -319,25 +349,27 @@ export const GoalFormDialog = ({ goal, mode, isPrimary, onSave, onDelete, onClos
           </div>
         </div>
 
-        <div className="flex flex-col gap-[14px]">
-          <p className={`${EYEBROW} text-[#595959]`}>PAY RANGE PER MONTH (PRIVATE)</p>
-          <div className="grid gap-5 sm:grid-cols-2 sm:gap-x-4">
-            <PayField
-              id={`${uid}-min`}
-              label="Minimum"
-              value={draft.min}
-              onChange={(v) => set({ min: v })}
-            />
-            <PayField
-              id={`${uid}-max`}
-              label="Maximum"
-              value={draft.max}
-              onChange={(v) => set({ max: v })}
-            />
+        {minor ? null : (
+          <div className="flex flex-col gap-[14px]">
+            <p className={`${EYEBROW} text-[#595959]`}>PAY RANGE PER MONTH (PRIVATE)</p>
+            <div className="grid gap-5 sm:grid-cols-2 sm:gap-x-4">
+              <PayField
+                id={`${uid}-min`}
+                label="Minimum"
+                value={draft.min}
+                onChange={(v) => set({ min: v })}
+              />
+              <PayField
+                id={`${uid}-max`}
+                label="Maximum"
+                value={draft.max}
+                onChange={(v) => set({ max: v })}
+              />
+            </div>
           </div>
-        </div>
+        )}
 
-        {edit ? null : (
+        {edit || minor ? null : (
           <div className="flex items-center gap-2 rounded-[12px] bg-[#f7f8f4] px-[14px] py-[10px]">
             <span className="grid size-[15px] shrink-0 text-[15px] text-[#387440]">
               <Icons.LockIcon className="size-full" />
@@ -366,7 +398,11 @@ export const GoalFormDialog = ({ goal, mode, isPrimary, onSave, onDelete, onClos
               rows={2}
               maxLength={NOTES_MAX}
               value={draft.notes}
-              placeholder="e.g. Preferably a startup, open to night shifts…"
+              placeholder={
+                minor
+                  ? 'e.g. I’d like to visit a workplace, I learn best in a group…'
+                  : 'e.g. Preferably a startup, open to night shifts…'
+              }
               onChange={(e) => set({ notes: e.target.value })}
               className="min-h-[44px] w-full resize-none border-0 bg-transparent p-0 font-sans text-[14px] leading-[20px] tracking-[0.2px] text-[#595959] outline-none placeholder:text-[#595959]"
             />
@@ -402,7 +438,7 @@ export const GoalFormDialog = ({ goal, mode, isPrimary, onSave, onDelete, onClos
           </span>
           {primary ? (
             <span className="ml-auto font-sans text-[13px] leading-[16px] text-[#595959] max-lg:text-[12px]">
-              It drives your headline match
+              {minor ? 'It shapes what we suggest first' : 'It drives your headline match'}
             </span>
           ) : null}
         </label>
@@ -443,12 +479,16 @@ export const DeleteGoalDialog = ({
   onEditInstead,
   onDelete,
   onClose,
+  minor = false,
 }) => {
   const uid = useId();
+  // Under-18: a goal has no pay range and drives suggestions, not recruiter matches.
   const effects = [
-    'Matches based on this goal stop straight away',
+    minor
+      ? 'Suggestions based on this goal stop straight away'
+      : 'Matches based on this goal stop straight away',
     ...(isPrimary && nextPrimary ? [`${nextPrimary.title} becomes your primary goal`] : []),
-    'Your private pay range for it is deleted',
+    ...(minor ? [] : ['Your private pay range for it is deleted']),
   ];
   return (
     <DialogShell
@@ -507,7 +547,9 @@ export const DeleteGoalDialog = ({
               Just need to fix something?
             </span>
             <span className="font-sans text-[13px] leading-[19px] text-[#595959] max-lg:text-[12px]">
-              Changed your mind on timing, pay or place? Edit the goal and keep your matches.
+              {minor
+                ? 'Changed your mind on timing or place? Edit the goal instead.'
+                : 'Changed your mind on timing, pay or place? Edit the goal and keep your matches.'}
             </span>
           </span>
         </div>
@@ -558,6 +600,7 @@ export const StageCompleteDialog = ({
   nextLabel = 'Next: Pitch',
   progress = null,
   live = false,
+  minor = false,
 }) => {
   const uid = useId();
   const xp = uiStyle === 'playful' ? 'XP' : 'pts';
@@ -572,17 +615,20 @@ export const StageCompleteDialog = ({
       : p.left === 1
         ? 'One stage to go.'
         : `${p.left} stages to go.`;
-  const unlocks = !live
-    ? UNLOCKS
-    : [
-        {
-          ...UNLOCKS[0],
-          text: goals[0]
-            ? `Recruiters looking for ${goalHeading(goals[0])} see you first.`
-            : 'Recruiters looking for your goal see you first.',
-        },
-        ...(p?.next?.id === 'pitch' ? [UNLOCKS[1]] : []),
-      ];
+  // Under-18: nothing here is about recruiters finding the talent.
+  const unlocks = minor
+    ? [MINOR_UNLOCK, ...(p?.next?.id === 'pitch' ? [UNLOCKS[1]] : [])]
+    : !live
+      ? UNLOCKS
+      : [
+          {
+            ...UNLOCKS[0],
+            text: goals[0]
+              ? `Recruiters looking for ${goalHeading(goals[0])} see you first.`
+              : 'Recruiters looking for your goal see you first.',
+          },
+          ...(p?.next?.id === 'pitch' ? [UNLOCKS[1]] : []),
+        ];
   return (
     <DialogShell
       onClose={onClose}
@@ -638,8 +684,10 @@ export const StageCompleteDialog = ({
           </h2>
           <p className="m-0 font-sans text-[15px] leading-[22px] text-[#595959]">
             {goals.length} {goals.length === 1 ? 'goal' : 'goals'} with{' '}
-            {goals[0] ? goalHeading(goals[0]) : ''} as your primary. Recruiters now match you by
-            role, industry, place and timing.
+            {goals[0] ? goalHeading(goals[0]) : ''} as your primary.{' '}
+            {minor
+              ? 'What we suggest now follows your goals.'
+              : 'Recruiters now match you by role, industry, place and timing.'}
           </p>
         </div>
         <div className="flex gap-[10px]">

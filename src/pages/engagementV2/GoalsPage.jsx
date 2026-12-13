@@ -9,7 +9,7 @@ import {
   stageCompleteProgress,
   stageNumber,
 } from '../../components/sections/engagementShell/engagementShellData.js';
-import { useLiveJourney } from '../../components/sections/engagementShell/useLiveJourney.js';
+import { useLiveJourneyStatus } from '../../components/sections/engagementShell/useLiveJourney.js';
 import {
   DeleteGoalDialog,
   GoalFormDialog,
@@ -29,11 +29,15 @@ import {
   ALMOST_ROWS_LAST,
   EMPTY_GOAL,
   HERO_CARD_ROWS,
+  MINOR_HERO_CARD_ROWS,
+  MINOR_HERO_LEAD,
+  MINOR_WHY_ROWS,
   SEED_GOALS,
   STAGE_DONE_IDS,
   WHY_ROWS,
   goalsFromProfile,
   goalsToProfile,
+  minorGoal,
 } from '../../components/sections/engagementV2/goals/goalsData.js';
 import { useGoalsState } from '../../components/sections/engagementV2/goals/goalsState.js';
 import { PAGE_X } from '../../components/sections/engagementV2/goals/goalsStyles.js';
@@ -56,6 +60,9 @@ const log = debug('GoalsPage');
  * Live (signed in): goals load from the profile's user-sourced `desiredCareers` and every committed change (add, edit, delete,
  * reorder, Next) writes `desiredCareers` + `careerGoals` back (mappers in goalsData.js); never seeded.
  * Demo (signed out): component state only; the URL design frames (?state / ?modal) start with SEED_GOALS.
+ * Under-18 talents (journey.isMinor; JHS and SHS alike) get the under-18 form: six kinds of goal (careers and guidance,
+ * assessments, building skills, volunteering, internship, finding a mentor), no job, gig or recruiter-contact goals and no
+ * pay range, in the copy as well. Until the journey says which form applies the under-18 copy shows and no dialog opens.
  */
 const GoalsPage = () => {
   const navigate = useNavigate();
@@ -70,15 +77,19 @@ const GoalsPage = () => {
   const profileRef = useRef(null);
   const saveSeq = useRef(0);
 
-  const target = goals.find((g) => g.id === st.goalId) ?? goals[0] ?? null;
-  const modal = !loaded
-    ? null
-    : st.modal === 'add' || ((st.modal === 'edit' || st.modal === 'delete') && target)
-      ? st.modal
-      : null;
-  const hasGoals = goals.length > 0;
   // Signed in: the talent's real journey (7 stages for JHS, no Pitch); demo: the drawn nine-stage one.
-  const journey = useLiveJourney();
+  const { live: journey, loading: journeyLoading } = useLiveJourneyStatus();
+  const minor = live && (journeyLoading || Boolean(journey?.isMinor));
+  const shown = minor ? goals.map(minorGoal) : goals;
+
+  const target = shown.find((g) => g.id === st.goalId) ?? shown[0] ?? null;
+  const modal =
+    !loaded || (live && journeyLoading)
+      ? null
+      : st.modal === 'add' || ((st.modal === 'edit' || st.modal === 'delete') && target)
+        ? st.modal
+        : null;
+  const hasGoals = goals.length > 0;
   const nextStage = nextStageOf('goals', Boolean(journey?.jhs));
   const nextRoute = nextStage?.route || JOURNEY_MAP_ROUTE;
   const nextLabel = nextStage ? `Next: ${nextStage.label}` : 'Continue';
@@ -121,7 +132,7 @@ const GoalsPage = () => {
       log.error('save goals blocked: profile not loaded', load);
       return false;
     }
-    const fields = goalsToProfile(next, profileRef.current);
+    const fields = goalsToProfile(next, profileRef.current, { minor });
     const seq = ++saveSeq.current;
     log('save goals', { goals: next.length, desiredCareers: fields.desiredCareers.length, seq });
     try {
@@ -231,12 +242,21 @@ const GoalsPage = () => {
             <span className="text-[#387440]">actually heading?</span>
           </>
         }
-        lead="Tell recruiters the role, place, timing and pay you want. Your primary goal drives your headline match."
+        lead={
+          minor
+            ? MINOR_HERO_LEAD
+            : 'Tell recruiters the role, place, timing and pay you want. Your primary goal drives your headline match.'
+        }
         sticker={
           hasGoals ? `${goals.length} GOALS · 1 PRIMARY` : `STAGE ${stageNumber('goals')} · AIM IT`
         }
         stickerClass="rotate-[4deg]"
-        card={<HeroInfoCard title="A strong goal has" rows={HERO_CARD_ROWS} />}
+        card={
+          <HeroInfoCard
+            title="A strong goal has"
+            rows={minor ? MINOR_HERO_CARD_ROWS : HERO_CARD_ROWS}
+          />
+        }
       />
       <div className={`flex-1 pt-6 pb-10 lg:pt-10 lg:pb-[57px] ${PAGE_X}`}>
         <div className="mx-auto grid max-w-[1728px] items-start gap-6 lg:grid-cols-[minmax(0,1072fr)_minmax(0,464fr)] lg:justify-between lg:gap-[clamp(24px,3.7vw,64px)]">
@@ -259,18 +279,19 @@ const GoalsPage = () => {
             ) : null}
             {hasGoals ? (
               <GoalsList
-                goals={goals}
+                minor={minor}
+                goals={shown}
                 onEdit={(id) => st.update({ modal: 'edit', goal: id })}
                 onAdd={() => st.update({ modal: 'add' })}
                 onReorder={reorder}
                 onMoveBy={moveBy}
               />
             ) : (
-              <GoalsEmpty onAdd={() => st.update({ modal: 'add' })} onSkip={skip} />
+              <GoalsEmpty minor={minor} onAdd={() => st.update({ modal: 'add' })} onSkip={skip} />
             )}
           </div>
           <div className="flex flex-col gap-5">
-            <RailCard title="Why goals matter" rows={WHY_ROWS} />
+            <RailCard title="Why goals matter" rows={minor ? MINOR_WHY_ROWS : WHY_ROWS} />
             <RailCard title="Almost there" rows={nextStage ? ALMOST_ROWS : ALMOST_ROWS_LAST} />
           </div>
         </div>
@@ -279,6 +300,7 @@ const GoalsPage = () => {
       {modal === 'add' ? (
         <GoalFormDialog
           mode="add"
+          minor={minor}
           goal={EMPTY_GOAL}
           isPrimary={!hasGoals}
           onSave={saveGoal}
@@ -289,6 +311,7 @@ const GoalsPage = () => {
         <GoalFormDialog
           key={target.id}
           mode="edit"
+          minor={minor}
           goal={target}
           isPrimary={goals[0]?.id === target.id}
           onSave={saveGoal}
@@ -298,6 +321,7 @@ const GoalsPage = () => {
       ) : null}
       {modal === 'delete' ? (
         <DeleteGoalDialog
+          minor={minor}
           goal={target}
           isPrimary={goals[0]?.id === target.id}
           nextPrimary={goals[1]}
@@ -308,7 +332,8 @@ const GoalsPage = () => {
       ) : null}
       {st.complete && hasGoals ? (
         <StageCompleteDialog
-          goals={goals}
+          minor={minor}
+          goals={shown}
           uiStyle={uiStyle}
           onClose={() => showList({ state: 'list' })}
           onNext={() => navigate(nextRoute)}
