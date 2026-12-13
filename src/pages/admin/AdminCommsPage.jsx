@@ -536,7 +536,8 @@ const BulkScreen = ({ role }) => {
   const filter = useMemo(() => {
     const f = { entityType: audience, status: 'active' };
     if (region.trim()) f.region = region.trim();
-    if (!includeMinors) f.isMinor = { $ne: true };
+    // false = adults only; the backend builds the Mongo filter (no query operators from the browser).
+    if (!includeMinors) f.isMinor = false;
     return f;
   }, [audience, region, includeMinors]);
   const allowed = role === 'super' || role === 'senior';
