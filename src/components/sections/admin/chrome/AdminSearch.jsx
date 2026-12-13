@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { classNames } from '../../../../utils/classNames.js';
 import { chromeSearch } from '../../../../services/adminChrome.api.js';
 import { AgencySearchIcon } from '../../agency/agencyIcons.jsx';
-import { ADMIN_BASE, PRIMARY_NAV, SECONDARY_NAV } from '../adminNav.js';
+import { ADMIN_BASE, PRIMARY_NAV, SECONDARY_NAV, canOpenNav } from '../adminNav.js';
 import { NAV as SETTINGS_NAV } from '../settings/data/adminSettingsData.js';
 
 /*
@@ -46,10 +46,10 @@ const AdminSearch = forwardRef(({ role, initial = '' }, inputRef) => {
     const t = q.trim().toLowerCase();
     if (t.length < 2) return [];
     const all = [
-      ...PRIMARY_NAV.map((n) => ({ label: n.label, to: n.to })),
-      ...SECONDARY_NAV.filter((n) => n.id !== 'settings' || SETTINGS_ROLES.includes(role)).map(
-        (n) => ({ label: n.label, to: n.to })
-      ),
+      ...PRIMARY_NAV.filter((n) => canOpenNav(n, role)).map((n) => ({ label: n.label, to: n.to })),
+      ...SECONDARY_NAV.filter(
+        (n) => canOpenNav(n, role) && (n.id !== 'settings' || SETTINGS_ROLES.includes(role))
+      ).map((n) => ({ label: n.label, to: n.to })),
       ...(SETTINGS_ROLES.includes(role)
         ? SETTINGS_NAV.filter((n) => n.to).map((n) => ({
             label: `Settings › ${n.label}`,
