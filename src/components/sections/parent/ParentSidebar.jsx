@@ -192,12 +192,15 @@ const ParentSidebar = ({
               {s.doneText}
             </span>
           </div>
-          <div className="flex h-[7px] overflow-clip rounded-[4px] bg-[#ebf1ec]">
-            <span
-              className="h-[7px] rounded-[4px] bg-[#387440]"
-              style={{ width: s.done ? `${pct}%` : 1 }}
-            />
-          </div>
+          {/* Signed in (done: null): no checklist exists, so no progress bar is drawn. */}
+          {typeof s.done === 'number' ? (
+            <div className="flex h-[7px] overflow-clip rounded-[4px] bg-[#ebf1ec]">
+              <span
+                className="h-[7px] rounded-[4px] bg-[#387440]"
+                style={{ width: s.done ? `${pct}%` : 1 }}
+              />
+            </div>
+          ) : null}
           {s.note ? (
             <Link
               to={noteTo}
