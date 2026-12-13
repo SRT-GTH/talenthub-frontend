@@ -212,7 +212,7 @@ export const rolesToProfile = (roles) => ({
       isCurrent: Boolean(r.current),
       description: r.description || '',
       ...(r.type ? { employmentType: r.type } : {}),
-      ...(r.tools?.length ? { tools: r.tools } : {}),
+      tools: Array.isArray(r.tools) ? r.tools : [],
     };
   }),
 });
