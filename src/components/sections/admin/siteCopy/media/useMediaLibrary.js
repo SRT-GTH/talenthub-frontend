@@ -103,12 +103,14 @@ export const useMediaLibrary = ({ live }) => {
     permissions: [],
   });
   const alive = useRef(true);
-  useEffect(
-    () => () => {
+  // Set on every mount: React StrictMode (dev) runs mount, cleanup, mount again, and a ref left false after that
+  // cleanup made every response look like it arrived after unmount, so the screen stayed on "Loading…".
+  useEffect(() => {
+    alive.current = true;
+    return () => {
       alive.current = false;
-    },
-    []
-  );
+    };
+  }, []);
 
   const reload = useCallback(async () => {
     setState((s) => ({ ...s, status: s.assets.length ? 'ready' : 'loading', error: null }));
