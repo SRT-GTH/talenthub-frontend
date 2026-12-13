@@ -4,6 +4,10 @@ import { debug } from '../utils/debug.js';
 import { perfRequest, perfResponse } from '../utils/perf.js';
 import { requestStepUp } from './stepUpBridge.js';
 import { isLeavingPage, sessionEnded, sessionEndReasonOf } from './sessionEnd.js';
+import {
+  RECRUITER_ONBOARDING_BASE,
+  recruiterResumePath,
+} from '../components/shared/recruiterOnboardingSteps.js';
 
 const log = debug('api');
 
@@ -184,6 +188,27 @@ api.interceptors.response.use(
         log('2-step required: going to the set-up page');
         window.location.assign(`/security/2-step?${q}`);
       }
+    }
+    // A recruiter who has not finished onboarding (Terms not accepted) is refused talent search, talent profiles and
+    // invites (403 ONBOARDING_INCOMPLETE). That is not an error to show: take them to the step they stopped at. The
+    // call stays unanswered while the page changes, like a session that ended.
+    if (
+      response?.status === 403 &&
+      response?.data?.type === 'ONBOARDING_INCOMPLETE' &&
+      url.includes('/search/talents') &&
+      !window.location.pathname.startsWith(RECRUITER_ONBOARDING_BASE)
+    ) {
+      let onboarding = null;
+      try {
+        const res = await api.get('/recruiter/onboarding');
+        onboarding = res?.data?.onboarding || res?.data?.data?.onboarding || null;
+      } catch (err) {
+        log('onboarding state not read, resuming at review', err?.response?.status);
+      }
+      const to = recruiterResumePath(onboarding);
+      log('recruiter onboarding incomplete: resuming at', to);
+      window.location.assign(to);
+      return new Promise(() => {});
     }
     // Round 2 (staff console, SS-08): a staff session that didn't sign in with 2-step can't use this area. Pages show
     // the server's plain words (and the "Set up 2-step" card, AdminLoadNotice) instead of "Forbidden".
