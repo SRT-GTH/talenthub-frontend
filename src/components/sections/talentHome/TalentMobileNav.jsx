@@ -1,5 +1,6 @@
 import { useLiveXp } from '../talentXp/useLiveXp.js';
 import { TalentSidebarProfileAvatarIllustration } from '../../shared/assets.jsx';
+import SavedAvatar from '../../ui/SavedAvatar.jsx';
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { classNames } from '../../../utils/classNames.js';
@@ -189,7 +190,12 @@ const TalentMobileNav = ({ home, className, activeNav }) => {
               aria-hidden="true"
               className="relative flex size-[48px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#387440] playful:border-[1.5px] playful:border-[rgba(28,42,33,0.55)] playful:bg-[linear-gradient(135deg,#387440_14.637%,#7aa870_85.349%)]"
             >
-              <TalentSidebarProfileAvatarIllustration className="absolute -top-[3px] left-1/2 h-[54px] w-[53px] max-w-none -translate-x-1/2 select-none" />
+              <SavedAvatar
+                size="100%"
+                fallback={
+                  <TalentSidebarProfileAvatarIllustration className="absolute -top-[3px] left-1/2 h-[54px] w-[53px] max-w-none -translate-x-1/2 select-none" />
+                }
+              />
             </span>
             <div className="flex min-w-0 flex-col">
               <span className="truncate font-sans text-[16px] font-semibold leading-6 text-[#1c2a21]">

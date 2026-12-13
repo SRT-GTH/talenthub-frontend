@@ -378,8 +378,10 @@ const Layer = ({ src }) => <image key={src} href={src} x="0" y="0" width="1024" 
  *   8. Eyewear (always on top)
  */
 
-const AvatarPreview = ({ className, size, badgeBg = 'plain' }) => {
-  const { selection } = useAvatarSelection();
+const AvatarPreview = ({ className, size, badgeBg = 'plain', selection: selectionProp }) => {
+  // `selection` (optional) renders a given avatar instead of the picker's live one (SavedAvatar: the saved profile avatar).
+  const { selection: liveSelection } = useAvatarSelection();
+  const selection = selectionProp || liveSelection;
 
   // ── body-base: skin tone + lightness ────────────────────────────────
   // Apply the picked skin tone (+ lightness slider) to the main head

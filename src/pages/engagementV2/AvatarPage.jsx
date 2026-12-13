@@ -33,6 +33,7 @@ import {
   isLiveProfile,
   saveProfileFields,
 } from '../../services/profileStages.api.js';
+import { rememberSavedAvatar } from '../../hooks/useSavedAvatar.js';
 import { STORAGE_KEYS } from '../../constants/storageKeys.js';
 import { debug } from '../../utils/debug.js';
 
@@ -153,6 +154,7 @@ const AvatarPage = ({ step: stepProp }) => {
     setSaveError(null);
     try {
       await saveProfileFields({ avatar });
+      rememberSavedAvatar(avatar); // sidebar card / header chip / profile hero show it straight away
       navigate('/profile/engagement');
     } catch (err) {
       log.error('save avatar failed:', err?.response?.status || err?.message);

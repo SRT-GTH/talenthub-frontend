@@ -30,6 +30,7 @@ import { ProfileChip, StreakMark, Tag } from './ProfileTabsUi.jsx';
 import { SHELF } from './profileTabsStyles.js';
 import { DISPLAY } from '../talentHome/TabsParts.jsx';
 import FallbackImage from '../../shared/FallbackImage.jsx';
+import SavedAvatar from '../../ui/SavedAvatar.jsx';
 import { copyText } from './ShareProfileFile.js';
 import { PROFILE_URL } from './talentProfileShareData.js';
 
@@ -94,8 +95,16 @@ const PitchChip = ({ onClick }) => (
 /*
  * ProfileAvatar — the hero avatar with the yellow "Change photo" button. Shared by the profile header and the empty
  * profile (P-10). `src` overrides the profile photo; `photo={false}` shows only the illustration (no stored photo).
+ * `savedAvatar` (the signed-in owner's own profile): with no photo, their saved avatar shows instead of the illustration.
  */
-export const ProfileAvatar = ({ editable = true, onPick, busy = false, src, photo = true }) => (
+export const ProfileAvatar = ({
+  editable = true,
+  onPick,
+  busy = false,
+  src,
+  photo = true,
+  savedAvatar = false,
+}) => (
   <div
     className={classNames(
       'relative -mt-[calc(var(--av)/2)] shrink-0 rounded-full bg-white',
@@ -110,7 +119,14 @@ export const ProfileAvatar = ({ editable = true, onPick, busy = false, src, phot
           src={src || (photo ? PROFILE_HERO.photo : null)}
           className="absolute inset-0 size-full object-cover"
           fallback={
-            <TalentSidebarProfileAvatarIllustration className="absolute -top-[6.45%] -left-[5.65%] block h-auto w-[111.3%] max-w-none" />
+            <SavedAvatar
+              size="100%"
+              enabled={savedAvatar}
+              className="!absolute inset-0"
+              fallback={
+                <TalentSidebarProfileAvatarIllustration className="absolute -top-[6.45%] -left-[5.65%] block h-auto w-[111.3%] max-w-none" />
+              }
+            />
           }
         />
       </span>
@@ -361,7 +377,13 @@ const ProfileHeader = ({ profile, mode = 'owner', live = false, onSaved }) => {
 
         <div className="flex flex-col px-[clamp(12px,1.85vw,32px)] pb-[clamp(16px,1.56vw,27px)] @5xl:flex-row @5xl:items-start">
           <div className="flex min-w-0 flex-col gap-x-[clamp(12px,1.4vw,24px)] @2xl:flex-row @5xl:flex-1">
-            <ProfileAvatar editable={owner} onPick={pickPhoto} busy={photo.busy} src={demoPhoto} />
+            <ProfileAvatar
+              editable={owner}
+              onPick={pickPhoto}
+              busy={photo.busy}
+              src={demoPhoto}
+              savedAvatar={live && owner}
+            />
             {owner ? (
               <input
                 ref={fileRef}

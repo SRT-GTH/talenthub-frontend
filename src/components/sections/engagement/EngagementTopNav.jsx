@@ -4,6 +4,7 @@ import { classNames } from '../../../utils/classNames.js';
 import { debug } from '../../../utils/debug.js';
 import { isLiveProfile } from '../../../services/profileStages.api.js';
 import { currentUserLabel } from '../../../services/careerBuddy.api.js';
+import SavedAvatar from '../../ui/SavedAvatar.jsx';
 import navHelp from '../../../assets/playful/nav-help.svg';
 import gthLogo from '../../../assets/engagement/GTHLogo 1.svg';
 
@@ -295,14 +296,20 @@ const EngagementTopNav = ({
 
         {/* User chip */}
         <div className="inline-flex items-center gap-[7px] rounded-[10px] border border-[#c1d4c4] bg-white px-2 py-[8px] md:px-[16px] playful:bg-[#fffefc]">
-          {/* Avatar: gradient dark-green square with initials */}
-          <span
-            aria-hidden="true"
-            className="inline-flex size-[24px] items-center justify-center rounded-[12px] text-white font-sans font-bold text-[10px] max-lg:text-[12px] tracking-[0.2px] shrink-0"
-            style={{ background: 'linear-gradient(135deg, #142916 0%, #2a5730 100%)' }}
-          >
-            {userInitials}
-          </span>
+          {/* Avatar: the talent's saved avatar when signed in with one, else the gradient dark-green square with initials */}
+          <SavedAvatar
+            size={24}
+            enabled={live}
+            fallback={
+              <span
+                aria-hidden="true"
+                className="inline-flex size-[24px] items-center justify-center rounded-[12px] text-white font-sans font-bold text-[10px] max-lg:text-[12px] tracking-[0.2px] shrink-0"
+                style={{ background: 'linear-gradient(135deg, #142916 0%, #2a5730 100%)' }}
+              >
+                {userInitials}
+              </span>
+            }
+          />
           <span className="max-md:sr-only font-sans font-semibold text-[14px] leading-5 tracking-[0.2px] text-content-primary playful:font-medium playful:leading-6 playful:text-[#1c2a21]">
             {userName}
           </span>
