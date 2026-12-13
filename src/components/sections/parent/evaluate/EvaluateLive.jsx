@@ -122,6 +122,9 @@ const Start = ({ onOpen }) => {
   const open = (data.evaluations || []).filter((e) => e.status === 'pending');
   const sent = (data.evaluations || []).filter((e) => e.status !== 'pending');
   const anyEligible = wards.some((w) => w.eligible);
+  // Two children with the same first name: say which is which by age ("Ama, 13" / "Ama, 16").
+  const label = wardLabels(wards);
+  const nameOf = (e) => label[e.wardId] || e.wardFirstName || 'Your ward';
   return (
     <>
       {open.length ? (
@@ -129,8 +132,7 @@ const Start = ({ onOpen }) => {
           {open.map((e) => (
             <div key={e.id} className="flex flex-wrap items-center justify-between gap-[12px]">
               <span className={TEXT}>
-                {e.wardFirstName || 'Your ward'} · {e.kindLabel} · {e.answered} of {e.total}{' '}
-                answered
+                {nameOf(e)} · {e.kindLabel} · {e.answered} of {e.total} answered
                 {e.expiresAt ? ` · kept until ${day(e.expiresAt)}` : ''}
               </span>
               <button type="button" className={LINK} onClick={() => onOpen(e.id)}>
@@ -158,7 +160,7 @@ const Start = ({ onOpen }) => {
                 w.eligible ? null : `${w.firstName} ${BLOCKED[w.blockedReason] || BLOCKED.off}.`
               }
             >
-              {w.firstName}
+              {label[w.wardId] || w.firstName}
             </Choice>
           ))}
         </fieldset>
@@ -188,7 +190,7 @@ const Start = ({ onOpen }) => {
           {sent.map((e) => (
             <div key={e.id} className="flex flex-wrap items-center justify-between gap-[12px]">
               <span className={TEXT}>
-                {e.wardFirstName || 'Your ward'} · {e.kindLabel} · {e.statusLabel}
+                {nameOf(e)} · {e.kindLabel} · {e.statusLabel}
                 {e.submittedAt ? ` · sent ${day(e.submittedAt)}` : ''}
               </span>
               <button type="button" className={LINK} onClick={() => onOpen(e.id)}>
@@ -441,6 +443,31 @@ const Result = ({ evaluation, otherWards, onChanged, onLeave }) => {
         </ParentButton>
       </div>
     </>
+  );
+};
+
+/*
+ * What to call each ward in a list: the first name, plus the age when another ward has the same first name
+ * (⚠️ ASSUMPTION: age is the only other fact the evaluations API gives about a ward; same name and same age stay alike).
+ */
+const wardLabels = (wards = []) => {
+  const count = {};
+  wards.forEach((w) => {
+    const k = String(w.firstName || '')
+      .trim()
+      .toLowerCase();
+    count[k] = (count[k] || 0) + 1;
+  });
+  return Object.fromEntries(
+    wards.map((w) => {
+      const shared =
+        count[
+          String(w.firstName || '')
+            .trim()
+            .toLowerCase()
+        ] > 1;
+      return [w.wardId, shared && w.age != null ? `${w.firstName}, ${w.age}` : w.firstName];
+    })
   );
 };
 
