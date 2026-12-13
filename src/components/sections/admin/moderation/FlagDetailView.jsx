@@ -2,7 +2,13 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { classNames } from '../../../../utils/classNames.js';
 import bulbArt from '../../../../assets/admin/flag-bulb-art.svg';
-import { docId, humanize, shortDate, timeAgo } from '../../../../services/admin.api.js';
+import {
+  docId,
+  humanize,
+  shortDate,
+  timeAgo,
+  withArticle,
+} from '../../../../services/admin.api.js';
 import {
   AdminArrowRightIcon,
   AdminMagnifierIcon,
@@ -150,7 +156,7 @@ const FlagDetailView = ({ flag, siblings = [], onDecide, onRefresh, role }) => {
               <p className="m-0 font-sans text-[14px] leading-[17px] text-[#737373]">
                 {isSystemFlag(flag)
                   ? 'System flag'
-                  : `Reported by a ${humanize(flag.flaggedByType || 'user').toLowerCase()} · identity protected`}
+                  : `Reported by ${withArticle(humanize(flag.flaggedByType || 'user').toLowerCase())} · identity protected`}
               </p>
             </div>
           </div>

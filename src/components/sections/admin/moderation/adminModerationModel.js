@@ -1,4 +1,11 @@
-import { docId, flagQueue, humanize, shortDate, timeAgo } from '../../../../services/admin.api.js';
+import {
+  docId,
+  flagQueue,
+  humanize,
+  shortDate,
+  timeAgo,
+  withArticle,
+} from '../../../../services/admin.api.js';
 
 /*
  * adminModerationModel — shapes the moderation flag queue (GET /api/admin/moderation/flags, Super Admin / Senior Admin / Content Moderator).
@@ -48,7 +55,7 @@ export const flagRow = (f, base = '/admin/moderation/flags') => {
       humanize(f.resourceType),
       isSystemFlag(f)
         ? 'system flag'
-        : `reported by a ${humanize(f.flaggedByType || 'user').toLowerCase()}`,
+        : `reported by ${withArticle(humanize(f.flaggedByType || 'user').toLowerCase())}`,
       `${timeAgo(f.createdAt)}`,
     ].join(' · '),
     chips: [

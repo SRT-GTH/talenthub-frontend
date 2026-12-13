@@ -378,6 +378,9 @@ export const humanize = (s) =>
     .trim()
     .replace(/^\w/, (c) => c.toUpperCase());
 
+/** "a talent", "an admin": the word with its article. */
+export const withArticle = (word) => `${/^[aeiou]/i.test(String(word)) ? 'an' : 'a'} ${word}`;
+
 export const ENTITY_LABEL = {
   talent: 'Talent',
   recruiter: 'Recruiter',
