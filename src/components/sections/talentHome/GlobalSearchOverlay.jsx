@@ -157,6 +157,9 @@ const cardRow = (card, q, feed) => {
   };
 };
 
+const NO_SOURCES = { jobs: [], communities: [] };
+const SOURCE_NAMES = ['roles', 'communities'];
+
 const liveGroups = (src, q, people = [], cards = []) => {
   const feed = new Map((src.jobs || []).map((j) => [String(j.id), j]));
   const found = { roles: [], skills: [], learning: [], careers: [], communities: [] };
@@ -280,8 +283,10 @@ const GlobalSearchOverlay = ({ home }) => {
   const [pos, setPos] = useState({ top: 64, left: 12, scrimTop: 56 });
   // Live = a signed-in talent on the real home (home.live is null on `?state=` design frames).
   const live = Boolean(home?.live);
-  // Live sources: null = loading; each list stays [] if its call failed (see `failed`).
-  const [src, setSrc] = useState(null);
+  // Live sources, filled in one by one as each call answers; a list stays [] if its call failed
+  // (see `failed`). `waiting` names the sources that have not answered yet.
+  const [src, setSrc] = useState(NO_SOURCES);
+  const [waiting, setWaiting] = useState(SOURCE_NAMES);
   const [failed, setFailed] = useState([]);
   // People are searched on the server as the talent types: { q, items } for the latest finished query.
   const [people, setPeople] = useState({ q: '', items: [] });
@@ -297,21 +302,24 @@ const GlobalSearchOverlay = ({ home }) => {
   useEffect(() => {
     if (!live) return undefined;
     let alive = true;
-    const miss = [];
-    const grab = (label, p) =>
-      p.catch((err) => {
-        log.error(`${label} failed:`, err?.response?.status || err?.code || err?.message);
-        miss.push(label);
-        return null;
-      });
-    Promise.all([grab('roles', fetchTalentJobs()), grab('communities', fetchCommunities())]).then(
-      ([feed, communities]) => {
-        if (!alive) return;
-        log('sources', { jobs: feed?.jobs?.length ?? 0, communities: communities?.length ?? 0 });
-        setFailed(miss);
-        setSrc({ jobs: feed?.jobs || [], communities: communities || [] });
-      }
-    );
+    // Each source shows as soon as it answers, so a slow one does not hold the others back.
+    const grab = (label, key, p, pick) =>
+      p
+        .then((out) => {
+          if (!alive) return;
+          const list = pick(out) || [];
+          log('source', label, list.length);
+          setSrc((cur) => ({ ...cur, [key]: list }));
+        })
+        .catch((err) => {
+          log.error(`${label} failed:`, err?.response?.status || err?.code || err?.message);
+          if (alive) setFailed((cur) => (cur.includes(label) ? cur : [...cur, label]));
+        })
+        .finally(() => {
+          if (alive) setWaiting((cur) => cur.filter((name) => name !== label));
+        });
+    grab('roles', 'jobs', fetchTalentJobs(), (feed) => feed?.jobs);
+    grab('communities', 'communities', fetchCommunities(), (list) => list);
     return () => {
       alive = false;
     };
@@ -394,7 +402,7 @@ const GlobalSearchOverlay = ({ home }) => {
 
   const liveAll = useMemo(
     () =>
-      live && src
+      live
         ? liveGroups(
             { ...src, skills },
             query.trim().toLowerCase(),
@@ -642,22 +650,22 @@ const GlobalSearchOverlay = ({ home }) => {
           </span>
         </button>
 
-        {live && !src ? (
+        {live && waiting.length ? (
           <p role="status" className="text-[13px] text-[#595959]">
-            Loading results…
+            {`Loading ${waiting.join(' and ')}…`}
           </p>
         ) : null}
-        {live && src && failed.length ? (
+        {live && failed.length ? (
           <p role="status" className="text-[13px] text-[#595959]">
             {`We couldn’t load ${failed.join(' or ')} right now. Other results still show.`}
           </p>
         ) : null}
-        {contentFailed && src ? (
+        {contentFailed ? (
           <p role="status" className="text-[13px] text-[#595959]">
             We couldn’t search courses, labs and careers right now. Other results still show.
           </p>
         ) : null}
-        {live && src && !flat.length && !groups.length ? (
+        {live && !waiting.length && !flat.length && !groups.length ? (
           <p role="status" className="text-[13px] text-[#595959]">
             {query.trim()
               ? `Nothing matches “${query.trim()}”. Try Career Buddy above.`
@@ -666,7 +674,7 @@ const GlobalSearchOverlay = ({ home }) => {
                 : 'Type 2 or more letters to search.'}
           </p>
         ) : null}
-        {live && src && !flat.length && groups.length && !contentPending && !peoplePending ? (
+        {live && !waiting.length && !flat.length && groups.length && !contentPending && !peoplePending ? (
           <p role="status" className="text-[13px] text-[#595959]">
             Try another word, or ask Career Buddy above.
           </p>
