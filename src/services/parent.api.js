@@ -1,4 +1,5 @@
 import api from './api.js';
+import { classYearLabel } from '../utils/education.js';
 import { debug } from '../utils/debug.js';
 
 const log = debug('parent.api');
@@ -41,15 +42,33 @@ export const parentError = (err, fallback = 'Something went wrong. Try again.') 
 export const parentErrorCode = (err) =>
   err?.response?.data?.type || err?.response?.data?.code || null;
 
+/*
+ * Ward summaries as the screens show them: the class year reads "SHS 2" (the API sends the stored code "shs_2"), and
+ * wards who share a first name go by their full name, so tabs / buttons / sentences can tell them apart.
+ */
+const sameFirst = (a, b) =>
+  String(a.firstName || '').toLowerCase() === String(b.firstName || '').toLowerCase();
+const tidyWard = (w, all = []) =>
+  w && typeof w === 'object'
+    ? {
+        ...w,
+        grade: classYearLabel(w.grade),
+        firstName: w.name && all.some((o) => o !== w && sameFirst(o, w)) ? w.name : w.firstName,
+      }
+    : w;
+
 export const fetchParentMe = async () => {
   const data = unwrap(await api.get('/parent/me'));
   log('me', { wards: data?.wards?.length, toReview: data?.counts?.toReview });
-  return data;
+  if (!Array.isArray(data?.wards)) return data;
+  return { ...data, wards: data.wards.map((w) => tidyWard(w, data.wards)) };
 };
 
 export const fetchParentWard = async (wardId) => {
   const data = unwrap(await api.get(`/parent/wards/${enc(wardId)}`));
   log('ward', { wardId, flags: data?.flags?.length, status: data?.ward?.status });
+  if (data?.ward?.grade)
+    return { ...data, ward: { ...data.ward, grade: classYearLabel(data.ward.grade) } };
   return data;
 };
 
