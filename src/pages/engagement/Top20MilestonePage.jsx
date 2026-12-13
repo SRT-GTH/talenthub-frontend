@@ -133,8 +133,9 @@ const Top20MilestonePage = () => {
   };
 
   const handleNextCerts = () => {
-    log('next: certs → top talent milestone');
-    navigate('/profile/engagement/milestone/top-talent');
+    // The button says Certs, so it opens the Certs stage (it used to jump to the Top Talent milestone page).
+    log('next: certs stage');
+    navigate('/profile/filling/certs');
   };
 
   const handleClaim = () => {
