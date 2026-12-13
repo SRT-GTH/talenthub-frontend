@@ -366,6 +366,16 @@ const BrowseTab = ({ jobs, saved, toggle }) => {
   const filtered =
     where !== 'any' || type !== 'any' || pay !== 'any' || industry !== 'any' || mine || q;
   const open = (r) => jobs.update({ job: r.id });
+  const narrowed = where !== 'any' || type !== 'any' || pay !== 'any' || industry !== 'any' || mine;
+  const clear = () => {
+    log('browse: clear search and filters');
+    setQuery('');
+    setWhere('any');
+    setType('any');
+    setPay('any');
+    setIndustry('any');
+    setMine(false);
+  };
   return (
     <>
       <div className="flex flex-wrap items-center gap-x-[10px] gap-y-[10px]">
@@ -461,7 +471,28 @@ const BrowseTab = ({ jobs, saved, toggle }) => {
           </button>
         </label>
       </div>
-      {jobs.view === 'cards' ? (
+      {!rows.length ? (
+        // A search or filter with no result (or no open role at all) says so instead of an empty list.
+        <p
+          role="status"
+          className="m-0 py-[24px] text-center font-sans text-[14px] leading-[20px] text-[#595959]"
+        >
+          {!filtered
+            ? 'No open roles are listed right now.'
+            : q
+              ? `No roles match “${query.trim()}”${narrowed ? ' with these filters' : ''}.`
+              : 'No roles match these filters.'}{' '}
+          {filtered ? (
+            <button
+              type="button"
+              onClick={clear}
+              className="cursor-pointer border-0 bg-transparent p-0 font-sans text-[14px] font-semibold text-[#2d5d33] underline"
+            >
+              {q && !narrowed ? 'Clear search' : q ? 'Clear search and filters' : 'Clear filters'}
+            </button>
+          ) : null}
+        </p>
+      ) : jobs.view === 'cards' ? (
         <div className="grid grid-cols-1 gap-[20px] md:grid-cols-2 xl:grid-cols-3">
           {rows.map((r) => {
             const full = byId(r.id);
