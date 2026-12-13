@@ -62,7 +62,18 @@ const PRIVACY_COPY = {
   },
 };
 const isPrivacy = (c) => /^(privacy|messaging)\./.test(String(c.key));
-const optionLabel = (key, value) => PRIVACY_COPY[key]?.options?.[value] || String(value);
+// Club settings whose key and values don't read well on their own (backend utils/communitySettings.js).
+const COMMUNITY_COPY = {
+  'community.under18_club_creation': {
+    title: 'Under-18s starting clubs',
+    options: {
+      never: 'Never: under-18s don’t see “Start a club” and can’t propose or ask for one',
+      per_talent: 'Per talent: the existing club rules decide for each under-18',
+    },
+  },
+};
+const optionLabel = (key, value) =>
+  PRIVACY_COPY[key]?.options?.[value] || COMMUNITY_COPY[key]?.options?.[value] || String(value);
 
 const GROUPS = [
   {
@@ -112,6 +123,7 @@ const label = (key) =>
   KEY_LABELS[key] ||
   GATE_COPY[key]?.title ||
   PRIVACY_COPY[key]?.title ||
+  COMMUNITY_COPY[key]?.title ||
   humanize(String(key).split('.').slice(1).join(' ') || key);
 // Round 2: R2-A: a change that loosens a security setting is sent for a second Super Admin instead of saved.
 const savedOrSent = (res, toast, what, live) =>

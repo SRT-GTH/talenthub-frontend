@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import AdminFrame from '../../components/sections/admin/AdminFrame.jsx';
 import { useAdminState } from '../../components/sections/admin/adminState.js';
@@ -19,6 +19,8 @@ import AdminLoadNotice from '../../components/sections/admin/AdminLoadNotice.jsx
 import { Checkbox, Select, TextInput } from '../../components/ui/form';
 import {
   adminError,
+  clubProposals,
+  decideClubProposal,
   docId,
   escalateFlag,
   flagQueue,
@@ -44,7 +46,9 @@ const log = debug('AdminModerationPage');
  *   /admin/moderation/removed            removed content (flags resolved as removed) · Restore (Senior Admin and up)
  *   /admin/moderation/posts              ?tab=pending: posts held before publishing · Review (approve / reject with a reason)
  *                                        ?tab=reported: open flags on community posts · Reclassify
- *   /admin/moderation/communities        new community reviews: no backend yet (empty state says so)
+ *   /admin/moderation/communities        clubs talents proposed (/api/admin/communities): ?tab=proposed|needs_change|waiting_moderator|rejected|active
+ *                                        Review (Senior Admin and up): approve (with the age rating), ask for a change or reject, with a reason.
+ *                                        Below the queue: what talents asked for with "Request this club".
  */
 
 const Page = ({ title, children }) => (
@@ -669,6 +673,244 @@ const ReportedPosts = ({ data }) => {
   );
 };
 
+/* ── New communities: clubs talents proposed ─────────────────────────────── */
+const CLUB_TABS = [
+  { id: 'proposed', label: 'Waiting for review' },
+  { id: 'needs_change', label: 'Sent back' },
+  { id: 'waiting_moderator', label: 'Waiting for a moderator' },
+  { id: 'rejected', label: 'Not approved' },
+  { id: 'active', label: 'Live' },
+];
+const CLUB_DECISIONS = [
+  { value: 'approve', label: 'Approve' },
+  { value: 'needs_change', label: 'Ask for a change' },
+  { value: 'reject', label: 'Reject' },
+];
+const CLUB_AGES = [
+  { value: '18', label: '18 and over' },
+  { value: '16', label: '16 and up' },
+  { value: '14', label: '14 and up' },
+  { value: '13', label: 'All ages (13+)' },
+];
+const CLUB_JOIN = { public: 'Public', request: 'Request to join', invite: 'Invite only' };
+const CLUB_DONE = {
+  approve: ['Club approved', 'The founder has been told.'],
+  needs_change: ['Sent back for a change', 'The founder can edit it and send it again.'],
+  reject: ['Club rejected', 'The founder has been told why.'],
+};
+
+const clubRow = (c, canDecide) => ({
+  id: c.id,
+  lead: { icon: 'user' },
+  title: c.name,
+  sub: [c.founder?.name || 'Unknown founder', c.topic, timeAgo(c.submittedAt)]
+    .filter(Boolean)
+    .join(' · '),
+  chips: [
+    { label: Number(c.ageRating) >= 18 ? '18 and over' : `Ages ${c.ageRating}+`, tone: 'amber' },
+    { label: CLUB_JOIN[c.joinPolicy] || c.joinPolicy, tone: 'amber' },
+  ],
+  pill: { label: CLUB_TABS.find((t) => t.id === c.status)?.label || humanize(c.status) },
+  age: shortDate(c.submittedAt),
+  muted: false,
+  button: c.status === 'proposed' && canDecide ? 'Review' : 'View',
+  to: `/admin/moderation/communities?tab=${c.status}&modal=review&club=${encodeURIComponent(c.id)}`,
+});
+
+const CommunitiesList = ({ data, role }) => {
+  const tab = CLUB_TABS.some((t) => t.id === data.tab) ? data.tab : 'proposed';
+  const canDecide = role === 'super' || role === 'senior';
+  const [toastEl, toast] = useAdminToast();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [decision, setDecision] = useState('approve');
+  const [reason, setReason] = useState('');
+  const [ageRating, setAgeRating] = useState('');
+  const list = useAdminData(() => clubProposals({ status: tab }), [tab]);
+  const records = list.data?.records ?? [];
+  const asks = list.data?.clubRequests ?? [];
+  const selected = records.find((c) => c.id === data.params.get('club'));
+  if (list.loading || list.error) {
+    return (
+      <Page title="New communities">
+        <AdminLoadNotice
+          loading={list.loading}
+          error={list.error}
+          status={list.status}
+          onRetry={list.reload}
+        />
+      </Page>
+    );
+  }
+  const total = list.data?.total ?? records.length;
+  const config = queueConfig({
+    title: 'New communities',
+    subtitle:
+      'Clubs talents proposed. A club is listed and joinable only after it is approved; until then only its founder sees it.',
+    tabs: CLUB_TABS.map((t) => ({ ...t, count: t.id === tab ? total : '–' })),
+    tab,
+    chips: [{ id: 'all', label: 'All' }],
+    rows: records.map((c) => clubRow(c, canDecide)),
+    banner: tab === 'proposed' ? `${total} waiting, oldest first.` : '',
+    empty: emptyFlags(
+      tab === 'proposed' ? 'No club is waiting for review.' : 'No clubs with this status.'
+    ),
+  });
+  const close = () => {
+    setError('');
+    setReason('');
+    setDecision('approve');
+    setAgeRating('');
+    data.update({ modal: null, club: null });
+  };
+  const deciding = Boolean(selected) && selected.status === 'proposed' && canDecide;
+  const decide = async () => {
+    if (busy || !deciding) return;
+    if (decision !== 'approve' && reason.trim().length < 5) {
+      setError('Add a reason the founder can read.');
+      return;
+    }
+    setBusy(true);
+    setError('');
+    try {
+      await decideClubProposal(
+        selected.id,
+        decision,
+        reason.trim() || undefined,
+        decision === 'approve' ? Number(ageRating || selected.ageRating) : undefined
+      );
+      toast(...CLUB_DONE[decision]);
+      close();
+      list.reload();
+    } catch (e) {
+      setError(adminError(e));
+      if (e?.response?.status === 409) list.reload();
+    } finally {
+      setBusy(false);
+    }
+  };
+  const rating = ageRating || String(selected?.ageRating ?? '18');
+  return (
+    <>
+      <AdminQueueView
+        config={config}
+        data={data}
+        onAction={list.reload}
+        onRowButton={(row) => data.update({ modal: 'review', club: row.id })}
+      />
+      <section
+        aria-label="Clubs talents asked for"
+        className="flex flex-col gap-[8px] rounded-[16px] bg-white p-[16px]"
+      >
+        <h2 className="m-0 font-sans text-[17px] leading-[22px] font-semibold text-[#1c2a21]">
+          Clubs talents asked for
+        </h2>
+        {asks.length ? (
+          <ul className="m-0 flex list-none flex-col gap-[6px] p-0">
+            {asks.map((a) => (
+              <li
+                key={a.term}
+                className="flex flex-wrap items-center justify-between gap-[8px] font-sans text-[14px] leading-[20px] text-[#1c2a21]"
+              >
+                <span className="min-w-0 break-words font-semibold">{a.term}</span>
+                <span className="text-[#595959]">
+                  {a.asked} {a.asked === 1 ? 'person' : 'people'} asked
+                  {a.lastAt ? ` · last ${timeAgo(a.lastAt)}` : ''}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="m-0 font-sans text-[14px] leading-[20px] text-[#595959]">
+            Nobody has used “Request this club” yet.
+          </p>
+        )}
+      </section>
+      {data.modal === 'review' && selected ? (
+        <AdminConfirmDialog
+          title={deciding ? 'Review this club' : selected.name}
+          body={`Proposed by ${selected.founder?.name || 'an unknown founder'} · ${shortDate(selected.submittedAt)}`}
+          primary={
+            deciding
+              ? { label: busy ? 'Saving…' : 'Save decision', arrow: true }
+              : { label: 'Close' }
+          }
+          secondary={deciding ? 'Cancel' : undefined}
+          onPrimary={deciding ? decide : close}
+          onSecondary={close}
+          onClose={close}
+        >
+          <div className="flex flex-col gap-[12px]">
+            <div className="flex max-h-[260px] flex-col gap-[6px] overflow-y-auto rounded-[12px] bg-[#f6f6f4] p-[12px] font-sans text-[14px] leading-[20px] text-[#1c2a21]">
+              <span className="font-semibold">{selected.name}</span>
+              <span className="whitespace-pre-wrap break-words">{selected.about}</span>
+              <span>
+                {[
+                  selected.topic,
+                  CLUB_JOIN[selected.joinPolicy],
+                  Number(selected.ageRating) >= 18
+                    ? 'Asked for: 18 and over'
+                    : `Asked for: ages ${selected.ageRating} and up`,
+                  (selected.regions || []).join(', '),
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </span>
+              {(selected.rules || []).map((r) => (
+                <span key={r.id || r.title}>
+                  Rule: {r.title}
+                  {r.detail ? ` · ${r.detail}` : ''}
+                </span>
+              ))}
+              {selected.reason ? <span>Last reason: {selected.reason}</span> : null}
+            </div>
+            {deciding ? (
+              <>
+                <Select
+                  label="Decision"
+                  required
+                  options={CLUB_DECISIONS}
+                  value={decision}
+                  onChange={setDecision}
+                />
+                {decision === 'approve' ? (
+                  <Select
+                    label="Age rating"
+                    required
+                    options={CLUB_AGES}
+                    value={rating}
+                    onChange={setAgeRating}
+                  />
+                ) : null}
+                {decision === 'approve' && Number(rating) < 18 ? (
+                  <p className="m-0 font-sans text-[13px] leading-[18px] text-[#595959]">
+                    A club open to under-18s is approved but stays closed until an adult moderator
+                    is in place.
+                  </p>
+                ) : null}
+                <TextInput
+                  label="Reason"
+                  optional={decision === 'approve'}
+                  required={decision !== 'approve'}
+                  placeholder="The founder reads this"
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                  error={error || undefined}
+                />
+              </>
+            ) : !canDecide && selected.status === 'proposed' ? (
+              <p className="m-0 font-sans text-[13px] leading-[18px] text-[#595959]">
+                Senior and Super Admins decide club proposals.
+              </p>
+            ) : null}
+          </div>
+        </AdminConfirmDialog>
+      ) : null}
+      {toastEl}
+    </>
+  );
+};
+
 /* ── Page ───────────────────────────────────────────────────────────────── */
 const AdminModerationPage = () => {
   const data = useAdminState();
@@ -680,51 +922,6 @@ const AdminModerationPage = () => {
   useEffect(() => {
     log('mount', { sub, modal: data.modal, role });
   }, [sub, data.modal, role]);
-
-  const communities = useMemo(
-    () =>
-      queueConfig({
-        title: 'New communities',
-        subtitle: 'Communities waiting for review before they go live.',
-        tabs: [{ id: 'new', label: 'New', count: '0' }],
-        tab: 'new',
-        chips: [{ id: 'all', label: 'All' }],
-        rows: [],
-        banner: '',
-        empty: {
-          title: 'Not connected yet',
-          text: 'The backend has no community review queue yet, so there is nothing to review here.',
-          steps: [
-            {
-              id: 's1',
-              icon: 'spark',
-              title: 'Reported community posts',
-              meta: 'Moderation › Posts',
-              to: '/admin/moderation/posts',
-            },
-            {
-              id: 's2',
-              icon: 'plus',
-              title: 'Flag queue',
-              meta: 'Moderation',
-              to: '/admin/moderation',
-            },
-            {
-              id: 's3',
-              icon: 'user',
-              title: 'Audit log',
-              meta: 'Community events',
-              to: '/admin/audit-log',
-            },
-          ],
-          primary: 'Back to the flag queue',
-          onPrimary: '/admin/moderation',
-          secondary: 'Home',
-          secondaryTo: '/admin',
-        },
-      }),
-    []
-  );
 
   let title = 'Moderation';
   let body;
@@ -739,7 +936,7 @@ const AdminModerationPage = () => {
     body = <PostsList data={data} />;
   } else if (sub === 'communities') {
     title = 'New communities';
-    body = <AdminQueueView config={communities} data={data} />;
+    body = <CommunitiesList data={data} role={role} />;
   } else {
     body = <FlagQueue data={data} />;
   }

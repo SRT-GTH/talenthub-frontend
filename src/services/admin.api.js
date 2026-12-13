@@ -110,6 +110,14 @@ export const reclassifyPost = (postId, newTag, reason) =>
   post(`/admin/moderation/posts/${postId}/reclassify`, clean({ newTag, reason }));
 export const issueWarning = (p) => post('/admin/moderation/warnings', clean(p));
 
+// ── Club proposals (read: SA, SNA, CM; decide: SA, SNA) ──────────────────────
+// { records[{ id, name, about, topic, joinPolicy, ageRating, regions, rules, status, reason, submittedAt, founder: { name } }],
+//   total, clubRequests[{ term, asked, lastAt }] }   status: proposed (default) | needs_change | rejected | waiting_moderator | active
+export const clubProposals = (p = {}) => get('/admin/communities', clean({ limit: 100, ...p }));
+// decision: approve | needs_change | reject (the last two need a reason the founder reads); ageRating only with approve.
+export const decideClubProposal = (communityId, decision, reason, ageRating) =>
+  post(`/admin/communities/${communityId}/decision`, clean({ decision, reason, ageRating }));
+
 // ── Reports (generate: all staff, scoped by type; realtime: SA, SNA) ─────────
 export const generateReport = (reportType, p = {}) =>
   post('/admin/reports/generate', clean({ reportType, ...p }));
