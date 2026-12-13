@@ -52,6 +52,8 @@ export const GoalCard = ({
   const notes = example ? sample.notes : goal.notes;
   const pay = minor ? '' : example ? sample.pay : payLabel(goal);
   const typeChip = example ? null : primary ? 'Primary' : goalTypeChip(goal);
+  // Under-18: the kind of goal is the main fact about it, so the primary goal shows it next to "Primary".
+  const kindChip = !example && minor && primary ? goalTypeChip(goal) : null;
   const solidTile = !example && primary;
   return (
     <article
@@ -108,6 +110,13 @@ export const GoalCard = ({
               }`}
             >
               {typeChip}
+            </span>
+          ) : null}
+          {kindChip ? (
+            <span
+              className={`rounded-full bg-[#ebf1ec] px-[10px] py-[4px] font-sans text-[11px] font-semibold leading-[13px] text-[#387440] max-lg:text-[12px] ${CHIP_LINE}`}
+            >
+              {kindChip}
             </span>
           ) : null}
         </div>
