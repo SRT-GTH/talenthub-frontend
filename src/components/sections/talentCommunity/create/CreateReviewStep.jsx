@@ -26,10 +26,19 @@ const AGE_SUMMARY = {
 };
 
 /*
- * Step 4 · Review — CC-05 "Check and submit". Props: draft, patchDraft, onBack(), onSubmit(), submitLabel.
+ * Step 4 · Review — CC-05 "Check and submit". Props: draft, patchDraft, onBack(), onSubmit(), submitLabel,
+ * busy (the proposal is being saved), error (the server's refusal, plain text).
  * The preview card + four summary rows read the draft; "Submit for review" stays disabled until the guidelines box is ticked.
  */
-const CreateReviewStep = ({ draft, patchDraft, onBack, onSubmit, submitLabel }) => {
+const CreateReviewStep = ({
+  draft,
+  patchDraft,
+  onBack,
+  onSubmit,
+  submitLabel,
+  busy = false,
+  error = null,
+}) => {
   const { CREATE_COPY } = useCreateCommunityCopy();
   const copy = CREATE_COPY.review;
   const agreeId = useId();
@@ -57,12 +66,17 @@ const CreateReviewStep = ({ draft, patchDraft, onBack, onSubmit, submitLabel }) 
       <CheckRow id={agreeId} checked={draft.agreed} onChange={(agreed) => patchDraft({ agreed })}>
         {copy.agree}
       </CheckRow>
+      {error ? (
+        <p role="alert" className="m-0 font-sans text-[14px] leading-[20px] text-[#b42318]">
+          {error}
+        </p>
+      ) : null}
       <div className="flex flex-wrap items-center justify-end gap-[10px]">
         <Button variant="tertiary" size="lg" onClick={onBack}>
           {copy.back}
         </Button>
-        <Button variant="primary" size="sm" disabled={!draft.agreed} onClick={onSubmit}>
-          {submitLabel ?? copy.submit}
+        <Button variant="primary" size="sm" disabled={!draft.agreed || busy} onClick={onSubmit}>
+          {busy ? 'Sending…' : (submitLabel ?? copy.submit)}
         </Button>
       </div>
     </>

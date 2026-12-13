@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { debug } from '../../../utils/debug.js';
 import CommunityCard from '../../../components/sections/talentCommunity/CommunityCard.jsx';
 import CommunityDialogs from '../../../components/sections/talentCommunity/CommunityDialogs.jsx';
@@ -24,7 +24,13 @@ import {
   COMMUNITY_BROWSE_COPY as COPY,
   COMMUNITY_CATEGORIES,
 } from '../../../components/sections/talentCommunity/communityData.js';
-import { fetchClubCreationMode } from '../../../services/community.api.js';
+import {
+  clubError,
+  fetchClubCreation,
+  fetchClubRequest,
+  requestClub,
+} from '../../../services/community.api.js';
+import { proposalStatus } from '../../../components/sections/talentCommunity/create/clubProposals.js';
 import { useCommunityMembership } from '../../../components/sections/talentCommunity/communityMembership.js';
 import {
   BROWSE_PICKED,
@@ -45,11 +51,13 @@ const log = debug('CommunityBrowseLive');
  * The backend orders communities by profile match (US-2.3.11-01 "personalised based on career interests and PAOI"),
  * then by members, and returns one section per request instead of the whole catalogue (see useLiveBrowse).
  * "Start a club" (the Create a club button, the "Start your own club" tile and "Start it yourself" on an empty search)
- * is offered only when the platform setting community.creation_mode lets talents propose or open clubs; with
- * 'staff_only', or when the setting can't be read, an empty result is the plain message.
+ * is offered only when the server says this account may start one (`clubCreation.canStart` from
+ * GET /api/community/proposals/mine: the creation mode, the under-18 setting, the account's kind and age). When it says
+ * no, or can't be read, an empty result is the plain message.
+ * "Request this club" saves the ask (POST /api/community/club-requests) and shows the server's count; a refusal shows
+ * the server's message. "Clubs you started" lists the caller's own proposals with their status (each opens its status page).
  * ASSUMPTIONS:
- * Mute and "Request a community" have no backend: mute stays in this tab (communityMembership.js), a request only counts you in
- * on screen.
+ * Mute has no backend: it stays in this tab (communityMembership.js).
  */
 const categoryLabel = (id) => COMMUNITY_CATEGORIES.find((c) => c.id === id)?.label ?? id;
 
@@ -73,21 +81,60 @@ const CommunityBrowseLive = ({ community }) => {
   const browse = useLiveBrowse({ cat, q, view });
   const { isMuted, toggleMute } = useCommunityMembership();
   const [menuId, setMenuId] = useState(undefined);
-  const [requested, setRequested] = useState(false);
   const [tileRequested, setTileRequested] = useState(false);
-  // null until the setting is read: nothing is offered meanwhile.
-  const [creationMode, setCreationMode] = useState(null);
+  // null until the server answers: nothing is offered meanwhile.
+  const [creation, setCreation] = useState(null);
   useEffect(() => {
     let alive = true;
-    fetchClubCreationMode().then((mode) => alive && setCreationMode(mode));
+    fetchClubCreation().then((answer) => alive && setCreation(answer));
     return () => {
       alive = false;
     };
   }, []);
-  const canStart = creationMode === 'propose_and_approve' || creationMode === 'open';
+  const canStart = Boolean(creation?.clubCreation?.canStart);
+  const myProposals = creation?.proposals ?? [];
 
   const { cards, mine, closest } = browse;
   const term = q.trim();
+  // "Request this club" for the search term: { term, asked, requested, error } from the server.
+  const [ask, setAsk] = useState(null);
+  // The asked-for club is the search term, or the category when only a category is picked.
+  const askLabel = term || (cat ? categoryLabel(cat) : '');
+  const askTerm =
+    canStart && browse.searching && browse.total === 0 && askLabel.length >= 2 ? askLabel : '';
+  useEffect(() => {
+    if (!askTerm) return undefined;
+    let alive = true;
+    fetchClubRequest(askTerm)
+      .then(
+        (res) =>
+          alive &&
+          setAsk({ term: askTerm, asked: res?.asked ?? 0, requested: Boolean(res?.requested) })
+      )
+      .catch(() => alive && setAsk({ term: askTerm, asked: 0, requested: false }));
+    return () => {
+      alive = false;
+    };
+  }, [askTerm]);
+  const askNow = ask?.term === askTerm ? ask : null;
+  const sendRequest = async (label) => {
+    log('request club', label);
+    if (!askTerm) {
+      setAsk({ term: askTerm, asked: 0, requested: false, error: 'Type at least 2 letters.' });
+      return;
+    }
+    try {
+      const res = await requestClub(label);
+      setAsk({ term: askTerm, asked: res?.asked ?? 1, requested: true });
+    } catch (err) {
+      setAsk({
+        term: askTerm,
+        asked: askNow?.asked ?? 0,
+        requested: false,
+        error: clubError(err).message,
+      });
+    }
+  };
   const loading = browse.status === 'loading';
   const filtering = browse.searching;
 
@@ -145,7 +192,6 @@ const CommunityBrowseLive = ({ community }) => {
     ) : null;
 
   const clearFilters = () => {
-    setRequested(false);
     setMenuId(undefined);
     update({ cat: null, q: null, menu: null });
   };
@@ -179,16 +225,21 @@ const CommunityBrowseLive = ({ community }) => {
       <>
         <NoResults
           term={label}
-          asked={requested ? 1 : 0}
+          asked={Math.max(0, (askNow?.asked ?? 0) - (askNow?.requested ? 1 : 0))}
           needed={25}
-          requested={requested}
-          onRequest={() => {
-            log('request community', label);
-            setRequested(true);
-          }}
+          requested={Boolean(askNow?.requested)}
+          onRequest={() => sendRequest(label)}
           onClear={clearFilters}
           canStart={canStart}
         />
+        {askNow?.error ? (
+          <p
+            role="alert"
+            className="m-0 text-center font-sans text-[14px] leading-[21px] text-[#b42318]"
+          >
+            {askNow.error}
+          </p>
+        ) : null}
         {closest.length ? (
           <>
             <h2 className={`${HEADING} text-[21px] leading-[26px] max-lg:text-[20px]`}>
@@ -288,16 +339,34 @@ const CommunityBrowseLive = ({ community }) => {
         <BrowseToolbar
           cat={cat}
           onCat={(id) => {
-            setRequested(false);
             setMenuId(undefined);
             update({ cat: id, menu: null });
           }}
           q={q}
           onQ={(text) => {
-            setRequested(false);
             update({ q: text.length ? text : null });
           }}
         />
+        {myProposals.length && !filtering ? (
+          <section aria-label="Clubs you started" className="flex flex-col gap-[10px]">
+            <BrowseSectionHead icon={CommunityUsersIcon} title="Clubs you started" />
+            <ul className="m-0 flex list-none flex-col gap-[8px] p-0">
+              {myProposals.map((p) => (
+                <li key={p.id}>
+                  <Link
+                    to={communityPath(`/${p.id}/manage`)}
+                    className="flex flex-wrap items-center justify-between gap-[8px] rounded-[14px] border border-solid border-[#e6e6e6] bg-white px-[16px] py-[12px] font-sans text-[15px] font-semibold leading-[20px] text-[#1c2a21] no-underline hover:bg-[#f6f6f4]"
+                  >
+                    <span className="min-w-0 break-words">{p.name}</span>
+                    <span className="rounded-full bg-[#e1eae2] px-[10px] py-[4px] text-[13px] font-semibold leading-[16px] text-[#2d5d33]">
+                      {proposalStatus(p.status).label}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
         {body}
       </div>
       <CommunityDialogs community={community} />

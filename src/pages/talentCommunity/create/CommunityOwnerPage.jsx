@@ -40,6 +40,7 @@ import {
   SIDE_RIGHT,
 } from '../../../components/sections/talentCommunity/communityPageStyles.js';
 import { useCommunityState } from '../../../components/sections/talentCommunity/communityState.js';
+import CommunityProposalLive from './CommunityProposalLive.jsx';
 
 const log = debug('CommunityOwnerPage');
 
@@ -61,8 +62,15 @@ const VISIBILITY = { public: 'Public', request: 'Request to join', invite: 'Invi
  * Status drives the banner, the sticker, the hero buttons and the empty-feed copy (OWNER_STATUS_COPY); `?modal=` opens the dialogs.
  * Owner-only for now: nothing here is shown to other members (⚠️ ASSUMPTION: the public page of an owned community is the existing
  * Community page, which does not know owned communities yet).
+ * These drawn owner tools are the frame URLs only (`?demo=1` / `?state=`). A signed-in account without them gets
+ * CommunityProposalLive: the real status of a club it started, from the API (ADR-15).
  */
 const CommunityOwnerPage = () => {
+  const { demo } = useCreateCommunityState();
+  return demo ? <OwnerDemo /> : <CommunityProposalLive />;
+};
+
+const OwnerDemo = () => {
   const { communityId } = useParams();
   const navigate = useNavigate();
   const create = useCreateCommunityState();

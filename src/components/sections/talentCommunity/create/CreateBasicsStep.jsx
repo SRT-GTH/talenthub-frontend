@@ -17,15 +17,26 @@ const log = debug('CreateBasicsStep');
  * Props: draft, patchDraft, checked (Next was pressed once: show the name-taken view when the name exists), onChecked,
  *        onNext(), onCancel(), onView(communityId).
  * "Next" is disabled until name, about and topic are filled. A taken name shows the CC-02b view instead of the rest of the form.
+ * `live` (the real flow): the sample catalogue is not consulted. The server checks the name on submit, and `nameError` is its answer.
  */
-const CreateBasicsStep = ({ draft, patchDraft, checked, onChecked, onNext, onCancel, onView }) => {
+const CreateBasicsStep = ({
+  draft,
+  patchDraft,
+  checked,
+  onChecked,
+  onNext,
+  onCancel,
+  onView,
+  live = false,
+  nameError = null,
+}) => {
   const { CREATE_COPY } = useCreateCommunityCopy();
   const copy = CREATE_COPY.basics;
   const nameId = useId();
   const aboutId = useId();
   const nameRef = useRef(null);
   const [coverError, setCoverError] = useState(false);
-  const conflict = checked ? findNameConflict(draft.name) : null;
+  const conflict = !live && checked ? findNameConflict(draft.name) : null;
   const ready =
     draft.name.trim().length >= 3 && draft.about.trim().length > 0 && Boolean(draft.topic);
 
@@ -35,7 +46,7 @@ const CreateBasicsStep = ({ draft, patchDraft, checked, onChecked, onNext, onCan
 
   const next = () => {
     if (!ready) return;
-    if (findNameConflict(draft.name)) {
+    if (!live && findNameConflict(draft.name)) {
       log('name taken', draft.name);
       onChecked(true);
       nameRef.current?.focus();
@@ -44,11 +55,12 @@ const CreateBasicsStep = ({ draft, patchDraft, checked, onChecked, onNext, onCan
     onNext();
   };
 
-  const nameHelp = draft.name.trim()
+  const demoHelp = draft.name.trim()
     ? conflict
       ? copy.nameTaken
       : fillCopy(copy.nameFree, { tag: toHashtag(draft.name) })
     : null;
+  const nameHelp = live ? nameError : demoHelp;
 
   return (
     <>
@@ -58,7 +70,7 @@ const CreateBasicsStep = ({ draft, patchDraft, checked, onChecked, onNext, onCan
         label={copy.name}
         value={draft.name}
         onChange={(name) => patchDraft({ name })}
-        error={Boolean(conflict)}
+        error={Boolean(conflict) || Boolean(live && nameError)}
         help={nameHelp}
         helpIcon={CcWarningIcon}
       />

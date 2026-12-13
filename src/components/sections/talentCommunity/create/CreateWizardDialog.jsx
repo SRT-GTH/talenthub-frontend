@@ -12,6 +12,8 @@ import { Stepper } from './CreateWizardParts.jsx';
 import { DEMO_DRAFT, ELIGIBILITY } from './createCommunityData.js';
 import { useCreateCommunityCopy } from './useCreateCommunityCopy.js';
 import { submitCommunity, useCommunityDraft } from './createCommunityStore.js';
+import { draftToProposal } from './clubProposals.js';
+import { clubError, proposeClub, resubmitClub } from '../../../../services/community.api.js';
 
 const log = debug('CreateWizardDialog');
 
@@ -21,8 +23,20 @@ const log = debug('CreateWizardDialog');
  * (edit mode only: called instead of creating a new community), onClose().
  * The step lives in `?step=`; the draft is saved as you go (real flow) or is the drawn Agritech draft (`?demo=1`).
  * `?state=not-ready` shows the eligibility gate; the real flow passes it (⚠️ ASSUMPTION: no profile-completion backend yet).
+ * The real flow (`live`) saves through the API: POST /community/proposals, or PATCH for `editId` (a proposal staff sent back),
+ * then opens the club's status page. The server's refusal is shown as it is; a taken name goes back to step 1.
+ * `clubCreation` is the server's answer on starting a club (its `ageRatings` limit the age choices). Frame URLs (`demo`) keep the
+ * session store and never call the API.
  */
-const CreateWizardDialog = ({ create, seed = null, onSubmitted, onClose }) => {
+const CreateWizardDialog = ({
+  create,
+  seed = null,
+  onSubmitted,
+  onClose,
+  live = false,
+  editId = null,
+  clubCreation = null,
+}) => {
   const navigate = useNavigate();
   const { CREATE_COPY, isRecruiter, base } = useCreateCommunityCopy();
   const titleId = useId();
@@ -32,8 +46,11 @@ const CreateWizardDialog = ({ create, seed = null, onSubmitted, onClose }) => {
     () => (nameTakenFrame ? { ...DEMO_DRAFT, name: 'Data Science Ghana' } : seed),
     [nameTakenFrame, seed]
   );
-  const { draft, patchDraft } = useCommunityDraft({ demo, seed: frameSeed });
+  const { draft, patchDraft, resetDraft } = useCommunityDraft({ demo, seed: frameSeed });
   const [checked, setChecked] = useState(nameTakenFrame);
+  const [busy, setBusy] = useState(false);
+  const [submitError, setSubmitError] = useState(null);
+  const [nameError, setNameError] = useState(null);
   const notReady = wizardState === 'not-ready';
   const eligibility = notReady ? ELIGIBILITY.notReady : ELIGIBILITY.ready;
 
@@ -46,13 +63,43 @@ const CreateWizardDialog = ({ create, seed = null, onSubmitted, onClose }) => {
     log('finish profile');
     navigate('/profile');
   };
+  const submitLive = async () => {
+    if (busy) return;
+    setBusy(true);
+    setSubmitError(null);
+    setNameError(null);
+    try {
+      const body = draftToProposal(draft);
+      const res = editId ? await resubmitClub(editId, body) : await proposeClub(body);
+      const id = res?.proposal?.id ?? editId;
+      log('saved', id, res?.proposal?.status);
+      if (!editId) resetDraft();
+      navigate(`${base}/${id}/manage`);
+    } catch (err) {
+      const refusal = clubError(err);
+      log('refused', refusal.type, refusal.status);
+      if (refusal.type === 'CLUB_NAME_TAKEN') {
+        setNameError(refusal.message);
+        go('basics');
+      } else {
+        setSubmitError(refusal.message);
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
   const submit = () => {
+    if (live) {
+      submitLive();
+      return;
+    }
     if (seed && onSubmitted) {
       onSubmitted(draft);
       return;
     }
+    // Frame URLs only: the drawn flow on the session store, then the drawn "under review" owner page.
     const community = submitCommunity(draft, { recruiter: isRecruiter });
-    navigate(`${base}/${community.id}/manage`);
+    navigate(`${base}/${community.id}/manage?state=under-review&demo=1`);
   };
 
   let title = CREATE_COPY.title;
@@ -75,6 +122,7 @@ const CreateWizardDialog = ({ create, seed = null, onSubmitted, onClose }) => {
         patchDraft={patchDraft}
         onBack={() => go('basics')}
         onNext={() => go('rules')}
+        ageRatings={live ? (clubCreation?.ageRatings ?? null) : null}
       />
     );
   } else if (step === 'rules') {
@@ -93,6 +141,8 @@ const CreateWizardDialog = ({ create, seed = null, onSubmitted, onClose }) => {
         patchDraft={patchDraft}
         onBack={() => go('rules')}
         onSubmit={submit}
+        busy={busy}
+        error={submitError}
       />
     );
   } else {
@@ -105,6 +155,8 @@ const CreateWizardDialog = ({ create, seed = null, onSubmitted, onClose }) => {
         onNext={() => go('who')}
         onCancel={onClose}
         onView={(id) => navigate(`${base}/${id}`)}
+        live={live}
+        nameError={nameError}
       />
     );
   }
