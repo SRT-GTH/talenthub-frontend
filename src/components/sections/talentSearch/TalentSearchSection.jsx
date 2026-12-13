@@ -218,7 +218,7 @@ const TalentSearchSection = () => {
   const subtitleByView = {
     // The drawn "Finding matches for Senior Product Engineer…" names a sample job: live searches say nothing about a job.
     loading: isLive ? 'Finding matches…' : LOADING_SUBTITLE,
-    empty: NO_RESULTS.subtitle,
+    empty: (isLive && live.message) || NO_RESULTS.subtitle,
     'first-visit': FIRST_VISIT.subtitle,
     results: isLive
       ? `${live.total} talent${live.total === 1 ? '' : 's'} ${query.trim() ? `match \u201c${query.trim()}\u201d` : 'in the GTH talent pool'}`

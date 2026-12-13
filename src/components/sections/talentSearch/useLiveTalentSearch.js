@@ -157,7 +157,16 @@ export const useLiveTalentSearch = (filters) => {
         })
         .catch((err) => {
           log.error('search failed:', err?.response?.status || err?.message);
-          if (alive) setState({ status: 'error', candidates: [], total: 0 });
+          // A recruiter whose company request is waiting or was turned down is refused by the server (403): say why.
+          const type = err?.response?.data?.type;
+          const refused = type === 'AFFILIATION_PENDING' || type === 'AFFILIATION_DENIED';
+          if (alive)
+            setState({
+              status: 'error',
+              candidates: [],
+              total: 0,
+              message: refused ? err.response.data.message : null,
+            });
         });
     }, 250);
     return () => {
