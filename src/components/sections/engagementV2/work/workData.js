@@ -159,8 +159,9 @@ export const COMPLETE_CONFETTI = [
  * Live profile <-> role cards (signed-in talents). Schema: workExperience [{ company, location, position, startDate,
  * endDate, isCurrent, description }]. UI -> schema: org -> company, title -> position, location -> location,
  * start / end ('YYYY-MM') -> startDate / endDate ('YYYY-MM-01'; endDate null while current), current -> isCurrent,
- * description -> description. Employment type and tools have no profile slot and are not saved (cards loaded from the
- * profile show no type chip; the edit dialog asks for one again). Each card keeps its original item in `source`, so
+ * description -> description. Employment type and tools are sent as `employmentType` / `tools` and read back when the
+ * API returns them 🔗 EXTERNAL (the profile schema has no slot for them yet, so the server drops them; cards that come
+ * back without a type show no type chip and the edit dialog asks for one again). Each card keeps its original item in `source`, so
  * `_id` and fields this screen does not edit are written back unchanged. The list order is the saved order.
  */
 const toMonth = (value) => {
@@ -186,13 +187,13 @@ export const rolesFromProfile = (profile, now = currentMonth()) =>
       org: item?.company || '',
       location,
       place: location.split(',')[0].trim(),
-      type: '',
+      type: item?.employmentType || '',
       start,
       end,
       current,
       rangeLabel: formatRange({ start, end, current }, now),
       description: item?.description || '',
-      tools: [],
+      tools: Array.isArray(item?.tools) ? item.tools : [],
       source: item,
     };
   });
@@ -210,6 +211,8 @@ export const rolesToProfile = (roles) => ({
       endDate: r.current ? null : toDate(r.end),
       isCurrent: Boolean(r.current),
       description: r.description || '',
+      ...(r.type ? { employmentType: r.type } : {}),
+      ...(r.tools?.length ? { tools: r.tools } : {}),
     };
   }),
 });
