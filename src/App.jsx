@@ -275,7 +275,8 @@ const ParentInviteConsentPage = lazy(
   () => import('./pages/parentLogin/ParentInviteConsentPage.jsx')
 );
 import { OnboardingProvider } from './providers/OnboardingProvider.jsx';
-import { logoHomePath } from './services/auth.api.js';
+import { isLoggedIn, logoHomePath } from './services/auth.api.js';
+import { isRecruiterSession } from './services/recruiterShell.api.js';
 import { RecruiterOnboardingProvider } from './providers/RecruiterOnboardingProvider.jsx';
 import CareerBuddyRoleProvider from './providers/CareerBuddyRoleProvider.jsx';
 import UiStyleProvider from './providers/UiStyleProvider.jsx';
@@ -351,6 +352,18 @@ function LegacyRecruiterBuddyRedirect() {
 }
 
 const UnknownRouteRedirect = () => <Navigate to={logoHomePath()} replace />;
+
+/*
+ * Notification and email links to an application (the backend's actionUrl `/applications/:id`, "View application"):
+ * there is no page at that address, so the link fell through to the home page. A talent lands on their Applied list, a
+ * recruiter on the application pipeline; anyone else goes home as before.
+ */
+const ApplicationLinkRedirect = () => {
+  if (!isLoggedIn()) return <Navigate to={logoHomePath()} replace />;
+  if (isRecruiterSession()) return <Navigate to="/recruiter/application-pipeline" replace />;
+  const home = logoHomePath();
+  return <Navigate to={home === '/home' ? '/job-postings?tab=applied' : home} replace />;
+};
 
 function App() {
   // Site copy: re-render when newly published copy arrives, so open pages show it (copy/copyBind.js).
@@ -1792,6 +1805,13 @@ function App() {
                     }
                   />
                 </Route>
+
+                {/* "View application" links from notifications and emails. */}
+                <Route
+                  path="/applications/:applicationId/*"
+                  element={<ApplicationLinkRedirect />}
+                />
+                <Route path="/talent/applications" element={<ApplicationLinkRedirect />} />
 
                 {/* Unknown URLs: the signed-in user's home, or the landing page. */}
                 <Route path="*" element={<UnknownRouteRedirect />} />
