@@ -11,6 +11,7 @@ import {
   JOURNEY_MAP_ROUTE,
   nextStageRoute,
   prevStageOf,
+  stageCompleteProgress,
   stageNumber,
 } from '../../components/sections/engagementShell/engagementShellData.js';
 import { useLiveJourney } from '../../components/sections/engagementShell/useLiveJourney.js';
@@ -296,6 +297,7 @@ const PortfolioPage = () => {
       ) : null}
       {ready && ps.state === 'complete' && !modal ? (
         <CompleteDialog
+          progress={live ? stageCompleteProgress(journey, 'portfolio') : null}
           count={projects.length}
           pinnedTitle={pinned?.title}
           onStay={() => ps.update({ state: 'list' })}

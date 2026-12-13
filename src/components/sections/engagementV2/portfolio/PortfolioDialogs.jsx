@@ -708,8 +708,10 @@ const STAT_TONES = [
   { bg: 'bg-[#faf4e8]', fg: 'text-[#785910]', label: 'EARNED', key: 'earned' },
 ];
 
-export const CompleteDialog = ({ count, pinnedTitle, onStay, onMilestone }) => {
+// `progress` (signed in, engagementShellData.stageCompleteProgress): this talent's own stage figures instead of the drawn ones.
+export const CompleteDialog = ({ count, pinnedTitle, onStay, onMilestone, progress = null }) => {
   const { uiStyle } = useUiStyle();
+  const p = progress;
   const lead = pinnedTitle ? `${count} projects with ${pinnedTitle} pinned.` : `${count} projects.`;
   return (
     <DialogShell
@@ -749,7 +751,7 @@ export const CompleteDialog = ({ count, pinnedTitle, onStay, onMilestone }) => {
         </span>
       </div>
       <Sticker rotate={8} className="absolute top-[20px] left-[300px] max-sm:left-[calc(50%+56px)]">
-        STAGE 6 DONE
+        {`STAGE ${p?.n ?? 6} DONE`}
       </Sticker>
       <Star
         color="text-[#ffd86b]"
@@ -758,7 +760,9 @@ export const CompleteDialog = ({ count, pinnedTitle, onStay, onMilestone }) => {
       <CloseButton onClick={onStay} size={36} className="top-[21px] right-[20px]" />
       <div className="flex flex-col gap-[18px] px-[clamp(16px,2vw,32px)] pt-[18px] pb-[28px]">
         <div className="flex flex-col items-center gap-[8px] text-center">
-          <span className={classNames(EYEBROW, 'text-[#387440]')}>STAGE 6 OF 9 COMPLETE</span>
+          <span className={classNames(EYEBROW, 'text-[#387440]')}>
+            {`STAGE ${p?.n ?? 6} OF ${p?.total ?? 9} COMPLETE`}
+          </span>
           <AccentTitle
             as="h2"
             id="pf-done-title"
@@ -772,7 +776,12 @@ export const CompleteDialog = ({ count, pinnedTitle, onStay, onMilestone }) => {
         </div>
         <div className="grid grid-cols-3 gap-[10px] max-sm:grid-cols-1">
           {STAT_TONES.map((s) => {
-            const raw = COMPLETE_STATS[s.key];
+            const raw =
+              p && s.key === 'stagesDone'
+                ? `${p.done}/${p.total}`
+                : p && s.key === 'profile'
+                  ? `${p.percent}%`
+                  : COMPLETE_STATS[s.key];
             const value =
               typeof raw === 'string' ? raw : raw[uiStyle === 'playful' ? 'playful' : 'focused'];
             return (

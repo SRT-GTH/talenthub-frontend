@@ -47,7 +47,16 @@ const Stat = ({ value, label, tone }) => (
  * DONE" sticker, star), heading, summary, three stats, "What you just unlocked", Stay here / Next: Personality.
  * Props: areas [{id,specifics}], specificsCount, uiStyle, onClose (Stay here / close / Esc), onNext.
  */
-const StageCompleteDialog = ({ areas, specificsCount, uiStyle, onClose, onNext }) => {
+// `progress` (signed in, engagementShellData.stageCompleteProgress): this talent's own stage figures instead of the drawn ones.
+const StageCompleteDialog = ({
+  areas,
+  specificsCount,
+  uiStyle,
+  onClose,
+  onNext,
+  progress = null,
+}) => {
+  const p = progress;
   const xpLabel = uiStyle === 'playful' ? 'XP' : 'pts';
   // The drawn "22%" profile and "142 role matches" are sample values: demo and preview only (ADR-15).
   const sample = showSample();
@@ -82,14 +91,14 @@ const StageCompleteDialog = ({ areas, specificsCount, uiStyle, onClose, onNext }
           <Icons.HeartIcon />
         </span>
         <span className="absolute top-[17px] left-[calc(50%+20px)] hidden -rotate-[8deg] rounded-[8px] border-[1.2px] border-solid border-[#1c2a21] bg-[#ffd86b] px-[11px] py-[5px] font-sans text-[12px] font-bold leading-[14px] tracking-[0.4px] text-[#1c2a21] shadow-[2px_2px_0_rgba(28,42,33,.45)] playful:inline-block">
-          STAGE 2 DONE
+          {`STAGE ${p?.n ?? 2} DONE`}
         </span>
         <Icons.DoodleStarIcon className="absolute top-[49px] left-[calc(50%-100px)] hidden text-[18px] text-[#ffd86b] playful:block" />
       </div>
       <div className="flex flex-col gap-[18px] px-[clamp(20px,5.7vw,32px)] py-[3px] sm:px-8">
         <div className="flex flex-col items-center gap-2 text-center">
           <p className="m-0 font-sans text-[11px] font-bold uppercase leading-[13px] tracking-[1.2px] text-[#387440] max-lg:text-[12px]">
-            Stage 2 of 9 complete
+            {`Stage ${p?.n ?? 2} of ${p?.total ?? 9} complete`}
           </p>
           <h2
             id="in-done-title"
@@ -104,12 +113,16 @@ const StageCompleteDialog = ({ areas, specificsCount, uiStyle, onClose, onNext }
         </div>
         <div className="flex gap-[10px]">
           <Stat
-            value={`${COMPLETE_DONE_COUNT}/9`}
+            value={p ? `${p.done}/${p.total}` : `${COMPLETE_DONE_COUNT}/9`}
             label="Stages done"
             tone={{ bg: 'bg-[#f7f8f4]', fg: 'text-[#1c2a21]' }}
           />
-          {sample ? (
-            <Stat value="22%" label="Profile" tone={{ bg: 'bg-[#e8f2ed]', fg: 'text-[#165d3a]' }} />
+          {sample || p ? (
+            <Stat
+              value={sample || !p ? '22%' : `${p.percent}%`}
+              label="Profile"
+              tone={{ bg: 'bg-[#e8f2ed]', fg: 'text-[#165d3a]' }}
+            />
           ) : null}
           <Stat
             value={`+${STAGE_DONE_XP} ${xpLabel}`}
