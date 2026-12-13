@@ -23,8 +23,10 @@ import {
   DRAFT_BLANK,
   DRAFT_DRAWN,
   MOCK_SKILLS,
+  draftFromSkill,
   mergeSavedSkills,
   skillFromDraft,
+  skillWithDraft,
   skillsFromProfile,
   skillsToProfile,
   verifiedFirst,
@@ -45,7 +47,8 @@ const log = debug('SkillsPage');
  * on ?state=list. Nothing (list, add dialog, ?modal=add deep link) is shown until the load succeeds; a failed load shows a
  * role="status" message and nothing can be saved. Save failures keep the local list and show a role="status" line;
  * "Save and continue" only navigates once the save succeeded. Demo (signed out): MOCK_SKILLS seeded from the URL on first render, kept in page state only.
- * Adding a skill switches to the list.
+ * Adding a skill switches to the list. The pencil on a row opens the same dialog in edit mode (page state, no URL): save
+ * changes or remove the skill; both write the whole list back like an add.
  */
 const SAVE_ERROR = 'We couldn’t save your skills. Check your connection and try again.';
 const LOAD_ERROR = 'We couldn’t load your profile. Refresh to try again.';
@@ -66,6 +69,7 @@ const SkillsPage = () => {
   const [saveError, setSaveError] = useState('');
   const saveSeq = useRef(0);
   const verificationsRef = useRef([]); // live: the talent's skill verification rows (Verified badges)
+  const [editingId, setEditingId] = useState(null); // the row open in the edit dialog
 
   useEffect(() => {
     log('mount', {
@@ -155,6 +159,23 @@ const SkillsPage = () => {
     state.update({ modal: null, blank: null, state: 'list' });
     persist(next);
   };
+  const editing = skills.find((s) => s.id === editingId) || null;
+  const saveEdit = (draft) => {
+    if (!loaded || !editing) return;
+    log('edit skill', editing.id);
+    const next = skills.map((s) => (s.id === editing.id ? skillWithDraft(s, draft) : s));
+    setSkills(next);
+    setEditingId(null);
+    persist(next);
+  };
+  const removeSkill = () => {
+    if (!loaded || !editing) return;
+    log('remove skill', editing.id);
+    const next = skills.filter((s) => s.id !== editing.id);
+    setSkills(next);
+    setEditingId(null);
+    persist(next);
+  };
   const verify = (labId) => {
     log('verify in lab', labId);
     if (!labId) {
@@ -241,13 +262,27 @@ const SkillsPage = () => {
           onAdd={openAdd}
           onVerify={verify}
           onAllLabs={() => state.update({ view: 'lab' })}
-          onEdit={(skill) => log('edit skill (not drawn in Figma)', skill.id)}
+          onEdit={(skill) => {
+            log('open edit dialog', skill.id);
+            setEditingId(skill.id);
+          }}
           onAskColleague={() => log('ask a colleague (not drawn in Figma)')}
         />
       ) : (
         <SkillsEmptyScreen onAdd={openAdd} onImport={() => navigate('/profile/filling/cv')} />
       )}
-      {loaded && state.modal ? (
+      {loaded && editing ? (
+        <AddSkillDialog
+          key={editing.id}
+          mode="edit"
+          initial={draftFromSkill(editing)}
+          nameLocked={Boolean(editing.verified)}
+          onCancel={() => setEditingId(null)}
+          onSubmit={saveEdit}
+          onRemove={removeSkill}
+        />
+      ) : null}
+      {loaded && state.modal && !editing ? (
         <AddSkillDialog
           initial={state.blank || live ? DRAFT_BLANK : DRAFT_DRAWN}
           onCancel={closeAdd}

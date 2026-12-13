@@ -362,6 +362,24 @@ export const skillFromDraft = (draft, index) => ({
   endorsers: [],
 });
 
+/* A row with the "Edit skill" dialog's values on top. The list (technical / soft) follows the category when one of the
+ * drawn categories is picked; a row that never had one keeps its list. */
+export const skillWithDraft = (row, draft) => ({
+  ...row,
+  name: draft.name,
+  level: draft.level,
+  category: draft.category || row.category,
+  usedIn: draft.usedIn || '',
+  kind: SKILL_CATEGORIES.includes(draft.category) ? kindForCategory(draft.category) : row.kind,
+  labId: labFor(draft.name),
+});
+export const draftFromSkill = (row) => ({
+  name: row.name,
+  level: row.level || 'Intermediate',
+  category: SKILL_CATEGORIES.includes(row.category) ? row.category : '',
+  usedIn: row.usedIn || '',
+});
+
 const rowFromItem = (item, kind, i) => ({
   id: String(item?._id ?? item?.id ?? `${kind}-${i}`),
   name: item?.name || '',
@@ -395,6 +413,7 @@ const itemFromRow = (row) => {
   if (row.category && !Object.values(KIND_LABEL).includes(row.category))
     out.category = row.category;
   if (row.usedIn) out.usedIn = row.usedIn;
+  else delete out.usedIn; // cleared in the edit dialog
   return out;
 };
 
