@@ -70,19 +70,27 @@ const SectionCard = ({ n, title, subtitle, children }) => (
   </section>
 );
 
+/* Where "Create new criteria" goes: the screening criteria builder ("Save as template" there adds a set to this list). */
+const SCREENING_BUILDER_PATH = '/recruiter/job-screening';
+
 /* Signed in (ADR-15): the screening dropdown lists the recruiter's own saved criteria (GET /recruiter/screening-criteria, as the
- * Templates screen does), never the sample groups. Sample mode keeps the Figma groups. */
+ * Templates screen does), never the sample groups. Sample mode keeps the Figma groups. The list is read again when the
+ * recruiter comes back to this tab, so a set saved in the builder (opened in a new tab) shows without a reload. */
 const useScreeningGroups = () => {
   const live = isRecruiterSession() && !isSampleMode();
   const [saved, setSaved] = useState(null);
   useEffect(() => {
     if (!live) return undefined;
     let alive = true;
-    fetchSavedCriteria()
-      .then((rows) => alive && setSaved(rows))
-      .catch(() => alive && setSaved([]));
+    const load = () =>
+      fetchSavedCriteria()
+        .then((rows) => alive && setSaved(rows))
+        .catch(() => alive && setSaved((prev) => prev || []));
+    load();
+    window.addEventListener('focus', load);
     return () => {
       alive = false;
+      window.removeEventListener('focus', load);
     };
   }, [live]);
   if (!live) return SCREENING_GROUPS;
@@ -400,9 +408,12 @@ const JobFormFields = ({
                 { id: 'none', label: SCREENING_NONE_LABEL },
               ]}
               // "No screening" is a choice of its own: the field shows it and the posting checklist counts it.
-              onFooter={(id) =>
-                set('screening', id === 'none' ? SCREENING_NONE_LABEL : values.screening)
-              }
+              // "Create new criteria" opens the builder in a new tab, so what is typed here is kept.
+              onFooter={(id) => {
+                if (id === 'none') set('screening', SCREENING_NONE_LABEL);
+                else if (id === 'new')
+                  window.open(SCREENING_BUILDER_PATH, '_blank', 'noopener,noreferrer');
+              }}
               error={Boolean(errors.screening)}
               open={open('screening')}
               onOpenChange={toggle('screening')}

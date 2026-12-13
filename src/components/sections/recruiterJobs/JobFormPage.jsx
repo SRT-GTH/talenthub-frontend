@@ -53,6 +53,7 @@ const CHANGE_FIELDS = [
   { key: 'skills', label: 'Required skills', notify: true },
   { key: 'deadline', label: 'Deadline' },
   { key: 'employment', label: 'Employment type' },
+  { key: 'screening', label: 'Screening criteria' },
   { keys: ['about', 'responsibilities'], label: 'Description' },
 ];
 const same = (a, b) => JSON.stringify(a ?? '') === JSON.stringify(b ?? '');

@@ -37,6 +37,9 @@ const log = debug('LiveJobScreening');
  *   ?results=meet|close|dont     the results of the last run (in memory: a reload goes back to the criteria)
  * Criteria: minimum experience, required skills, minimum education, location; each has its own switch. Screening
  * moves nobody: "Move N to Pipeline" moves the selected people to Screening, "Move anyway" one close match.
+ * The criteria start from what the recruiter chose on the posting (job form "Screening criteria", setup.screeningChoice):
+ * that saved set, else the set saved for this posting or the default one, else the suggestions. "No screening" starts
+ * from the suggestions too and says so; the recruiter can still run a screen.
  */
 
 const EXPERIENCE = [
@@ -209,7 +212,15 @@ const LiveJobScreening = () => {
       .then((out) => {
         if (!alive) return;
         setSetup(out);
-        const forJob = saved.find((s) => s.jobId === postingId) || saved.find((s) => s.isDefault);
+        const choice = out.screeningChoice;
+        log('posting choice', choice?.mode || 'not chosen', choice?.name || '');
+        // The set chosen on the posting wins; "No screening" takes no saved set at all.
+        const forJob =
+          choice?.mode === 'criteria'
+            ? choice
+            : choice?.mode === 'none'
+              ? null
+              : saved.find((s) => s.jobId === postingId) || saved.find((s) => s.isDefault);
         if (forJob) setForm(fromCriteria(forJob.criteria, out.suggestions?.region || ''));
         else
           setForm({
@@ -303,6 +314,16 @@ const LiveJobScreening = () => {
   };
 
   const posting = postings?.find((p) => String(p._id || p.id) === postingId);
+  // What the job form's "Screening criteria" says for this posting, in a sentence (nothing when not chosen).
+  const choice = setup?.screeningChoice;
+  const choiceNote =
+    choice?.mode === 'criteria'
+      ? `Starting from “${choice.name}”, the criteria chosen on this posting.`
+      : choice?.mode === 'none'
+        ? choice.removedName
+          ? `“${choice.removedName}”, the criteria chosen on this posting, was deleted. Nothing is pre-set.`
+          : 'This posting is set to “No screening”. Nothing is pre-set; you can still run a screen.'
+        : '';
 
   if (resultsTab && result) {
     const tab = ['meet', 'close', 'dont'].includes(resultsTab) ? resultsTab : 'meet';
@@ -427,6 +448,11 @@ const LiveJobScreening = () => {
                 </label>
               ) : null}
             </div>
+            {choiceNote ? (
+              <p className="m-0 font-sans text-[14px] leading-[22px] text-[#575755]">
+                {choiceNote}
+              </p>
+            ) : null}
 
             <div className="grid grid-cols-1 gap-[16px] lg:grid-cols-[minmax(0,1fr)_320px]">
               <div className="flex flex-col gap-[16px]">

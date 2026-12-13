@@ -5,8 +5,11 @@ import { notOpenToMinorText } from './recruiterPipeline.api.js';
  * Screening criteria (recruiter Job Postings > Screening, Figma JS-01 … JS-14).
  *
  *   GET  /opportunities/my/list                   the recruiter's postings (to pick one)
- *   GET  /opportunities/:id/screening             { job, applicants, suggestions: { experience, region, skills } }
+ *   GET  /opportunities/:id/screening             { job, applicants, suggestions: { experience, region, skills },
+ *                                                   screeningChoice: null | { mode: 'none', removedName? } | { mode: 'criteria', name, criteria } }
+ *                                                 screeningChoice: what the job form's "Screening criteria" saved on the posting
  *   POST /opportunities/:id/screening             { criteria } -> { screened, counts, meet, close, dont }
+ *                                                 (no criteria: the posting's chosen set is used)
  *   GET  /recruiter/screening-criteria            { saved: [{ name, criteria, jobId, isDefault }] }
  *   PUT  /recruiter/screening-criteria            { name, criteria, jobId, isDefault } | { remove: name }
  *   PUT  /applications/:id/stage                  { stage: 'under_review' }  "Move to pipeline" (Screening column)

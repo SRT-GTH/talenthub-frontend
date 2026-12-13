@@ -1,4 +1,5 @@
 import { employmentTypeOf } from '../../../utils/opportunityTypes.js';
+import { SCREENING_NONE_LABEL } from './jobFormData.js';
 
 /*
  * liveJobForm - turns the "Create job" page's values (JobFormPage / BLANK_FORM keys) into the form
@@ -8,7 +9,23 @@ import { employmentTypeOf } from '../../../utils/opportunityTypes.js';
  * organisation affiliation is pending).
  * Employment type (ADR-07) is saved as its own field, so Part-time, Contract, Gig / temporary and Volunteer stay what the
  * recruiter chose; the under-18 option (openToUnder18) is saved and reloaded too.
+ * Screening criteria: the dropdown's value (a saved set's name, or the "No screening" label) is saved on the posting as
+ * screeningChoice { mode: 'none' } | { mode: 'criteria', name } and reloaded on edit. The server checks the set is one of
+ * the recruiter's own (422 SCREENING_CRITERIA_NOT_FOUND). It only sets where the Screening page starts for the posting.
  */
+
+/** The dropdown's value -> what is saved; undefined when nothing is chosen (a draft may be saved without one). */
+export const screeningChoiceOf = (value) => {
+  const v = String(value || '').trim();
+  if (!v) return undefined;
+  return v === SCREENING_NONE_LABEL ? { mode: 'none' } : { mode: 'criteria', name: v };
+};
+
+/** The saved choice -> the dropdown's value. A set deleted since reads as "No screening" (the server says so). */
+export const screeningValueOf = (choice) => {
+  if (choice?.mode === 'criteria' && choice.name) return choice.name;
+  return choice?.mode === 'none' ? SCREENING_NONE_LABEL : '';
+};
 
 const JOB_TYPE = {
   'full-time': 'full-time',
@@ -231,7 +248,7 @@ export const fromOpportunity = (opp = {}) => {
       d && !Number.isNaN(d.getTime())
         ? `${pad(d.getUTCDate())} / ${pad(d.getUTCMonth() + 1)} / ${d.getUTCFullYear()}`
         : '',
-    screening: '',
+    screening: screeningValueOf(opp.screeningChoice),
     confirmation: true,
     gthProfile: true,
     under18: opp.openToUnder18 === true,
@@ -278,6 +295,8 @@ export const toPostingUpdates = (values, current = {}) => {
       return { type: shape.type, employmentType: shape.employmentType, duration: shape.duration };
     })(),
     openToUnder18: form.openToUnder18,
+    // Only when one is chosen: an untouched empty field leaves the stored choice as it is.
+    ...(form.screening ? { screeningChoice: form.screening } : {}),
   };
   // Pay is always sent, so switching to Unpaid (or clearing the amounts) is saved too (WP-R2-05).
   const currency = current.salary?.currency || form.currency || 'GHS';
@@ -347,5 +366,6 @@ export const toBuddyForm = (values) => {
     // { name, required }: the backend keeps the required / nice-to-have choice (utils/jobPostForm.js skillsOf).
     skills: normaliseSkills(v.skills).map((s) => ({ name: s.name, required: s.required })),
     openToUnder18: Boolean(v.under18),
+    ...(screeningChoiceOf(v.screening) ? { screening: screeningChoiceOf(v.screening) } : {}),
   };
 };
