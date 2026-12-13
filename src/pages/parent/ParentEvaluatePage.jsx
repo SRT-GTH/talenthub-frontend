@@ -26,7 +26,8 @@ const ParentEvaluatePage = () => {
   if (me.live) {
     return (
       <ParentFrame active="evaluate" sidebar="linked">
-        {noWards ? <EvaluateEmpty /> : me.status === 'ready' ? <EvaluateLive /> : null}
+        {/* EvaluateLive loads its own data, so it starts while the parent's summary is still on its way. */}
+        {noWards ? <EvaluateEmpty /> : me.status === 'error' ? null : <EvaluateLive />}
       </ParentFrame>
     );
   }
