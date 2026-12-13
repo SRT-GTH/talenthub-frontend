@@ -33,6 +33,7 @@ import {
   institutionHomeFirst,
   institutionWelcomeSeen,
 } from '../../services/institutionPortal.api.js';
+import { getApiErrorCode } from '../../services/apiErrors.js';
 import { debug } from '../../utils/debug.js';
 
 const log = debug('InstitutionHomePage');
@@ -89,7 +90,10 @@ const InstitutionHomePage = () => {
   const isDesktop = useIsDesktop();
   const { admin, institution, stats, counts } = session;
   // "approved" here means the portal is open (approved, or accreditation switched off by GTH staff).
-  const approved = session.verify.open;
+  // `closed`: the home request itself answered 403 NOT_ACCREDITED (the portal closed after /me was read). That is a
+  // state like "not open", not an error to retry: the page goes to the accreditation pages and asks nothing more.
+  const [closed, setClosed] = useState(false);
+  const approved = session.verify.open && !closed;
   const optionalVerify = approved && !session.verify.approved;
   const aggregate = session.studentData.aggregate;
   const [home, setHome] = useState(null);
@@ -104,6 +108,11 @@ const InstitutionHomePage = () => {
     try {
       setHome(await (first ? institutionHomeFirst() : institutionHome()));
     } catch (err) {
+      if (getApiErrorCode(err) === 'NOT_ACCREDITED') {
+        log('home: portal not open (NOT_ACCREDITED)');
+        setClosed(true);
+        return;
+      }
       setError(apiMessage(err));
     }
   }, []);

@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { VERIFY_STATUSES } from './institutionState.js';
 import { clampPercent } from './institutionFormat.js';
-import { useInstitutionSessionState } from './institutionSessionStore.js';
+import { portalOpenOf, useInstitutionSessionState } from './institutionSessionStore.js';
 
 /*
  * useInstitutionSession — the signed-in institution session, from GET /api/institution/me (InstitutionSessionContext.jsx).
@@ -62,7 +62,10 @@ export const useInstitutionSession = () => {
     const status = VERIFY_STATUSES.includes(rawVerify) ? rawVerify : v.status || 'none';
     const approved = status === 'approved';
     const required = v.required !== false;
-    const open = approved || (!required && status !== 'not-approved');
+    // The backend's answer (verify.portalOpen); the development ?verify= override works the gate out from its own status.
+    const open = VERIFY_STATUSES.includes(rawVerify)
+      ? approved || (!required && status !== 'not-approved')
+      : portalOpenOf({ ...v, status });
     return {
       admin: { ...EMPTY_ADMIN, ...(me?.admin || {}) },
       institution: { ...EMPTY_INSTITUTION, ...(me?.institution || {}) },

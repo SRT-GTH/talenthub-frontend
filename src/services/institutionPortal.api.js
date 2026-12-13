@@ -260,6 +260,24 @@ export const institutionHome = () => api.get('/institution/home', { timeout: 600
  * institutionHomeFirst() (a fresh request when there is none, or it is older than 15 s).
  */
 let homeEarly = null;
+// Whether GET /institution/me last said the portal is open, kept for this browser session (the early home request reads it).
+const PORTAL_OPEN_KEY = 'th:institution-portal-open';
+export const rememberPortalOpen = (open) => {
+  try {
+    if (open) sessionStorage.setItem(PORTAL_OPEN_KEY, '1');
+    else sessionStorage.removeItem(PORTAL_OPEN_KEY);
+  } catch {
+    // no session storage: the home page simply loads after /me
+  }
+  if (!open) homeEarly = null;
+};
+export const wasPortalOpen = () => {
+  try {
+    return sessionStorage.getItem(PORTAL_OPEN_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
 export const prefetchInstitutionHome = () => {
   const p = institutionHome();
   p.catch(() => {}); // the home page reports errors when it takes the promise
@@ -276,17 +294,44 @@ export const institutionSettings = () => api.get('/institution/settings').then(b
 export const institutionUpdateProfile = (patch) =>
   api.patch('/institution/settings/profile', patch).then(body);
 
-export const institutionAccreditation = () => api.get('/institution/accreditation').then(body);
+/*
+ * GET /institution/accreditation. The accreditation pages each read it when they open; a page opened again within a few
+ * seconds (a redirect from a closed portal, back and forth between the two pages) shares the answer instead of asking again.
+ * Every change to the documents drops the kept answer.
+ */
+const ACCREDITATION_KEEP_MS = 10000;
+let accreditationKept = null;
+const dropAccreditation = (res) => {
+  accreditationKept = null;
+  return res;
+};
+export const institutionAccreditation = () => {
+  const kept = accreditationKept;
+  if (kept && Date.now() - kept.at < ACCREDITATION_KEEP_MS) return kept.p;
+  const p = api.get('/institution/accreditation').then(body);
+  const entry = { at: Date.now(), p };
+  accreditationKept = entry;
+  p.catch(() => {
+    if (accreditationKept === entry) accreditationKept = null;
+  });
+  return p;
+};
 export const institutionAccreditationUpload = (payload) =>
-  api.post('/institution/accreditation/documents', payload, { timeout: 120000 }).then(body);
+  api
+    .post('/institution/accreditation/documents', payload, { timeout: 120000 })
+    .then(body)
+    .then(dropAccreditation);
 export const institutionAccreditationDetails = (kind, details) =>
-  api.put(`/institution/accreditation/details/${kind}`, { details }).then(body);
+  api
+    .put(`/institution/accreditation/details/${kind}`, { details })
+    .then(body)
+    .then(dropAccreditation);
 export const institutionAccreditationRemove = (id) =>
-  api.delete(`/institution/accreditation/documents/${id}`).then(body);
+  api.delete(`/institution/accreditation/documents/${id}`).then(body).then(dropAccreditation);
 export const institutionAccreditationFile = (id) =>
   api.get(`/institution/accreditation/documents/${id}/file`, { timeout: 120000 }).then(body);
 export const institutionAccreditationSubmit = () =>
-  api.post('/institution/accreditation/submit', {}).then(body);
+  api.post('/institution/accreditation/submit', {}).then(body).then(dropAccreditation);
 
 export const institutionStudents = () =>
   api.get('/institution/students', { timeout: 60000 }).then(body);

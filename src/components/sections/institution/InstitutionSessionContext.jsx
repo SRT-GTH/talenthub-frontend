@@ -2,11 +2,17 @@ import NoticeScreen, { NoticeLink } from '../../shared/NoticeScreen.jsx';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import PageLoader from '../../ui/gthLoader/PageLoader.jsx';
-import { institutionMe, prefetchInstitutionHome } from '../../../services/institutionPortal.api.js';
+import {
+  institutionMe,
+  prefetchInstitutionHome,
+  rememberPortalOpen,
+  wasPortalOpen,
+} from '../../../services/institutionPortal.api.js';
 import { getApiErrorCode, getApiErrorMessage } from '../../../services/apiErrors.js';
 import { isLoggedIn } from '../../../services/auth.api.js';
 import {
   InstitutionSessionContext,
+  portalOpenOf,
   useInstitutionSessionState,
 } from './institutionSessionStore.js';
 
@@ -31,14 +37,20 @@ export const InstitutionSessionProvider = ({ children }) => {
       setState({ loading: false, me: null, error: null, code: 'UNAUTHORIZED' });
       return null;
     }
-    // A full load of the home page: start its data now instead of after /me (the gate waits for /me).
-    if (firstLoad.current && window.location.pathname.replace(/\/+$/, '') === '/institution') {
+    // A full load of the home page: start its data now instead of after /me (the gate waits for /me). Only when /me
+    // already said in this browser session that the portal is open: a closed portal answers home with 403 NOT_ACCREDITED.
+    if (
+      firstLoad.current &&
+      wasPortalOpen() &&
+      window.location.pathname.replace(/\/+$/, '') === '/institution'
+    ) {
       prefetchInstitutionHome();
     }
     firstLoad.current = false;
     setState((s) => ({ ...s, loading: true }));
     try {
       const me = await institutionMe();
+      rememberPortalOpen(portalOpenOf(me?.verify));
       setState({ loading: false, me, error: null, code: null });
       return me;
     } catch (err) {
@@ -107,10 +119,7 @@ export const InstitutionGate = ({ children, requireApproved = true }) => {
     );
   }
   const status = ctx.me.verify?.status;
-  const open =
-    status === 'approved' ||
-    (ctx.me.verify?.required === false && status !== 'not-approved') ||
-    ctx.me.verify?.portalOpen === true;
+  const open = portalOpenOf(ctx.me.verify);
   if (requireApproved && !open && !OPEN_BEFORE_APPROVAL.test(pathname)) {
     return (
       <Navigate
