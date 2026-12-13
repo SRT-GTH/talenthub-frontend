@@ -15,8 +15,11 @@ const log = debug('talentLearningState');
  *                                    QC-01 question · QC-02 correct · QC-03 wrong (explained) ·
  *                                    QC-04 passed (module complete) · QC-05 not passed (retry)
  *                                    (the quick check lives inside the lesson player: implies view=lesson)
+ *   &q=2|3                           the question the quick check is on (default 1; questions 2 and 3 are built from the same
+ *                                    pattern, the design draws question 1 only)
  *   /learning?view=complete          ML-04 Course complete (SQL verified)
  *   /learning?view=certificates      ML-05 Certificates
+ *   /learning?view=completed         the Completed tab (no frame: the Saved list pattern, a date and "View certificate" per course)
  *   /learning?view=recommended       ML-06 Recommended courses
  *   /learning?empty=1                ML-07 My Learning · empty (nothing started)
  *   /learning?loading=1              ML-08 My Learning · loading
@@ -41,6 +44,7 @@ export const LEARNING_VIEWS = [
   'lesson',
   'complete',
   'certificates',
+  'completed',
   'recommended',
   'explore',
   'goals',
@@ -56,6 +60,7 @@ export const useTalentLearningState = () => {
   const quick = pick(params.get('quick'), QUICK_STEPS);
   const view = quick ? 'lesson' : pick(params.get('view'), LEARNING_VIEWS, 'progress');
   const tab = pick(params.get('tab'), LEARNING_TABS, 'learning');
+  const q = Number(pick(params.get('q'), ['1', '2', '3'], '1'));
   const ex = pick(params.get('ex'), EXPLORE_STATES);
   const empty = params.get('empty') === '1';
   const loading = params.get('loading') === '1';
@@ -82,6 +87,7 @@ export const useTalentLearningState = () => {
       learningTab: tab,
       view,
       quick,
+      q,
       ex,
       empty,
       loading,
@@ -96,5 +102,5 @@ export const useTalentLearningState = () => {
       newUser: null,
       journeyMin: false,
     };
-  }, [params, setParams, view, tab, quick, ex, empty, loading, toast, a11yMode, course, demo]);
+  }, [params, setParams, view, tab, quick, q, ex, empty, loading, toast, a11yMode, course, demo]);
 };

@@ -214,6 +214,12 @@ export const THREADS = {
 };
 
 export const EMPTY = {
+  search: {
+    title: 'No results',
+    body: 'Nothing in this list matches your search. Try a name, a job or a word from the message.',
+    icon: 'message-tile',
+    action: 'Clear search',
+  },
   inbox: {
     title: 'No conversations yet',
     body: 'Messages from applicants and talent you invite will show up here.',
@@ -271,6 +277,52 @@ export const TOASTS = {
     actionLabel: 'Undo',
   },
 };
+
+export const SORTS = [
+  { id: 'newest', label: 'Newest first' },
+  { id: 'oldest', label: 'Oldest first' },
+  { id: 'unread', label: 'Unread first' },
+];
+
+/* Where the thread menu rows that have no screen of their own end: a result in place (toast), no endpoint yet. */
+export const MENU_TOASTS = {
+  muted: {
+    tone: 'success',
+    title: 'Success - Notifications muted',
+    message: 'For this conversation',
+  },
+  reported: {
+    tone: 'success',
+    title: 'Success - Conversation reported',
+    message: 'Our team will take a look. Thank you.',
+  },
+  blocked: {
+    tone: 'success',
+    title: 'Success - Candidate blocked',
+    message: 'They can no longer message you',
+  },
+  deleted: { tone: 'success', title: 'Success - Conversation deleted', message: '' },
+  refreshed: { tone: 'success', title: 'Success - Inbox up to date', message: '' },
+};
+
+/* Help me reply: short replies a recruiter can send as they are or edit. Written without names so they fit any thread. */
+export const REPLY_IDEAS = [
+  {
+    id: 'thanks',
+    label: 'Thank them',
+    text: 'Thanks for applying. We are reviewing your application and will update you soon.',
+  },
+  {
+    id: 'interview',
+    label: 'Ask for a time',
+    text: 'Thanks for your interest. Which days this week suit you for a short interview?',
+  },
+  {
+    id: 'details',
+    label: 'Ask for details',
+    text: 'Could you share a little more about your recent experience for this role?',
+  },
+];
 
 export const MENU_ITEMS = [
   { id: 'view-profile', label: 'View candidate profile' },

@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { classNames } from '../../../utils/classNames.js';
 import { debug } from '../../../utils/debug.js';
 import { LearningBannerSparkIcon, LearningSearchIcon } from '../../shared/assets.jsx';
+import Button from '../../ui/Button.jsx';
+import InlineState from '../../ui/InlineState.jsx';
 import LearningHub from './LearningHub.jsx';
 import { RecCard } from './LearningHubParts.jsx';
 import { RECOMMENDED, matchesFilter } from './talentLearningHubData.js';
@@ -99,6 +101,9 @@ const LearningRecommended = ({ learning }) => {
           <span className="min-w-0">{data.live ? LIVE_BANNER : RECOMMENDED.banner}</span>
         </p>
 
+        <p role="status" className="m-0 font-sans text-[13px] leading-[16px] text-[#737373]">
+          {data.loading ? '' : `Showing ${items.length} course${items.length === 1 ? '' : 's'}`}
+        </p>
         <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,340px),1fr))] items-start gap-[20px]">
           {items.map((key) => (
             <RecCard
@@ -115,11 +120,29 @@ const LearningRecommended = ({ learning }) => {
             />
           ))}
         </div>
-        {items.length === 0 && (
-          <p className="m-0 py-[24px] font-sans text-[14px] text-[#737373]">
-            {data.loading ? 'Loading courses…' : 'No courses match that yet.'}
-          </p>
-        )}
+        {items.length === 0 &&
+          (data.loading ? (
+            <p className="m-0 py-[24px] font-sans text-[14px] text-[#737373]">Loading courses…</p>
+          ) : (
+            <InlineState
+              title="No courses match that yet"
+              actions={
+                <Button
+                  variant="tertiary"
+                  size="sm"
+                  onClick={() => {
+                    log('clear filters');
+                    setFilter('matches');
+                    setQuery('');
+                  }}
+                >
+                  Show all courses
+                </Button>
+              }
+            >
+              Try another filter or a different word.
+            </InlineState>
+          ))}
       </div>
     </LearningHub>
   );

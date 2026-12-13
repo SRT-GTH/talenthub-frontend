@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Chess } from 'chess.js';
 import { debug } from '../../../../../utils/debug.js';
 import { formatClock, useGameClock } from '../useGameClock.js';
+import { gameEndCopy } from '../gamesV2EndData.js';
 import { useGameV2Params } from '../gamesV2State.js';
 import { GameCheckCircleIcon, GameClockIcon } from '../planningShared/PlanningChessIcons.jsx';
 import {
@@ -218,6 +219,15 @@ export const useChessTacticsMock = (frame) => {
         },
     timeUpSummary: `You solved ${solvedCount} of ${TACTICS_TOTAL} puzzles before time ran out.`,
     onSeeResult: seeResultEarly,
+    // the last puzzle is done: the board stays, the end card says how the set went
+    end:
+      solved && last
+        ? {
+            ...gameEndCopy('chess-tactics', solvedCount > 0 ? 'win' : 'lose'),
+            text: `You solved ${solvedCount} of ${TACTICS_TOTAL} puzzles.`,
+            onSeeResult: nextPuzzle,
+          }
+        : null,
     head: {
       eyebrow: `PUZZLE ${puzzle.id} · MATE IN ${puzzle.mateIn}`,
       title: solved ? 'Checkmate!' : tacticsTitle(puzzle.mateIn),

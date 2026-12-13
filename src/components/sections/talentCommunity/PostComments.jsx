@@ -78,7 +78,7 @@ export const Comment = ({ comment, onLike, liked, replyOpen, onReply, children }
  * Akosua Mansa (+ "View 4 replies"), King D (+ open "Reply to King D…" composer), "View 10 more comments".
  * Renders inside CommunityPostCard (as `children`). Props: `onCount(n)` called with the number of comments added locally.
  * Local state only: like toggles +1, Post appends a comment by Kofi, Reply opens/focuses the reply input.
- * ⚠️ ASSUMPTION: the 4 replies / 10 more comments are not drawn, "View 4 replies" and "View 10 more comments" only log.
+ * ⚠️ ASSUMPTION: the 4 replies / 10 more comments are not drawn; the demo data (communityData.js POST_DETAIL) fills them so the buttons expand in place.
  */
 const PostComments = ({ onCount }) => {
   const { postDetail: copy } = useCommunityContent();
@@ -88,6 +88,8 @@ const PostComments = ({ onCount }) => {
   const [replying, setReplying] = useState({ kingd: true });
   const [replyText, setReplyText] = useState({});
   const replyRefs = useRef({});
+  const [openReplies, setOpenReplies] = useState({});
+  const [moreShown, setMoreShown] = useState(false);
 
   const post = () => {
     const text = draft.trim();
@@ -149,16 +151,32 @@ const PostComments = ({ onCount }) => {
           {c.replies ? (
             <button
               type="button"
-              onClick={() => log('view replies')}
+              aria-expanded={Boolean(openReplies[c.id])}
+              onClick={() => {
+                log('replies', c.id, !openReplies[c.id]);
+                setOpenReplies((r) => ({ ...r, [c.id]: !r[c.id] }));
+              }}
               className={classNames(
                 LINK_BTN,
                 'inline-flex items-center gap-[6px] pl-[6px] text-[#387440]'
               )}
             >
-              <CommunityPostChevronSmallGlyph className="size-[14px]" />
-              {c.replies}
+              <CommunityPostChevronSmallGlyph
+                className={classNames('size-[14px]', openReplies[c.id] && 'rotate-180')}
+              />
+              {openReplies[c.id] ? (c.hideReplies ?? c.replies) : c.replies}
             </button>
           ) : null}
+          {c.replies && openReplies[c.id] && c.replyList
+            ? c.replyList.map((r) => (
+                <Comment
+                  key={r.id}
+                  comment={{ ...r, avatar: null }}
+                  liked={Boolean(liked[r.id])}
+                  onLike={() => setLiked((l) => ({ ...l, [r.id]: !l[r.id] }))}
+                />
+              ))
+            : null}
           {replying[c.id] ? (
             <div className="flex w-full items-center gap-[8px]">
               <CommunityMeAvatar size={28} />
@@ -189,12 +207,27 @@ const PostComments = ({ onCount }) => {
         />
       ))}
 
+      {moreShown && copy.moreComments
+        ? copy.moreComments.map((c) => (
+            <Comment
+              key={c.id}
+              comment={{ ...c, avatar: null }}
+              liked={Boolean(liked[c.id])}
+              onLike={() => setLiked((l) => ({ ...l, [c.id]: !l[c.id] }))}
+            />
+          ))
+        : null}
+
       <button
         type="button"
-        onClick={() => log('view more comments')}
+        aria-expanded={moreShown}
+        onClick={() => {
+          log('more comments', !moreShown);
+          setMoreShown((v) => !v);
+        }}
         className={classNames(LINK_BTN, 'self-start text-[13px] leading-[16px] text-[#387440]')}
       >
-        {copy.more}
+        {moreShown ? (copy.moreHide ?? copy.more) : copy.more}
       </button>
     </section>
   );

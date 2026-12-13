@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { publicOverview } from '../../../../services/publicData.api.js';
 import { debug } from '../../../../utils/debug.js';
 import Button from '../../../ui/Button.jsx';
 import { PublicIconSearch } from '../publicDataIcons.jsx';
@@ -25,6 +26,8 @@ const log = debug('StatusMessage');
  *   onDownload fn()  maintenance "Download last snapshot (PDF)" (the page opens the download dialog)
  * Navigation: 404 primary -> /data, "Browse regions" -> /data/regions, the 404 search goes where the top-bar search goes (publicDataSearch.js:
  * region page or directory, ⚠️ ASSUMPTION: no results page drawn).
+ * 500 "Try again" now really tries: it checks the data service first (button says "Trying again…"); if the service answers it goes on as above,
+ * if not a calm line says it is still down and to wait a minute. `?state=retry-failed` previews that line. Not drawn in Figma.
  * The title is the page's single <h1>.
  */
 
@@ -42,13 +45,15 @@ const StatusMessage = ({ kind = '404', onRetry, onNotify, onDownload }) => {
   const { bg, fg, Icon } = DISC[kind] ?? DISC[404];
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
+  const [params] = useSearchParams();
+  const [retrying, setRetrying] = useState(false);
+  const [stillDown, setStillDown] = useState(params.get('state') === 'retry-failed');
 
   const go = (to) => () => {
     log('navigate', to);
     navigate(to);
   };
-  const retry = () => {
-    log('retry');
+  const goBack = () => {
     if (onRetry) onRetry();
     else if ((window.history.state?.idx ?? 0) > 0) {
       log('retry → back to the page that failed');
@@ -56,6 +61,22 @@ const StatusMessage = ({ kind = '404', onRetry, onNotify, onDownload }) => {
     } else {
       log('retry → national snapshot (no previous page)');
       navigate('/data/overview');
+    }
+  };
+  const retry = async () => {
+    if (retrying) return;
+    log('retry: checking the data service');
+    setRetrying(true);
+    setStillDown(false);
+    try {
+      await publicOverview();
+      log('retry: service answered');
+      goBack();
+    } catch (err) {
+      log.error('retry: service still down', err?.response?.status || err?.message);
+      setStillDown(true);
+    } finally {
+      setRetrying(false);
     }
   };
   const submitSearch = (event) => {
@@ -99,8 +120,15 @@ const StatusMessage = ({ kind = '404', onRetry, onNotify, onDownload }) => {
         {copy.message}
       </p>
       <div className="flex flex-wrap items-center justify-center gap-[12px] pt-[10px]">
-        <Button type="button" variant="primary" size="sm" onClick={primary} className={PRIMARY}>
-          {copy.primaryLabel}
+        <Button
+          type="button"
+          variant="primary"
+          size="sm"
+          onClick={primary}
+          disabled={kind === '500' && retrying}
+          className={PRIMARY}
+        >
+          {kind === '500' && retrying ? 'Trying again…' : copy.primaryLabel}
         </Button>
         <Button
           type="button"
@@ -112,6 +140,14 @@ const StatusMessage = ({ kind = '404', onRetry, onNotify, onDownload }) => {
           {copy.secondaryLabel}
         </Button>
       </div>
+      {kind === '500' ? (
+        <p
+          role="status"
+          className="m-0 max-w-[480px] text-[14px] leading-[20px] font-medium text-[#9f2a1e]"
+        >
+          {stillDown ? 'Still not working on our side. Please wait a minute and try again.' : ''}
+        </p>
+      ) : null}
       {copy.reference ? (
         <p className="m-0 pt-[0px] text-[13px] leading-[16px] font-medium text-[#595959]">
           {copy.reference}

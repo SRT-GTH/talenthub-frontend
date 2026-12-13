@@ -13,6 +13,7 @@ import WalletFinancing from '../../components/sections/talentWallet/WalletFinanc
 import WalletCredit from '../../components/sections/talentWallet/WalletCredit.jsx';
 import {
   WalletEscrow,
+  WalletPayoutsList,
   WalletSalary,
 } from '../../components/sections/talentWallet/WalletPayouts.jsx';
 import WalletKyc from '../../components/sections/talentWallet/WalletKyc.jsx';
@@ -49,6 +50,7 @@ const SCREENS = {
   financing: WalletFinancing,
   credit: WalletCredit,
   escrow: WalletEscrow,
+  payouts: WalletPayoutsList,
   salary: WalletSalary,
 };
 

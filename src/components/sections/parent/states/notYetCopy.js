@@ -12,4 +12,9 @@ export const NOT_YET_PAGES = {
     body: 'Evaluations are not available online yet. When they are, you will write them here and they will show on your ward’s page.',
     action: { label: 'Go to My wards', to: '/parent/wards' },
   },
+  evaluateResult: {
+    title: 'Evaluate my child',
+    body: 'Evaluation results are not available online yet. When they are, you will see here what was published on your ward’s profile and what is still under review.',
+    action: { label: 'Go to My wards', to: '/parent/wards' },
+  },
 };

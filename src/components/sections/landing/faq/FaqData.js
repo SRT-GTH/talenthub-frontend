@@ -19,7 +19,7 @@ export const FAQ_HERO = {
   searchHint: '⌘K',
 };
 
-/* Topic list (Categories card). `group` = id of the answers group it jumps to; the last four topics have no group drawn in Figma. */
+/* Topic list (Categories card). `group` = id of the answers group it jumps to. The Assessments, Opportunities and Accessibility answers are written from how the app works (not drawn in Figma). */
 export const FAQ_CATEGORIES = [
   {
     id: 'getting-started',
@@ -34,9 +34,15 @@ export const FAQ_CATEGORIES = [
     label: 'Assessments and Skills Lab',
     count: 7,
     Icon: FaqBulbIcon,
-    group: null,
+    group: 'assessments',
   },
-  { id: 'opportunities', label: 'Opportunities', count: 6, Icon: FaqSuitcaseIcon, group: null },
+  {
+    id: 'opportunities',
+    label: 'Opportunities',
+    count: 6,
+    Icon: FaqSuitcaseIcon,
+    group: 'opportunities',
+  },
   { id: 'privacy', label: 'Privacy and safety', count: 9, Icon: FaqLockIcon, group: 'privacy' },
   { id: 'parents', label: 'Parents and under-18s', count: 5, Icon: FaqUsersIcon, group: 'parents' },
   {
@@ -44,7 +50,7 @@ export const FAQ_CATEGORIES = [
     label: 'Accessibility and languages',
     count: 4,
     Icon: FaqEyeIcon,
-    group: null,
+    group: 'accessibility',
   },
 ];
 
@@ -128,6 +134,89 @@ export const FAQ_GROUPS = [
       },
     ],
   },
+  {
+    id: 'assessments',
+    title: 'Assessments and Skills Lab',
+    items: [
+      {
+        id: 'assess-what',
+        q: 'What is My Assessment?',
+        a: 'A page that shows how your skills have been checked. Each skill carries a label that says how it was shown: in an assessment, in a game, in a chat with Career Buddy, or just by you.',
+      },
+      {
+        id: 'assess-skills-lab',
+        q: 'What is the Skills Lab?',
+        a: 'Short labs and games where you practise a skill and get feedback straight away. A lab or game you pass can add evidence to that skill on your profile.',
+      },
+      {
+        id: 'assess-pass',
+        q: 'What happens if I don’t pass?',
+        a: 'Nothing is lost. You can read the explanations and try again. Retakes of the longer assessments have a short wait between them.',
+      },
+      {
+        id: 'assess-recruiters',
+        q: 'Do recruiters see my results?',
+        a: 'They see the label on each skill and the evidence behind it, once you are Discoverable. They do not see your practice attempts.',
+      },
+    ],
+  },
+  {
+    id: 'opportunities',
+    title: 'Opportunities',
+    items: [
+      {
+        id: 'opp-where',
+        q: 'Where do I find jobs and internships?',
+        a: 'On the Opportunities page you can browse open roles without an account. Sign in to see the ones matched to your profile.',
+      },
+      {
+        id: 'opp-apply',
+        q: 'How do I apply?',
+        a: 'Open a role and choose Quick apply. Your profile goes with your application, so you do not need to upload a CV.',
+      },
+      {
+        id: 'opp-track',
+        q: 'Can I see where my application is?',
+        a: 'Yes. Job postings has an Applied list that shows each application and its stage.',
+      },
+      {
+        id: 'opp-under18',
+        q: 'Can under-18s apply for paid work?',
+        a: 'No. Under-18s can learn, build a profile and be matched, but a parent or guardian is part of every step before any contact.',
+      },
+      {
+        id: 'opp-cost',
+        q: 'Does it cost anything to apply?',
+        a: 'No. A real recruiter will never ask you to pay to apply. If someone does, tell us.',
+      },
+    ],
+  },
+  {
+    id: 'accessibility',
+    title: 'Accessibility and languages',
+    items: [
+      {
+        id: 'a11y-modes',
+        q: 'What accessibility options are there?',
+        a: 'Once you are signed in, the accessibility button in the top bar lets you change the text size, turn on high contrast and reduce motion.',
+      },
+      {
+        id: 'a11y-keyboard',
+        q: 'Can I use GTH with a keyboard or a screen reader?',
+        a: 'Yes. Every page can be used with the keyboard, and buttons and fields carry labels for screen readers. If something does not work, tell us and we will fix it.',
+      },
+      {
+        id: 'a11y-language',
+        q: 'Which languages does GTH come in?',
+        a: 'English for now. Twi, Ga, Ewe, Dagbani and Hausa are on the way and marked Soon in the language menu.',
+      },
+      {
+        id: 'a11y-data',
+        q: 'Does it work on a basic phone or a slow network?',
+        a: 'GTH is built for ordinary smartphones and 3G. Pages load in small pieces so you can start quickly.',
+      },
+    ],
+  },
 ];
 
 export const FAQ_HELP = {
@@ -158,3 +247,21 @@ export const FAQ_HELP = {
 
 /* Accordion item open on first paint (Figma draws the first item expanded). */
 export const FAQ_DEFAULT_OPEN = 'free';
+
+/* Searches every question and answer. All words must appear (any order, any case). Returns [{ groupId, groupTitle, ...item }]. */
+const plain = (text) =>
+  String(text)
+    .toLowerCase()
+    .replace(/\u2019/g, "'");
+export const searchFaq = (query) => {
+  const words = plain(query).split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  return FAQ_GROUPS.flatMap((g) =>
+    g.items
+      .filter((item) => {
+        const text = plain(`${item.q} ${item.a}`);
+        return words.every((w) => text.includes(w));
+      })
+      .map((item) => ({ ...item, groupId: g.id, groupTitle: g.title }))
+  );
+};

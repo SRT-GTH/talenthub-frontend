@@ -22,6 +22,7 @@ import { readStaffSession } from '../../services/adminSession.js';
  *   /admin/ai-usage                        AI metering report (Super Admin, VITE_AI_METERING)
  *   /admin/audit-log[/:eventId]            7.5.3 audit log
  *   /admin/approvals[?approval=<id>]       approvals: needs you, asked by you, all open, decided, decided alone (Round 2, ADR-18)
+ *   /admin/handbook                        staff handbook (rail card; not drawn)    /admin/help/set-up  public "Ask your Super Admin" page (not drawn)
  *   /admin/report                          7.3.1d v2 A4 report pages (no chrome)
  *   /admin/*                               not-found
  */
@@ -46,6 +47,8 @@ const AdminApprovalsPage = lazy(() => import('./AdminApprovalsPage.jsx'));
 const AdminBillingPage = lazy(() => import('./AdminBillingPage.jsx'));
 const AdminAiUsagePage = lazy(() => import('./AdminAiUsagePage.jsx'));
 const AdminReportPrintPage = lazy(() => import('./AdminReportPrintPage.jsx'));
+const AdminHandbookPage = lazy(() => import('./AdminHandbookPage.jsx'));
+const AdminAskSuperAdminPage = lazy(() => import('./AdminAskSuperAdminPage.jsx'));
 const AdminNotFoundPage = lazy(() => import('./AdminNotFoundPage.jsx'));
 
 const Fallback = () => <PageLoader look="focused" />;
@@ -62,6 +65,8 @@ const AdminApp = () => (
   <Suspense fallback={<Fallback />}>
     <Routes>
       <Route path="sign-in" element={<AdminSignInPage />} />
+      {/* public: where "Ask your Super Admin" on the sign-in leads */}
+      <Route path="help/set-up" element={<AdminAskSuperAdminPage />} />
       <Route element={<RequireStaff />}>
         <Route index element={<AdminHomeEntry />} />
         <Route path="accounts" element={<AdminAccountsPage />} />
@@ -87,6 +92,7 @@ const AdminApp = () => (
         {/* Round 2: R2-A approvals (ADR-18) */}
         <Route path="approvals" element={<AdminApprovalsPage />} />
         <Route path="audit-log/:eventId" element={<AdminAuditPage />} />
+        <Route path="handbook" element={<AdminHandbookPage />} />
         <Route path="report" element={<AdminReportPrintPage />} />
         <Route path="*" element={<AdminNotFoundPage />} />
       </Route>

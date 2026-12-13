@@ -50,7 +50,9 @@ const dotsFor = (results, alarm, phase) =>
  */
 export const useCrisisRoom = (frame) => {
   const g = useGameV2Params();
-  const seed = seedFor(frame);
+  // a saved game (`?resume=1`) boots alarm 2 with the first handled and the clock running ⚠️ ASSUMPTION; a Figma frame stays frozen
+  const resumed = !frame && g.resume;
+  const seed = seedFor(frame ?? (resumed ? 'CR-01' : null));
   const [alarm, setAlarm] = useState(seed?.alarm ?? 0);
   const [results, setResults] = useState(seed?.results ?? []);
   const [message, setMessage] = useState(seed?.message ?? null);
@@ -60,7 +62,7 @@ export const useCrisisRoom = (frame) => {
 
   const data = ALARMS[alarm];
   const perAlarm = CRISIS_ROOM.seconds[g.level];
-  const frozen = Boolean(seed);
+  const frozen = Boolean(frame && seed);
 
   useEffect(() => {
     log('mount', { frame, level: g.level, mode: g.mode, alarm: alarm + 1, perAlarm, phase });

@@ -146,7 +146,7 @@ const AdminSignInPage = () => {
     <AdminSignInLayout>
       <AdminSignInForm
         onSubmit={submit}
-        onAskSuperAdmin={() => data.update({ state: 'setup' })}
+        onAskSuperAdmin={() => navigate('/admin/help/set-up')}
         error={formError}
         busy={busy}
       />

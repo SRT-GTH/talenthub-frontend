@@ -93,6 +93,7 @@ const ParentOnboardingBreadcrumb = ({
   currentStep = 0,
   completionPercent,
   steps = PARENT_STEPS,
+  large = false,
 }) => {
   const total = steps.length;
   const pct =
@@ -105,7 +106,7 @@ const ParentOnboardingBreadcrumb = ({
   return (
     <nav
       aria-label="Parent onboarding steps"
-      className="flex h-[52px] shrink-0 items-center gap-0 bg-white px-6 max-md:h-auto max-md:px-0 max-md:py-0"
+      className={`flex ${large ? 'h-[59px]' : 'h-[52px]'} shrink-0 items-center gap-0 bg-white px-6 max-md:h-auto max-md:px-0 max-md:py-0`}
       style={{ borderBottom: '1px solid rgba(0,0,0,0.08)' }}
     >
       {/* ── Phones: one slim row "Step 3 of 7 · Contact  29%" with a 3px progress line (<= 36px) ── */}
@@ -164,7 +165,7 @@ const ParentOnboardingBreadcrumb = ({
               >
                 <StepCircle completed={isDone} active={isActive} />
                 <span
-                  className="font-sans text-[12px]"
+                  className={`font-sans ${large ? 'text-[14px]' : 'text-[12px]'}`}
                   style={{
                     fontWeight: isActive || isDone ? 600 : 500,
                     color: isDone ? '#967014' : isActive ? '#111111' : '#babab7',

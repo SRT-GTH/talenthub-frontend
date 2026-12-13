@@ -29,7 +29,11 @@ const SwitchSpaceMenu = ({
 
   useLayoutEffect(() => {
     const r = anchorRef?.current?.getBoundingClientRect();
-    if (r) setPos({ left: r.left + offset.left, top: r.top + offset.top });
+    if (r) {
+      // Narrow screens: keep the 320 px menu inside the viewport (the persona card is hidden there, so its box is empty).
+      const room = window.innerWidth - Math.min(320, window.innerWidth - 16) - 8;
+      setPos({ left: Math.max(8, Math.min(r.left + offset.left, room)), top: r.top + offset.top });
+    }
     log('position', r && { left: r.left, top: r.top });
   }, [anchorRef, offset.left, offset.top]);
 
@@ -84,7 +88,7 @@ const SwitchSpaceMenu = ({
       style={pos ? { left: pos.left, top: pos.top } : { visibility: 'hidden' }}
       className="fixed z-[60] flex w-[320px] max-w-[calc(100vw-16px)] flex-col gap-[12px] rounded-[18px] border border-solid border-[#1c2a21]/10 bg-white px-[8px] pt-[10px] pb-[12px] font-sans shadow-[0_1px_2px_rgba(28,42,33,0.04),0_2px_8px_rgba(28,42,33,0.04),0_24px_48px_rgba(28,42,33,0.12)]"
     >
-      <p className="m-0 pt-[4px] pr-0 pb-[6px] pl-[10px] text-[10px] leading-[12px] font-bold tracking-[0.8px] text-[#575755]">
+      <p className="m-0 pt-[4px] pr-0 pb-[6px] pl-[10px] text-[10px] max-lg:text-[12px] leading-[12px] font-bold tracking-[0.8px] text-[#575755]">
         {SWITCH_MENU.heading}
       </p>
       <div className="flex flex-col">
@@ -118,7 +122,7 @@ const SwitchSpaceMenu = ({
         )}
       </div>
       <span className="h-px w-full bg-[#e7e7e7]" aria-hidden="true" />
-      <p className="m-0 flex items-start gap-[8px] px-[10px] text-[11.5px] leading-[14px] text-[#575755]">
+      <p className="m-0 flex items-start gap-[8px] px-[10px] text-[11.5px] max-lg:text-[12px] leading-[14px] text-[#575755]">
         <img src={shieldIcon} alt="" className="mt-[2px] size-[16px] shrink-0" />
         <span>{SWITCH_MENU.note}</span>
       </p>

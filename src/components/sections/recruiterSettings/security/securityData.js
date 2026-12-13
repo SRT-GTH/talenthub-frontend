@@ -234,3 +234,14 @@ export const MENU_ACCOUNT = {
   savedTalents: 3,
   language: 'English (GH)',
 };
+
+export const LEAVE_COPY = {
+  title: 'Leave Silver Rock Technology?',
+  body: 'You will lose access to its jobs and candidates. The organisation keeps its jobs and candidate history, and an admin can invite you back.',
+  cancel: 'Cancel',
+  confirm: 'Leave organisation',
+  toast: {
+    title: 'Success - You left Silver Rock Technology',
+    message: 'An admin can invite you back any time.',
+  },
+};

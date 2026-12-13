@@ -65,16 +65,32 @@ export const LOCATION_OPTIONS = [
   'Accra, Greater Accra',
   'Kumasi, Ashanti',
   'Takoradi, Western',
+  'Cape Coast, Central',
   'Tamale, Northern',
+  'Ho, Volta',
+  'Koforidua, Eastern',
+  'Sunyani, Bono',
+  'Techiman, Bono East',
+  'Goaso, Ahafo',
+  'Sefwi Wiawso, Western North',
+  'Damongo, Savannah',
+  'Nalerigu, North East',
+  'Bolgatanga, Upper East',
+  'Wa, Upper West',
+  'Nkwanta, Oti',
   'Remote (Ghana)',
+  'Remote (anywhere)',
 ];
 export const SCREENING_OPTIONS = [
   'Senior design screening',
   'Engineering screening',
   'Graduate screening',
+  'Customer support screening',
+  'Sales screening',
+  'Data and analytics screening',
   'No screening',
 ];
-export const REPLY_WITHIN_OPTIONS = ['1 day', '2 days', '3 days', '1 week'];
+export const REPLY_WITHIN_OPTIONS = ['1 day', '2 days', '3 days', '5 days', '1 week', '2 weeks'];
 
 /* The four automatic messages. `summary` is the drawn one-line preview; `text` is what the editor holds (only "applies" is drawn in full: SR-09).
    ⚠️ ASSUMPTION: the other three editors are not drawn; they reuse the SR-09 dialog with the row's own copy (`text` = the row preview without its quotes, `subtitle` written in the style of the drawn one). */

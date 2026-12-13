@@ -182,6 +182,16 @@ Live: `settings.api` (account, preferences, notifications, privacy, block, pause
 - [ ] **Two-step verification:** local state only (`SettingsSecurity.jsx:62,162`; `SettingsBSecurityDialogs.jsx:237,242`).
 - [ ] **Help centre:** topics, FAQ and articles are static (`talentSettings/helpData.js`). Article helpful / related / ask Buddy / WhatsApp / Report only log (`HelpArticleView.jsx:79,278-322`).
 - [ ] **Send feedback:** only logs (`SendFeedbackDialog.jsx:58`).
+- [ ] **Parent Figma re-check 2026-11-29 (new gaps):**
+  - **Flow A shows a fictional ward to a self-serve parent:** the welcome toast, the "Ward status: Active · Kofi Mensah" card, the log-in toast and the link-ward step ("Abena") are static sample text (`ParentWelcomeSection.jsx`, `ParentLoginSection.jsx`, `ParentWelcomePanelContent.jsx`). mock
+  - **Live Home has no data routes beyond `/parent/me`:** `/parent/home`, `/summary`, `/activity`, `/waiting`, `/review`, `/who-viewed`, `/profile-views` all 404, so Who viewed, Waiting-for-OK, activity and readiness have no source. ✅ VERIFIED (probes 2026-11-29)
+  - **Home Customize** has no persistence (`/parent/layout`, `/parent/preferences/home` 404). ✅ VERIFIED
+  - **Ward page throws on an empty payload:** `GET /parent/wards/:id` returning 200 with `{}` fails with "reading 'gender'". Found with a fake session, may be an artifact. 🔶 LIKELY
+  - **Ward Activity and Crew filter chips** are client-side over mock rows; live wards only expose "All" (no per-category activity). 🔶 LIKELY
+  - **Invite a teacher** and **Invite by SMS** (unmatched ward) have no endpoint found; SMS would also need the ward's phone, which the form does not collect. ⚠️ ASSUMPTION
+  - **Bell panel "Mark all read":** `PUT /notifications/mark-all-read` exists but the panel shows the static list, so there is nothing to wire. 🔶 LIKELY
+  - **Settings Change photo / Download PDF / Disconnect** and **Help WhatsApp**: already listed above; still inert on 2026-11-29. ✅ VERIFIED
+  - **Certificate "Open full file"** (To review): no PDF in the mock and no viewer drawn.
 - [ ] **Inert:**
   - Change account type and avatar (`SettingsAccount.jsx:324,331`)
   - "Choose per skill" (`SettingsPrivacy.jsx:343`)
@@ -325,6 +335,50 @@ These now confirm in place but store nothing: course request ("Request this cour
 - [ ] **Settings › Accessibility and Language** reuse the talent sections without a live object, so changes are not saved (`parent/settings/SettingsPage.jsx:77`). 🔶 LIKELY (inspection 2026-11-22)
 - [ ] **Settings › Security "Change password"** is demo only; the talent page has a live password call, the parent page doesn't (`parent/settings/SecurityTab.jsx` ~132). ✅ VERIFIED (inspection 2026-11-22)
 - [ ] **Help "Chat on WhatsApp"** stays inert until `VITE_SUPPORT_WHATSAPP` is set (empty in `.env.example`). ✅ VERIFIED (inspection 2026-11-22)
+
+### Parent controls waiting for integration (2026-11-30)
+
+The buttons are drawn and in place. They do nothing until the backend (or an env var) exists. Not wired on purpose.
+
+- [ ] **Link a ward › Invite by SMS** (`/parent/link-ward`): needs an SMS invite endpoint (send a link to the ward's phone).
+- [ ] **Notifications › Mark all read** (`/parent/notifications`): needs a parent mark-read endpoint (the talent feed has one).
+- [ ] **Settings › Account tab** (`/parent/settings`): **Change photo** (photo upload), **Disconnect** next to Sign in with Google (disconnect endpoint), and the language save (no parent language API).
+- [ ] **Settings › Data tab** (`/parent/settings?tab=data`): **Download PDF** (data export file). The "Report a safety concern" and "Close my parent account" buttons are live; closing only the parent role has no endpoint.
+- [ ] **Ward Crew tab › Invite a teacher** (secondary button on the empty crew state): needs an invite endpoint. It only shows in states where the crew is empty.
+- [ ] **Certificates › file viewer** (To review): needs the certificate file URL from the backend.
+- [ ] **Help › Chat on WhatsApp**: opens `https://wa.me/<VITE_SUPPORT_WHATSAPP>` and stays inert until that env variable (the support number) is set.
+- [ ] **Home › Customize** layout: kept for the session only (module store). Needs a per-parent layout endpoint to survive reloads; the talent home has the same gap.
+
+### New gaps from the build queue (2026-12-05)
+
+Built in the UI; waiting for the backend.
+
+**Landing, public, admin**
+
+- [ ] Contact messages: no endpoint; the landing Contact form and the `/data/contact` cards only open the visitor's mail app.
+- [ ] `VITE_SUPPORT_WHATSAPP` is not set; talent `HelpPopover` and parent `HelpGuides` still carry their own inert WhatsApp code (they should use `SupportWhatsAppButton`).
+- [ ] Guardian consent: a backend status for an expired or used token (the page assumes HTTP 410 or a message containing "expired").
+- [ ] Public data "Try again": no service-health endpoint (it reuses `GET /public-data/overview`).
+- [ ] No blog or careers content source; no staff-handbook content endpoint.
+
+**Parent**
+
+- [ ] Certificate file URL on the pending-certificate payload (the viewer is built and shows "not available yet" until it exists).
+- [ ] Ward progress report PDF; "Pause non-urgent notifications for 30 days" switch (local only); SMS and WhatsApp message texts and short links (frontend previews now use the drawn text).
+
+**Recruiter**
+
+- [ ] Notify organisation owner; mute, report, block and delete a conversation; leave organisation; "Help me reply" (AI reply); mark all notifications read from the pop-up.
+- [ ] Pipeline: send-update message, undo a stage move, close posting with a bulk "role filled" note.
+- [ ] Quiet-hours start and end are not saved in live mode (needs a field on the notification preferences endpoint).
+- [ ] Recruiter home layout (Customize) is session-only; club owner About, Members and Events data; server paging for screening Sort and Load more.
+
+**Talent**
+
+- [ ] Club events: list, RSVP, create, going counts; milestone share to a chosen club.
+- [ ] Notification ping frequency per category and quiet-hours times (kept on the device); wallet payouts feed (`GET /wallet/payouts` not wired, Paid chip shows demo rows).
+- [ ] Lesson transcript and resources per module; completion date for courses without a certificate.
+- [ ] Games: no stored mid-run snapshot in demo; My crew "grow your crew" checklist, mentors list and mutual-people list; Done page "Invite a friend".
 
 ## 5. Recruiter portal `/recruiter`
 

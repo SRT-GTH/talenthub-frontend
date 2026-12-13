@@ -409,25 +409,25 @@ export const HubProgressTab = ({ skills }) => {
             </p>
           ) : null}
           {nudge ? (
-          <section
-            aria-label={nudge.title}
-            className="flex flex-wrap items-center gap-[14px] rounded-[20px] bg-[#fbf4e0] p-[20px]"
-          >
-            <span className="inline-flex size-[40px] shrink-0 items-center justify-center rounded-[12px] bg-[#ffd86b] text-[#1c2a21]">
-              <HubBellIcon className="size-[19px]" />
-            </span>
-            <div className="flex min-w-[200px] flex-1 flex-col gap-[2px]">
-              <h2 className="m-0 font-sans text-[16px] font-semibold leading-[19px] text-[#1c2a21]">
-                {nudge.title}
-              </h2>
-              <p className="m-0 font-sans text-[14px] leading-[17px] text-[#595959]">
-                {nudge.body}
-              </p>
-            </div>
-            <HubButton tone="secondary" onClick={() => skills.update({ toast: 'reminder' })}>
-              Remind me
-            </HubButton>
-          </section>
+            <section
+              aria-label={nudge.title}
+              className="flex flex-wrap items-center gap-[14px] rounded-[20px] bg-[#fbf4e0] p-[20px]"
+            >
+              <span className="inline-flex size-[40px] shrink-0 items-center justify-center rounded-[12px] bg-[#ffd86b] text-[#1c2a21]">
+                <HubBellIcon className="size-[19px]" />
+              </span>
+              <div className="flex min-w-[200px] flex-1 flex-col gap-[2px]">
+                <h2 className="m-0 font-sans text-[16px] font-semibold leading-[19px] text-[#1c2a21]">
+                  {nudge.title}
+                </h2>
+                <p className="m-0 font-sans text-[14px] leading-[17px] text-[#595959]">
+                  {nudge.body}
+                </p>
+              </div>
+              <HubButton tone="secondary" onClick={() => skills.update({ toast: 'reminder' })}>
+                Remind me
+              </HubButton>
+            </section>
           ) : null}
         </>
       }

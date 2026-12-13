@@ -8,6 +8,7 @@ import { debug } from '../../../../utils/debug.js';
 import { Link } from 'react-router-dom';
 import { isLoggedIn, logoHomePath } from '../../../../services/auth.api.js';
 import { loginThen } from '../../../../utils/authNext.js';
+import SupportWhatsAppButton from '../../../shared/SupportWhatsAppButton.jsx';
 
 const log = debug('FaqHelp');
 
@@ -52,8 +53,8 @@ const Tile = ({ id }) => {
  *   Start chat     -> the account's Career Buddy: talent /profile/filling/career-buddy, recruiter /profile/filling/recruiter-buddy,
  *                     parent /parent?buddy=open; signed out -> log in, then the talent Buddy (utils/authNext.js)
  *   Send an email  -> mailto (FaqData href)
- *   Open WhatsApp  -> https://wa.me/<VITE_SUPPORT_WHATSAPP> in a new tab. ⚠️ No support number exists yet: until the env var is
- *                     set the button stays inert (logged) rather than pointing at an invented number.
+ *   Open WhatsApp  -> SupportWhatsAppButton: wa.me/<VITE_SUPPORT_WHATSAPP> in a new tab; until the env var is set it shows a calm
+ *                     "not set up yet" note with the email address (no invented number).
  */
 const TALENT_BUDDY = '/profile/filling/career-buddy';
 const buddyPath = () => {
@@ -64,18 +65,17 @@ const buddyPath = () => {
   if (home === '/parent') return '/parent?buddy=open';
   return home;
 };
-const WHATSAPP_NUMBER = String(import.meta.env.VITE_SUPPORT_WHATSAPP || '').replace(/\D/g, '');
-const whatsappHref = WHATSAPP_NUMBER
-  ? `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Hi GTH, I need help with ')}`
-  : null;
-
 const CtaButton = ({ card }) => {
-  const href = card.id === 'whatsapp' ? whatsappHref : card.href;
-  const onClick = () =>
-    log('help cta clicked', {
-      id: card.id,
-      href: href ?? (card.id === 'whatsapp' ? 'inert: VITE_SUPPORT_WHATSAPP not set' : 'inert'),
-    });
+  const href = card.href;
+  const onClick = () => log('help cta clicked', { id: card.id, href: href ?? 'inert' });
+  if (card.id === 'whatsapp') {
+    return (
+      <SupportWhatsAppButton
+        label={card.cta}
+        className="w-fit !rounded-[14px] !px-[34px] !py-[14px]"
+      />
+    );
+  }
   if (card.id === 'buddy') {
     const to = buddyPath();
     return (

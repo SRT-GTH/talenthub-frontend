@@ -9,16 +9,18 @@ All URLs are `/profile/filling/career-buddy?role=parent&live=0&cb=<state>`; `?ro
 
 | Frame (Figma id)                                        | `cb=`                                                                                     | Diff % | Status                                                                            |
 | ------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ------ | --------------------------------------------------------------------------------- |
-| NOT STARTED, welcome (`7958:183953`)                    | `ward-uninitiated`                                                                        | 4.7    | ✅ (shows the Welcome Back toast too, see gaps)                                   |
+| NOT STARTED, welcome (`7958:183953`)                    | `ward-uninitiated`                                                                        | 4.1    | ✅ (shows the Welcome Back toast too, see gaps)                                   |
 | PARENT - WELCOME TOAST (`7958:184187`)                  | `welcome`                                                                                 | 3.9    | ✅                                                                                |
 | BUILDS THEIR OWN PROFILE (`7958:184429`, `…:184665`)    | — (chip hover; the second frame is a "TALENT FLOW (parent is also a talent)" placeholder) | —      | the talent flow, nothing parent-specific to build                                 |
-| GUIDES WARD'S PROFILE (`7958:184669` hover, `…:184903`) | `parent-guide`                                                                            | 4.6    | ✅                                                                                |
-| GUIDES · IN PROGRESS (`7958:185198`)                    | `parent-guide-progress`                                                                   | 4.4    | ✅                                                                                |
+| GUIDES WARD'S PROFILE (`7958:184669` hover, `…:184903`) | `parent-guide`                                                                            | 4.4    | ✅                                                                                |
+| GUIDES · IN PROGRESS (`7958:185198`)                    | `parent-guide-progress`                                                                   | 4.3    | ✅                                                                                |
 | GUIDES · COMPLETED (`7958:185493`)                      | `parent-guide-done`                                                                       | 4.3    | ✅ (Education confirmed, 100 %; `parent-guide-review` is the step before Confirm) |
 | UPLOADS RESUME (`7958:185789` hover, `…:186023`)        | `parent-resume-filled`                                                                    | 4.2    | ✅                                                                                |
-| WARD'S ACCOUNT NOT INITIATED · details (`7958:186400`)  | `ward-setup`                                                                              | 6.2    | ✅                                                                                |
-| … · password (`7958:186755`)                            | `ward-password`                                                                           | 7.3    | ✅                                                                                |
-| … · account created (`7958:187028`)                     | `ward-success`                                                                            | 4.1    | ✅ (Elliot tab, Personal Info open with the sheet)                                |
+| WARD'S ACCOUNT NOT INITIATED · details (`7958:186400`)  | `ward-setup`                                                                              | 4.0    | ✅                                                                                |
+| … · password (`7958:186755`)                            | `ward-password`                                                                           | 3.9    | ✅                                                                                |
+| … · account created (`7958:187028`)                     | `ward-success`                                                                            | 4.2    | ✅ (Elliot tab, Personal Info open with the sheet)                                |
+
+**Re-measured 2026-11-29** with `framecmp.mjs` (0.5x REST exports, Focused): all nine frames are now 3.9–4.4 %, under the 5 % line. The two ward account modals were 6.2 % and 7.3 %; real differences fixed in `WardAccountSetupModal.jsx`: the heading is Bricolage Grotesque semibold (it was Instrument Serif regular with an italic accent), the password modal is 574 wide (was 528), and the scrim is #1C2A21 at 70 % (was #111 at 70 %). Not drawn but kept: the modals' close (×) button.
 
 (The first load of this lazy route is slow; a 40-character reading in `framecmp` means the loader was still up, a re-run gives the numbers above.)
 
@@ -36,3 +38,7 @@ All URLs are `/profile/filling/career-buddy?role=parent&live=0&cb=<state>`; `?ro
 - Figma stray closing `"` on three Buddy lines stays stripped (earlier product decision): the only text a frame check still reports.
 - The inert level options are on the seeded URLs only; in the live click-through the choices are the chips under the input and vanish once answered.
 - Not verified: the live (signed-in) Career Buddy for a parent; Playful (talent only); a screen-reader pass; the whole `test:e2e` suite.
+
+## Figma re-check 2026-11-29 (parent-fig-3, focused 1728 wide, `framecmp`) ✅ VERIFIED
+
+CB-01 `ward-uninitiated` to CB-09 `ward-success` were exported again; the diff numbers in the table above stay the reference (they were measured with the earlier tool). The page is the shared Career Buddy chat: its own demo bar (Onboarding / Profile Filling / Career Buddy / Recruiter / Talent / Parent, Previous / Next step) is a developer rail, not part of Figma.

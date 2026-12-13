@@ -68,7 +68,8 @@ const AdminAuditPage = () => {
   const config = {
     title: 'Audit log',
     sticker: 'Immutable',
-    subtitle: 'Every user action, system event and admin operation. This log can’t be edited or deleted.',
+    subtitle:
+      'Every user action, system event and admin operation. This log can’t be edited or deleted.',
     tabs: AUDIT_TABS.map((t) => ({
       ...t,
       count: counts.data?.[t.id] == null ? '–' : counts.data[t.id].toLocaleString('en-GB'),
@@ -80,7 +81,12 @@ const AdminAuditPage = () => {
     events,
     body:
       list.loading || list.error ? (
-        <AdminLoadNotice loading={list.loading} error={list.error} status={list.status} onRetry={list.reload} />
+        <AdminLoadNotice
+          loading={list.loading}
+          error={list.error}
+          status={list.status}
+          onRetry={list.reload}
+        />
       ) : null,
     more: records.length < total && records.length >= limit ? 'Load more' : null,
   };
@@ -91,7 +97,9 @@ const AdminAuditPage = () => {
     {
       id: 'csv',
       title: 'Current filters · CSV',
-      meta: single ? `${total.toLocaleString('en-GB')} rows` : 'This tab combines several filters: switch to All events to export',
+      meta: single
+        ? `${total.toLocaleString('en-GB')} rows`
+        : 'This tab combines several filters: switch to All events to export',
       disabled: !single,
     },
     {
@@ -100,7 +108,11 @@ const AdminAuditPage = () => {
       meta: single ? 'Full payloads' : 'Not available for this tab',
       disabled: !single,
     },
-    { id: 'all', title: 'Everything · CSV', meta: 'All events; over 10,000 rows needs a second Super Admin' },
+    {
+      id: 'all',
+      title: 'Everything · CSV',
+      meta: 'All events; over 10,000 rows needs a second Super Admin',
+    },
   ];
   const doExport = async (option) => {
     setBusy(true);
@@ -109,10 +121,17 @@ const AdminAuditPage = () => {
       const f = option === 'all' ? {} : single;
       const res = await exportAudit({ ...f, exportFormat: option === 'json' ? 'json' : 'csv' });
       if (res?.status === 'pending_approval') {
-        toast('Export needs a second Super Admin', `${res.totalRows?.toLocaleString('en-GB')} rows. An approval request was opened.`, 'info');
+        toast(
+          'Export needs a second Super Admin',
+          `${res.totalRows?.toLocaleString('en-GB')} rows. An approval request was opened.`,
+          'info'
+        );
       } else {
         downloadExport(res);
-        toast('Export downloaded', `${res?.totalRows ?? ''} rows saved as ${res?.exportFormat?.toUpperCase()}.`);
+        toast(
+          'Export downloaded',
+          `${res?.totalRows ?? ''} rows saved as ${res?.exportFormat?.toUpperCase()}.`
+        );
       }
       close();
     } catch (e) {
@@ -166,7 +185,13 @@ const AdminAuditPage = () => {
         </AdminRecordDialog>
       ) : null}
       {modal === 'export' ? (
-        <AuditExportDialog options={exportOptions} busy={busy} error={err} onClose={close} onSubmit={doExport} />
+        <AuditExportDialog
+          options={exportOptions}
+          busy={busy}
+          error={err}
+          onClose={close}
+          onSubmit={doExport}
+        />
       ) : null}
       {toastEl}
     </AdminFrame>

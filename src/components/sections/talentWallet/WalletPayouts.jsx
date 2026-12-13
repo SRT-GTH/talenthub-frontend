@@ -2,9 +2,14 @@ import { classNames } from '../../../utils/classNames.js';
 import { debug } from '../../../utils/debug.js';
 import spotEscrow from '../../../assets/talent-wallet/spot-escrow.svg';
 import spotSalaryCoins from '../../../assets/talent-wallet/spot-salary-coins.svg';
+import InlineState from '../../ui/InlineState.jsx';
+import { FOCUS_RING } from '../talentSettings/helpUi.jsx';
+import { COMING_IN } from './walletData.js';
 import { ESCROW, SALARY } from './walletCreditData.js';
 import { GreenLink, HeroCard, HeroHead, SideCard, SectionHead } from './WalletPanels.jsx';
 import { CAPS_LABEL, HERO_CARD, PLAIN_CARD, TxRow, WalletButton } from './walletUi.jsx';
+
+const PAYOUT_FILTERS = ['All', 'Coming in', 'Paid'];
 
 const log = debug('WalletPayouts');
 
@@ -146,6 +151,95 @@ export const WalletSalary = () => {
           </GreenLink>
         </section>
       </div>
+    </div>
+  );
+};
+
+// Every payout the wallet knows: what is coming in (Home) and what already reached the wallet (Other payouts on the escrow screen).
+const payoutRows = () => [
+  ...COMING_IN.items.map((p) => ({
+    id: p.id,
+    kind: 'in',
+    title: p.title,
+    meta: p.note,
+    amount: p.amount,
+    money: 'out',
+    status: p.status,
+    tone: p.tone,
+    group: 'Coming in',
+    // The gig held in escrow has its own page.
+    opens: p.id === 'gig-hubtel' ? 'escrow' : null,
+  })),
+  ...ESCROW.rows
+    .filter((r) => r.status === 'Paid')
+    .map((r) => ({ ...r, group: 'Paid', opens: null })),
+];
+
+/*
+ * Payouts list, URL `?view=payouts` (Home "See payouts →"). Built from the Transactions list pattern: filter chips, then rows (TxRow).
+ * The gig in escrow opens its own page (`?view=escrow`). Demo data (GET /wallet/payouts is not wired).
+ * Props: wallet (useTalentWalletState()).
+ */
+export const WalletPayoutsList = ({ wallet }) => {
+  const filter = PAYOUT_FILTERS.includes(wallet.filter) ? wallet.filter : 'All';
+  const all = payoutRows();
+  const rows = all.filter((r) => filter === 'All' || r.group === filter);
+  log('render payouts', { filter, rows: rows.length });
+  return (
+    <div className="flex min-w-0 flex-col gap-[18px]">
+      <div className="flex flex-wrap items-center gap-x-[16px] gap-y-[8px]">
+        <GreenLink
+          onClick={() => {
+            log('back to overview');
+            wallet.update({ view: null, filter: null });
+          }}
+        >
+          ← Back to overview
+        </GreenLink>
+        <div role="group" aria-label="Filter payouts" className="flex flex-wrap gap-[8px]">
+          {PAYOUT_FILTERS.map((f) => (
+            <button
+              key={f}
+              type="button"
+              aria-pressed={f === filter}
+              onClick={() => {
+                log('payout filter ->', f);
+                wallet.update({ filter: f === 'All' ? null : f });
+              }}
+              className={classNames(
+                'inline-flex min-h-[24px] cursor-pointer items-center rounded-full border-0 px-[10px] py-[4px] font-sans text-[12px] font-semibold leading-[1.2]',
+                FOCUS_RING,
+                f === filter ? 'bg-[#1c2a21] text-white' : 'bg-[#f1f1ee] text-[#575755]'
+              )}
+            >
+              {f}
+            </button>
+          ))}
+        </div>
+      </div>
+      <SectionHead title="Payouts" />
+      {rows.length ? (
+        <section aria-label="Payouts" className={classNames(PLAIN_CARD, 'flex flex-col p-[19px]')}>
+          {rows.map((r) => (
+            <TxRow
+              key={r.id}
+              tx={r}
+              onOpen={
+                r.opens
+                  ? () => {
+                      log('open payout', r.id);
+                      wallet.update({ view: r.opens, filter: null });
+                    }
+                  : undefined
+              }
+            />
+          ))}
+        </section>
+      ) : (
+        <InlineState title="No payouts here yet">
+          When a gig or a stipend is on its way to your wallet, it shows up in this list.
+        </InlineState>
+      )}
     </div>
   );
 };

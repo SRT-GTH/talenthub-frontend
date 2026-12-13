@@ -20,6 +20,11 @@ export const SEARCH_COPY = {
   matchOne: '1 match',
   matchNone: 'No match yet',
   send: 'Send link request',
+  // ⚠️ ASSUMPTION: no frame draws a Search button or the empty-form errors.
+  search: 'Search',
+  nameError: 'Enter your ward’s full name',
+  dobError: 'Enter the date as DD / MM / YYYY',
+  relationError: 'Pick how you are related',
 };
 
 /* Relationship chips: the search page draws six, the code dialog the first five (no "Younger sibling"). */

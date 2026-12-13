@@ -16,13 +16,14 @@ const log = debug('LearningHub');
  * `children` is the view body. Tabs are URL-driven through `learning.update` (talentLearningState):
  *   In progress -> {view:null, tab:null}   Recommended -> {view:'recommended'}
  *   Saved -> {tab:'saved'}                 Certificates -> {view:'certificates'}
- * Completed has no frame in the Figma set, so it stays inert (logged) — see report.
+ * Completed -> {view:'completed'} (LearningCompleted: no frame is drawn, built from the Saved list pattern).
  * Active tab = green label + 3px green underline + amber count; Saved is ink instead (Figma 7536:1780).
  */
 
 const activeTabKey = (learning) => {
   if (learning.view === 'recommended') return 'recommended';
   if (learning.view === 'certificates') return 'certificates';
+  if (learning.view === 'completed') return 'completed';
   if (learning.tab === 'saved') return 'saved';
   return 'progress';
 };
@@ -31,6 +32,7 @@ const PATCH = {
   progress: { view: null, tab: null, toast: null },
   recommended: { view: 'recommended', tab: null, toast: null },
   saved: { view: null, tab: 'saved', toast: null },
+  completed: { view: 'completed', tab: null, toast: null },
   certificates: { view: 'certificates', tab: null, toast: null },
 };
 

@@ -7,7 +7,7 @@ import bgGrid from '../../../assets/hero/talent-panel-bg-grid.png';
 import avatar1 from '../../../assets/hero/talent-panel-institution-avatar-1.jpg';
 import avatar2 from '../../../assets/hero/talent-panel-institution-avatar-2.jpg';
 import avatar3 from '../../../assets/hero/talent-panel-institution-avatar-3.jpg';
-import { PanelStage, StageCard, cq, fs } from './TalentPanelParts.jsx';
+import { PanelStage, StageCard, StageWatchTutorial, cq, fs } from './TalentPanelParts.jsx';
 import { debug } from '../../../utils/debug.js';
 
 const log = debug('TalentWelcomePanelContent');
@@ -338,6 +338,8 @@ export const WelcomePanelArt = () => {
         <VerifiedPill />
         <ExperienceCard />
         <InstitutionCard />
+        {/* Same button-only circle as the DOB / personal-info steps (the label is hidden in the Figma frames). ⚠️ ASSUMPTION: the welcome frame is not checked for it; it opens the talent tutorial. */}
+        <StageWatchTutorial refH={WELCOME_REF_H} />
       </PanelStage>
     </div>
   );

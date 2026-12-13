@@ -18,6 +18,7 @@ import CourseDetail from '../../components/sections/talentLearning/CourseDetail.
 import LessonPlayer from '../../components/sections/talentLearning/LessonPlayer.jsx';
 import CourseComplete from '../../components/sections/talentLearning/CourseComplete.jsx';
 import LearningCertificates from '../../components/sections/talentLearning/LearningCertificates.jsx';
+import LearningCompleted from '../../components/sections/talentLearning/LearningCompleted.jsx';
 import ExploreCourses from '../../components/sections/talentLearning/ExploreCourses.jsx';
 import LearningGoals from '../../components/sections/talentLearning/LearningGoals.jsx';
 import LearningThisWeek from '../../components/sections/talentLearning/LearningThisWeek.jsx';
@@ -91,6 +92,8 @@ const TalentLearningBody = ({ learning }) => {
         return <CourseComplete learning={learning} />;
       case 'certificates':
         return <LearningCertificates learning={learning} />;
+      case 'completed':
+        return <LearningCompleted learning={learning} />;
       case 'recommended':
         return <LearningRecommended learning={learning} />;
       case 'explore':

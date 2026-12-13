@@ -10,7 +10,7 @@ const log = debug('WardLinkedDialog');
  * WardLinkedDialog — PW-09 "Elliot linked to your account" (Figma 10035:13112, modal 10035:13761): 560 wide, r24, p32, gap20, over the parent home. Head: 26/600 title (-0.13 tracking) + 15/400 #575755
  * line and a grey 36px close; ward row (avatar 40, 15/600 name · relation over 13/400 line, "Active" pill #ebf1ec / #c1d4c4 / #387440); 14/400 note; "Opt out" (secondary) + "See Elliot" (primary, → the ward page).
  * Props: onClose, onOptOut.
- * ⚠️ ASSUMPTION: "Opt out" only logs and closes (the opt-out result belongs to the My wards flow); "See Elliot" goes to /parent/wards/elliot (the My wards session's ward page).
+ * "Opt out" opens the opt-out dialog on Elliot's ward page; "See Elliot" goes to /parent/wards/elliot (the My wards session's ward page).
  */
 const WardLinkedDialog = ({ onClose, onOptOut }) => {
   const navigate = useNavigate();

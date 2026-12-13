@@ -1,3 +1,4 @@
+import NoticeScreen, { NoticeLink } from '../../shared/NoticeScreen.jsx';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import PageLoader from '../../ui/gthLoader/PageLoader.jsx';
@@ -15,7 +16,8 @@ import {
  *   not signed in                 -> /login (comes back here after)
  *   not an institution's staff    -> an explanation, no portal
  *   paused / removed              -> an explanation
- *   not accredited yet            -> only the accreditation pages, settings and the profile menu (requireApproved pages redirect),
+ *   not accredited yet            -> only the accreditation pages, settings and the profile menu (requireApproved pages redirect, carrying
+ *                                    `gatedFrom` so the accreditation pages explain why: InstitutionGateNotice),
  *                                    unless staff turned accreditation off (verify.required false, ADR-05): then the portal is open
  *                                    (verify.portalOpen; a school staff marked "not approved" stays closed)
  * useInstitutionSession() (./useInstitutionSession.js) turns the response into the shape the pages already use.
@@ -62,18 +64,17 @@ export const InstitutionSessionProvider = ({ children }) => {
 };
 
 const Explain = ({ title, body }) => (
-  <main className="mx-auto flex min-h-[70vh] max-w-[520px] flex-col justify-center gap-[12px] px-[16px] font-sans">
-    <h1 className="m-0 text-[24px] font-semibold text-[#1c2a21]">{title}</h1>
-    <p className="m-0 text-[15px] leading-[24px] text-[#4b5563]">{body}</p>
-    <p className="m-0 flex flex-wrap gap-x-[16px] gap-y-[6px] text-[15px]">
-      <Link to="/login" className="font-semibold text-brand-green underline">
-        Sign in with another account
-      </Link>
-      <Link to="/institution/sign-up" className="font-semibold text-brand-green underline">
-        Register your institution
-      </Link>
-    </p>
-  </main>
+  <NoticeScreen
+    kind="warning"
+    title={title}
+    message={body}
+    actions={
+      <div className="flex flex-wrap justify-center gap-[10px]">
+        <NoticeLink to="/login">Sign in with another account</NoticeLink>
+        <NoticeLink to="/institution/sign-up">Register your institution</NoticeLink>
+      </div>
+    }
+  />
 );
 
 /* Pages that stay open before the institution is accredited. */
@@ -115,6 +116,7 @@ export const InstitutionGate = ({ children, requireApproved = true }) => {
       <Navigate
         to={status === 'none' ? '/institution/accreditation' : '/institution/accreditation/status'}
         replace
+        state={{ gatedFrom: pathname }}
       />
     );
   }

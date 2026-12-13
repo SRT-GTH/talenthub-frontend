@@ -6,6 +6,7 @@ import CommunityDialogs from '../../components/sections/talentCommunity/Communit
 import CommunityFrame from '../../components/sections/talentCommunity/CommunityFrame.jsx';
 import {
   Composer,
+  DashedEmptyCard,
   EmptyFeed,
   FeedToolbar,
   Guidelines,
@@ -20,6 +21,7 @@ import {
   CommunityTabs,
   ContributorsCard,
   InfoCard,
+  PageButton,
   RelatedCard,
   TopicsCard,
 } from '../../components/sections/talentCommunity/CommunityPageParts.jsx';
@@ -140,8 +142,11 @@ const CommunityPageDemo = () => {
   ];
   const posts = detail.posts.filter((post) => {
     if (filter === COMMUNITY_PAGE_COPY.filters[0]) return true;
-    return `${post.kind}s`.toLowerCase() === filter.toLowerCase();
+    const kind = String(post.kind).toLowerCase();
+    const want = filter.toLowerCase();
+    return kind === want || `${kind}s` === want;
   });
+  const filtered = filter !== COMMUNITY_PAGE_COPY.filters[0];
 
   const feed = (
     <div className="flex min-w-0 flex-col gap-[16px]">
@@ -160,7 +165,19 @@ const CommunityPageDemo = () => {
       ) : null}
       {joined ? <Composer onCompose={openCreate} /> : null}
       {joined && pending ? <PendingPostCard community={community} onMore={onMorePost} /> : null}
-      {empty || posts.length === 0 ? (
+      {!empty && posts.length === 0 && filtered ? (
+        <DashedEmptyCard>
+          <h2 className="m-0 font-sans text-[18px] leading-[24px] font-semibold text-[#1c2a21]">
+            {`No ${filter.toLowerCase()} posts yet`}
+          </h2>
+          <p className="m-0 max-w-[420px] font-sans text-[14px] leading-[21px] text-[#595959]">
+            {COMMUNITY_PAGE_COPY.filterEmpty(filter)}
+          </p>
+          <PageButton tone="secondary" onClick={() => setFilter(COMMUNITY_PAGE_COPY.filters[0])}>
+            Show all posts
+          </PageButton>
+        </DashedEmptyCard>
+      ) : empty || posts.length === 0 ? (
         joined ? (
           <EmptyFeed onWrite={openCreate} />
         ) : null
@@ -187,7 +204,8 @@ const CommunityPageDemo = () => {
   let main = feed;
   if (tab === 'about') main = <AboutPanel detail={detail} />;
   else if (tab === 'members') main = <MembersPanel detail={detail} />;
-  else if (tab === 'events') main = <EventsPanel onFeed={() => update({ tab: null })} />;
+  else if (tab === 'events')
+    main = <EventsPanel events={detail.eventList} onFeed={() => update({ tab: null })} />;
 
   return (
     <CommunityFrame community={community}>

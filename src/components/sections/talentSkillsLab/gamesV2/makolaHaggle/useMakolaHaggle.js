@@ -33,7 +33,8 @@ const seedFor = (frame) => {
  */
 export const useMakolaHaggle = (frame) => {
   const g = useGameV2Params();
-  const seed = seedFor(frame);
+  // a saved game (`?resume=1`) boots round 2 with round 1 already played ⚠️ ASSUMPTION
+  const seed = seedFor(frame ?? (g.resume ? 'MH-01' : null));
   const [round, setRound] = useState(seed?.round ?? 0);
   const [pick, setPick] = useState(seed?.pick ?? null);
   const [phase, setPhase] = useState(seed?.phase ?? 'play');

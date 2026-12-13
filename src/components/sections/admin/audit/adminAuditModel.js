@@ -1,4 +1,10 @@
-import { docId, humanize, searchAudit, shortDate, timeAgo } from '../../../../services/admin.api.js';
+import {
+  docId,
+  humanize,
+  searchAudit,
+  shortDate,
+  timeAgo,
+} from '../../../../services/admin.api.js';
 
 /*
  * adminAuditModel — loads and shapes the platform audit log (GET /api/admin/audit/search; Super Admin raw, Senior Admin masked).
@@ -7,7 +13,12 @@ import { docId, humanize, searchAudit, shortDate, timeAgo } from '../../../../se
  */
 
 export const STAFF_ACTORS = ['super_admin', 'senior_admin', 'support_agent', 'content_moderator'];
-const EXPORT_ACTIONS = ['DATA_EXPORTED', 'AUDIT_LOG_EXPORTED', 'EXPORT_DUAL_APPROVAL_REQUIRED', 'AUDIT_EXPORT_DUAL_APPROVAL_REQUIRED'];
+const EXPORT_ACTIONS = [
+  'DATA_EXPORTED',
+  'AUDIT_LOG_EXPORTED',
+  'EXPORT_DUAL_APPROVAL_REQUIRED',
+  'AUDIT_EXPORT_DUAL_APPROVAL_REQUIRED',
+];
 const LOGIN_ACTIONS = ['LOGIN_SUCCESS'];
 
 export const AUDIT_TABS = [
@@ -62,12 +73,19 @@ export const loadAudit = async (filters, limit = 50) => {
   return { records, total };
 };
 
-const short = (id) => (!id ? '' : /^[a-f0-9]{16,}$/i.test(String(id)) ? String(id).slice(-8) : String(id));
+const short = (id) =>
+  !id ? '' : /^[a-f0-9]{16,}$/i.test(String(id)) ? String(id).slice(-8) : String(id);
 const TILE = (e) =>
-  /EXPORT/.test(e.action) ? 'download' : /CONFIG|FLAG|TEMPLATE|SETTING/.test(e.action) ? 'settings' : 'user';
+  /EXPORT/.test(e.action)
+    ? 'download'
+    : /CONFIG|FLAG|TEMPLATE|SETTING/.test(e.action)
+      ? 'settings'
+      : 'user';
 
 export const actorLabel = (e) =>
-  e.actorType === 'system' ? `System · ${e.actorEntityId || e.serviceOrigin}` : `${humanize(e.actorType)} ${short(e.actorEntityId)}`;
+  e.actorType === 'system'
+    ? `System · ${e.actorEntityId || e.serviceOrigin}`
+    : `${humanize(e.actorType)} ${short(e.actorEntityId)}`;
 
 /** One event row of AuditLogView. */
 export const auditRow = (e) => {
@@ -81,13 +99,18 @@ export const auditRow = (e) => {
     sub: [
       `${shortDate(e.createdAt)}, ${new Date(e.createdAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`,
       actorLabel(e),
-      e.affectedEntityType ? `${humanize(e.affectedEntityType)} ${short(e.affectedEntityId)}` : null,
+      e.affectedEntityType
+        ? `${humanize(e.affectedEntityType)} ${short(e.affectedEntityId)}`
+        : null,
       reason ? `reason: ${reason}` : null,
     ]
       .filter(Boolean)
       .join(' · '),
     chips: [
-      { label: humanize(e.severity || 'info'), tone: e.severity === 'critical' || e.severity === 'warning' ? 'amber' : 'green' },
+      {
+        label: humanize(e.severity || 'info'),
+        tone: e.severity === 'critical' || e.severity === 'warning' ? 'amber' : 'green',
+      },
       e.serviceOrigin ? { label: e.serviceOrigin, tone: 'grey' } : null,
     ].filter(Boolean),
     pill: { label: 'View', strong: false },
@@ -106,7 +129,13 @@ export const eventDetailRows = (e) => [
   ],
   [
     { id: 'action', label: 'Action', value: e.action, ro: true },
-    { id: 'severity', label: 'Severity', value: humanize(e.severity), ro: true, tint: e.severity !== 'info' },
+    {
+      id: 'severity',
+      label: 'Severity',
+      value: humanize(e.severity),
+      ro: true,
+      tint: e.severity !== 'info',
+    },
   ],
   [
     { id: 'affected', label: 'Affected', value: `${humanize(e.affectedEntityType)}`, ro: true },

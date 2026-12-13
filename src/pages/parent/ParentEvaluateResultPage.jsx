@@ -46,7 +46,7 @@ const ParentEvaluateResultPage = () => {
   if (live) {
     return (
       <ParentFrame active="evaluate" sidebar="linked">
-        <ParentNotYet {...NOT_YET_PAGES.evaluate} />
+        <ParentNotYet {...NOT_YET_PAGES.evaluateResult} />
       </ParentFrame>
     );
   }

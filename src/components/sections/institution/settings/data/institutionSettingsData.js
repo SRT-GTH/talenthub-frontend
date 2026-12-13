@@ -23,16 +23,26 @@ export const SETTINGS_NAV = [
     to: '/institution/settings/notifications',
   },
   // No frame draws these three tabs. Accessibility opens the top bar's accessibility panel (?modal=a11y, InstitutionTopPanels) ⚠️ ASSUMPTION;
-  // Appearance and Security and sign-in have no screen anywhere in the portal: rendered inert (aria-disabled).
+  // Appearance and Security and sign-in reuse the talent Settings pieces (InstitutionAccountSettingsTab).
   { id: 'accessibility', label: 'Accessibility', icon: 'sliders', to: '?modal=a11y' },
-  { id: 'appearance', label: 'Appearance', icon: 'star', disabled: true },
+  {
+    id: 'appearance',
+    label: 'Appearance',
+    icon: 'star',
+    to: '/institution/settings/appearance',
+  },
   {
     id: 'accreditation',
     label: 'Accreditation',
     icon: 'globe',
     to: '/institution/accreditation/status',
   },
-  { id: 'security', label: 'Security and sign-in', icon: 'lock', disabled: true },
+  {
+    id: 'security',
+    label: 'Security and sign-in',
+    icon: 'lock',
+    to: '/institution/settings/security',
+  },
   {
     id: 'staff',
     label: 'Staff',
@@ -43,12 +53,22 @@ export const SETTINGS_NAV = [
   { id: 'data', label: 'Data and retention', icon: 'folder', to: '/institution/settings/data' },
 ];
 export const SETTINGS_LOGOUT_LABEL = 'Log out';
-export const SETTINGS_TABS = ['profile', 'staff', 'notifications', 'data', 'audit-log'];
+export const SETTINGS_TABS = [
+  'profile',
+  'staff',
+  'notifications',
+  'data',
+  'appearance',
+  'security',
+  'audit-log',
+];
 
 export const SETTINGS_SUBTITLE = {
   default: (name) => `Manage ${name || 'your institution'}’s account, staff and data.`,
   staff: 'Everyone gets their own login. Records officers verify records; teachers view progress.',
   staffRev: (used, cap) => `Everyone gets their own login. ${used} of ${cap} staff seats used.`,
+  appearance: 'Choose how the portal looks for you.',
+  security: 'Your password, two-step check and where you are signed in.',
   dataRev: (name) => `Manage ${name || 'your institution'}’s staff, data and audit trail.`,
 };
 

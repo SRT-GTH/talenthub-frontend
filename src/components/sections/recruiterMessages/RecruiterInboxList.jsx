@@ -1,8 +1,12 @@
+import { useRef, useState } from 'react';
 import { classNames } from '../../../utils/classNames.js';
+import useDismissableLayer from '../../../hooks/useDismissableLayer.js';
+import { MenuPanel, MenuRow } from '../../ui/MenuPanel.jsx';
 import {
   ARCHIVE_SEARCH_PLACEHOLDER,
   EMPTY,
   SEARCH_PLACEHOLDER,
+  SORTS,
   TABS,
 } from './recruiterInboxData.js';
 import { Avatar, EmptyTile, InboxGlyph, StageChip } from './recruiterInboxParts.jsx';
@@ -94,7 +98,77 @@ const EmptyBlock = ({ kind, onAction }) => {
   );
 };
 
+// Sort menu and refresh button under the tabs: the same MenuPanel rows as the other dropdowns.
+const ListTools = ({ sort, onSort, onRefresh, refreshing }) => {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  useDismissableLayer(ref, open, () => setOpen(false));
+  const current = SORTS.find((item) => item.id === sort) ?? SORTS[0];
+  return (
+    <div className="flex items-center justify-between gap-[8px]">
+      <div ref={ref} className="relative">
+        <button
+          type="button"
+          aria-haspopup="menu"
+          aria-expanded={open}
+          onClick={() => setOpen((value) => !value)}
+          className="inline-flex h-[32px] cursor-pointer items-center gap-[6px] rounded-full border border-solid border-[#e1eae2] bg-white px-[12px] font-sans text-[12px] leading-[16px] font-semibold text-[#595959] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
+        >
+          Sort: {current.label}
+          <svg
+            viewBox="0 0 12 12"
+            aria-hidden="true"
+            className="size-[12px]"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M3 4.5 6 7.5 9 4.5" />
+          </svg>
+        </button>
+        {open ? (
+          <MenuPanel
+            role="menu"
+            aria-label="Sort conversations"
+            className="absolute top-[38px] left-0 z-10 w-[200px]"
+          >
+            {SORTS.map((item) => (
+              <MenuRow
+                key={item.id}
+                role="menuitemradio"
+                aria-checked={item.id === sort}
+                label={item.label}
+                selected={item.id === sort}
+                onClick={() => {
+                  setOpen(false);
+                  onSort(item.id);
+                }}
+              />
+            ))}
+          </MenuPanel>
+        ) : null}
+      </div>
+      <button
+        type="button"
+        onClick={onRefresh}
+        disabled={refreshing}
+        className="inline-flex h-[32px] cursor-pointer items-center rounded-full border-0 bg-transparent px-[10px] font-sans text-[12px] leading-[16px] font-semibold text-[#387440] disabled:cursor-default disabled:text-[#959592] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
+      >
+        {refreshing ? 'Refreshing…' : 'Refresh'}
+      </button>
+    </div>
+  );
+};
+
 const RecruiterInboxList = ({
+  query = '',
+  onQuery,
+  sort = 'newest',
+  onSort,
+  onRefresh,
+  refreshing = false,
   archived,
   items,
   counts,
@@ -143,6 +217,8 @@ const RecruiterInboxList = ({
         <InboxGlyph name="search" className="size-[28px] shrink-0" />
         <input
           type="search"
+          value={query}
+          onChange={(event) => onQuery?.(event.target.value)}
           placeholder={archived ? ARCHIVE_SEARCH_PLACEHOLDER : SEARCH_PLACEHOLDER}
           className="min-w-0 flex-1 border-0 bg-transparent p-0 font-sans text-[14px] leading-[20px] tracking-[0.2px] text-[#111] outline-none placeholder:text-[#bfbfbf]"
         />
@@ -194,6 +270,10 @@ const RecruiterInboxList = ({
           );
         })}
       </div>
+    )}
+
+    {archived ? null : (
+      <ListTools sort={sort} onSort={onSort} onRefresh={onRefresh} refreshing={refreshing} />
     )}
 
     {emptyKind ? (

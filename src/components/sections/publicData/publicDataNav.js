@@ -67,9 +67,8 @@ export const FOOTER_LINKS = [
   { label: 'Partner directory', to: `${DATA_BASE}/partners` },
   { label: 'Opportunity directory', to: `${DATA_BASE}/opportunities` },
   { label: 'Monthly digest', modal: 'digest' },
-  // ⚠️ ASSUMPTION: Figma draws "Contact" with no destination and there is no contact page: it opens an email to GTH (same address as the
-  // agency / institution portals' contact links).
-  { label: 'Contact', href: 'mailto:info@ghanatalenthub.com' },
+  // Figma draws "Contact" with no destination: it opens the contact page (/data/contact, not drawn).
+  { label: 'Contact', to: `${DATA_BASE}/contact` },
 ];
 
 /** The nav item id that is active for a pathname (longest matching prefix; Home only on the exact /data). */

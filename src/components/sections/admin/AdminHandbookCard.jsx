@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom';
 import { classNames } from '../../../utils/classNames.js';
 import { debug } from '../../../utils/debug.js';
 import AgencyButton from '../agency/AgencyButton.jsx';
@@ -9,13 +10,13 @@ const log = debug('AdminHandbookCard');
 
 /*
  * AdminHandbookCard — "Staff handbook" card pinned to the bottom of the rail (Figma 255 x 146, the agency "page card"): mint header
- * chip (link icon + "Staff handbook"), the internal URL in DM Mono 10, "Open handbook →" button. ⚠️ ASSUMPTION: the handbook is an
- * internal site this frontend does not host and Figma links the button nowhere, so it opens the in-app Help panel (?modal=help:
- * shortcuts, "Where things are"), closing the phone drawer in the same URL update.
+ * chip (link icon + "Staff handbook"), the internal URL in DM Mono 10, "Open handbook →" button. The button opens the in-app
+ * staff handbook page (/admin/handbook, a short reference; the role guides themselves live outside this app) and closes the phone drawer.
  */
 
 const AdminHandbookCard = ({ session, className }) => {
   const { update } = useAdminState();
+  const navigate = useNavigate();
   return (
     <section
       aria-label={session.staff.handbookTitle ?? 'Staff handbook'}
@@ -36,8 +37,9 @@ const AdminHandbookCard = ({ session, className }) => {
       <AgencyButton
         size="xs"
         onClick={() => {
-          log('open handbook: Help panel', session.staff.handbook);
-          update({ modal: 'help', drawer: null });
+          log('open handbook page');
+          update({ drawer: null });
+          navigate('/admin/handbook');
         }}
         rightIcon={<AgencyArrowRightIcon className="size-[20px] text-[#387440]" />}
         className="w-full"

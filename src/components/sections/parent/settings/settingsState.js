@@ -8,6 +8,7 @@ import { TAB_IDS } from './data/settingsData.js';
  *   modal=logout|close-account                       PS-06 (over the Account page) / PS-07 (over Data and account, drawn behind it)
  *   confirm=<text>                                   what is typed in the close-account box (PS-07 draws "CLO")
  *   state=logged-out|closed                          PS-06b / PS-07b (the full-page result screens)
+ *   status=saved|paused|download-requested|break-on|report-unavailable|close-unavailable   shows that status line on load (demo only; no frame draws them, so each reproduces from a URL)
  *   sstate=unsaved|saved                             the talent Accessibility / Language sections' own state (their `state`, renamed so it never turns
  *                                                    the live page into a design frame: `?state=` switches /parent/* to the demo persona)
  * `update(patch, { replace })` merges into the query string (null / '' removes a key). It reads the live address bar, as in parent/review/reviewState.js.
@@ -30,6 +31,7 @@ export const useSettingsState = () => {
       result: STATES.includes(result) ? result : '',
       // The talent Accessibility section keeps its own state (save bar / toast) under `sstate`.
       sectionState: params.get('sstate') ?? '',
+      seed: params.get('status') ?? '',
     };
   }, [params]);
 

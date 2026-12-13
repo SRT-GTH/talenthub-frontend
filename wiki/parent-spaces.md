@@ -50,3 +50,7 @@ There is still **one** talent home. `?as=emma` makes `useTalentHomeState` show t
 3. `CareerProfileDialog` ≈ the other parent dialogs (`DialogCard` + spot + points card): the points card repeats in `settings/CloseAccountDialog`.
 
 - Figma prototype links (read 2026-11-25): PD-02 "My career" → TC-01 (`/home?as=emma`), TC-01 profile card → TC-02 (the app opens the menu from the card's chevron "Switch space"), TC-02 → PN-02 → PS-02 → PD-04 are whole-frame demo links. ✅ VERIFIED in browser: My career → `/home?as=emma`, Parent view (from `/home?as=emma&menu=switch`) → `/parent`. No backend exists for switching spaces or roles (`/users/switch-role`, `/parent/roles`, `/settings/roles` all 404).
+
+## Figma re-check 2026-11-29 (parent-fig-3, focused 1728 wide, `framecmp`) ✅ VERIFIED
+
+PD-02 3.5, PD-04 4.4, PN-02 5.0, TC-01 5.3, TC-02 4.5 (%). TC-01 / TC-02 are the talent home, the rest is the 52 px browser strip of the frame and live-looking sample data; no parent-specific difference. Click-through: switch menu rows, "Start with Career Buddy" (`/home?as=emma&new=welcome`), "Back to Parent view" and "Parent view · 4 to review" all navigate.

@@ -28,6 +28,7 @@ const log = debug('WalletsLayer');
  *   ?modal=decline[&wreason=talk&wnote=…]    PWa-04  10042:973    "Decline Abena’s GHS 90 payment?"
  *   ?toast=declined                          PWa-04b 10056:3754   the page after declining + "Payment declined" (Undo)
  *   ?view=expired                            PWa-07  10053:2607   "Request expired" (no toast)
+ *   Field errors (no frame): add `wcheck=1` to show them at once, e.g. ?modal=limits&wmonthly=0&wcheck=1, ?modal=topup&wamount=abc&wcheck=1, ?modal=decline&wreason=other&wnote=&wcheck=1
  *   ?modal=limits                            PWa-05  10042:2958   "Abena’s limits"        ?toast=limits-saved   PWa-05b 10056:4078
  *   ?modal=topup[&wamount=50&wnote=…]        PWa-06  10053:530    "Top up Abena’s wallet"
  *   ?modal=topup-phone[&wamount=50]          PWa-06b 10056:155603 "Approve on your phone"
@@ -50,7 +51,7 @@ const OWN_MODALS = [
   'open-wallet',
 ];
 const OWN_TOASTS = ['approved', 'declined', 'limits-saved', 'topup-done', 'elliot-open'];
-const DRAFT_KEYS = ['wamount', 'wnote', 'wreason'];
+const DRAFT_KEYS = ['wamount', 'wnote', 'wreason', 'wmonthly', 'waskabove', 'wcheck'];
 
 const WalletsLayer = ({ ward, openWalletFor }) => {
   const [params, setParams] = useSearchParams();
@@ -59,7 +60,10 @@ const WalletsLayer = ({ ward, openWalletFor }) => {
   const wallets = useWallets();
   const wallet = wallets.abena;
   const modal = OWN_MODALS.includes(params.get('modal')) ? params.get('modal') : null;
-  const draftAmount = Number(params.get('wamount')) || DEFAULT_TOP_UP;
+  const check = params.get('wcheck') === '1';
+  // `wamount=abc` / `wamount=0` seeds a bad amount (with wcheck=1 its error shows at once); no key = the drawn default.
+  const rawAmount = params.get('wamount');
+  const draftAmount = Number(rawAmount) > 0 ? Number(rawAmount) : DEFAULT_TOP_UP;
   const draftNote = params.get('wnote') ?? DEFAULT_TOP_UP_NOTE;
 
   // Frame URLs: apply the drawn state before the first paint.
@@ -125,6 +129,7 @@ const WalletsLayer = ({ ward, openWalletFor }) => {
           initial={{
             reason: params.get('wreason') ?? undefined,
             note: params.get('wnote') ?? undefined,
+            check,
           }}
           onClose={close}
           onConfirm={(note) => {
@@ -143,6 +148,11 @@ const WalletsLayer = ({ ward, openWalletFor }) => {
         <LimitsDialog
           ward={ward}
           limits={wallet.limits}
+          initial={{
+            askAbove: params.get('waskabove') ?? undefined,
+            monthly: params.get('wmonthly') ?? undefined,
+            check,
+          }}
           onClose={close}
           onSave={(limits) => {
             walletsActions.setLimits(limits);
@@ -156,7 +166,7 @@ const WalletsLayer = ({ ward, openWalletFor }) => {
         <TopUpDialog
           ward={ward}
           balance={wallet.balance}
-          initial={{ amount: draftAmount, note: draftNote }}
+          initial={{ amount: rawAmount ?? draftAmount, note: draftNote, check }}
           onClose={close}
           onSend={({ amount, note }) => go('topup-phone', { wamount: amount, wnote: note })}
         />

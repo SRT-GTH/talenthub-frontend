@@ -192,6 +192,9 @@ const PhotoCard = ({
   // Talent sign-up Focused look ("Focused ·" frames): its own centre ({ centerX, centerY }), drawn flat unless
   // focused.rotate is given. CSS variables so the focused: variant (only inside the sign-up scope) can swap them.
   focused,
+  // Optional crop for photos the design zooms and offsets inside the card: { left, top, width, height } as
+  // percentages of the card's inner box. Without it the photo fills the card (object-cover).
+  photoFit,
 }) => (
   <div
     aria-hidden="true"
@@ -241,12 +244,22 @@ const PhotoCard = ({
         boxShadow,
       }}
     >
-      <img
-        src={photo}
-        alt=""
-        className="absolute inset-0 h-full w-full object-cover"
-        draggable={false}
-      />
+      {photoFit ? (
+        <img
+          src={photo}
+          alt=""
+          className="absolute block max-w-none"
+          style={photoFit}
+          draggable={false}
+        />
+      ) : (
+        <img
+          src={photo}
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover"
+          draggable={false}
+        />
+      )}
       {cornerEllipseSrc && cornerEllipseInside && (
         // Opt-in: ellipse clipped INSIDE the card (Figma in-card corner dots).
         // cornerEllipseStyle supplies left/top/width (% of card) + transform.

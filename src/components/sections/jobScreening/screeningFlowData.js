@@ -431,3 +431,26 @@ export const readAdjustment = (searchParams) => {
   });
   return { close, dont, delta: close + dont, changes };
 };
+
+/* Sort menu of the results list (not drawn in Figma: the same single-choice menu rows as the other screening menus). */
+export const SORT_OPTIONS = [
+  { id: 'match', label: 'Best match', note: 'Highest match first' },
+  { id: 'lowest', label: 'Lowest match', note: 'Lowest match first' },
+  { id: 'name', label: 'Name A to Z', note: 'Alphabetical' },
+];
+
+/* Per-tab empty states and the Load more results. */
+export const TAB_EMPTY = {
+  dont: {
+    title: 'Nobody is filtered out',
+    body: 'Everyone who applied meets, or nearly meets, your criteria. Look at the other tabs.',
+  },
+  close: {
+    title: 'No close matches',
+    body: 'Nobody is just short of your criteria right now.',
+  },
+};
+export const LOAD_MORE_TEXT = {
+  loading: 'Loading…',
+  end: 'That is everyone for now',
+};

@@ -49,7 +49,10 @@ const AccountDeleteDialog = ({ name, busy, error, onClose, onSubmit }) => {
         <p className="m-0 text-[15px] leading-[18px] font-semibold text-[#1c2a21]">What happens:</p>
         <ul className="m-0 flex list-none flex-col gap-[16px] p-0">
           {HAPPENS.map((t) => (
-            <li key={t} className="flex items-center gap-[10px] text-[14px] leading-[17px] text-[#1c2a21]">
+            <li
+              key={t}
+              className="flex items-center gap-[10px] text-[14px] leading-[17px] text-[#1c2a21]"
+            >
               <SettingsCloseXIcon className="size-[16px] shrink-0 text-[#902b20]" />
               {t}
             </li>
@@ -76,7 +79,13 @@ const AccountDeleteDialog = ({ name, busy, error, onClose, onSubmit }) => {
           />
         </div>
         <div className="flex flex-wrap items-center gap-[12px] pt-[8px]">
-          <Button type="button" variant="tertiary" size="lg" className="min-w-[120px] flex-1" onClick={onClose}>
+          <Button
+            type="button"
+            variant="tertiary"
+            size="lg"
+            className="min-w-[120px] flex-1"
+            onClick={onClose}
+          >
             Cancel
           </Button>
           <button

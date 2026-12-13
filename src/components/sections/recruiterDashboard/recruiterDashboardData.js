@@ -769,6 +769,11 @@ export const VERIFICATION_TOASTS = {
     title: 'Document uploaded',
     body: 'The GTH team will review it, usually within 2 working days.',
   },
+  ownerNotified: {
+    tone: 'success',
+    title: 'Owner notified',
+    body: 'We’ve asked Ama Owusu to upload the documents.',
+  },
 };
 
 /* ---------------------------------------------------------------- in-demand skills: filters, national view, states (section 07, D60–D64) */

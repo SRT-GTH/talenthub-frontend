@@ -50,6 +50,8 @@ export const AUTO = {
   chip: 'Published automatically · 25 Oct',
   heading: 'All 5 items are on Abena’s profile',
   body: 'Abena didn’t review within 7 days, so everything was published as you wrote it. She can still flag an item later.',
+  // ⚠️ ASSUMPTION (no frame): the way to write another evaluation, as the moderation outcome's "Evaluate again".
+  action: { label: 'Evaluate again', to: '/parent/evaluate' },
   rows: ['Strengths', 'Interests', 'Study habits', 'Communication', 'Career interests'].map(
     (l) => ({
       id: l,

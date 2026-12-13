@@ -88,3 +88,12 @@ export const downloadMyData = async () => {
 
 export const deactivateAccount = async () =>
   unwrap(await api.post('/settings/deactivate', { confirm: 'DELETE' }));
+
+/** Server-side logout of this device (session revoked). Never throws: local logout must still happen. */
+export const serverLogout = async () => {
+  try {
+    await api.post('/users/logout');
+  } catch (err) {
+    log('server logout failed', err?.response?.status);
+  }
+};

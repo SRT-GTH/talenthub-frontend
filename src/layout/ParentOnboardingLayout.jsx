@@ -17,7 +17,11 @@ import WardInvitePanelContent from '../components/sections/parentLogin/ParentInv
 import WardInviteStepsPanelContent from '../components/sections/parentLogin/ParentInviteStepsPanelContent.jsx';
 import WardLinkPanelContent from '../components/sections/parentLogin/ParentInviteLinkPanelContent.jsx';
 import WardConsentPanelContent from '../components/sections/parentLogin/ParentInviteConsentPanelContent.jsx';
-import { WARD_INVITE_STEP_PANELS, INVITED_STEPS } from '../constants/parentFlows.js';
+import {
+  WARD_INVITE_STEP_PANELS,
+  INVITED_STEPS,
+  SELF_SERVE_STEPS,
+} from '../constants/parentFlows.js';
 import { debug } from '../utils/debug.js';
 
 const log = debug('ParentOnboardingLayout');
@@ -52,7 +56,7 @@ const PARENT_STEP_PATHS = [
 ];
 
 const ParentOnboardingLayout = () => {
-  const { pathname, key: locationKey } = useLocation();
+  const { pathname, key: locationKey, state: navState, search } = useLocation();
   // Path A Watch Tutorial overlay (video + stepper). Flow B panels never show the
   // button, so the state is only ever set from the Flow A photo panel below.
   const [tutorialOpen, setTutorialOpen] = useState(false);
@@ -66,6 +70,10 @@ const ParentOnboardingLayout = () => {
   const isInvitedStep = isInvited && !isInvitedWelcome;
   const isSignupStep = !isLogin && !isWelcome && !isInvited;
   const isDone = pathname.includes('parent-done');
+  // Done with no account created (the opt-out hand-off, `?state=no-account`): no "7 steps done" breadcrumb or trophy panel, the plain ward-invite panel instead.
+  const noAccount =
+    isDone &&
+    (Boolean(navState?.noAccount) || new URLSearchParams(search).get('state') === 'no-account');
   // Full-width steps that render no right panel (mirrors institution layout).
   const showRightPanel = !pathname.includes('parent-review');
 
@@ -100,11 +108,12 @@ const ParentOnboardingLayout = () => {
     <div className="flex flex-1 min-h-0 flex-col">
       {/* Breadcrumb — on Flow A sign-up steps and Flow B step screens (not the
           login / welcome / invited-welcome entries; fixed height). */}
-      {(isSignupStep || isInvitedStep) && (
+      {(isSignupStep || isInvitedStep) && !noAccount && (
         <ParentOnboardingBreadcrumb
           currentStep={currentStep}
           completionPercent={completionPercent}
-          steps={isInvited ? INVITED_STEPS : undefined}
+          steps={isInvited ? INVITED_STEPS : SELF_SERVE_STEPS}
+          large={!isInvited}
         />
       )}
 
@@ -160,7 +169,7 @@ const ParentOnboardingLayout = () => {
             the success/done step (trophy + stat cards) and the ward-invited
             Flow B welcome (ward-invite cards); photo panel everywhere else. ── */}
         {showRightPanel &&
-          (isDone ? (
+          (isDone && !noAccount ? (
             <ParentLoginRightPanel variant="simple" centerContent={<SuccessPanelContent />} />
           ) : isInvitedStep ? (
             <ParentLoginRightPanel
@@ -175,7 +184,7 @@ const ParentOnboardingLayout = () => {
                 )
               }
             />
-          ) : isInvitedWelcome ? (
+          ) : isInvitedWelcome || noAccount ? (
             <ParentLoginRightPanel variant="simple" centerContent={<WardInvitePanelContent />} />
           ) : (
             <ParentLoginRightPanel

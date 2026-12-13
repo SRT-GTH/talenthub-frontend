@@ -1,6 +1,7 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { debug } from '../../../../utils/debug.js';
 import ParentButton from '../ParentButton.jsx';
+import ParentTextField from '../ParentTextField.jsx';
 import ParentToast from '../wards/dialogs/ParentToast.jsx';
 import { MILESTONE } from './data/notificationsData.js';
 import { useNotificationsState } from './notificationsState.js';
@@ -12,18 +13,26 @@ const log = debug('MilestoneShared');
  * Title 34/600 + "Shared with you" sticker; one white card (p32, gap16, r24): Spot trophy 112 + eyebrow 11/700 caps green, headline 26/600, meta 13/400; a #f8f8f4 quote card with Abena's photo;
  * "Send her a quick reaction" + four chips (the selected one is ink); "View Abena" (secondary) + "Send reaction" (primary). Send shows the toast "Sent to Abena" (`?toast=sent`).
  * URL: `?reaction=<id>` (default well-done), `?toast=sent`. The chips are a radio group (arrow keys move the choice).
- * ⚠️ ASSUMPTION: "Write my own" only selects the chip (no text box is drawn), so sending it uses its label.
+ * "Write my own" opens a text box under the chips (⚠️ ASSUMPTION: no frame draws it); Send reaction sends the typed message (it stays disabled while the box is empty) and the toast quotes it.
  */
 const MilestoneShared = () => {
   const { reaction, toast, update } = useNotificationsState();
   const chosen = MILESTONE.reactions.find((r) => r.id === reaction) ?? MILESTONE.reactions[0];
+  const isOwn = chosen.id === 'write-my-own';
+  const [own, setOwn] = useState('');
+  const ownText = own.trim();
+  const canSend = !isOwn || ownText.length > 0;
 
   useEffect(() => {
     log('render', { reaction: chosen.id, toast: toast || '(none)' });
   }, [chosen.id, toast]);
 
   const send = () => {
-    log('send reaction', chosen.id);
+    if (!canSend) {
+      log('send blocked: empty message');
+      return;
+    }
+    log('send reaction', chosen.id, isOwn ? { length: ownText.length } : '');
     update({ toast: 'sent' }, { replace: false });
   };
 
@@ -104,18 +113,38 @@ const MilestoneShared = () => {
           })}
         </div>
 
+        {isOwn ? (
+          <ParentTextField
+            label={MILESTONE.writeOwn.label}
+            placeholder={MILESTONE.writeOwn.placeholder}
+            helperText={MILESTONE.writeOwn.help}
+            value={own}
+            maxLength={MILESTONE.writeOwn.max}
+            onChange={(e) => setOwn(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                send();
+              }
+            }}
+            data-autofocus
+          />
+        ) : null}
+
         <div className="flex flex-wrap items-center gap-[12px] pt-[4px]">
           <ParentButton variant="secondary" to={MILESTONE.viewTo}>
             {MILESTONE.view}
           </ParentButton>
-          <ParentButton onClick={send}>{MILESTONE.send}</ParentButton>
+          <ParentButton onClick={send} disabled={!canSend}>
+            {MILESTONE.send}
+          </ParentButton>
         </div>
       </section>
 
       {toast === 'sent' ? (
         <ParentToast
           message={MILESTONE.toastTitle}
-          detail={MILESTONE.toastDetail(chosen.label)}
+          detail={MILESTONE.toastDetail(isOwn ? ownText : chosen.label)}
           onClose={() => update({ toast: null })}
         />
       ) : null}

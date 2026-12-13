@@ -185,3 +185,7 @@ With a real staff session and no `?role=` override, the Site copy and Product na
 - Settings nav card is one component, `settings/AdminSettingsNav.jsx`, used by the real `AdminSettingsShell` and the 7.8 `SettingsMockShell`. The mock nav's seven non-mock items now open the real Settings screens of the same name (Notification templates → `/admin/comms/templates`), and its Log out ends the session like the real one. `✅ VERIFIED`
 - Kept as decided before: the locked / expired notices have one "Close" (Figma's red "Contact a Super Admin" / "Ask for a new link" have nowhere to go) and their body copy follows the real backend causes, not the Figma text. `🔶 LIKELY` acceptable.
 - The real-data pages were only checked with a fake staff session and stubbed empty API answers; they need a signed-in pass with real data (see the phase report). `❓ NEEDS-CLARIFICATION`
+
+## Build queue pass (2026-11-30, "misc" slice)
+
+- **Ask your Super Admin** → public `/admin/help/set-up` (how a staff account is created, a copyable message). **Staff handbook** → `/admin/handbook` (rail card and collapsed-rail link): who can do what, everything is logged, minors, where things are, when stuck (WhatsApp hand-off). Short quick reference built from rules the admin screens already state; the role guides stay outside the app. ⚠️ ASSUMPTION.

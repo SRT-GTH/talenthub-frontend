@@ -164,9 +164,18 @@ const CourseRecommendationCards = ({ courses, career, onOpen, compact = false })
       {related.length ? (
         <>
           <p className="m-0 font-sans text-[13px] font-medium leading-[18px] opacity-70">
-            {close.length ? 'Also useful: broader skills' : career ? `Broader skills for ${career}` : 'Broader skills'}
+            {close.length
+              ? 'Also useful: broader skills'
+              : career
+                ? `Broader skills for ${career}`
+                : 'Broader skills'}
           </p>
-          <CourseRow courses={related} label="Also useful courses" onOpen={onOpen} navigate={navigate} />
+          <CourseRow
+            courses={related}
+            label="Also useful courses"
+            onOpen={onOpen}
+            navigate={navigate}
+          />
         </>
       ) : null}
     </div>

@@ -146,6 +146,38 @@ export const POST_DETAIL = {
       text: 'Well done Yaa! First of many.',
       likes: 20,
       replies: 'View 4 replies',
+      hideReplies: 'Hide replies',
+      // Demo replies for "View 4 replies" (the design draws the button only).
+      replyList: [
+        {
+          id: 'akosua-1',
+          author: 'Yaa Asantewaa',
+          time: '10h',
+          text: 'Thank you Akosua!',
+          likes: 5,
+        },
+        {
+          id: 'akosua-2',
+          author: 'Samuel Boateng',
+          time: '10h',
+          text: 'Same energy, well done.',
+          likes: 2,
+        },
+        {
+          id: 'akosua-3',
+          author: 'Akosua Mansa',
+          time: '9h',
+          text: 'Tell us how the review went.',
+          likes: 1,
+        },
+        {
+          id: 'akosua-4',
+          author: 'Yaa Asantewaa',
+          time: '9h',
+          text: 'Two rounds, lots of tiny fixes.',
+          likes: 4,
+        },
+      ],
     },
     {
       id: 'kingd',
@@ -157,6 +189,20 @@ export const POST_DETAIL = {
     },
   ],
   more: 'View 10 more comments',
+  // Demo comments for "View 10 more comments" (the design draws the button only).
+  moreComments: [
+    ['Michael Asante', '12h', 'Proud of you, Yaa.'],
+    ['Abigail Mensah', '12h', 'Which team merged it?'],
+    ['Ransford Kudjoe', '13h', 'The first one always feels special.'],
+    ['Samuel Boateng', '13h', 'Now go for the second.'],
+    ['Akosua Quansah', '14h', 'Small change, big step.'],
+    ['Michael Asante', '14h', 'Did you write tests for it?'],
+    ['Abigail Mensah', '15h', 'Share the story at the next meetup.'],
+    ['Ransford Kudjoe', '16h', 'Congratulations!'],
+    ['Samuel Boateng', '17h', 'Love to see it.'],
+    ['Akosua Quansah', '18h', 'Well deserved.'],
+  ].map(([author, time, text], i) => ({ id: `more-${i}`, author, time, text, likes: i % 4 })),
+  moreHide: 'Show fewer comments',
   reply: 'Reply',
 };
 
@@ -487,6 +533,7 @@ export const COMMUNITY_PAGE_COPY = {
   share: 'Share',
   tabs: { feed: 'Feed', about: 'About', members: 'Members', events: 'Events' },
   filters: ['All', 'Achievements', 'Updates', 'Questions', 'Resources'],
+  filterEmpty: (filter) => `Nobody has posted ${filter.toLowerCase()} here yet.`,
   sort: 'Newest',
   composer: {
     placeholder: 'Share a win, ask a question or drop a resource…',
@@ -716,6 +763,26 @@ export const COMMUNITY_DETAILS = {
     activity: 'Active daily',
     events: '2 events this month',
     eventsCount: '2',
+    eventList: [
+      {
+        id: 'react-night',
+        month: 'Nov',
+        day: '8',
+        title: 'React build night',
+        when: 'Saturday · 6:00 pm',
+        where: 'Online · Google Meet',
+        going: 64,
+      },
+      {
+        id: 'css-clinic',
+        month: 'Nov',
+        day: '22',
+        title: 'CSS clinic: fix my layout',
+        when: 'Saturday · 4:00 pm',
+        where: 'Accra · Impact Hub',
+        going: 38,
+      },
+    ],
     description:
       'Swap tips on React, CSS tricks and shipping faster. Get feedback on your builds and learn from other frontend developers solving the same problems.',
     faces: 'You + 1,239 others',
@@ -754,6 +821,26 @@ export const COMMUNITY_DETAILS = {
     activity: 'New this week',
     events: '2 events this month',
     eventsCount: '2',
+    eventList: [
+      {
+        id: 'agri-demo',
+        month: 'Nov',
+        day: '8',
+        title: 'Farm tech demo day',
+        when: 'Saturday · 6:00 pm',
+        where: 'Online · Google Meet',
+        going: 64,
+      },
+      {
+        id: 'agri-meetup',
+        month: 'Nov',
+        day: '22',
+        title: 'Drones and market prices meetup',
+        when: 'Saturday · 4:00 pm',
+        where: 'Kumasi · Kumasi Hive',
+        going: 38,
+      },
+    ],
     description:
       'For students and builders working on tech for Ghanaian farms: drones, market prices, cold chain and more.',
     faces: 'You + 23 others',

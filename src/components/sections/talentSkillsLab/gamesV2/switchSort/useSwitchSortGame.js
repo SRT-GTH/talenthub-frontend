@@ -19,7 +19,16 @@ const log = debug('useSwitchSortGame');
  * `answers.length` = cards answered, so the card on show is `answers.length` in 'card' and `answers.length - 1` in 'feedback'.
  * A Figma seed (`?f=SS-0x`) boots a frozen state: no timer, no input.
  */
-const makeState = (deck, cfg, seed) => {
+/* a saved game (`?resume=1`): the first half of the deck answered right, a fresh card up ⚠️ ASSUMPTION (invented) */
+const resumedAnswers = (deck, cfg) =>
+  deck.slice(0, Math.floor(deck.length / 2)).map((card) => ({
+    correct: true,
+    side: sideFor(card, card.rule),
+    ms: Math.round(cfg.perCardMs * 0.45),
+    afterSwitch: Boolean(card.switched),
+  }));
+
+const makeState = (deck, cfg, seed, resume = false) => {
   if (seed) {
     return {
       answers: seed.answers,
@@ -31,7 +40,7 @@ const makeState = (deck, cfg, seed) => {
     };
   }
   return {
-    answers: [],
+    answers: resume ? resumedAnswers(deck, cfg) : [],
     phase: 'card',
     remainingMs: cfg.perCardMs,
     holdMs: 0,
@@ -85,7 +94,7 @@ const reducer = (state, action) => {
   return state;
 };
 
-export const useSwitchSortGame = ({ level, frame, paused, onDone }) => {
+export const useSwitchSortGame = ({ level, frame, paused, onDone, resume = false }) => {
   const seed = frame ? SS_SEEDS[frame] : null;
   const runLevel = seed?.level ?? level;
   const cfg = SS_LEVELS[runLevel] ?? SS_LEVELS.intermediate;
@@ -96,7 +105,7 @@ export const useSwitchSortGame = ({ level, frame, paused, onDone }) => {
     log('deck built', { level: runLevel, cards: built.length, seed: frame });
     return built;
   }, [runLevel, seed, frame]);
-  const [state, dispatch] = useReducer(reducer, null, () => makeState(deck, cfg, seed));
+  const [state, dispatch] = useReducer(reducer, null, () => makeState(deck, cfg, seed, resume));
   const frozen = Boolean(seed);
 
   useEffect(() => {

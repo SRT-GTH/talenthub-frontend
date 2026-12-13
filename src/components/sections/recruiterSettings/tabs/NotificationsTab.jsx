@@ -6,6 +6,7 @@ import {
   SettingsToggle,
   TextAction,
 } from '../../talentSettings/SettingsBUi.jsx';
+import TimeSelect from '../../../ui/TimeSelect.jsx';
 import SettingsBanner from '../hiring/SettingsBanner.jsx';
 import SettingsFooter from '../hiring/SettingsFooter.jsx';
 import { BellIcon } from '../hiring/hiringIcons.jsx';
@@ -28,6 +29,8 @@ const log = debug('NotificationsTab');
 const initialDraft = () => ({
   rows: Object.fromEntries(NOTIFICATION_ROWS.map((r) => [r.id, [...r.on]])),
   quiet: true,
+  quietFrom: '9:00 PM',
+  quietTo: '7:00 AM',
 });
 
 /*
@@ -42,6 +45,8 @@ const NotificationsTab = ({ settings }) => {
   const [saved, setSaved] = useState(initialDraft);
   const [draft, setDraft] = useState(initialDraft);
   const [status, setStatus] = useState(null);
+  const quietError =
+    draft.quiet && draft.quietFrom === draft.quietTo ? 'Start and end can’t be the same time.' : '';
   const dirty = useMemo(() => JSON.stringify(saved) !== JSON.stringify(draft), [saved, draft]);
   // Signed in: the recruiter's stored preferences (liveNotifications.js).
   const isLive = isRecruiterSession();
@@ -166,7 +171,7 @@ const NotificationsTab = ({ settings }) => {
         <SettingRow
           recruiter
           title={COPY.quiet.row}
-          description={COPY.quiet.range}
+          description={`${draft.quietFrom} – ${draft.quietTo}`}
           control={
             <SettingsToggle
               recruiter
@@ -180,11 +185,42 @@ const NotificationsTab = ({ settings }) => {
             />
           }
         />
+        {draft.quiet ? (
+          <div className="flex flex-col gap-[8px]">
+            <div className="flex flex-wrap items-start gap-[16px]">
+              <TimeSelect
+                label="From"
+                value={draft.quietFrom}
+                error={quietError}
+                onChange={(quietFrom) => {
+                  log('quiet from', quietFrom);
+                  setStatus(null);
+                  setDraft((d) => ({ ...d, quietFrom }));
+                }}
+              />
+              <TimeSelect
+                label="Until"
+                value={draft.quietTo}
+                error={quietError}
+                onChange={(quietTo) => {
+                  log('quiet until', quietTo);
+                  setStatus(null);
+                  setDraft((d) => ({ ...d, quietTo }));
+                }}
+              />
+            </div>
+            {quietError ? (
+              <p role="alert" className="m-0 text-[12px] leading-[20px] text-[#c0392b]">
+                {quietError}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
       </GroupCard>
 
       <SettingsFooter
         dirty={dirty}
-        saveDisabled={!dirty}
+        saveDisabled={!dirty || Boolean(quietError)}
         status={status}
         leading={
           !paused && !isLive ? (

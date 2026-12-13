@@ -221,6 +221,7 @@ export const useLiveRecruiterInbox = (selectedId) => {
     send,
     archive,
     unarchive,
+    refresh: loadList,
     clearError: () => setError(null),
   };
 };

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { debug } from '../../../utils/debug.js';
 import { classNames } from '../../../utils/classNames.js';
 import Button from '../../ui/Button.jsx';
@@ -64,47 +64,171 @@ const ResultTable = () => (
   </div>
 );
 
-const VideoPlayer = () => (
-  <div className={classNames('overflow-hidden rounded-[26px] bg-[#1c2a21]', CARD_INK)}>
-    <div className="@container relative bg-[#1c2a21]">
-      <div className="flex flex-col gap-[14px] p-[clamp(14px,1.3vw,22px)] @[760px]:block @[760px]:h-[clamp(300px,22vw,380px)] @[760px]:p-0">
-        <CodeBox />
-        <ResultTable />
-        <CourseSticker
-          rotate="playful:rotate-[5deg]"
-          textClass="text-[12px]"
-          className="self-start @[760px]:absolute @[760px]:top-[73.7%] @[760px]:left-[59.8%]"
+const ControlButton = ({ label, pressed, onClick, children, className }) => (
+  <button
+    type="button"
+    aria-label={label}
+    aria-pressed={pressed}
+    onClick={onClick}
+    className={classNames(
+      'flex size-[28px] shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 text-white',
+      FOCUS,
+      className
+    )}
+  >
+    {children}
+  </button>
+);
+
+/*
+ * VideoPlayer — the demo lesson video (no media is published). The controls work on their own state: Play / Pause swaps its label, the progress bar
+ * is clickable and keys (arrows) move the position, the speed chip cycles 1x / 1.25x / 1.5x / 2x, Captions shows a caption line, Volume mutes,
+ * Full screen asks the browser to expand the player. The clock follows the position (14:30 long).
+ */
+const TOTAL_SECONDS = 14 * 60 + 30;
+const clock = (sec) =>
+  `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+
+const VideoPlayer = () => {
+  const [playing, setPlaying] = useState(true);
+  const [position, setPosition] = useState(11 * 60 + 48);
+  const [speedIndex, setSpeedIndex] = useState(0);
+  const [captions, setCaptions] = useState(false);
+  const [muted, setMuted] = useState(false);
+  const frameRef = useRef(null);
+  const pct = (position / TOTAL_SECONDS) * 100;
+
+  const seekTo = (event) => {
+    const box = event.currentTarget.getBoundingClientRect();
+    const next = Math.round(
+      Math.min(1, Math.max(0, (event.clientX - box.left) / box.width)) * TOTAL_SECONDS
+    );
+    log('seek', next);
+    setPosition(next);
+  };
+
+  return (
+    <div
+      ref={frameRef}
+      className={classNames('overflow-hidden rounded-[26px] bg-[#1c2a21]', CARD_INK)}
+    >
+      <div className="@container relative bg-[#1c2a21]">
+        <div className="flex flex-col gap-[14px] p-[clamp(14px,1.3vw,22px)] @[760px]:block @[760px]:h-[clamp(300px,22vw,380px)] @[760px]:p-0">
+          <CodeBox />
+          <ResultTable />
+          <CourseSticker
+            rotate="playful:rotate-[5deg]"
+            textClass="text-[12px]"
+            className="self-start @[760px]:absolute @[760px]:top-[73.7%] @[760px]:left-[59.8%]"
+          >
+            {LESSON.tableTag}
+          </CourseSticker>
+        </div>
+        {captions ? (
+          <p className="m-0 bg-black/60 px-[14px] py-[6px] text-center font-sans text-[13px] leading-[18px] text-white">
+            {LESSON.caption}
+          </p>
+        ) : null}
+      </div>
+      <div className="flex items-center gap-[14px] bg-[#1c2a21] pt-[12px] pr-[18px] pb-[14px] pl-[18px]">
+        <button
+          type="button"
+          aria-label={playing ? 'Pause' : 'Play'}
+          onClick={() => {
+            log('play / pause', !playing);
+            setPlaying((v) => !v);
+          }}
+          className={classNames(
+            'flex size-[38px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#ffd86b] text-[#1c2a21]',
+            FOCUS
+          )}
         >
-          {LESSON.tableTag}
-        </CourseSticker>
+          {playing ? (
+            <ProfilePauseGlyph className="size-[16px]" />
+          ) : (
+            <CoursePlayOutlineIcon className="size-[14px]" />
+          )}
+        </button>
+        <span className="shrink-0 text-[13px] leading-[15.5px] font-semibold whitespace-nowrap text-white">
+          {clock(position)} / {clock(TOTAL_SECONDS)}
+        </span>
+        <span
+          role="slider"
+          tabIndex={0}
+          aria-label="Video position"
+          aria-valuemin={0}
+          aria-valuemax={TOTAL_SECONDS}
+          aria-valuenow={position}
+          aria-valuetext={clock(position)}
+          onClick={seekTo}
+          onKeyDown={(event) => {
+            if (event.key === 'ArrowRight') setPosition((p) => Math.min(TOTAL_SECONDS, p + 10));
+            if (event.key === 'ArrowLeft') setPosition((p) => Math.max(0, p - 10));
+          }}
+          className={classNames(
+            'relative flex h-[24px] min-w-[24px] flex-1 cursor-pointer items-center',
+            FOCUS
+          )}
+        >
+          <span className="relative block h-[6px] w-full overflow-hidden rounded-full bg-white/20">
+            <span
+              className="absolute inset-y-0 left-0 rounded-full bg-[#387440]"
+              style={{ width: `${pct}%` }}
+            />
+          </span>
+        </span>
+        <button
+          type="button"
+          aria-label={`Playback speed ${LESSON.speeds[speedIndex]}`}
+          onClick={() => {
+            const next = (speedIndex + 1) % LESSON.speeds.length;
+            log('speed', LESSON.speeds[next]);
+            setSpeedIndex(next);
+          }}
+          className={classNames(
+            'hidden min-h-[24px] shrink-0 cursor-pointer rounded-full border border-solid border-white/40 bg-transparent px-[9px] py-[3px] text-[12.5px] leading-[14.9px] font-bold text-white sm:inline-block',
+            FOCUS
+          )}
+        >
+          {LESSON.speeds[speedIndex]}
+        </button>
+        <ControlButton
+          label="Captions"
+          pressed={captions}
+          onClick={() => {
+            log('captions', !captions);
+            setCaptions((v) => !v);
+          }}
+          className={classNames('max-sm:hidden', captions && 'bg-white/20')}
+        >
+          <CourseCaptionsIcon className="size-[18px]" />
+        </ControlButton>
+        <ControlButton
+          label={muted ? 'Unmute' : 'Mute'}
+          pressed={muted}
+          onClick={() => {
+            log('mute', !muted);
+            setMuted((v) => !v);
+          }}
+          className={classNames('max-sm:hidden', muted && 'opacity-50')}
+        >
+          <CourseVolumeIcon className="size-[18px]" />
+        </ControlButton>
+        <ControlButton
+          label="Full screen"
+          onClick={() => {
+            log('full screen');
+            const el = frameRef.current;
+            if (document.fullscreenElement) document.exitFullscreen?.();
+            else el?.requestFullscreen?.().catch(() => {});
+          }}
+        >
+          <CourseExpandIcon className="size-[18px]" />
+        </ControlButton>
       </div>
     </div>
-    <div className="flex items-center gap-[14px] bg-[#1c2a21] pt-[12px] pr-[18px] pb-[14px] pl-[18px]">
-      <button
-        type="button"
-        aria-label="Pause"
-        className={classNames(
-          'flex size-[38px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#ffd86b] text-[#1c2a21]',
-          FOCUS
-        )}
-      >
-        <ProfilePauseGlyph className="size-[16px]" />
-      </button>
-      <span className="shrink-0 text-[13px] leading-[15.5px] font-semibold whitespace-nowrap text-white">
-        {LESSON.time}
-      </span>
-      <span className="relative h-[6px] min-w-[24px] flex-1 overflow-hidden rounded-full bg-white/20">
-        <span className="absolute inset-y-0 left-0 w-[52.9%] rounded-full bg-[#387440]" />
-      </span>
-      <span className="hidden shrink-0 rounded-full border border-white/40 px-[9px] py-[3px] text-[12.5px] leading-[14.9px] font-bold text-white sm:inline-block">
-        {LESSON.speed}
-      </span>
-      <CourseCaptionsIcon className="hidden size-[18px] shrink-0 text-white sm:block" />
-      <CourseVolumeIcon className="hidden size-[18px] shrink-0 text-white sm:block" />
-      <CourseExpandIcon className="size-[18px] shrink-0 text-white" />
-    </div>
-  </div>
-);
+  );
+};
 
 const QuickCheckGate = ({ onTake }) => (
   <div className="flex flex-wrap items-center gap-[16px] rounded-[20px] border-[1.2px] border-[#c8951a] bg-[#faf4e8] px-[18px] py-[16px]">
@@ -431,6 +555,51 @@ const LessonPlayer = ({ learning }) => {
             >
               <CourseNoteIcon className="mt-px size-[16px] shrink-0 text-[#595959]" />
               <p className="min-w-0 text-[14px] leading-[16.7px] text-[#1c2a21]">{LESSON.note}</p>
+            </div>
+          ) : null}
+          {tab === LESSON.tabs[1] ? (
+            <ol
+              role="tabpanel"
+              aria-label="Transcript"
+              className="m-0 flex list-none flex-col gap-[4px] rounded-[16px] border border-[#e1eae2] bg-white p-[8px]"
+            >
+              {LESSON.transcript.map(([time, text]) => (
+                <li
+                  key={time}
+                  className="flex gap-[12px] rounded-[10px] px-[10px] py-[8px] text-[14px] leading-[20px] text-[#1c2a21]"
+                >
+                  <span className="w-[44px] shrink-0 font-semibold text-[#387440]">{time}</span>
+                  <span className="min-w-0">{text}</span>
+                </li>
+              ))}
+            </ol>
+          ) : null}
+          {tab === LESSON.tabs[2] ? (
+            <div
+              role="tabpanel"
+              aria-label="Resources"
+              className="flex flex-col gap-[8px] rounded-[16px] border border-[#e1eae2] bg-white p-[8px]"
+            >
+              {LESSON.resources.map((r) => (
+                <a
+                  key={r.id}
+                  href={r.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={classNames(
+                    'flex min-h-[24px] flex-col gap-[2px] rounded-[10px] px-[10px] py-[8px] no-underline hover:bg-[#f8f8f4]',
+                    FOCUS
+                  )}
+                >
+                  <span className="text-[14px] leading-[20px] font-semibold text-[#387440]">
+                    {r.title}
+                  </span>
+                  <span className="text-[13px] leading-[18px] text-[#737373]">{r.meta}</span>
+                </a>
+              ))}
+              <p className="m-0 px-[10px] pb-[4px] text-[12px] leading-[16px] text-[#737373]">
+                {LESSON.resourcesNote}
+              </p>
             </div>
           ) : null}
         </div>

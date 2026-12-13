@@ -1,11 +1,17 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import Button from '../../../ui/Button.jsx';
 import { ArrowRightIcon, GlobeIcon } from '../../../shared/assets.jsx';
 import { LANDING_NAV_LINKS, LANDING_ROUTES } from '../../../../constants/landingRoutes.js';
 import { classNames } from '../../../../utils/classNames.js';
 import { debug } from '../../../../utils/debug.js';
+import { isLoggedIn, logoHomePath } from '../../../../services/auth.api.js';
 import logoSrc from '../../../../assets/landing/gth-logo-nav.png';
+
+// The same language list the recruiter and parent top bars open (English selected, the Ghanaian languages marked "Coming soon").
+const LanguageMenu = lazy(() =>
+  import('../../recruiterDashboard/TopBarPanels.jsx').then((m) => ({ default: m.LanguageMenu }))
+);
 
 const log = debug('LandingNav');
 
@@ -49,21 +55,69 @@ const MenuIcon = ({ open }) => (
   </svg>
 );
 
-const Language = () => (
-  <button
-    type="button"
-    onClick={() => log('language click (no behaviour drawn in Figma)')}
-    className="inline-flex h-[34px] cursor-pointer items-center gap-[6px] rounded-full border border-white/40 bg-transparent px-[10px] font-sans text-[13px] font-semibold leading-[16px] text-white"
-  >
-    <GlobeIcon />
-    EN · GH
-  </button>
-);
+/* "EN · GH" button + the shared language menu. `up` opens the menu above the button (the full-screen menu keeps it at the bottom). */
+const Language = ({ up = false }) => {
+  const [openMenu, setOpenMenu] = useState(false);
+  const close = () => setOpenMenu(false);
+  return (
+    <span className="relative inline-flex">
+      <button
+        type="button"
+        data-panel-trigger
+        aria-haspopup="menu"
+        aria-expanded={openMenu}
+        onClick={() => {
+          log('language menu toggle', !openMenu);
+          setOpenMenu((v) => !v);
+        }}
+        className="inline-flex h-[34px] cursor-pointer items-center gap-[6px] rounded-full border border-white/40 bg-transparent px-[10px] font-sans text-[13px] font-semibold leading-[16px] text-white"
+      >
+        <GlobeIcon />
+        EN · GH
+      </button>
+      {openMenu ? (
+        <Suspense fallback={null}>
+          <LanguageMenu
+            onClose={close}
+            onChange={(id) => {
+              log('language picked (English only for now)', id);
+              if (id === 'en') close();
+            }}
+            className={up ? 'top-auto! bottom-[calc(100%+8px)]! left-0! right-auto!' : undefined}
+          />
+        </Suspense>
+      ) : null}
+    </span>
+  );
+};
+
+/* Right side of the bar: Log in + Get started for visitors, one dashboard link for a signed-in account. */
+const AuthActions = ({ onNavigate, block = false }) => {
+  const to = logoHomePath();
+  log('signed in -> dashboard link', to);
+  return (
+    <Link
+      to={to}
+      onClick={onNavigate}
+      className={block ? 'no-underline' : 'hidden no-underline md:block'}
+    >
+      <Button
+        size="md"
+        className={block ? 'w-full' : undefined}
+        rightIcon={<ArrowRightIcon />}
+        tabIndex={-1}
+      >
+        Go to your dashboard
+      </Button>
+    </Link>
+  );
+};
 
 const LandingNav = () => {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  log('render', { open });
+  const signedIn = isLoggedIn();
+  log('render', { open, signedIn });
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -115,17 +169,23 @@ const LandingNav = () => {
           <div className="hidden xl:block">
             <Language />
           </div>
-          <Link
-            to={LANDING_ROUTES.login}
-            className={classNames(LINK_CLASS, 'hidden font-semibold md:inline')}
-          >
-            Log in
-          </Link>
-          <Link to={LANDING_ROUTES.getStarted} className="hidden no-underline md:block">
-            <Button size="md" rightIcon={<ArrowRightIcon />} tabIndex={-1}>
-              Get started
-            </Button>
-          </Link>
+          {signedIn ? (
+            <AuthActions />
+          ) : (
+            <>
+              <Link
+                to={LANDING_ROUTES.login}
+                className={classNames(LINK_CLASS, 'hidden font-semibold md:inline')}
+              >
+                Log in
+              </Link>
+              <Link to={LANDING_ROUTES.getStarted} className="hidden no-underline md:block">
+                <Button size="md" rightIcon={<ArrowRightIcon />} tabIndex={-1}>
+                  Get started
+                </Button>
+              </Link>
+            </>
+          )}
           <button
             type="button"
             aria-label="Open menu"
@@ -182,27 +242,35 @@ const LandingNav = () => {
           <div className="min-h-8 flex-1" />
           <div className="flex flex-col gap-3">
             <div>
-              <Language />
+              <Language up />
             </div>
-            <Link
-              to={LANDING_ROUTES.getStarted}
-              onClick={() => setOpen(false)}
-              className="no-underline"
-            >
-              <Button size="md" className="w-full" rightIcon={<ArrowRightIcon />} tabIndex={-1}>
-                Get started
-              </Button>
-            </Link>
-            <Link
-              to={LANDING_ROUTES.login}
-              onClick={() => setOpen(false)}
-              className="flex h-[55px] items-center justify-center rounded-[12px] border border-white/40 font-sans text-[17px] font-semibold text-white no-underline"
-            >
-              Log in
-            </Link>
-            <p className="m-0 text-center font-sans text-[13px] text-white/70">
-              Free for students, forever · No CV needed
-            </p>
+            {signedIn ? (
+              <AuthActions block onNavigate={() => setOpen(false)} />
+            ) : (
+              <>
+                <Link
+                  to={LANDING_ROUTES.getStarted}
+                  onClick={() => setOpen(false)}
+                  className="no-underline"
+                >
+                  <Button size="md" className="w-full" rightIcon={<ArrowRightIcon />} tabIndex={-1}>
+                    Get started
+                  </Button>
+                </Link>
+                <Link
+                  to={LANDING_ROUTES.login}
+                  onClick={() => setOpen(false)}
+                  className="flex h-[55px] items-center justify-center rounded-[12px] border border-white/40 font-sans text-[17px] font-semibold text-white no-underline"
+                >
+                  Log in
+                </Link>
+              </>
+            )}
+            {signedIn ? null : (
+              <p className="m-0 text-center font-sans text-[13px] text-white/70">
+                Free for students, forever · No CV needed
+              </p>
+            )}
           </div>
         </div>
       </div>

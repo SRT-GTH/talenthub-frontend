@@ -166,9 +166,12 @@ test('RC-C06 feed: Hiring filter, role / update / event composer, Case study pos
   for (const chip of ['All', 'Hiring', 'Updates', 'Questions', 'Resources']) {
     await expect(page.getByRole('button', { name: chip, exact: true })).toBeVisible();
   }
-  // "Hiring" is a real filter: neither drawn post is a hiring post, so the feed shows its empty card.
+  // "Hiring" is a real filter: neither drawn post is a hiring post, so the feed shows the filter's own empty card.
   await page.getByRole('button', { name: 'Hiring', exact: true }).click();
-  await expect(page.getByText('No posts yet. Be the first!')).toBeVisible();
+  await expect(page.getByText('No hiring posts yet')).toBeVisible();
+  await page.getByRole('button', { name: 'Show all posts' }).click();
+  await expect(page.getByText('Samuel Boateng')).toBeVisible();
+  await page.getByRole('button', { name: 'Hiring', exact: true }).click();
   await page.getByRole('button', { name: 'All', exact: true }).click();
   await expect(page.getByText('Samuel Boateng')).toBeVisible();
   expect(errors).toEqual([]);
@@ -298,9 +301,11 @@ test('RC-C15 loading and RC-C16 no results: Start it yourself / Request this clu
     'href',
     `${BASE}/create`
   );
-  await expect(page.getByRole('button', { name: 'Clear search' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Request this club' }).click();
   await expect(page.getByText('15 of 25 people have asked')).toBeVisible();
+  // Clear search brings the browse list back.
+  await page.getByRole('button', { name: 'Clear search' }).click();
+  await expect(page.getByText('Find your future hires')).toBeVisible();
   expect(errors).toEqual([]);
 });
 

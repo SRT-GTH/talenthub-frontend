@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Modal from '../../ui/Modal.jsx';
 import Select from '../../ui/form/Select.jsx';
 import Textarea from '../../ui/form/Textarea.jsx';
@@ -19,14 +20,16 @@ const log = debug('ParentOptOutModal');
  * Calls POST /parent-ward/opt-out-with-token; the ward's access is paused
  * at once and they are notified. Two states: form, then done.
  */
-const ParentOptOutModal = ({ isOpen, onClose, onDone }) => {
+const ParentOptOutModal = ({ isOpen, onClose, onDone, initialDone = false }) => {
   const ward = useWardDisplay();
+  const navigate = useNavigate();
   const [reasonCategory, setReasonCategory] = useState('parental_withdrawal');
   const [reason, setReason] = useState('');
   const [parentName, setParentName] = useState(ward.parentName || '');
   const [submitting, setSubmitting] = useState(false);
   const [apiError, setApiError] = useState('');
-  const [done, setDone] = useState(false);
+  // initialDone: the design URL `?state=opt-out-sent` opens straight on the confirmation.
+  const [done, setDone] = useState(initialDone);
 
   const tooShort = reason.trim().length < 10;
 
@@ -51,7 +54,17 @@ const ParentOptOutModal = ({ isOpen, onClose, onDone }) => {
   };
 
   const footer = done ? (
-    <div className="flex justify-end px-6 py-4">
+    <div className="flex flex-wrap justify-end gap-3 px-6 py-4">
+      <button
+        type="button"
+        onClick={() => {
+          log('what happens next');
+          navigate('/onboarding/parent-done', { state: { noAccount: true, optedOut: true } });
+        }}
+        className="h-11 rounded-[10px] px-4 font-sans text-[14px] font-semibold text-[#70706e]"
+      >
+        What happens next
+      </button>
       <button
         type="button"
         onClick={onClose}

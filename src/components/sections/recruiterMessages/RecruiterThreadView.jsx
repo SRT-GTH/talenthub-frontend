@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CANDIDATES } from '../talentCandidateProfile/talentCandidateProfileData.js';
 import { debug } from '../../../utils/debug.js';
@@ -13,6 +13,7 @@ import {
   COMPOSER,
   EMPTY,
   MENU_ITEMS,
+  REPLY_IDEAS,
   THREADS,
   THREAD_HEADER,
 } from './recruiterInboxData.js';
@@ -204,6 +205,16 @@ const RecruiterThreadView = ({
   const [sent, setSent] = useState({});
   // Signed in: the composer sends for real (onSend) and the thread is the API's messages (liveThread).
   const [draft, setDraft] = useState('');
+  // Help me reply: three short ideas above the composer; picking one puts it in the box to edit and send.
+  const [ideasOpen, setIdeasOpen] = useState(false);
+  const inputRef = useRef(null);
+  const pickIdea = (idea) => {
+    log('help me reply: idea picked', idea.id);
+    if (onSend) setDraft(idea.text);
+    else if (inputRef.current) inputRef.current.value = idea.text;
+    setIdeasOpen(false);
+    inputRef.current?.focus();
+  };
   const shell = classNames(
     'flex h-full min-w-0 flex-1 flex-col rounded-[24px] border border-solid border-[#00522b]/10 bg-white px-[22px] pt-[18px] pb-[14px]',
     'max-lg:rounded-none max-lg:border-0 max-lg:px-[12px] max-lg:pt-0',
@@ -324,7 +335,7 @@ const RecruiterThreadView = ({
                       navigate(
                         CANDIDATES[conversation.id]
                           ? `/recruiter/talent-search/${conversation.id}`
-                          : '/recruiter/talent-search'
+                          : `/recruiter/talent-search/${conversation.id}?${new URLSearchParams({ name: conversation.name || '', kind: 'applicant', back: '/recruiter/messages' })}`
                       )
                     }
                   />
@@ -352,6 +363,30 @@ const RecruiterThreadView = ({
         <p role="alert" className="m-0 mt-[8px] font-sans text-[13px] text-[#b42318]">
           {error}
         </p>
+      ) : null}
+      {ideasOpen ? (
+        <div
+          role="region"
+          aria-label="Reply ideas"
+          className="mt-[12px] flex shrink-0 flex-col gap-[8px] rounded-[16px] border border-solid border-[#c1d4c4] bg-[#f3f6f3] px-[14px] py-[12px]"
+        >
+          <span className="font-sans text-[12px] leading-[16px] font-semibold text-[#2a5730]">
+            Pick a reply, then edit it before you send
+          </span>
+          <div className="flex flex-wrap gap-[8px]">
+            {REPLY_IDEAS.map((idea) => (
+              <button
+                key={idea.id}
+                type="button"
+                title={idea.text}
+                onClick={() => pickIdea(idea)}
+                className="inline-flex min-h-[32px] cursor-pointer items-center rounded-full border border-solid border-[#c1d4c4] bg-white px-[14px] font-sans text-[13px] leading-[16px] font-medium text-[#1c2a21] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
+              >
+                {idea.label}
+              </button>
+            ))}
+          </div>
+        </div>
       ) : null}
       <form
         onSubmit={(event) => {
@@ -383,6 +418,7 @@ const RecruiterThreadView = ({
           type="text"
           placeholder={COMPOSER.placeholder}
           name="message"
+          ref={inputRef}
           aria-label="Message"
           {...(onSend
             ? { value: draft, onChange: (event) => setDraft(event.target.value), disabled: sending }
@@ -392,6 +428,8 @@ const RecruiterThreadView = ({
         <span className="flex shrink-0 items-center gap-[10px]">
           <button
             type="button"
+            aria-expanded={ideasOpen}
+            onClick={() => setIdeasOpen((value) => !value)}
             className="inline-flex h-[36px] cursor-pointer items-center gap-[6px] rounded-full border-0 bg-[#ebf1ec] px-[12px] font-sans text-[12px] leading-[20px] font-medium tracking-[0.2px] text-[#2a5730] max-sm:hidden"
           >
             <InboxGlyph name="sparkles-reply" className="size-[14px]" />

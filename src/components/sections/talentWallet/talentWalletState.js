@@ -39,12 +39,13 @@ const log = debug('talentWalletState');
  *   /wallet?tab=credit                       W-25  Credit score · Overview         (&modal=score = W-25b How your score works)
  *   /wallet?view=escrow                      W-26  Payout · Gig in escrow
  *   /wallet?view=salary                      W-27  Get paid to your wallet (employer details)
+ *   /wallet?view=payouts                     Payouts list (Home "See payouts"; built from the transaction list)
  *   /wallet?toast=salary                     W-27b Salary received (notification over Home)
  * Dialog views stay `view=topup|withdraw`; `view=kyc|savings|escrow|salary` are pages.
  * The lead owns this file. Section agents may ADD derived fields but must not rename existing ones.
  */
 export const WALLET_TABS = ['overview', 'transactions', 'cycles', 'financing', 'credit'];
-export const WALLET_VIEWS = ['topup', 'withdraw', 'kyc', 'savings', 'salary', 'escrow'];
+export const WALLET_VIEWS = ['topup', 'withdraw', 'kyc', 'savings', 'salary', 'escrow', 'payouts'];
 export const WALLET_STATES = ['new', 'checking', 'retake', 'activated', 'under18'];
 export const FINANCING_STAGES = ['apply', 'received', 'offer', 'declined', 'loan'];
 export const WALLET_STEPS = {

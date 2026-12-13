@@ -67,3 +67,11 @@ Created in `parent/link/` to avoid touching other sessions' files; each overlaps
 6. **Close buttons / small icons**: `link-close-green|grey.svg` vs `dialog-close.svg` / `ward-close.svg`; `link-check` vs the check icons in `wards`.
 7. **Callouts** (red / amber, in `LinkCodeDialog`) vs any alert/note component (`ApiErrorNote`, wards notices).
 8. **Toast**: PW-08c should reuse `ParentToast` as is (no duplicate was made).
+
+## Figma pass (2026-11-29) ✅ VERIFIED
+
+Re-measured: PW-07 1.3 %, PW-07c 1.4 %, PW-08 1.3 %, PW-07b 3.1 %, PW-07e 1.3 %, PW-07f 1.3 %, PW-07d 3.5 %, PW-09 3.0 %. Clicked: name / date fields, six relationship chips, Send link request, Cancel request, Back to My wards, I have a link code (six boxes, Close, Cancel, Try again), Keep as a parent, Register an institution (goes to the institution onboarding), See Elliot, Opt out (now opens the Elliot opt-out dialog on his ward page). Still log-only: **Invite by SMS** (no screen drawn: Figma has no prototype link, the flow would need the ward's phone number) and the code dialog's **Link ward** with fewer than 6 characters (by design).
+
+## Build queue 2026-11-30 (parent slice)
+
+- A **Search** button now sits under the Relationship chips. Results still appear as the form completes (the frame URLs rely on it); the button checks the form: an empty or incomplete one shows its field errors ("Enter your ward's full name", "Enter the date as DD / MM / YYYY"; a real, past date is required) and focuses the first; a complete one moves focus to the result. `?check=1` shows the errors at once (the empty form). `LinkField` gained an `error` prop. ⚠️ ASSUMPTION (no frame draws the button or the errors).

@@ -198,3 +198,7 @@ Follow-up (2026-10-25, package B): `more=<key>~<value>,…` carries the drawer's
 - **Figma prototype links (G1):** MoU upload → documents list → status pending (→ approved after a timeout); needs-info "Upload document" and not-approved "Start an appeal" → documents list; approved "Start the tour" → welcome modal → tour 1 → 2 → 3. The app matches all of them. No other G1 control has a link.
 - **Persona card:** agency and institution rails now share one `PersonaCard` (named export of `AgencyPersonaCard.jsx`); `InstitutionPersonaCard` is a thin adapter.
 - Not checked with a real account: every signed-in page beyond the chrome, home, MoU status and settings (staging had no test agency login; a mocked `/agency/me` was used, every other API call failed on purpose).
+
+## Build queue pass (2026-11-30, "misc" slice)
+
+- **Sign-up sent**: already built (`/agency/sign-up?state=sent`). **Home error state**: `/agency?state=error` (or a failed `GET /agency/home`) shows "We couldn't load your home" with Try again above the widgets (`InlineState`, not drawn). ✅ VERIFIED lint/build; 🔶 LIKELY visual check only at the route level.

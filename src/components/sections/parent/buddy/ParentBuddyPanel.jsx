@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { createPortal, flushSync } from 'react-dom';
+import { useNavigate } from 'react-router-dom';
 import { debug } from '../../../../utils/debug.js';
 import { ChatComposerMicIcon, WhiteArrowRightIcon } from '../../../shared/assets.jsx';
 import BuddyThinking, { StopGeneratingPill } from '../../../ui/BuddyThinking.jsx';
@@ -39,12 +40,13 @@ const Svg = ({ children }) => (
  * URL: `?buddy=open` (panel, no answer on the way) | `thinking` PB-01 | `working` PB-02 | `writing` PB-03 | `slow` PB-04 | `stopped` PB-05, on any parent page.
  * Props: phase ('open' or a PHASES key), onPhase(next) (Stop → stopped, Continue → writing, Try again → thinking), onClose.
  * ⚠️ ASSUMPTION: Figma draws the five states, not the thread behind them: sending a question starts the thinking → working → writing sequence on a timer with the drawn sample answer (no backend), and the
- * "open" panel (no frame) is the greeting alone. History and expand only log.
+ * "open" panel (no frame) is the greeting alone. ⚠️ ASSUMPTION: History and Expand (no screen drawn) open the full-page parent Career Buddy chat (`/profile/filling/career-buddy?role=parent`).
  * Live (2026-10-30, Career Buddy search Phase 3b): a signed-in parent outside the design frames gets a real thread
  * (ParentBuddyLive); a frame URL (?buddy=thinking|working|writing|slow|stopped) or ?demo=1 keeps the drawn demo.
  */
 const ParentBuddyPanel = ({ phase, onPhase, onClose }) => {
   const liveMode = useParentLiveMode();
+  const navigate = useNavigate();
   // A design frame (any phase but "open") always shows the drawn state, signed in or not.
   // ...and only a parent or guardian account talks to the agent here (review L4).
   const live = liveMode && phase === 'open' && isParentAccount();
@@ -53,6 +55,9 @@ const ParentBuddyPanel = ({ phase, onPhase, onClose }) => {
   const inputRef = useRef(null);
   const [draft, setDraft] = useState('');
   const [asked, setAsked] = useState(phase !== 'open');
+  // Set when History / Expand hand over to the full-page chat. The panel is a portal on <body>, which React cannot hide while the
+  // lazy chat page loads (it hides only the old page), so it would hang over the "Opening Career Buddy…" screen. Unmount it instead.
+  const [leaving, setLeaving] = useState(false);
   const thinking = PHASE_IDS.includes(phase) ? PHASES[phase] : null;
   const stopVisible = ['working', 'writing', 'slow'].includes(phase);
 
@@ -74,6 +79,17 @@ const ParentBuddyPanel = ({ phase, onPhase, onClose }) => {
     const t = setTimeout(() => onPhase(next), phase === 'thinking' ? 1500 : 3000);
     return () => clearTimeout(t);
   }, [phase, onPhase]);
+
+  // History and Expand open the full-page parent Career Buddy chat (its history drawer is one tile away).
+  const openFullChat = (what) => {
+    const to = live
+      ? '/profile/filling/career-buddy?role=parent'
+      : '/profile/filling/career-buddy?role=parent&live=0&cb=welcome';
+    log(what, '->', to);
+    // Commit the unmount first: React does not re-render the old page while the new lazy one loads, so a plain setState would not show.
+    flushSync(() => setLeaving(true));
+    navigate(to);
+  };
 
   const stop = () => {
     log('stop generating', { phase });
@@ -106,6 +122,8 @@ const ParentBuddyPanel = ({ phase, onPhase, onClose }) => {
     onTryAgain: () => onPhase('thinking'),
   };
 
+  if (leaving) return null;
+
   return createPortal(
     <div className="fixed inset-0 z-[70] bg-[#0b1a0f]/35" onMouseDown={onClose}>
       <div
@@ -121,7 +139,7 @@ const ParentBuddyPanel = ({ phase, onPhase, onClose }) => {
             type="button"
             aria-label="History"
             className={TILE}
-            onClick={() => log('history (no screen drawn)')}
+            onClick={() => openFullChat('history')}
           >
             <Svg>
               <circle cx="8" cy="8" r="6" />
@@ -144,7 +162,7 @@ const ParentBuddyPanel = ({ phase, onPhase, onClose }) => {
             type="button"
             aria-label="Expand"
             className={TILE}
-            onClick={() => log('expand (no screen drawn)')}
+            onClick={() => openFullChat('expand')}
           >
             <Svg>
               <path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10" />

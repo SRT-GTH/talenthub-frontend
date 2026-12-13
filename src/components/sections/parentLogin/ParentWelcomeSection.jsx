@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import WavyDivider from '../../shared/WavyDivider.jsx';
 import Toast from '../../ui/Toast.jsx';
 import ParentInlineNotice from './ParentInlineNotice.jsx';
 import { LoadingSpinner } from '../../shared/assets.jsx';
 import { useMediaQuery } from '../../../hooks/useMediaQuery.js';
 import ParentOptOutModal from './ParentOptOutModal.jsx';
+import ParentOptOutNoLinkModal from './ParentOptOutNoLinkModal.jsx';
 import { getInvite } from '../../../services/parentInvite.api.js';
 import { clearSignup } from '../../../services/parentSignup.api.js';
 import { debug } from '../../../utils/debug.js';
@@ -127,7 +128,10 @@ const ParentWelcomeSection = () => {
 
   const navigate = useNavigate();
   const [toastVisible, setToastVisible] = useState(true);
+  const [searchParams] = useSearchParams();
   const [optOutOpen, setOptOutOpen] = useState(false);
+  // No invite link open in this tab: the dialog that says where the opt-out link is (`?state=opt-out` opens it).
+  const [noLinkOpen, setNoLinkOpen] = useState(searchParams.get('state') === 'opt-out');
   // Figma 'Active' CTA state: spinner + darker green, then continue (~700 ms).
   const [creating, setCreating] = useState(false);
   const createTimer = useRef(null);
@@ -146,8 +150,8 @@ const ParentWelcomeSection = () => {
   );
 
   return (
-    <div className="flex flex-1 items-start justify-center overflow-y-auto max-md:overflow-visible px-6 py-12 md:py-16 lg:py-20 max-md:px-4 max-md:py-4">
-      <div className="flex w-full max-w-[698px] flex-col items-center gap-6 max-md:gap-3">
+    <div className="flex flex-1 md:min-h-full items-start justify-center overflow-y-auto max-md:overflow-visible px-6 py-12 md:py-16 lg:py-20 max-md:px-4 max-md:py-4">
+      <div className="md:my-auto flex w-full max-w-[698px] flex-col items-center gap-6 max-md:gap-3">
         {/* Phones: compact inline notice replaces the Toast */}
         {!isTabletUp && toastVisible && (
           <ParentInlineNotice
@@ -251,7 +255,7 @@ const ParentWelcomeSection = () => {
         </div>
 
         {/* ── CTA block — Figma 2865:44284 ── */}
-        <div className="flex w-full flex-col gap-4 max-md:gap-2" style={{ maxWidth: 542 }}>
+        <div className="flex w-full flex-col gap-4 md:mt-10 max-md:gap-2" style={{ maxWidth: 542 }}>
           {/* Primary CTA — "Create My Parent Account" */}
           {/* Figma 2865:44285 — bg #387440, shelf #224626, full-width */}
           <button
@@ -305,12 +309,11 @@ const ParentWelcomeSection = () => {
             onClick={() => {
               // ⚠️ ASSUMPTION (no Figma link): opting a ward out without an account needs the
               // ward token from the notification email. With that invite already open in this tab,
-              // use its opt-out dialog; otherwise the invited welcome explains to open the email
-              // link again (its "This link is incomplete" state), which carries the token.
+              // use its opt-out dialog; otherwise a dialog says where the email link is.
               const hasInvite = Boolean(getInvite()?.token);
               log('opt-out CTA clicked', { hasInvite });
               if (hasInvite) setOptOutOpen(true);
-              else navigate('/onboarding/parent-invited?action=opt-out');
+              else setNoLinkOpen(true);
             }}
           >
             I Have Concerns — Opt-Out Instead
@@ -344,6 +347,7 @@ const ParentWelcomeSection = () => {
           variant="success"
           position="top-center"
           offsetClassName="top-[26px]!"
+          nonBlocking
           title="Your ward registered on Ghana Talent Hub"
           body={wardBody}
           duration={8000}
@@ -354,6 +358,7 @@ const ParentWelcomeSection = () => {
         />
       )}
       <ParentOptOutModal isOpen={optOutOpen} onClose={() => setOptOutOpen(false)} />
+      <ParentOptOutNoLinkModal isOpen={noLinkOpen} onClose={() => setNoLinkOpen(false)} />
     </div>
   );
 };

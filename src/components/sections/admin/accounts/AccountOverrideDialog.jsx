@@ -68,7 +68,10 @@ const AccountOverrideDialog = ({ account, busy, error, onClose, onSubmit, onHist
           <h2 className="m-0 font-sans text-[32px] leading-[38px] font-semibold text-[#1c2a21]">
             Correct a <span className="text-[#387440]">field</span>
           </h2>
-          <p className="m-0 font-sans text-[15px] leading-[22px] text-[#595959]">Use this only to correct a mistake. The old value is archived, the change is logged under your name, and you can reverse it for 90 days.</p>
+          <p className="m-0 font-sans text-[15px] leading-[22px] text-[#595959]">
+            Use this only to correct a mistake. The old value is archived, the change is logged
+            under your name, and you can reverse it for 90 days.
+          </p>
         </header>
 
         <div className="flex flex-wrap items-center gap-[14px] rounded-[16px] border border-solid border-[#e7e7e7] bg-[#f8f8f4] py-[14px] pr-[16px] pl-[14px]">
@@ -102,7 +105,12 @@ const AccountOverrideDialog = ({ account, busy, error, onClose, onSubmit, onHist
               value={fieldName}
               onChange={(v) => setFieldName(v?.value ?? v)}
             />
-            <TextInput label="Current value" value={current} readOnly className="[&_input]:bg-[#f8f8f4]" />
+            <TextInput
+              label="Current value"
+              value={current}
+              readOnly
+              className="[&_input]:bg-[#f8f8f4]"
+            />
           </div>
           <div className="grid grid-cols-1 gap-[16px] sm:grid-cols-2">
             <TextInput

@@ -191,9 +191,13 @@ const ParentLoginSection = () => {
   const [toastVisible, setToastVisible] = useState(true);
   // Same two-step log-in as /login (services/auth.api.js): password, then the emailed code
   // (or the authenticator code when 2-step verification is on).
-  const [otpStep, setOtpStep] = useState(null);
+  // Design states (no frame draws them, so each is a URL): ?state=code shows the emailed-code step, ?state=wrong-details the wrong email / phone / password message.
+  const seed = searchParams.get('state');
+  const [otpStep, setOtpStep] = useState(() =>
+    seed === 'code' ? { identity: { email: '' }, maskedEmail: '' } : null
+  );
   const [mfaStep, setMfaStep] = useState(null);
-  const [authFailed, setAuthFailed] = useState(false);
+  const [authFailed, setAuthFailed] = useState(seed === 'wrong-details');
   const [apiError, setApiError] = useState('');
   const isTabletUp = useMediaQuery('(min-width: 1024px)');
 
@@ -273,8 +277,8 @@ const ParentLoginSection = () => {
 
   return (
     /* flex-1: fills the Outlet slot in ParentOnboardingLayout */
-    <div className="flex flex-1 items-start justify-center overflow-y-auto max-md:overflow-visible px-6 py-12 md:py-16 lg:py-20 max-md:px-4 max-md:py-4">
-      <div className="flex w-full max-w-[698px] items-center flex-col gap-6 max-md:gap-3">
+    <div className="flex flex-1 md:min-h-full items-start justify-center overflow-y-auto max-md:overflow-visible px-6 py-12 md:py-16 lg:py-20 max-md:px-4 max-md:py-4">
+      <div className="md:my-auto flex w-full max-w-[698px] items-center flex-col gap-6 max-md:gap-3">
         {/* Added-as-parent notice: navbar-row toast on lg+, inline notice below */}
         {toastVisible &&
           (isTabletUp ? (

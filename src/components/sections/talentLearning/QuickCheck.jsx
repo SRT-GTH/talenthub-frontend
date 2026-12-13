@@ -10,12 +10,26 @@ import {
   SparkleIcon,
 } from '../../shared/assets.jsx';
 import { CARD_INK, CourseSticker, DualText, FOCUS, Flame, HEAD, BackRow } from './CourseUi.jsx';
-import { QUIZ } from './talentLearningCourseData.js';
+import { QUIZ, QUIZ_MORE_QUESTIONS } from './talentLearningCourseData.js';
+
+// Question 1 is the drawn one (QUIZ); 2 and 3 follow the same shape.
+const QUESTIONS = [
+  {
+    head: QUIZ.head,
+    question: QUIZ.question,
+    options: QUIZ.options,
+    answer: QUIZ.answer,
+    hintText: QUIZ.hintText,
+    correctBody: QUIZ.correct.body,
+    wrongBody: QUIZ.wrong.body,
+  },
+  ...QUIZ_MORE_QUESTIONS,
+];
 
 const log = debug('QuickCheck');
 
 /* ---------- top bar ---------- */
-const TopBar = ({ step, onBack, onClose }) => {
+const TopBar = ({ step, q, onBack, onClose }) => {
   const allDone = step === 'passed' || step === 'retry';
   return (
     <div className="flex items-center gap-[14px]">
@@ -29,9 +43,9 @@ const TopBar = ({ step, onBack, onClose }) => {
             key={i}
             className={classNames(
               'h-[8px] w-[clamp(28px,3.47vw,60px)] shrink-0 rounded-full max-sm:hidden',
-              allDone
+              allDone || i < q - 1
                 ? 'bg-[#387440]'
-                : i === 0
+                : i === q - 1
                   ? 'border border-[rgba(28,42,33,0.12)] bg-[#ffd86b]'
                   : 'bg-[#e1eae2]'
             )}
@@ -116,8 +130,10 @@ const OptionRow = ({ option, mode, onPick }) => {
 };
 
 /* ---------- feedback bar ---------- */
-const FeedbackBar = ({ ok, onNext }) => {
-  const copy = ok ? QUIZ.correct : QUIZ.wrong;
+const FeedbackBar = ({ ok, body, last, onNext }) => {
+  const base = ok ? QUIZ.correct : QUIZ.wrong;
+  // Questions 1 and 2 go on to the next question; the last one shows the result.
+  const copy = { ...base, body, cta: last ? base.cta : 'Next question' };
   return (
     <div
       role="status"
@@ -188,8 +204,9 @@ const ScoreRing = ({ size, fraction, color, children }) => {
   );
 };
 
-const Passed = ({ onBack, onStart }) => {
+const Passed = ({ score, onBack, onStart }) => {
   const p = QUIZ.passed;
+  const total = score ?? 3;
   return (
     <div
       className={classNames(
@@ -197,9 +214,9 @@ const Passed = ({ onBack, onStart }) => {
         CARD_INK
       )}
     >
-      <ScoreRing size={130} fraction={1} color="#387440">
+      <ScoreRing size={130} fraction={total / 3} color="#387440">
         <span className={classNames(HEAD, 'text-[34px] leading-[40.8px] text-[#1c2a21]')}>
-          {p.score}
+          {total}/3
         </span>
       </ScoreRing>
       <CourseSticker textClass="text-[13px]" className="py-[4px]">
@@ -212,7 +229,7 @@ const Passed = ({ onBack, onStart }) => {
             'text-center text-[clamp(22px,1.79vw,31px)] leading-[1.2] text-[#1c2a21]'
           )}
         >
-          {p.title}
+          {total === 3 ? p.title : 'You passed window functions'}
         </h1>
         <Flame className="size-[clamp(28px,2.26vw,39px)] shrink-0" />
       </div>
@@ -264,8 +281,17 @@ const Passed = ({ onBack, onStart }) => {
   );
 };
 
-const Retry = ({ onRewatch, onAgain, onAskBuddy }) => {
+const Retry = ({ results, onRewatch, onAgain, onAskBuddy }) => {
   const r = QUIZ.retry;
+  // After a real attempt the rows and the score follow the answers; a frame URL shows the drawn 1/3.
+  const review = results
+    ? r.review.map((row, i) => ({
+        ...row,
+        ok: results[i],
+        rewatch: results[i] ? undefined : r.review[1].rewatch,
+      }))
+    : r.review;
+  const right = results ? results.filter(Boolean).length : 1;
   return (
     <div
       className={classNames(
@@ -273,9 +299,9 @@ const Retry = ({ onRewatch, onAgain, onAskBuddy }) => {
         CARD_INK
       )}
     >
-      <ScoreRing size={120} fraction={1 / 3} color="#c8951a">
+      <ScoreRing size={120} fraction={right / 3} color="#c8951a">
         <span className={classNames(HEAD, 'text-[31px] leading-[37.2px] text-[#1c2a21]')}>
-          {r.score}
+          {right}/3
         </span>
       </ScoreRing>
       <CourseSticker tone="white" textClass="text-[12.5px]">
@@ -291,7 +317,7 @@ const Retry = ({ onRewatch, onAgain, onAskBuddy }) => {
       </h1>
       <p className="text-center text-[14.5px] leading-[17.3px] text-[#595959]">{r.body}</p>
       <ul className="flex w-full flex-col rounded-[18px] border border-[#e1eae2] bg-[#f8f8f4]">
-        {r.review.map((row, i) => (
+        {review.map((row, i) => (
           <li
             key={row.id}
             className={classNames(
@@ -358,15 +384,22 @@ const Retry = ({ onRewatch, onAgain, onAskBuddy }) => {
  * Focused 8110:17354 / 17644 / 17940 / 18239 / 18522; Playful 7537:1245 / 1563 / 1887 / 2214 / 2527.
  * Local state reproduces the frames: question (B pre-selected, as drawn) -> Check answer ->
  * correct (B) or wrong (chosen answer red, B marked "Right answer"). The Figma file has only
- * question 1 of 3, so Continue -> passed and "Got it, next" -> retry are ⚠️ ASSUMPTION routes.
+ * question 1 of 3: questions 2 and 3 (`&q=2|3`) are built from the same pattern (QUIZ_MORE_QUESTIONS, ⚠️ ASSUMPTION wording); after
+ * question 3, 2 of 3 right passes the module (`passed`), fewer shows the retry screen. "Need a hint?" opens a one-line hint under the title.
  */
 const QuickCheck = ({ learning }) => {
   const step = learning.quick;
-  const [picked, setPicked] = useState(step === 'wrong' ? 'A' : 'B');
+  const q = learning.q ?? 1;
+  const question = QUESTIONS[q - 1];
+  // Question 1 starts on B as drawn; 2 and 3 start with nothing picked.
+  const [picked, setPicked] = useState(q === 1 ? (step === 'wrong' ? 'A' : 'B') : null);
+  const [hintOpen, setHintOpen] = useState(false);
+  // Right / wrong per question for this attempt (null = not answered here, e.g. a frame URL).
+  const [answers, setAnswers] = useState([null, null, null]);
 
   useEffect(() => {
-    log('state', { step, picked });
-  }, [step, picked]);
+    log('state', { step, q, picked });
+  }, [step, q, picked]);
 
   const goLesson = () => {
     log('back to lesson');
@@ -378,8 +411,10 @@ const QuickCheck = ({ learning }) => {
   };
   const check = () => {
     if (!picked) return;
-    const ok = picked === QUIZ.answer;
-    log('check answer', { picked, ok });
+    const ok = picked === question.answer;
+    log('check answer', { q, picked, ok });
+    setAnswers((a) => a.map((v, i) => (i === q - 1 ? ok : v)));
+    setHintOpen(false);
     learning.update({ quick: ok ? 'correct' : 'wrong' });
   };
   // "Ask Career Buddy to explain it differently": opens the Career Buddy chat on this page.
@@ -390,16 +425,36 @@ const QuickCheck = ({ learning }) => {
   const again = () => {
     log('try again');
     setPicked(null);
-    learning.update({ quick: 'question' });
+    setHintOpen(false);
+    setAnswers([null, null, null]);
+    learning.update({ quick: 'question', q: null });
   };
+
+  // After the last question: 2 of 3 right passes the module. Unanswered questions (a frame URL) count as right.
+  const finish = () => {
+    const done = answers.map((v) => v ?? true);
+    const score = done.filter(Boolean).length;
+    log('finish', { score, answers });
+    learning.update({ quick: score >= 2 ? 'passed' : 'retry', q: null });
+  };
+  const next = () => {
+    log('feedback next', { step, q });
+    if (q < 3) {
+      setPicked(null);
+      setHintOpen(false);
+      learning.update({ quick: 'question', q: q + 1 });
+    } else finish();
+  };
+  const attempted = answers.some((v) => v !== null);
+  const results = attempted ? answers.map((v) => v ?? true) : null;
 
   const answered = step === 'correct' || step === 'wrong';
   const modeFor = (id) => {
     if (step === 'question') return picked === id ? 'selected' : 'idle';
-    if (step === 'correct') return id === QUIZ.answer ? 'correct' : 'locked';
+    if (step === 'correct') return id === question.answer ? 'correct' : 'locked';
     if (step === 'wrong') {
       if (id === picked) return 'wrong';
-      return id === QUIZ.answer ? 'answer' : 'locked';
+      return id === question.answer ? 'answer' : 'locked';
     }
     return 'idle';
   };
@@ -409,7 +464,7 @@ const QuickCheck = ({ learning }) => {
       data-testid="quick-check"
       className="flex min-w-0 flex-col gap-[clamp(14px,1.39vw,24px)]"
     >
-      <TopBar step={step} onBack={goLesson} onClose={goLesson} />
+      <TopBar step={step} q={q} onBack={goLesson} onClose={goLesson} />
       <div
         className={classNames(
           'flex flex-col items-center gap-[18px] pt-[10px]',
@@ -418,9 +473,15 @@ const QuickCheck = ({ learning }) => {
             'lg:min-h-[clamp(520px,calc(100svh-214px),851px)] lg:justify-center lg:pt-[30px]'
         )}
       >
-        {step === 'passed' ? <Passed onBack={goCourse} onStart={goLesson} /> : null}
+        {step === 'passed' ? (
+          <Passed
+            score={results ? results.filter(Boolean).length : null}
+            onBack={goCourse}
+            onStart={goLesson}
+          />
+        ) : null}
         {step === 'retry' ? (
-          <Retry onRewatch={goLesson} onAgain={again} onAskBuddy={askBuddy} />
+          <Retry results={results} onRewatch={goLesson} onAgain={again} onAskBuddy={askBuddy} />
         ) : null}
         {step === 'question' || answered ? (
           <>
@@ -432,10 +493,16 @@ const QuickCheck = ({ learning }) => {
               )}
             >
               <div className="flex items-center gap-[10px]">
-                <CourseSticker textClass="text-[12px]">{QUIZ.head}</CourseSticker>
+                <CourseSticker textClass="text-[12px]">{question.head}</CourseSticker>
                 <span className="min-w-0 flex-1" />
                 <button
                   type="button"
+                  aria-expanded={hintOpen}
+                  disabled={answered}
+                  onClick={() => {
+                    log('hint', !hintOpen);
+                    setHintOpen((v) => !v);
+                  }}
                   className={classNames(
                     'inline-flex shrink-0 cursor-pointer items-center gap-[6px] rounded-full border border-[#c1d4c4] py-[6px] pr-[12px] pl-[10px] text-[12.5px] leading-[14.9px] font-semibold whitespace-nowrap text-[#2d5d33]',
                     FOCUS
@@ -445,20 +512,28 @@ const QuickCheck = ({ learning }) => {
                   {QUIZ.hint}
                 </button>
               </div>
+              {hintOpen && !answered ? (
+                <p
+                  role="note"
+                  className="m-0 rounded-[12px] bg-[#faf4e8] px-[14px] py-[10px] text-[13.5px] leading-[19px] text-[#1c2a21]"
+                >
+                  {question.hintText}
+                </p>
+              ) : null}
               <h1
                 className={classNames(
                   HEAD,
                   'text-[clamp(18px,1.33vw,23px)] leading-[1.25] text-[#1c2a21]'
                 )}
               >
-                {QUIZ.question}
+                {question.question}
               </h1>
               <div
                 role="group"
-                aria-label={QUIZ.question}
+                aria-label={question.question}
                 className="flex flex-col gap-[16px] playful:gap-[10px]"
               >
-                {QUIZ.options.map((o) => (
+                {question.options.map((o) => (
                   <OptionRow
                     key={o.id}
                     option={o}
@@ -489,10 +564,9 @@ const QuickCheck = ({ learning }) => {
             ) : (
               <FeedbackBar
                 ok={step === 'correct'}
-                onNext={() => {
-                  log('feedback next', step);
-                  learning.update({ quick: step === 'correct' ? 'passed' : 'retry' });
-                }}
+                body={step === 'correct' ? question.correctBody : question.wrongBody}
+                last={q === 3}
+                onNext={next}
               />
             )}
           </>

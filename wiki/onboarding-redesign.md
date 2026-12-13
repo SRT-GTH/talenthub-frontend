@@ -102,7 +102,7 @@ Folders: `src/assets/recruiter-onboarding/{panel,profile,organisation,billing,cl
 | review `210690…213119,211051,211501,211943` | `OnboardingReviewPage` (Review CTA copy now "Complete Registration") |
 | success `213532,213647,213887` | `OnboardingDonePage` (`213647` is the Review frame) |
 | login `214133/214479/214691/214903` | `LoginPage` (API wiring untouched) |
-| tutorial `207819` (video view), `208116` (4-step walkthrough) | `talentAuth/LoginTutorialModal.jsx`; Watch Tutorial → video view, big play circle → steps view (**assumption**, Figma has no connectors) |
+| tutorial `207819` (video view), `208116` (4-step walkthrough) | `shared/RoleTutorialModal.jsx` + `shared/roleTutorials.js` (one dialog, a config per role: talent, parent, recruiter, institution, roleSelect, agency); `talentAuth/LoginTutorialModal.jsx` and `parentLogin/ParentTutorialModal.jsx` are thin wrappers. One flow: Watch Tutorial → video view; **Got It** or the play circle → step 1; Next → last step, whose button reads **Done** and closes. ⚠️ ASSUMPTION (Figma has no connectors). Recruiter / institution / role-selection copy is ⚠️ ASSUMPTION (not drawn); agency config exists but its button stays hidden (hidden in Figma). Role-selection screen `/get-started` has a Watch Tutorial button (not designed, ⚠️ ASSUMPTION) |
 
 ## Behaviour notes / assumptions (read before changing)
 

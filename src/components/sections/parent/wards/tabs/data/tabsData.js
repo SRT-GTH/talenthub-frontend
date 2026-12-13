@@ -127,18 +127,21 @@ export const activityData = () => ({
       rows: [
         {
           id: 'badge',
+          cat: 'Skills',
           icon: 'star',
           title: 'Earned the Python Coding badge',
           sub: 'Today · Skills Lab · 6 of 6 correct',
         },
         {
           id: 'sql',
+          cat: 'Skills',
           icon: 'checkCircle',
           title: 'Passed the SQL quick check',
           sub: 'Today · +40 Cycles',
         },
         {
           id: 'club',
+          cat: 'Clubs',
           icon: 'users',
           title: 'Joined “Girls Who Code Accra”',
           sub: 'Wed · club · posts are private to members',
@@ -151,18 +154,21 @@ export const activityData = () => ({
       rows: [
         {
           id: 'module',
+          cat: 'Learning',
           icon: 'checkCircle',
           title: 'Finished Module 3 · SQL for Data Analysis',
           sub: '12 Oct · GTH Academy',
         },
         {
           id: 'volunteer',
+          cat: 'Volunteering',
           icon: 'users',
           title: 'Applied to volunteer: Accra Library coding club',
           sub: '10 Oct · unpaid volunteer role',
         },
         {
           id: 'cert',
+          cat: 'Learning',
           icon: 'fileCheck',
           title: 'Uploaded a certificate · Intro to Python',
           sub: '30 Sep · waiting for your review',

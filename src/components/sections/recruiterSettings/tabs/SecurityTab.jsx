@@ -5,6 +5,8 @@ import Button from '../../../ui/Button.jsx';
 import PipelineToast from '../../applicationPipeline/actions/PipelineToast.jsx';
 import ChangePasswordDialog from '../security/ChangePasswordDialog.jsx';
 import DeleteAccountDialog from '../security/DeleteAccountDialog.jsx';
+import LeaveOrganisationDialog from '../security/LeaveOrganisationDialog.jsx';
+import { LEAVE_COPY } from '../security/securityData.js';
 import TwoStepDialog from '../security/TwoStepDialog.jsx';
 import {
   SettingLine,
@@ -140,7 +142,9 @@ const SecurityTab = ({ settings }) => {
         ? PASSWORD_COPY.updated
         : toast === 'two-step-verified'
           ? TWO_STEP_VERIFIED_TOAST
-          : null;
+          : toast === 'left-organisation'
+            ? LEAVE_COPY.toast
+            : null;
 
   const { signIn, devices: deviceCopy, danger } = SECURITY_COPY;
 
@@ -248,7 +252,8 @@ const SecurityTab = ({ settings }) => {
               <Button
                 variant="tertiary"
                 className="!h-[40px] !py-0 max-sm:!px-[20px]"
-                onClick={() => log('leave organisation (no screen is drawn for it)')}
+                onClick={() => update({ modal: 'leave-organisation' })}
+                aria-haspopup="dialog"
               >
                 {danger.leave.cta}
               </Button>
@@ -284,6 +289,12 @@ const SecurityTab = ({ settings }) => {
         <TwoStepDialog
           onClose={closeModal}
           onVerified={() => update({ modal: null, toast: 'two-step-verified' })}
+        />
+      ) : null}
+      {modal === 'leave-organisation' ? (
+        <LeaveOrganisationDialog
+          onCancel={closeModal}
+          onConfirm={() => update({ modal: null, toast: 'left-organisation' })}
         />
       ) : null}
       {modal === 'delete-account' ? (

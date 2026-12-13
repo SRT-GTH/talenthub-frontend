@@ -21,6 +21,8 @@ const ParentHelpPage = lazy(() => import('./ParentHelpPage.jsx'));
 // Notifications and milestones canvas (Figma 10057:67396): the page (PN-04) and a milestone shared with the parent (PN-03 / PN-03b).
 const ParentNotificationsPage = lazy(() => import('./ParentNotificationsPage.jsx'));
 const ParentMilestonePage = lazy(() => import('./ParentMilestonePage.jsx'));
+// The SMS and WhatsApp messages (PN-05 / PN-06 / PN-07) as phone previews.
+const ParentMessagePreviewPage = lazy(() => import('./ParentMessagePreviewPage.jsx'));
 const ParentSettingsPage = lazy(() => import('./ParentSettingsPage.jsx'));
 const ParentHelpArticlePage = lazy(() => import('./ParentHelpArticlePage.jsx'));
 // Ward wallets canvas (Figma 10057:66889): the wallets page with approve, decline, limits, top-up and open-wallet dialogs.
@@ -67,6 +69,7 @@ const ParentApp = () => (
       <Route path="help" element={<ParentHelpPage />} />
       <Route path="notifications" element={<ParentNotificationsPage />} />
       <Route path="notifications/milestone" element={<ParentMilestonePage />} />
+      <Route path="notifications/messages" element={<ParentMessagePreviewPage />} />
       <Route path="settings" element={<ParentSettingsPage />} />
       <Route path="help/:topicId" element={<ParentHelpArticlePage />} />
       <Route path="*" element={<NotBuilt />} />

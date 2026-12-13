@@ -9,6 +9,7 @@ import {
   EDUCATION_PARTNERS,
   SAVED_CRITERIA,
   SKILL_CATALOG,
+  SORT_OPTIONS,
 } from './screeningFlowData.js';
 
 const log = debug('ScreeningMenus');
@@ -195,6 +196,26 @@ export const SavedCriteriaMenu = ({ onPick, onManage, onClose, className }) => {
         label={SAVED_CRITERIA.manage}
         onClick={onManage}
       />
+    </MenuPanel>
+  );
+};
+
+export const SortMenu = ({ value, onPick, onClose, className }) => {
+  const ref = useRef(null);
+  useDismissableLayer(ref, true, onClose);
+  return (
+    <MenuPanel ref={ref} role="listbox" aria-label="Sort applicants" className={className}>
+      {SORT_OPTIONS.map((option) => (
+        <MenuRow
+          key={option.id}
+          role="option"
+          aria-selected={value === option.id}
+          label={option.label}
+          description={option.note}
+          selected={value === option.id}
+          onClick={() => onPick(option.id)}
+        />
+      ))}
     </MenuPanel>
   );
 };

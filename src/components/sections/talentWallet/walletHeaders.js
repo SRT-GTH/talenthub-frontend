@@ -27,6 +27,7 @@ export const resolveScreen = (w) => {
   if (w.view === 'savings') return 'savings';
   if (w.view === 'salary') return 'salary';
   if (w.view === 'escrow') return 'escrow';
+  if (w.view === 'payouts') return 'payouts';
   if (w.tab === 'cycles') return 'cycles';
   if (w.tab === 'financing') return 'financing';
   if (w.tab === 'credit') return 'credit';
@@ -73,6 +74,7 @@ export const getHeader = (w) => {
       return { ...base, sticker: verified, art: ART.financing };
     case 'credit':
     case 'escrow':
+    case 'payouts':
     case 'salary':
       return { ...base, sticker: verified, art: ART.credit };
     default:
@@ -111,7 +113,8 @@ export const getTabs = (w) => {
 export const getActiveTab = (w) => {
   const screen = resolveScreen(w);
   if (screen === 'savings') return w.state === 'under18' ? 'savings' : 'overview';
-  if (screen === 'salary' || screen === 'home' || screen === 'empty') return 'overview';
+  if (screen === 'salary' || screen === 'payouts' || screen === 'home' || screen === 'empty')
+    return 'overview';
   if (screen === 'escrow') return 'transactions';
   return w.tab;
 };

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
+import PublicPageFrame from '../components/shared/PublicPageFrame.jsx';
 import { isLoggedIn } from '../services/auth.api.js';
 import {
   answerSchoolLink,
@@ -21,6 +22,7 @@ import {
  *   "Your records" and "Credentials from your school" (GET /api/school-links/records, /credentials) list what was sent and what the school issued,
  *   each credential with its public verify link.
  * Notifications from the school point here (actionUrl /school-links).
+ * Sits in the PublicPageFrame (logo bar with Help and Your home, footer with Privacy, Child safety and Contact) like the other link pages.
  */
 
 const day = (iso) =>
@@ -406,7 +408,7 @@ const SchoolLinksPage = () => {
   const loading = items === null && !error;
 
   return (
-    <main className="mx-auto flex min-h-[80vh] w-full max-w-[680px] flex-col gap-[20px] px-[16px] py-[40px] font-sans">
+    <PublicPageFrame width="lg" className="justify-start">
       <div className="flex flex-col gap-[8px]">
         <h1 className="m-0 text-[26px] leading-[32px] font-semibold text-[#1c2a21]">
           {schools.length ? 'Your school' : 'Is this your school?'}
@@ -549,7 +551,7 @@ const SchoolLinksPage = () => {
           </ul>
         </section>
       ) : null}
-    </main>
+    </PublicPageFrame>
   );
 };
 

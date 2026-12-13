@@ -195,6 +195,7 @@ const CommunityPostLive = ({ community }) => {
                         if (res) open.setLiked(res.likedByMe, res.likes);
                       }}
                       onMore={openReport}
+                      onReport={openReport}
                       onShare={(p) => shareLink(`${back}/post/${p.id}`, p.author.name)}
                     >
                       <LivePostComments

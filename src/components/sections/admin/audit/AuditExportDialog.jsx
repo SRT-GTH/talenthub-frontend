@@ -4,7 +4,6 @@ import { debug } from '../../../../utils/debug.js';
 import AgencyDialog from '../../agency/onboarding/AgencyDialog.jsx';
 import { AdminClose20Icon } from '../adminIcons.jsx';
 
-
 const log = debug('AuditExportDialog');
 
 /*
@@ -98,7 +97,10 @@ const AuditExportDialog = ({ options, busy, error, onClose, onSubmit }) => {
           </div>
 
           {error ? (
-            <p role="alert" className="m-0 font-sans text-[14px] leading-[20px] font-semibold text-[#902b20]">
+            <p
+              role="alert"
+              className="m-0 font-sans text-[14px] leading-[20px] font-semibold text-[#902b20]"
+            >
               {error}
             </p>
           ) : null}

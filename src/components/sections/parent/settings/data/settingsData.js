@@ -292,3 +292,22 @@ export const CLOSED = {
   career: 'Go to My career',
   undo: 'Undo within 30 days',
 };
+
+/* Status lines under the Settings buttons (no frame draws them). `?status=<key>` shows one on load in the demo; tone info is a calm "not available yet". */
+export const STATUS_LINES = {
+  saved: { tone: 'ok', text: 'Saved' },
+  paused: { tone: 'ok', text: 'Paused for 24 hours' },
+  resumed: { tone: 'ok', text: 'Notifications are back on' },
+  'download-requested': { tone: 'ok', text: 'Download requested' },
+  'break-on': {
+    tone: 'ok',
+    text: 'Non-urgent notifications are paused. Payment approvals still reach you.',
+  },
+  'break-off': { tone: 'ok', text: 'Notifications are back on' },
+  'report-unavailable': {
+    tone: 'info',
+    text: 'The ward progress report is not available yet. We will tell you when it is.',
+  },
+};
+export const CLOSE_UNAVAILABLE_TEXT =
+  'Closing a parent account is not available online yet. Ask us from Help and we will close it for you.';

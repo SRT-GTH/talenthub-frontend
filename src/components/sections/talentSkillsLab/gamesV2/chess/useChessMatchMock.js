@@ -10,6 +10,7 @@ import {
   MATCH_SEEDS,
   MATCH_START_FEN,
 } from './chessData.js';
+import { gameEndCopy } from '../gamesV2EndData.js';
 import { PIECE_NAME, gradeMove, kwakuMove, legalMoves, materialDiff } from './chessEngine.js';
 
 const log = debug('ChessMatchMock');
@@ -41,7 +42,7 @@ export const useChessMatchMock = (frame) => {
     seed ? { tip: seed.tip, chip: seed.chip } : { tip: null, chip: null }
   );
   const [thinking, setThinking] = useState(false);
-  const [ended, setEnded] = useState(null); // { text }
+  const [ended, setEnded] = useState(null); // { tone, text, result } — the end screen, "See my result" opens the result card
   const timer = useRef(null);
 
   const chess = useMemo(() => new Chess(fen), [fen]);
@@ -108,14 +109,28 @@ export const useChessMatchMock = (frame) => {
     };
   }, []);
 
+  /* the game ends on a board that stays on screen with the end card (win / lose / draw / resign); the player opens the result */
   const finishGame = useCallback(
     (list, outcome, fenNow, text) => {
-      log('game over', outcome, text);
-      setEnded({ text });
-      const result = buildResult(list, outcome, fenNow);
-      timer.current = window.setTimeout(() => g.finish(result), 1400);
+      const final = materialDiff(new Chess(fenNow));
+      const tone =
+        outcome === 'win' || outcome === 'draw' || outcome === 'loss'
+          ? outcome === 'loss'
+            ? 'lose'
+            : outcome
+          : final > 0
+            ? 'win'
+            : final < 0
+              ? 'lose'
+              : 'draw';
+      log('game over', outcome, tone, text);
+      setEnded({
+        tone,
+        text: outcome === 'moves' ? text : null, // only the move limit has its own line
+        result: buildResult(list, outcome, fenNow),
+      });
     },
-    [buildResult, g]
+    [buildResult]
   );
 
   const onSquare = useCallback(
@@ -204,14 +219,18 @@ export const useChessMatchMock = (frame) => {
 
   const resign = () => {
     window.clearTimeout(timer.current);
-    const result = buildResult(rows, 'loss', fen);
-    log('resign', result);
-    g.finish(result);
+    setThinking(false);
+    log('resign');
+    setEnded({ tone: 'quit', text: null, result: buildResult(rows, 'loss', fen) });
+  };
+  const seeResult = () => {
+    if (ended?.result) g.finish(ended.result);
+    else g.finish(buildResult(rows, 'loss', fen));
   };
 
   const showCurrent = !note.chip && !ended;
   let chip = null;
-  if (ended) chip = { tone: 'info', text: ended.text };
+  if (ended) chip = null;
   else if (note.chip) chip = { tone: 'error', text: note.chip };
 
   return {
@@ -225,7 +244,20 @@ export const useChessMatchMock = (frame) => {
     },
     footer: { note: '', link: { label: 'Resign game', size: 'lg', onClick: resign } },
     timeUpSummary: 'The game was left unfinished.',
-    onSeeResult: resign,
+    onSeeResult: seeResult,
+    end: ended
+      ? {
+          ...gameEndCopy('chess-match', ended.tone),
+          ...(ended.text
+            ? { title: 'That’s 30 moves. Game over.', text: `Material: ${materialText}.` }
+            : {}),
+          stats: [
+            { label: 'Moves', value: String(rows.length) },
+            { label: 'Material', value: materialText },
+          ],
+          onSeeResult: seeResult,
+        }
+      : null,
     head: {
       eyebrow: `GAME AGAINST KWAKU · ${(g.level ?? 'intermediate').toUpperCase()}`,
       title: MATCH_COPY.title,

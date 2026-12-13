@@ -155,7 +155,7 @@ const ConsentModal = ({
   return (
     <div
       className="fixed inset-0 z-50 flex items-end justify-center sm:items-center"
-      style={{ backgroundColor: 'rgba(28,42,33,0.5)' }}
+      style={{ backgroundColor: 'rgba(28,42,33,0.7)' }}
       role="dialog"
       aria-modal="true"
       aria-label={title}

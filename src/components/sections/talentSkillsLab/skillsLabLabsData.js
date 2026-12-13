@@ -168,7 +168,6 @@ export const earnedXp = (scenario, correct) =>
       : correct * 5;
 /* ---- end shared ---- */
 
-
 /* ---- registry ---- */
 // Every lab flow lives in `labFlows/<lab>.js` exporting `FLOWS = { '<labId>': flow }`.
 // ⚠️ The flows hold the answer keys, so they are loaded ONLY in dev builds (`npm run dev`: `?demo=1` and the Figma

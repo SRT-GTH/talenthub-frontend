@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { debug } from '../../../../../utils/debug.js';
 import GameV2Shell from '../GameV2Shell.jsx';
 import { useGameClock, formatClock } from '../useGameClock.js';
+import { gameEndCopy } from '../gamesV2EndData.js';
 import { useGameV2Params } from '../gamesV2State.js';
 import GameV2LiveGate from '../live/GameV2LiveGate.jsx';
 import { isLiveGames } from '../live/gameKeys.js';
@@ -99,27 +100,41 @@ const MoveChip = ({ icon, className, children }) => {
 };
 
 /* the drawn Figma frames (`?f=`) and `?demo=1`: the local rules and mock scoring */
+/* a saved game (`?resume=1`): six moves in, the small discs on the middle peg, the clock still running ⚠️ ASSUMPTION (invented) */
+const RESUME_SEED = {
+  stacks: [[4, 3], [2, 1], []],
+  lifted: null,
+  cursor: 1,
+  moves: 6,
+  illegal: 0,
+  blocked: false,
+  seconds: 190,
+};
+
 const useTowerShiftMock = (frame) => {
   const g = useGameV2Params();
   const { discs, seconds: limit } = TOWER_LEVELS[g.level] ?? TOWER_LEVELS.intermediate;
-  const seed = frame ? TOWER_SEEDS[frame] : null;
+  const resumed = !frame && g.resume;
+  const seed = frame ? TOWER_SEEDS[frame] : resumed ? RESUME_SEED : null;
+  const drawn = Boolean(frame && seed); // a Figma frame is frozen; a resumed game plays on
   const n = seed ? 4 : discs;
   const optimal = towerOptimalMoves(n);
   const [state, setState] = useState(() => (seed ? { ...seed } : towerFreshState(n)));
   const solved = towerIsSolved(state.stacks, n);
-  const paused = Boolean(g.modal) || solved;
+  const [gaveUp, setGaveUp] = useState(false);
+  const paused = Boolean(g.modal) || solved || gaveUp;
 
   const clock = useGameClock({
     start: seed ? seed.seconds : limit,
     direction: 'down',
-    running: !paused && !seed,
+    running: !paused && !drawn,
     onEnd: () => {
       log('time is up → modal');
       g.openModal('timeup');
     },
   });
   const timedOut = clock.ended;
-  const total = seed ? limit - seed.seconds : limit - clock.seconds;
+  const total = drawn ? limit - seed.seconds : limit - clock.seconds;
 
   useEffect(() => {
     log('mount', { level: g.level, discs: n, optimal, limit, frame, ranked: g.ranked });
@@ -184,6 +199,11 @@ const useTowerShiftMock = (frame) => {
     log('finish', result);
     g.finish(result);
   };
+  // "Finish here" stops the run on its board: the end card says where it stopped, then the result opens
+  const stopHere = () => {
+    log('stop here', { onGoal, moves: state.moves });
+    setGaveUp(true);
+  };
 
   return {
     n,
@@ -207,7 +227,19 @@ const useTowerShiftMock = (frame) => {
     passMark: `Best so far: ${TOWER_BEST_SO_FAR}`,
     footer: solved
       ? { note: '', action: { label: 'See result', onClick: finishNow } }
-      : { note: '', link: { label: 'Finish here', size: 'lg', onClick: finishNow } },
+      : gaveUp
+        ? { note: '' }
+        : { note: '', link: { label: 'Finish here', size: 'lg', onClick: stopHere } },
+    end: gaveUp
+      ? {
+          ...gameEndCopy('tower-shift', 'quit'),
+          stats: [
+            { label: 'Discs on the Goal peg', value: `${onGoal} of ${n}` },
+            { label: 'Moves', value: String(state.moves) },
+          ],
+          onSeeResult: finishNow,
+        }
+      : null,
     timeUpSummary: `You got ${onGoal} of ${n} discs onto the Goal peg in ${plural(state.moves, 'move', 'moves')}.`,
     onSeeResult: finishNow,
     onTap,
@@ -243,6 +275,7 @@ const TowerShiftBoard = ({ t }) => {
       footer={t.footer}
       timeUp={{ summary: t.timeUpSummary }}
       onSeeResult={t.onSeeResult}
+      end={t.end}
     >
       <GameV2Head
         eyebrow={t.eyebrow}

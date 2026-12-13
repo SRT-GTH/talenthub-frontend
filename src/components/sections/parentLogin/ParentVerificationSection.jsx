@@ -138,8 +138,8 @@ const ParentVerificationSection = () => {
   };
 
   return (
-    <div className="flex flex-1 items-start justify-center overflow-y-auto max-md:overflow-visible px-6 py-12 md:py-20 max-md:px-4 max-md:py-4">
-      <div className="flex w-full max-w-[762px] flex-col items-center gap-6 max-md:gap-3">
+    <div className="flex flex-1 md:min-h-full items-start justify-center overflow-y-auto max-md:overflow-visible px-6 py-12 md:py-20 max-md:px-4 max-md:py-4">
+      <div className="md:my-auto flex w-full max-w-[762px] flex-col items-center gap-6 max-md:gap-3">
         {/* Step badge */}
         <VerificationCaptionBadge />
 
@@ -228,7 +228,7 @@ const ParentVerificationSection = () => {
             onClick={handleContinue}
             disabled={!hasFile}
             rightIcon={<ArrowRightIcon />}
-            className="mt-2 w-full max-w-[698px]"
+            className="mt-2 w-full max-w-[698px] md:mt-10"
           >
             {hasFile ? 'Continue' : 'Fill In Your Details'}
           </Button>

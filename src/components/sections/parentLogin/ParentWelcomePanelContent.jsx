@@ -92,6 +92,8 @@ export const WELCOME_PHOTO_CARDS = [
     aspectRatio: '574 / 677',
     borderColor: '#ddebe4',
     cornerEllipseSrc: ellipse5,
+    // The design zooms the photo (about 1.23x the card width) and crops the lamp and the left window edge.
+    photoFit: { left: '-18.77%', top: '-18.29%', width: '122.74%', height: '138.29%' },
   },
 ];
 
@@ -129,10 +131,12 @@ export const SignupActiveBadge = () => {
         padding: '8px 16px',
       }}
     >
-      {/* Status indicator: outer translucent ring + inner filled circle */}
+      {/* Status indicator: white filled heart (the frames draw a heart before "Active") */}
       <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-        <circle cx="7" cy="7" r="6" stroke="rgba(255,255,255,0.4)" strokeWidth="1.2" />
-        <circle cx="7" cy="7" r="2.5" fill="white" />
+        <path
+          d="M7 12.2 2.1 7.4a3.1 3.1 0 0 1 0-4.4 3.1 3.1 0 0 1 4.4 0l.5.5.5-.5a3.1 3.1 0 0 1 4.4 4.4L7 12.2Z"
+          fill="white"
+        />
       </svg>
       <span
         className="font-sans font-medium text-white"

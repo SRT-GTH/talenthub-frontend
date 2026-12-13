@@ -5,6 +5,7 @@ import { debug } from '../../../utils/debug.js';
 import DashboardPageBackground from '../dashboard/DashboardPageBackground.jsx';
 import { adminA11yAttrs, useAdminA11y } from '../admin/chrome/useAdminA11y.js';
 import '../../../styles/adminA11y.css';
+import InstitutionGateNotice from './InstitutionGateNotice.jsx';
 import InstitutionBuddyFab from './InstitutionBuddyFab.jsx';
 import InstitutionSidebar from './InstitutionSidebar.jsx';
 import InstitutionTopBar from './InstitutionTopBar.jsx';
@@ -119,6 +120,7 @@ const InstitutionFrame = ({ data, title = 'Institution', active, children, class
             aria-label={title}
             className="flex min-w-0 flex-1 flex-col gap-[16px] px-[16px] pt-[16px] pb-[112px] outline-none lg:gap-[30px] lg:pr-[clamp(24px,3.24vw,56px)] lg:pl-[clamp(24px,2.3vw,40px)]"
           >
+            <InstitutionGateNotice />
             {children}
           </main>
         </div>

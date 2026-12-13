@@ -67,6 +67,7 @@ const ChessMatchBoard = ({ m }) => {
       footer={m.footer}
       timeUp={{ summary: m.timeUpSummary }}
       onSeeResult={m.onSeeResult}
+      end={m.end}
     >
       <GameV2Head {...m.head} />
       <section

@@ -3,6 +3,7 @@ import { Navigate, useParams } from 'react-router-dom';
 import InstitutionFrame from '../../components/sections/institution/InstitutionFrame.jsx';
 import { useInstitutionSession } from '../../components/sections/institution/useInstitutionSession.js';
 import { useInstitutionState } from '../../components/sections/institution/institutionState.js';
+import InstitutionAccountSettingsTab from '../../components/sections/institution/settings/InstitutionAccountSettingsTab.jsx';
 import InstitutionAuditLogTab from '../../components/sections/institution/settings/InstitutionAuditLogTab.jsx';
 import InstitutionDataTab from '../../components/sections/institution/settings/InstitutionDataTab.jsx';
 import InstitutionNotificationsTab from '../../components/sections/institution/settings/InstitutionNotificationsTab.jsx';
@@ -22,7 +23,7 @@ import { debug } from '../../utils/debug.js';
 const log = debug('InstitutionSettingsPage');
 
 /*
- * InstitutionSettingsPage — /institution/settings[/:tab] (Figma 11.6.1a-g). Tabs: profile (default) · staff · notifications · data · audit-log (no
+ * InstitutionSettingsPage — /institution/settings[/:tab] (Figma 11.6.1a-g). Tabs: profile (default) · staff · notifications · data · appearance · security (reused talent pieces, not drawn) · audit-log (no
  * settings nav, its own heading). URL keys owned here: modal=invite (+ invitee= / invitee_email= prefill) on staff, modal=remove (+ at=<staff id>) on any tab.
  * Everything is live (see each tab). The staff list lives here so the staff tab and the remove dialog share it. Toasts are shared by the tabs.
  * FIGMA INCONSISTENCY: 11.6.1e / 11.6.1f (8746:*) are a revised copy of 11.6.1b / 11.6.1d (8597:*): `revised` selects it while the invite card
@@ -83,6 +84,8 @@ const InstitutionSettingsPage = () => {
       data.modal === 'invite'
         ? SETTINGS_SUBTITLE.staffRev(team.used, team.seats)
         : SETTINGS_SUBTITLE.staff;
+  } else if (tab === 'appearance' || tab === 'security') {
+    subtitle = SETTINGS_SUBTITLE[tab];
   } else if (tab === 'data' && revised) {
     subtitle = SETTINGS_SUBTITLE.dataRev(name);
   }
@@ -92,6 +95,8 @@ const InstitutionSettingsPage = () => {
     staff: <InstitutionStaffTab data={data} team={team} revised={revised} onToast={showToast} />,
     notifications: <InstitutionNotificationsTab onToast={showToast} />,
     data: <InstitutionDataTab revised={revised} onToast={showToast} />,
+    appearance: <InstitutionAccountSettingsTab kind="appearance" />,
+    security: <InstitutionAccountSettingsTab kind="security" />,
   }[tab];
 
   return (

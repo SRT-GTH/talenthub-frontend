@@ -32,7 +32,8 @@ export const ACCOUNT_CHIPS = [
 ];
 
 /** The account's type: top-level entityType, else the first linked entity's type. */
-export const typeOf = (a) => a?.entityType || (Array.isArray(a?.entities) && a.entities[0]?.entityType) || '';
+export const typeOf = (a) =>
+  a?.entityType || (Array.isArray(a?.entities) && a.entities[0]?.entityType) || '';
 
 export const isSuspended = (a) => a?.status === 'suspended';
 export const isDeleted = (a) => Boolean(a?.softDeletedAt);
@@ -64,7 +65,10 @@ export const accountRow = (a) => {
     lead: { src: markFor(a) },
     title: personName(a),
     sticker: entityLabel(typeOf(a)),
-    sub: [contactLine(a), suspended && a.suspendedAt ? `suspended ${shortDate(a.suspendedAt)}` : null]
+    sub: [
+      contactLine(a),
+      suspended && a.suspendedAt ? `suspended ${shortDate(a.suspendedAt)}` : null,
+    ]
       .filter(Boolean)
       .join(' · '),
     chips,
@@ -93,7 +97,8 @@ export const accountsListConfig = ({ rows, counts, chipCounts, q, tab, limit, ro
   }));
   const chips = ACCOUNT_CHIPS.map((c) => ({
     id: c.id,
-    label: chipCounts?.[c.id] == null ? c.label : `${c.label} ${countLabel(chipCounts[c.id], limit)}`,
+    label:
+      chipCounts?.[c.id] == null ? c.label : `${c.label} ${countLabel(chipCounts[c.id], limit)}`,
   }));
   const shown = `Showing ${rows.length}${rows.length >= limit ? '+' : ''} ${rows.length === 1 ? 'account' : 'accounts'}`;
   return {
@@ -116,9 +121,27 @@ export const accountsListConfig = ({ rows, counts, chipCounts, q, tab, limit, ro
             ? `Nothing matches “${q}”. Search looks at email and username only.`
             : 'No accounts match these filters.',
           steps: [
-            { id: 's1', icon: 'plus', title: 'Clear the search', meta: 'Show every account', to: '/admin/accounts' },
-            { id: 's2', icon: 'spark', title: 'Show all statuses', meta: 'Remove the status filter', to: `/admin/accounts${q ? `?q=${encodeURIComponent(q)}` : ''}` },
-            { id: 's3', icon: 'user', title: 'Search staff', meta: 'Staff tab', to: '/admin/accounts?tab=staff' },
+            {
+              id: 's1',
+              icon: 'plus',
+              title: 'Clear the search',
+              meta: 'Show every account',
+              to: '/admin/accounts',
+            },
+            {
+              id: 's2',
+              icon: 'spark',
+              title: 'Show all statuses',
+              meta: 'Remove the status filter',
+              to: `/admin/accounts${q ? `?q=${encodeURIComponent(q)}` : ''}`,
+            },
+            {
+              id: 's3',
+              icon: 'user',
+              title: 'Search staff',
+              meta: 'Staff tab',
+              to: '/admin/accounts?tab=staff',
+            },
           ],
           primary: 'Reset filters',
           onPrimary: '/admin/accounts',
@@ -154,10 +177,15 @@ export const accountView = (a) => {
     staff: STAFF_TYPES.includes(typeOf(a)),
     minor: Boolean(a.isMinor),
     verified: a.isVerified ? 'Verified' : null,
-    handle: [a.username && !a.username.includes('@') ? `@${a.username}` : null, a.createdAt ? `joined ${shortDate(a.createdAt)}` : null]
+    handle: [
+      a.username && !a.username.includes('@') ? `@${a.username}` : null,
+      a.createdAt ? `joined ${shortDate(a.createdAt)}` : null,
+    ]
       .filter(Boolean)
       .join(' · '),
-    headline: [kind, [a.locality || a.district, a.region].filter(Boolean).join(', ')].filter(Boolean).join(' · '),
+    headline: [kind, [a.locality || a.district, a.region].filter(Boolean).join(', ')]
+      .filter(Boolean)
+      .join(' · '),
     chips: [
       { label: status, icon: 'target', tone: 'green' },
       a.region ? { label: a.region, icon: 'pin', tone: 'white' } : null,
@@ -176,7 +204,9 @@ export const accountView = (a) => {
         a.createdAt ? `joined ${shortDate(a.createdAt)}` : null,
         lastActive,
         suspended && a.suspendedReason ? `reason: ${a.suspendedReason}` : null,
-        deleted && a.hardDeleteScheduledAt ? `hard delete scheduled ${shortDate(a.hardDeleteScheduledAt)}` : null,
+        deleted && a.hardDeleteScheduledAt
+          ? `hard delete scheduled ${shortDate(a.hardDeleteScheduledAt)}`
+          : null,
       ]
         .filter(Boolean)
         .join(' · '),
@@ -187,13 +217,24 @@ export const accountView = (a) => {
     record: [
       { icon: 'target', text: `Email · ${a.email || 'none'}${a.isVerified ? ' · verified' : ''}` },
       { icon: 'file', text: `Phone · ${a.phoneNumber || 'none'}` },
-      { icon: 'voice', text: `Sign-ins · ${a.loginCount ?? 0}${a.lastLogin ? ` · last ${timeAgo(a.lastLogin)}` : ''}` },
-      { icon: 'shield', text: `Status · ${status}${a.suspendedUntil ? ` until ${shortDate(a.suspendedUntil)}` : ''}` },
-      { icon: 'phone', text: `Region · ${[a.locality || a.district, a.region].filter(Boolean).join(', ') || 'not set'}` },
+      {
+        icon: 'voice',
+        text: `Sign-ins · ${a.loginCount ?? 0}${a.lastLogin ? ` · last ${timeAgo(a.lastLogin)}` : ''}`,
+      },
+      {
+        icon: 'shield',
+        text: `Status · ${status}${a.suspendedUntil ? ` until ${shortDate(a.suspendedUntil)}` : ''}`,
+      },
+      {
+        icon: 'phone',
+        text: `Region · ${[a.locality || a.district, a.region].filter(Boolean).join(', ') || 'not set'}`,
+      },
       {
         icon: 'wallet',
         text: `Admin history · ${overrides.length} override${overrides.length === 1 ? '' : 's'}${
-          overrides.length ? ` (last ${shortDate(overrides[overrides.length - 1].overriddenAt)})` : ''
+          overrides.length
+            ? ` (last ${shortDate(overrides[overrides.length - 1].overriddenAt)})`
+            : ''
         }`,
       },
     ],

@@ -1,3 +1,5 @@
+import InlineState from '../../components/ui/InlineState.jsx';
+import { WarningIcon } from '../../components/shared/assets.jsx';
 import { useEffect, useMemo, useRef } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { agencyHome, agencyWelcomeSeen } from '../../services/agency.api.js';
@@ -38,6 +40,7 @@ const log = debug('AgencyHomePage');
  * AgencyHomePage — /agency (Figma 11.4.0a-d, welcome 11.4.1e, tour 11.4.1f-h). Package A.
  * URL states (see agencyState.js for the shared keys):
  *   /agency                       default home (hero · quick actions · national snapshot · This month · saved queries · MoU limits)
+ *   /agency?state=error           the home call failed: a "We couldn’t load your home" card with Try again (not drawn; InlineState)
  *   /agency?state=first-login     first login: checklist "Get set up" + locked "Get more from GTH" cards      (11.4.0b)
  *   /agency?quota=92              quota nearly used: hero "You’ve used 92% …" + the 92 % limit card (11.4.0c, mock override of the session)
  *   /agency?modal=welcome         the "Akwaaba" modal over the first-login home                                  (11.4.1e)
@@ -59,6 +62,8 @@ const AgencyHomePage = () => {
   const approved = session.mou.approved;
   const home = useAgencyResource(agencyHome, []);
   const h = home.data;
+  // ?state=error previews the failed load without breaking the network
+  const loadFailed = Boolean(home.error) || data.state === 'error';
   const firstLogin =
     data.state === 'first-login' ||
     data.modal === 'welcome' ||
@@ -147,6 +152,27 @@ const AgencyHomePage = () => {
 
   return (
     <AgencyFrame data={data} title="Home">
+      {loadFailed ? (
+        <InlineState
+          tone="danger"
+          iconNode={<WarningIcon />}
+          title="We couldn’t load your home"
+          className="bg-white"
+          actions={
+            <AgencyButton
+              onClick={() => {
+                log('retry home load');
+                home.reload();
+              }}
+            >
+              Try again
+            </AgencyButton>
+          }
+        >
+          Some numbers below may be missing. Check your connection and try again; your saved work is
+          safe.
+        </InlineState>
+      ) : null}
       {isDesktop ? (
         <>
           <AgencyPageHero

@@ -10,7 +10,7 @@ import {
   SettingsToggle,
 } from '../../talentSettings/SettingsBUi.jsx';
 import ParentButton from '../ParentButton.jsx';
-import { DATA } from './data/settingsData.js';
+import { DATA, STATUS_LINES } from './data/settingsData.js';
 
 const log = debug('SettingsDataTab');
 
@@ -19,17 +19,19 @@ const log = debug('SettingsDataTab');
  * "Close my parent account" card whose button opens the confirm dialog (PS-07, `?modal=close-account`).
  * Props: onClose (opens the dialog), settings.live (signed-in parent).
  * Live: "Request download" downloads GET /settings/export (the account's data as JSON, the talent Settings endpoint; not the drawn ZIP by e-mail).
- * ⚠️ ASSUMPTION: "Download PDF" (ward progress report) and "Pause non-urgent notifications" have no endpoint: they only log / switch locally, in both modes.
+ * ⚠️ ASSUMPTION: "Download PDF" (ward progress report) and "Pause non-urgent notifications" have no endpoint: the PDF button says it is not available yet, the switch is local with a status line, in both modes. Status lines reproduce from `?status=` (settingsState).
  */
 const DataTab = ({ onClose, settings }) => {
   const live = settings?.live || null;
-  const [pause, setPause] = useState(false);
-  const { busy, status, setStatus, run } = useSaveAction();
+  const [pause, setPause] = useState(!live && settings?.seed === 'break-on');
+  const { busy, status, setStatus, run } = useSaveAction(
+    live ? null : (STATUS_LINES[settings?.seed] ?? null)
+  );
 
   const requestDownload = () => {
     if (!live) {
       log('request download (demo, nothing sent)');
-      setStatus({ tone: 'ok', text: 'Download requested' });
+      setStatus(STATUS_LINES['download-requested']);
       return;
     }
     log('download my data');
@@ -57,7 +59,10 @@ const DataTab = ({ onClose, settings }) => {
           control={
             <ParentButton
               variant="secondary"
-              onClick={() => log('download PDF (no screen drawn, no endpoint)')}
+              onClick={() => {
+                log('download PDF: no endpoint, said so');
+                setStatus(STATUS_LINES['report-unavailable']);
+              }}
             >
               {DATA.yourData.report.cta}
             </ParentButton>
@@ -72,7 +77,17 @@ const DataTab = ({ onClose, settings }) => {
           title={DATA.pause.row}
           titleId="data-pause"
           description={DATA.pause.desc}
-          control={<SettingsToggle labelledBy="data-pause" checked={pause} onChange={setPause} />}
+          control={
+            <SettingsToggle
+              labelledBy="data-pause"
+              checked={pause}
+              onChange={(v) => {
+                log('pause non-urgent notifications (local, no endpoint):', v);
+                setPause(v);
+                setStatus(STATUS_LINES[v ? 'break-on' : 'break-off']);
+              }}
+            />
+          }
         />
       </GroupCard>
 

@@ -16,6 +16,9 @@ export const PAGE = {
   subtitle: 'Under-18s have a Starter wallet. You approve payments over your limit.',
 };
 
+// Top-up button on the wallet card (the page's own entry; the ward page's Wallet tab has its own).
+export const TOP_UP_BUTTON = (ward) => `Top up ${ward.firstName}`;
+
 export const TOP_UP_AMOUNTS = [20, 50, 100];
 export const DEFAULT_TOP_UP = 50;
 export const DEFAULT_TOP_UP_NOTE = 'For your Python course. Well done!';
@@ -129,6 +132,9 @@ export const DECLINE_COPY = {
   reasons: 'Reason',
   noteLabel: (ward) => `Note to ${ward.firstName}`,
   noteHelper: 'Optional · up to 200 characters.',
+  // ⚠️ ASSUMPTION: with "Other" picked the note is how Abena learns why, so it is asked for (no frame draws this error).
+  noteHelperOther: 'Add a few words so she knows why · up to 200 characters.',
+  noteError: (ward) => `Add a short note so ${ward.firstName} knows why`,
   cancel: 'Cancel',
   confirm: 'Decline payment',
 };
@@ -146,6 +152,7 @@ export const LIMITS_DIALOG = {
   save: 'Save limits',
   // ⚠️ ASSUMPTION: the frames draw no field errors; these keep a bad amount from being saved.
   errorAmount: 'Enter an amount above 0',
+  errorNumber: 'Use numbers only, like 50 or 50.00',
   errorOrder: 'The monthly limit can’t be below the amount you ask above',
 };
 
@@ -157,6 +164,7 @@ export const TOP_UP_COPY = {
   amountHelper: (balance) => `Her balance will be ${ghs(balance)}`,
   // ⚠️ ASSUMPTION: no error is drawn for a bad amount.
   amountError: 'Enter an amount above 0',
+  amountNumber: 'Use numbers only, like 50 or 50.00',
   payFrom: 'Pay from',
   payFromHelper: 'You’ll approve on your phone',
   note: (ward) => `Note to ${ward.firstName}`,

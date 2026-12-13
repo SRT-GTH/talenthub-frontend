@@ -60,3 +60,12 @@ PN-05 / PN-06 / PN-07 are messages the backend sends by SMS and WhatsApp, not ap
 - "Notification settings" → `/parent/settings?tab=notifications` (was already wired; the header comment said log-only, fixed).
 - Figma prototype links: PN-01 milestone row → PN-03, PN-03 → PN-03b toast, PN-05b "That's fine" → PN-06 (WhatsApp, not built: closes). Match the app ✅ VERIFIED.
 - Milestone reactions (PN-03) stay mock: no reactions / milestones endpoint.
+
+## Figma re-check 2026-11-29 (parent-fig-3, focused 1728 wide, `framecmp`) ✅ VERIFIED
+
+PN-04 1.3, PN-03 1.3, PN-03b 1.4, PN-01 3.3, PN-05b 4.8, PN-02 5.0 (%). PN-02 differs only in the sidebar: Figma lights the Notifications row while the bell panel is open, we keep Home lit (🔶 LIKELY a Figma-only nicety, left). Click-through: every row, tab, reaction and the "Abena created a GTH account" buttons navigate; the only control that does nothing is the panel's **Mark all read** (no read state is drawn; the bell badge lives in the shared top bar). The bell panel always shows the Figma sample, also when signed in (already in the gaps list).
+
+## Build queue 2026-11-30 (parent slice)
+
+- PN-05 / PN-06 / PN-07 are now built as phone-look previews on `/parent/notifications/messages` (`?m=sms-joined | whatsapp-weekly | sms-turns18` shows one; reached from the "Where you get these" card, "See the messages we send"). Files: `notifications/MessagePreviews.jsx`, `notifications/data/messagesData.js`, `pages/parent/ParentMessagePreviewPage.jsx`. ⚠️ ASSUMPTION: Figma was unreadable, so the wording is written from the in-app rows (Abena joined notice, weekly-summary row, turns-18 dialog) and this page; the `gth.gov.gh/p/…` links are placeholders shown as plain text; colours are neutral SMS / WhatsApp looks, not the drawn ones. Replace with the drawn text when the frames can be read again.
+- Loading / error / empty of the page: demo URLs `/parent/notifications?state=loading | error | empty` (shimmer rows, the shared `states/ParentStateCard` with Try again, the "caught up" card); the signed-in page uses the same cards. ⚠️ ASSUMPTION (no frames) ✅ VERIFIED in a browser.

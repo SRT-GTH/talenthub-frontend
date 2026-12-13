@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import WatchTutorial from '../../ui/WatchTutorial.jsx';
+import RoleTutorialModal from '../../shared/RoleTutorialModal.jsx';
 import studentsGroupPhoto from '../../../assets/hero/Students using GTH on phone.webp';
 import institutionSoloStudent from '../../../assets/hero/institution-solo-student.webp';
 import bgLines from '../../../assets/hero/institution-panel-bg-lines.svg';
@@ -229,146 +231,162 @@ const PhotoCard = ({
  */
 const InstitutionRightPanel = ({ showWatchTutorial = false }) => {
   log('mount', { showWatchTutorial });
+  // The Watch Tutorial button opens the institution sign-up tutorial (copy is ⚠️ ASSUMPTION, see shared/roleTutorials.js).
+  const [tutorialOpen, setTutorialOpen] = useState(false);
 
   return (
-    <aside
-      aria-hidden="true"
-      className="relative hidden shrink-0 self-stretch overflow-hidden lg:block max-lg:pointer-events-none max-lg:absolute max-lg:right-0 max-lg:top-0 max-lg:z-0 max-lg:block max-lg:aspect-[739/973] max-lg:w-[180px]! max-lg:self-auto max-lg:rounded-bl-[32px] max-lg:opacity-30 max-lg:blur-[3px] max-lg:[&_button]:invisible max-lg:[&_a]:invisible max-lg:[&_[role=button]]:invisible"
-      style={{
-        width: 'clamp(360px, 42vw, 739px)',
-        backgroundColor: '#387440',
-      }}
-    >
-      {/* ── Layer 1: Ellipse blob top-right (2971:68520) ── */}
-      <div
-        className="pointer-events-none absolute overflow-hidden"
+    <>
+      <aside
+        aria-hidden="true"
+        className="relative hidden shrink-0 self-stretch overflow-hidden lg:block max-lg:pointer-events-none max-lg:absolute max-lg:right-0 max-lg:top-0 max-lg:z-0 max-lg:block max-lg:aspect-[739/973] max-lg:w-[180px]! max-lg:self-auto max-lg:rounded-bl-[32px] max-lg:opacity-30 max-lg:blur-[3px] max-lg:[&_button]:invisible max-lg:[&_a]:invisible max-lg:[&_[role=button]]:invisible"
         style={{
-          left: '83.5%',
-          top: '-21.6%',
-          width: 'clamp(200px, 64%, 473px)',
-          height: 'clamp(200px, 64%, 473px)',
+          width: 'clamp(360px, 42vw, 739px)',
+          backgroundColor: '#387440',
         }}
       >
-        <img
-          src={ellipseTr}
-          alt=""
-          aria-hidden="true"
-          className="absolute block max-w-none"
-          style={{ inset: '-42.28%', width: 'calc(100% + 84.56%)', height: 'calc(100% + 84.56%)' }}
-          draggable={false}
-        />
-      </div>
-
-      {/* ── Layer 2: Ellipse blob bottom-left (2971:68521) ── */}
-      <div
-        className="pointer-events-none absolute overflow-hidden"
-        style={{
-          left: '-23.1%',
-          bottom: '-22.9%',
-          width: 'clamp(200px, 64%, 473px)',
-          height: 'clamp(200px, 64%, 473px)',
-        }}
-      >
-        <img
-          src={ellipseBl}
-          alt=""
-          aria-hidden="true"
-          className="absolute block max-w-none"
+        {/* ── Layer 1: Ellipse blob top-right (2971:68520) ── */}
+        <div
+          className="pointer-events-none absolute overflow-hidden"
           style={{
-            inset: '-63.42%',
-            width: 'calc(100% + 126.84%)',
-            height: 'calc(100% + 126.84%)',
+            left: '83.5%',
+            top: '-21.6%',
+            width: 'clamp(200px, 64%, 473px)',
+            height: 'clamp(200px, 64%, 473px)',
           }}
-          draggable={false}
-        />
-      </div>
-
-      {/* ── Layer 3: Inverted grid bottom-right (2971:68522) ── */}
-      <div
-        className="pointer-events-none absolute overflow-hidden"
-        style={{ right: '-2px', top: '58.8%', width: '48.4%', height: '41.6%' }}
-      >
-        <div style={{ transform: 'rotate(180deg) scaleY(-1)', width: '100%', height: '100%' }}>
+        >
           <img
-            src={bgGrid}
+            src={ellipseTr}
             alt=""
             aria-hidden="true"
-            className="absolute max-w-none"
-            style={{ top: 0, left: '-90.11%', width: '280.22%', height: '124.47%' }}
+            className="absolute block max-w-none"
+            style={{
+              inset: '-42.28%',
+              width: 'calc(100% + 84.56%)',
+              height: 'calc(100% + 84.56%)',
+            }}
             draggable={false}
           />
         </div>
-      </div>
 
-      {/* ── Layer 4: Sparkle stars (2971:68523) ── */}
-      <PanelSparkle />
-
-      {/* ── Layer 5: Snow ring dots (2971:68524) ── */}
-      <PanelSnowDots />
-
-      {/* ── Layer 6: BG lines frame (2971:68526) — opacity 30% ── */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden opacity-30">
-        <img
-          src={bgLines}
-          alt=""
-          aria-hidden="true"
-          className="absolute block max-w-none"
+        {/* ── Layer 2: Ellipse blob bottom-left (2971:68521) ── */}
+        <div
+          className="pointer-events-none absolute overflow-hidden"
           style={{
-            inset: '0.05% -43.79% -9.64% 0.03%',
-            width: 'calc(100% + 43.82%)',
-            height: 'calc(100% + 9.69%)',
+            left: '-23.1%',
+            bottom: '-22.9%',
+            width: 'clamp(200px, 64%, 473px)',
+            height: 'clamp(200px, 64%, 473px)',
           }}
-          draggable={false}
-        />
-      </div>
-
-      {/* ── Layer 7: Photo cards (2971:68889) ── */}
-
-      {/* LARGE card (2971:68890) — group students photo, no corner ellipse */}
-      <PhotoCard
-        centerX="48.7%"
-        centerY="44.4%"
-        rotate="rotate(4deg)"
-        width="clamp(250px, 76.3%, 564px)"
-        borderColor="#eedeb8"
-        photo={studentsGroupPhoto}
-        alt="Students using Ghana Talent Hub on a laptop"
-      />
-
-      {/* SMALL card (2971:68896) — ellipse 2971:68898 */}
-      <PhotoCard
-        centerX="77.6%"
-        centerY="17.8%"
-        rotate="rotate(-167deg) scaleY(-1)"
-        width="clamp(100px, 26.5%, 196px)"
-        borderColor="#c1d4c4"
-        photo={institutionSoloStudent}
-        showEllipse
-      />
-
-      {/* MEDIUM card (2971:68893) — ellipse 2971:68895 */}
-      <PhotoCard
-        centerX="22.6%"
-        centerY="72%"
-        rotate="rotate(-13deg)"
-        width="clamp(140px, 34.5%, 255px)"
-        borderColor="#c1d4c4"
-        photo={institutionSoloStudent}
-        showEllipse
-      />
-
-      {/* ── Layer 8: WatchTutorial (2972:70224) — form steps only ── */}
-      {showWatchTutorial && (
-        <div className="absolute bottom-8 right-8 z-10">
-          <WatchTutorial
-            label="Watch Tutorial"
-            showLabel
-            onClick={() => log('watch tutorial clicked')}
-            aria-label="Watch onboarding tutorial"
+        >
+          <img
+            src={ellipseBl}
+            alt=""
+            aria-hidden="true"
+            className="absolute block max-w-none"
+            style={{
+              inset: '-63.42%',
+              width: 'calc(100% + 126.84%)',
+              height: 'calc(100% + 126.84%)',
+            }}
+            draggable={false}
           />
         </div>
-      )}
-    </aside>
+
+        {/* ── Layer 3: Inverted grid bottom-right (2971:68522) ── */}
+        <div
+          className="pointer-events-none absolute overflow-hidden"
+          style={{ right: '-2px', top: '58.8%', width: '48.4%', height: '41.6%' }}
+        >
+          <div style={{ transform: 'rotate(180deg) scaleY(-1)', width: '100%', height: '100%' }}>
+            <img
+              src={bgGrid}
+              alt=""
+              aria-hidden="true"
+              className="absolute max-w-none"
+              style={{ top: 0, left: '-90.11%', width: '280.22%', height: '124.47%' }}
+              draggable={false}
+            />
+          </div>
+        </div>
+
+        {/* ── Layer 4: Sparkle stars (2971:68523) ── */}
+        <PanelSparkle />
+
+        {/* ── Layer 5: Snow ring dots (2971:68524) ── */}
+        <PanelSnowDots />
+
+        {/* ── Layer 6: BG lines frame (2971:68526) — opacity 30% ── */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden opacity-30">
+          <img
+            src={bgLines}
+            alt=""
+            aria-hidden="true"
+            className="absolute block max-w-none"
+            style={{
+              inset: '0.05% -43.79% -9.64% 0.03%',
+              width: 'calc(100% + 43.82%)',
+              height: 'calc(100% + 9.69%)',
+            }}
+            draggable={false}
+          />
+        </div>
+
+        {/* ── Layer 7: Photo cards (2971:68889) ── */}
+
+        {/* LARGE card (2971:68890) — group students photo, no corner ellipse */}
+        <PhotoCard
+          centerX="48.7%"
+          centerY="44.4%"
+          rotate="rotate(4deg)"
+          width="clamp(250px, 76.3%, 564px)"
+          borderColor="#eedeb8"
+          photo={studentsGroupPhoto}
+          alt="Students using Ghana Talent Hub on a laptop"
+        />
+
+        {/* SMALL card (2971:68896) — ellipse 2971:68898 */}
+        <PhotoCard
+          centerX="77.6%"
+          centerY="17.8%"
+          rotate="rotate(-167deg) scaleY(-1)"
+          width="clamp(100px, 26.5%, 196px)"
+          borderColor="#c1d4c4"
+          photo={institutionSoloStudent}
+          showEllipse
+        />
+
+        {/* MEDIUM card (2971:68893) — ellipse 2971:68895 */}
+        <PhotoCard
+          centerX="22.6%"
+          centerY="72%"
+          rotate="rotate(-13deg)"
+          width="clamp(140px, 34.5%, 255px)"
+          borderColor="#c1d4c4"
+          photo={institutionSoloStudent}
+          showEllipse
+        />
+
+        {/* ── Layer 8: WatchTutorial (2972:70224) — form steps only ── */}
+        {showWatchTutorial && (
+          <div className="absolute bottom-8 right-8 z-10">
+            <WatchTutorial
+              label="Watch Tutorial"
+              showLabel
+              onClick={() => {
+                log('watch tutorial clicked');
+                setTutorialOpen(true);
+              }}
+              aria-label="Watch onboarding tutorial"
+            />
+          </div>
+        )}
+      </aside>
+      <RoleTutorialModal
+        role="institution"
+        isOpen={tutorialOpen}
+        onClose={() => setTutorialOpen(false)}
+      />
+    </>
   );
 };
 

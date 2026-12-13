@@ -11,7 +11,7 @@ import {
   PipelineGlyph,
   XCircleGlyph,
 } from '../../recruiterJobs/jobIcons.jsx';
-import { HintCheckbox, RadioOptionRow } from './ActionFormParts.jsx';
+import { HintCheckbox, RadioOptionRow, SubmitError } from './ActionFormParts.jsx';
 import {
   BULK_MOVE_COPY,
   NOT_PROGRESSING_COPY,
@@ -44,19 +44,21 @@ const FooterButtons = ({
   onConfirm,
   confirmVariant,
   disabled,
+  busy,
 }) => (
   <>
-    <Button variant="tertiary" className={DIALOG_BUTTON} onClick={onCancel}>
+    <Button variant="tertiary" className={DIALOG_BUTTON} disabled={busy} onClick={onCancel}>
       {cancelLabel}
     </Button>
     <Button
       variant={confirmVariant ?? 'primary'}
       size="sm"
       className={DIALOG_BUTTON}
-      disabled={disabled}
+      disabled={disabled || busy}
+      aria-busy={busy || undefined}
       onClick={onConfirm}
     >
-      {confirmLabel}
+      {busy ? 'Sending…' : confirmLabel}
     </Button>
   </>
 );
@@ -74,6 +76,8 @@ export const BulkMoveDialog = ({
   defaultTo,
   onCancel,
   onConfirm,
+  busy,
+  submitError,
 }) => {
   const [to, setTo] = useState(defaultTo ?? 'screening');
   const [notify, setNotify] = useState(true);
@@ -94,6 +98,7 @@ export const BulkMoveDialog = ({
         <FooterButtons
           cancelLabel={BULK_MOVE_COPY.cancel}
           confirmLabel={BULK_MOVE_COPY.confirm(candidates.length)}
+          busy={busy}
           onCancel={onCancel}
           onConfirm={() => {
             log('branch: bulk move confirm', { to, notify, ids: candidates.map((c) => c.id) });
@@ -119,11 +124,19 @@ export const BulkMoveDialog = ({
         label={BULK_MOVE_COPY.notifyLabel}
         hint={BULK_MOVE_COPY.notifyPreview(jobTitle, stageLabel)}
       />
+      <SubmitError message={submitError} />
     </CenteredIconDialog>
   );
 };
 
-export const NotProgressingDialog = ({ candidate, jobTitleShort, onCancel, onConfirm }) => {
+export const NotProgressingDialog = ({
+  candidate,
+  jobTitleShort,
+  onCancel,
+  onConfirm,
+  busy,
+  submitError,
+}) => {
   const first = firstName(candidate.name);
   const [reason, setReason] = useState(NOT_PROGRESSING_REASONS[0].value);
   const [message, setMessage] = useState(NOT_PROGRESSING_COPY.defaultMessage(first, jobTitleShort));
@@ -146,6 +159,7 @@ export const NotProgressingDialog = ({ candidate, jobTitleShort, onCancel, onCon
             confirmLabel={NOT_PROGRESSING_COPY.confirm}
             confirmVariant="danger"
             disabled={!canSend}
+            busy={busy}
             onCancel={onCancel}
             onConfirm={() => {
               log('branch: not progressing confirm', { reason, keepInPool, noMessage });
@@ -172,6 +186,7 @@ export const NotProgressingDialog = ({ candidate, jobTitleShort, onCancel, onCon
         counterInside
         rows={3}
         disabled={noMessage}
+        error={!noMessage && !message.trim() ? NOT_PROGRESSING_COPY.emptyError : undefined}
         value={message}
         onChange={(event) => setMessage(event.target.value)}
         boxClassName="!rounded-[10px] !border !border-[#dbded9] !bg-white !shadow-[0_3px_0_0_rgba(34,70,38,0.8)]"
@@ -188,11 +203,19 @@ export const NotProgressingDialog = ({ candidate, jobTitleShort, onCancel, onCon
         label={NOT_PROGRESSING_COPY.noMessage}
         hint={NOT_PROGRESSING_COPY.noMessageHint}
       />
+      <SubmitError message={submitError} />
     </IconTileDialog>
   );
 };
 
-export const OfferAcceptedDialog = ({ candidate, jobTitleShort, onCancel, onConfirm }) => {
+export const OfferAcceptedDialog = ({
+  candidate,
+  jobTitleShort,
+  onCancel,
+  onConfirm,
+  busy,
+  submitError,
+}) => {
   const first = firstName(candidate.name);
   const [choice, setChoice] = useState('close');
   log('render', { candidate: candidate.id, choice });
@@ -207,6 +230,7 @@ export const OfferAcceptedDialog = ({ candidate, jobTitleShort, onCancel, onConf
         <FooterButtons
           cancelLabel={OFFER_ACCEPTED_COPY.notNow}
           confirmLabel={OFFER_ACCEPTED_COPY.confirm}
+          busy={busy}
           onCancel={onCancel}
           onConfirm={() => {
             log('branch: accepted offer choice', { choice });
@@ -236,6 +260,7 @@ export const OfferAcceptedDialog = ({ candidate, jobTitleShort, onCancel, onConf
           />
         ))}
       </div>
+      <SubmitError message={submitError} />
     </CenteredIconDialog>
   );
 };

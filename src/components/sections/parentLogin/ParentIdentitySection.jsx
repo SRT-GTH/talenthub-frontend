@@ -194,14 +194,14 @@ const ParentIdentitySection = () => {
 
   return (
     <>
-      <div className="flex flex-1 items-start justify-center overflow-y-auto max-md:overflow-visible px-6 py-12 md:py-20 max-md:px-4 max-md:py-4">
-        <div className="flex w-full max-w-[762px] flex-col items-center gap-6 max-md:gap-3">
+      <div className="flex flex-1 md:min-h-full items-start justify-center overflow-y-auto max-md:overflow-visible px-6 py-12 md:py-20 max-md:px-4 max-md:py-4">
+        <div className="md:my-auto flex w-full max-w-[762px] flex-col items-center gap-6 max-md:gap-3">
           {/* Step badge — "03 · Parent Identity" (Figma 2901:85292) */}
           <IdentityCaptionBadge />
 
           {/* Headline (Figma 2901:81409) */}
           <h1
-            className="max-w-[554px] text-center font-heading font-semibold text-[#1c2a21] max-md:self-stretch max-md:text-left max-md:text-[24px]! max-md:leading-tight!"
+            className="max-w-[600px] text-center font-heading font-semibold text-[#1c2a21] max-md:self-stretch max-md:text-left max-md:text-[24px]! max-md:leading-tight!"
             style={{
               fontSize: 'clamp(2rem, 4.4vw, 4rem)',
               lineHeight: 0.92,
@@ -226,7 +226,7 @@ const ParentIdentitySection = () => {
           <form
             onSubmit={handleSubmit(onSubmit, onError)}
             noValidate
-            className="flex w-full flex-col gap-4 max-md:gap-3"
+            className="flex w-full max-w-[698px] flex-col gap-4 max-md:gap-3"
           >
             {/* Row 1: First Name + Middle Name */}
             <div className="grid w-full grid-cols-1 gap-4 max-md:gap-3 sm:grid-cols-2">
@@ -354,7 +354,7 @@ const ParentIdentitySection = () => {
                 aria-busy={isSubmitting || undefined}
                 leftIcon={isSubmitting ? <LoadingSpinner stroke="#FEF1E7" /> : undefined}
                 rightIcon={<ArrowRightIcon />}
-                className="mt-2 w-full justify-center"
+                className="mt-2 w-full justify-center md:mt-10"
               >
                 Fill In Your Details
               </Button>
