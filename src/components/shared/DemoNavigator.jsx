@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { debug } from '../../utils/debug.js';
 import { useCareerBuddyRole } from '../../hooks/useCareerBuddyRole.js';
-import { startDemoSession } from '../../utils/sampleMode.js';
+import { isSampleMode, startDemoSession } from '../../utils/sampleMode.js';
+import { isLoggedIn } from '../../services/auth.api.js';
 
 const log = debug('DemoNavigator');
 
@@ -228,6 +229,8 @@ export default function DemoNavigator() {
 
   if (!import.meta.env.DEV) return null;
   if (isDemoHidden()) return null;
+  // ADR-15: a signed-in session sees demo tooling only in an explicit sample mode (?demo=1, ?copyPreview=).
+  if (isLoggedIn() && !isSampleMode(location.search)) return null;
   if (!onOnboarding && !onCareerBuddy && !onProfileFilling && !onRecruiter) return null;
 
   // The current URL always wins over a stale toggle click (e.g. the back
