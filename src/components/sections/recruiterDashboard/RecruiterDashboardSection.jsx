@@ -595,6 +595,7 @@ const RecruiterDashboardSection = () => {
               query={get('q')}
               onClose={() => set({ panel: '', q: '' })}
               onNavigate={(to) => go('search result', to)}
+              live={isLive ? { jobs: shell.jobList, apps } : null}
             />
           ) : null,
         onNotifications: () =>
