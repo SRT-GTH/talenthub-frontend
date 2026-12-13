@@ -16,7 +16,7 @@ import {
 import { CARD_INK, CtaButton, Chip, Doodle, HEAD, Points, Sticker } from './coreUi.jsx';
 import { HERO } from './talentHomeCoreData.js';
 import { smoothLayout } from '../../../utils/smoothLayout.js';
-import { JOURNEY_MAP_ROUTE } from '../engagementShell/engagementShellData.js';
+import { JOURNEY_MAP_ROUTE, STAGE_BY_ID } from '../engagementShell/engagementShellData.js';
 
 const log = debug('TalentHomeHero');
 
@@ -299,8 +299,11 @@ const TalentHomeHero = ({ home }) => {
   log('render', { state: home.stateKey, kind: copy.kind });
 
   const goOn = () => {
-    log('continue clicked', home.stateKey);
-    navigate(CAREER_BUDDY_ROUTE);
+    // Signed in: "Continue: Avatar" opens the stage it names (it opened Career Buddy, which resumed somewhere else).
+    const nextId = home.live && !home.live.placeholder ? home.live.journey?.nextStage : null;
+    const to = STAGE_BY_ID[nextId]?.route || CAREER_BUDDY_ROUTE;
+    log('continue clicked', home.stateKey, '->', to);
+    navigate(to);
   };
   // "See the journey map" opens the journey map itself (it used to scroll to the card).
   const openJourneyMap = () => {
