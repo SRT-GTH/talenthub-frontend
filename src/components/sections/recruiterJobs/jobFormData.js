@@ -310,6 +310,7 @@ export const CREATE_JOB = {
     pay: 'Minimum can’t be higher than maximum (GHS 9,000)',
     deadline: 'Add a deadline. It must be at least 3 days from today.',
     location: 'Add a location: pick a town or area, or “Remote · anywhere in Ghana”.',
+    screening: 'Choose screening criteria, or “No screening · review everyone yourself”.',
     checklistBad: ['Location and pay', 'Deadline and screening'],
   },
 };

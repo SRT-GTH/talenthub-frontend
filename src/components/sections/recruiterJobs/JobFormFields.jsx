@@ -387,6 +387,7 @@ const JobFormFields = ({
             label="Screening criteria"
             required
             htmlFor="job-screening"
+            error={errors.screening}
             className={isTemplate ? 'sm:col-span-2' : ''}
           >
             <Select
@@ -396,9 +397,13 @@ const JobFormFields = ({
               groups={screeningGroups}
               footer={[
                 { id: 'new', label: SCREENING_NEW_LABEL, icon: <PlusGlyph /> },
-                { id: 'none', label: SCREENING_NONE_LABEL, muted: true },
+                { id: 'none', label: SCREENING_NONE_LABEL },
               ]}
-              onFooter={(id) => set('screening', id === 'none' ? '' : values.screening)}
+              // "No screening" is a choice of its own: the field shows it and the posting checklist counts it.
+              onFooter={(id) =>
+                set('screening', id === 'none' ? SCREENING_NONE_LABEL : values.screening)
+              }
+              error={Boolean(errors.screening)}
               open={open('screening')}
               onOpenChange={toggle('screening')}
               onChange={(v) => set('screening', v)}

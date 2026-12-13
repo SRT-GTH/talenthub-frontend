@@ -94,6 +94,10 @@ const validate = (values, mode) => {
     errors.pay = `Minimum can’t be higher than maximum (GHS ${values.max})`;
   }
   if (mode === 'job' && !values.deadline.trim()) errors.deadline = CREATE_JOB.errors.deadline;
+  // Screening criteria is a required choice on a new posting; "No screening · review everyone yourself" is a valid one.
+  if (mode === 'job' && !String(values.screening || '').trim()) {
+    errors.screening = CREATE_JOB.errors.screening;
+  }
   // WP-R2-05: Location is required to publish or to save a posting (the backend refuses it too: JOB_POST_INVALID).
   if (mode !== 'template' && !String(values.location || '').trim()) {
     errors.location = CREATE_JOB.errors.location;
@@ -175,7 +179,10 @@ const liveChecklist = (values, errors) => {
         : 'Skills',
       ok: skills.length > 0,
     },
-    { label: 'Deadline', ok: Boolean(values.deadline.trim()) },
+    {
+      label: 'Deadline and screening',
+      ok: Boolean(values.deadline.trim() && String(values.screening || '').trim()),
+    },
   ];
 };
 
