@@ -216,7 +216,11 @@ const LivePipelineActions = ({
                   cards.map((c) => c.id),
                   BACKEND_STAGE[to]
                 );
-                if (out?.failCount) throw Object.assign(new Error('partial'), { partial: out });
+                if (out?.failCount) {
+                  // Those that did move are shown where they are now; the rest stay put, with the reason.
+                  await reload();
+                  throw Object.assign(new Error('partial'), { partial: out });
+                }
               },
               {
                 title: `Success - ${cards.length} candidates moved to ${STAGE_LABELS[to]}`,

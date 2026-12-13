@@ -279,18 +279,23 @@ const LiveJobScreening = () => {
 
   const move = async (ids, { stay } = {}) => {
     setBusy(true);
-    const moved = await moveToScreening(ids);
+    const { movedIds, refused } = await moveToScreening(ids);
+    const moved = movedIds.length;
     setBusy(false);
-    log('moved', { asked: ids.length, moved });
-    if (stay) {
+    log('moved', { asked: ids.length, moved, refused: Boolean(refused) });
+    // Refused for an under-18 on a role not open to under-18s: stay here and say why; only those moved leave the list.
+    if (stay || refused) {
       setResult((r) => ({
         ...r,
-        close: r.close.filter((x) => !ids.includes(x.id)),
-        counts: { ...r.counts, close: r.counts.close - moved },
+        close: r.close.filter((x) => !movedIds.includes(x.id)),
+        counts: {
+          ...r.counts,
+          close: r.counts.close - r.close.filter((x) => movedIds.includes(x.id)).length,
+        },
       }));
       setToast({
         title: moved ? 'Moved to Screening' : 'Not moved',
-        message: moved ? 'They’re in the pipeline now.' : 'Try again.',
+        message: refused || (moved ? 'They’re in the pipeline now.' : 'Try again.'),
       });
       return;
     }
