@@ -332,25 +332,28 @@ const RecruiterDashboardSection = () => {
               else if (JOBS_STATE_TARGETS[kind]) go(`jobs ${kind}`, JOBS_STATE_TARGETS[kind]);
             }}
           />
-          <VerificationWidget
-            org={org.name}
-            live={isLive ? shell.kyb || { documents: [] } : null}
-            readOnly={pending}
-            variant={
-              isLive
-                ? shell.kyb?.verified
-                  ? 'verified'
-                  : ''
-                : ['verified', 'rejected', 'owner'].includes(get('verify'))
-                  ? get('verify')
-                  : ''
-            }
-            onUpload={() => set({ dialog: 'upload', step: 'choose' })}
-            onNotifyOwner={() => {
-              log('branch: notify the org owner (confirm in place, no endpoint yet)');
-              set({ toast: 'ownerNotified' });
-            }}
-          />
+          {/* Signed in: no KYB state is drawn until the real one has arrived (a placeholder read "Not verified"). */}
+          {isLive && !shell.kyb ? null : (
+            <VerificationWidget
+              org={org.name}
+              live={isLive ? shell.kyb : null}
+              readOnly={pending}
+              variant={
+                isLive
+                  ? shell.kyb?.verified
+                    ? 'verified'
+                    : ''
+                  : ['verified', 'rejected', 'owner'].includes(get('verify'))
+                    ? get('verify')
+                    : ''
+              }
+              onUpload={() => set({ dialog: 'upload', step: 'choose' })}
+              onNotifyOwner={() => {
+                log('branch: notify the org owner (confirm in place, no endpoint yet)');
+                set({ toast: 'ownerNotified' });
+              }}
+            />
+          )}
         </div>
       </>
     ),
