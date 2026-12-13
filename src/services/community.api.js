@@ -77,6 +77,31 @@ export const fetchCommunities = async ({ q, category, withMeta = false } = {}) =
 };
 
 /**
+ * Who may start a club: the platform setting community.creation_mode (backend utils/communitySettings.js, read through
+ * GET /api/config/public/:key by any signed-in account): 'staff_only' | 'propose_and_approve' | 'open'.
+ * Asked once per session; null when it can't be read (callers then offer nothing, like the backend's safe value).
+ */
+let creationMode = null;
+
+export const fetchClubCreationMode = () => {
+  if (!creationMode) {
+    creationMode = api
+      .get('/config/public/community.creation_mode')
+      .then((res) => {
+        const value = res?.data?.value ?? res?.data?.data?.value ?? null;
+        log('creation mode', value);
+        return typeof value === 'string' ? value : null;
+      })
+      .catch((err) => {
+        log('creation mode not readable', err?.response?.status || err?.message);
+        creationMode = null;
+        return null;
+      });
+  }
+  return creationMode;
+};
+
+/**
  * One section of the catalogue (GET /api/community, paged). Recommended first, then most-joined.
  *   { q, category }      server-side filter
  *   { excludeJoined }    leave out joined communities ("Picked for you", "All communities")

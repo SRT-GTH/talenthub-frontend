@@ -24,6 +24,7 @@ import {
   COMMUNITY_BROWSE_COPY as COPY,
   COMMUNITY_CATEGORIES,
 } from '../../../components/sections/talentCommunity/communityData.js';
+import { fetchClubCreationMode } from '../../../services/community.api.js';
 import { useCommunityMembership } from '../../../components/sections/talentCommunity/communityMembership.js';
 import {
   BROWSE_PICKED,
@@ -43,6 +44,9 @@ const log = debug('CommunityBrowseLive');
  *   ?cat / ?q    search results from the server, a page at a time; no match -> "No community for ..." + 3 closest
  * The backend orders communities by profile match (US-2.3.11-01 "personalised based on career interests and PAOI"),
  * then by members, and returns one section per request instead of the whole catalogue (see useLiveBrowse).
+ * "Start a club" (the Create a club button, the "Start your own club" tile and "Start it yourself" on an empty search)
+ * is offered only when the platform setting community.creation_mode lets talents propose or open clubs; with
+ * 'staff_only', or when the setting can't be read, an empty result is the plain message.
  * ASSUMPTIONS:
  * Mute and "Request a community" have no backend: mute stays in this tab (communityMembership.js), a request only counts you in
  * on screen.
@@ -71,6 +75,16 @@ const CommunityBrowseLive = ({ community }) => {
   const [menuId, setMenuId] = useState(undefined);
   const [requested, setRequested] = useState(false);
   const [tileRequested, setTileRequested] = useState(false);
+  // null until the setting is read: nothing is offered meanwhile.
+  const [creationMode, setCreationMode] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    fetchClubCreationMode().then((mode) => alive && setCreationMode(mode));
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const canStart = creationMode === 'propose_and_approve' || creationMode === 'open';
 
   const { cards, mine, closest } = browse;
   const term = q.trim();
@@ -173,11 +187,16 @@ const CommunityBrowseLive = ({ community }) => {
             setRequested(true);
           }}
           onClear={clearFilters}
+          canStart={canStart}
         />
-        <h2 className={`${HEADING} text-[21px] leading-[26px] max-lg:text-[20px]`}>
-          {COPY.closest}
-        </h2>
-        <BrowseGrid gap="tight">{closest.map((c) => renderCard(c))}</BrowseGrid>
+        {closest.length ? (
+          <>
+            <h2 className={`${HEADING} text-[21px] leading-[26px] max-lg:text-[20px]`}>
+              {COPY.closest}
+            </h2>
+            <BrowseGrid gap="tight">{closest.map((c) => renderCard(c))}</BrowseGrid>
+          </>
+        ) : null}
       </>
     );
   } else if (filtering) {
@@ -200,11 +219,15 @@ const CommunityBrowseLive = ({ community }) => {
           icon={CommunityUsersIcon}
           title={COPY.yourCommunities}
           sticker={`${mine.length} joined`}
-          create
+          create={canStart}
         />
         <BrowseGrid>
           {mine.map((c) => renderCard(c))}
-          <RequestTile requested={tileRequested} onRequest={() => setTileRequested(true)} />
+          <RequestTile
+            requested={tileRequested}
+            onRequest={() => setTileRequested(true)}
+            canCreate={canStart}
+          />
         </BrowseGrid>
         <BrowseSectionHead icon={CommunityGlobeIcon} title={COPY.allCommunities} />
         <BrowseGrid>{cards.filter((c) => !c.joined).map((c) => renderCard(c))}</BrowseGrid>
@@ -221,7 +244,7 @@ const CommunityBrowseLive = ({ community }) => {
               icon={CommunityUsersIcon}
               title={COPY.yourCommunities}
               sticker={`${mine.length} joined`}
-              create
+              create={canStart}
             />
             <BrowseGrid>{mine.map((c) => renderCard(c))}</BrowseGrid>
           </>
@@ -230,12 +253,23 @@ const CommunityBrowseLive = ({ community }) => {
           icon={CommunityTargetIcon}
           title={COPY.pickedTitle}
           note={pickedNote}
-          create={!mine.length}
+          create={canStart && !mine.length}
         />
+        {!picked.length && !canStart ? (
+          <p role="status" className="m-0 font-sans text-[14px] leading-[21px] text-[#595959]">
+            {mine.length
+              ? 'There are no other clubs for you to join right now.'
+              : 'There are no clubs for you to join right now.'}
+          </p>
+        ) : null}
         <BrowseGrid>
           {picked.map((c) => renderCard(c))}
           {picked.length < BROWSE_PICKED ? (
-            <RequestTile requested={tileRequested} onRequest={() => setTileRequested(true)} />
+            <RequestTile
+              requested={tileRequested}
+              onRequest={() => setTileRequested(true)}
+              canCreate={canStart}
+            />
           ) : null}
         </BrowseGrid>
       </>
@@ -249,6 +283,7 @@ const CommunityBrowseLive = ({ community }) => {
           total={browse.catalogueTotal ?? cards.length + mine.length}
           xp={false}
           friends={false}
+          create={canStart}
         />
         <BrowseToolbar
           cat={cat}

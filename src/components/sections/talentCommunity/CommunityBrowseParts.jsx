@@ -87,7 +87,7 @@ const HeaderDecor = ({ xp, friends = true }) => (
  * live passes false, since posting / answering in community awards no XP in the ledger), friends (default true: the drawn
  * "9 friends are here" sticker; live passes false).
  */
-export const BrowseHeader = ({ total, xp = true, friends = true }) => {
+export const BrowseHeader = ({ total, xp = true, friends = true, create = true }) => {
   const { browseCopy: COPY, isRecruiter, base } = useCommunityContent();
   return (
     <div
@@ -129,7 +129,7 @@ export const BrowseHeader = ({ total, xp = true, friends = true }) => {
         <>
           {/* Focused C-01: "Create a club" (Figma 133x48, r10) at the right of the title row. Playful draws it on the
               first section heading instead (BrowseSectionHead `create`), and the sticker art here. */}
-          {COPY.createButton ? (
+          {create && COPY.createButton ? (
             <span className="flex shrink-0 self-center playful:hidden max-sm:hidden">
               <CommunityButton
                 tone="primary"
@@ -321,8 +321,10 @@ export const CommunityCardSkeleton = () => (
  * Props: requested (boolean), onRequest.
  * ⚠️ ASSUMPTION: no request flow is drawn: the link turns into "Request sent" (no extra copy invented beyond that).
  */
-export const RequestTile = ({ requested, onRequest }) => {
+export const RequestTile = ({ requested, onRequest, canCreate = true }) => {
   const { browseCopy: COPY } = useCommunityContent();
+  // Live: no "Start your own club" tile when the platform does not let this talent start one.
+  if (!canCreate) return null;
   // C-03 (Clubs update): the tile is now "Start your own club" + "Create a club" (same tile as the recruiter one).
   if (COPY.tiles.hostTitle) return <HostClubTile />;
   return (
@@ -420,9 +422,43 @@ export const HostClubTile = () => {
  * ⚠️ ASSUMPTION: "Request this community" adds you to the count (14 -> 15 of 25) and the button turns into a disabled
  *    "Request sent" (no other copy invented).
  */
-export const NoResults = ({ term, asked, needed, requested, onRequest, onClear }) => {
+export const NoResults = ({
+  term,
+  asked,
+  needed,
+  requested,
+  onRequest,
+  onClear,
+  canStart = true,
+}) => {
   const { browseCopy: COPY, base } = useCommunityContent();
   const count = requested ? asked + 1 : asked;
+  // Live, when starting a club is not open to this talent: the plain message, no "Start it yourself" offer.
+  if (!canStart) {
+    return (
+      <section
+        aria-label="No results"
+        className="flex flex-col items-center gap-[14px] rounded-[24px] border border-solid border-[#e6e6e6] bg-white px-[clamp(16px,2vw,32px)] py-[48px] text-center"
+      >
+        <h2
+          className={classNames(
+            HEADING,
+            'text-[25px] leading-[30px] max-lg:text-[22px] max-lg:leading-[28px]'
+          )}
+        >
+          {COPY.noResults.title(term)}
+        </h2>
+        <p className="m-0 max-w-[460px] font-sans text-[14px] font-normal leading-[21px] text-[#595959]">
+          Try another word, or look through all clubs.
+        </p>
+        {onClear ? (
+          <CommunityButton tone="secondary" onClick={onClear}>
+            Clear search
+          </CommunityButton>
+        ) : null}
+      </section>
+    );
+  }
   return (
     <section
       aria-label="No results"
