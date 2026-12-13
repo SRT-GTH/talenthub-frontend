@@ -243,7 +243,9 @@ const Hero = ({ view, mode, saved, onSave, onApply, jobs }) => {
   if (blocked) {
     primary = (
       <Button variant="primary" size="lg" disabled>
-        {BLOCKED_LABEL[reason] || 'Not open to you yet'}
+        {job.adultsOnly || d.adultsOnly
+          ? BLOCKED_LABEL.adults_only
+          : BLOCKED_LABEL[reason] || 'Not open to you yet'}
       </Button>
     );
   } else if (closed) {

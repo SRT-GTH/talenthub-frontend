@@ -151,6 +151,7 @@ export const toCard = (j, now = Date.now()) => {
     // live-only fields
     live: true,
     eligible: j.eligible !== false,
+    adultsOnly: j.adultsOnly === true,
     lock: lockLabelOf(j),
     ineligibleReason: j.ineligibleReason || null,
     ineligibleMessage: j.ineligibleMessage || null,
@@ -180,8 +181,12 @@ const LOCK_LABEL = {
  * The lock label for a job the jobs API answers `eligible: false` for (null when the talent may apply). Every list,
  * card and search row uses this one, so a not-eligible answer is always labelled, whatever its reason.
  */
-export const lockLabelOf = (j) =>
-  j && j.eligible === false ? LOCK_LABEL[j.ineligibleReason] || LOCK_LABEL.not_eligible : null;
+export const lockLabelOf = (j) => {
+  if (!j || j.eligible !== false) return null;
+  // `adultsOnly` (jobs API): no under-18 can apply to this role, whatever reason this talent's answer carries.
+  if (j.adultsOnly === true) return LOCK_LABEL.adults_only;
+  return LOCK_LABEL[j.ineligibleReason] || LOCK_LABEL.not_eligible;
+};
 const metaOf = (j) =>
   [j.company?.name, j.location, j.typeLabel, lockLabelOf(j)].filter(Boolean).join(' · ');
 
@@ -318,6 +323,7 @@ export const toDetail = (j, all = [], now = Date.now()) => {
       : null,
     similar: similar.length ? similar : null,
     eligible: j.eligible !== false,
+    adultsOnly: j.adultsOnly === true,
     ineligibleReason: j.ineligibleReason || null,
     ineligibleMessage: j.ineligibleMessage || null,
     openToYou: j.openToYou || null,
