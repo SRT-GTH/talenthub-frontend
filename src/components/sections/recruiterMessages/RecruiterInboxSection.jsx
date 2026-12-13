@@ -130,7 +130,8 @@ const RecruiterInboxSection = () => {
         ? [...searched].sort((a, b) => Number(Boolean(b.unread)) - Number(Boolean(a.unread)))
         : searched;
 
-  const pad = (n) => `(${String(n).padStart(2, '0')})`;
+  // Plain counts, as the drawn default and empty tabs: "(0)", "(4)" (zero-padding gave "All (00)").
+  const pad = (n) => `(${n})`;
   const counts = isLive
     ? {
         all: pad(inbox.length),
