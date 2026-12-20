@@ -1,3 +1,100 @@
+## [2026-12-20] fix | Owner decisions on the assumption review
+
+- Org size bands, pitch length and opt-out reason: kept as built; markers reworded.
+- Pitch 18+: the backend has no age check on submitVideoPitch (only hides the stage for JHS); logged as a backend need.
+- Cooldowns: only games enforce one (7-day ranked, GAME_COOLDOWN / RANKED_USED with nextRankedAt, 403 AGE_RESTRICTED); assessments have unlimited retakes and no caps in the API. Frontend now maps RANKED_USED to the cool-down notice and hides a useless Try again on AGE_RESTRICTED. Test: tests/e2e/game-gate-states.spec.js (3 passed).
+
+## [2026-12-20] check | ASSUMPTION review, sweep complete (all areas triaged)
+
+- **Method:** every area was triaged by marker text. About 95% say "Figma does not draw this" (copy, menus, extra options, phone layouts, mock data); a user story cannot settle those. The 11 backend story files (Engagement 1-3, Highlighting 2, Job Prospecting, Onboarding, Guidance, 3 analysis files) were searched for each behavioural marker.
+- **Docs silent (markers left):** Skills Lab games (282), public data (80; no story mentions it), admin (143; 4 passing mentions), agency (53; only onboarding/MFA), recruiter settings (38), community copy, notifications, talent jobs/learning/assessment screens, parent wallets, landing.
+- **Contradictions for the owner, not changed:** see wiki/backend-integration-gaps.md "Assumption review". Pitch length (docs 90 s, Figma 60 s), parent opt-out reason (docs required, build optional), org size bands, retake cooldowns not built, minors blocked from the pitch not built.
+- **Final tally:** 1,098 markers at start. Settled 4, behaviour changed 2, 5 owner decisions, about 1,090 left.
+
+## [2026-12-20] check | ASSUMPTION markers vs backend user stories (first pass)
+
+- **Count:** 1,098 markers in 636 files. Largest areas: talentSkillsLab 282, admin 143, parent 94, publicData 80, agency 53, talentCommunity 51, institution 43, profileFilling 42, recruiterSettings 38. Most say "Figma does not draw this" (copy, menus, extra options), which the user stories cannot settle.
+- **Docs read:** the 8 files in srt-backend docs/wiki/user-stories and the 3 in docs/user-story-analysis. GTH_Highlighting_Batch1 is empty in the repo. No doc mentions the Skills Lab games, so those 282 stay.
+- **Settled (marker replaced by a doc note): 4.** Contact-verification OTP by SMS and/or email; recruiter company-size bands; pipeline "Move to" list and next-stage order (the 8-stage workflow).
+- **Changed: 2 behaviours.** Institution contact step and parent security step now enforce the documented password rule (8+ characters, 1 upper, 1 lower, 1 number) with the recruiter step's Figma wording. Company-size top band now reads "500+" (was "501+"). Test: tests/e2e/password-rule.spec.js.
+- **Conflict for the owner:** recruiter Settings size bands (11-49, 50-200) differ from the docs (11-50, 51-200); Figma draws "50-200". See wiki/backend-integration-gaps.md.
+- **Left:** about 1,094 markers (docs silent or Figma-only gaps). Not done yet: talentCommunity, notifications types, parent, publicData, agency, admin sweeps.
+
+## [2026-12-20] check | Admin portal on real data (local backend, real Super Admin)
+
+- **Method:** real sign-in (Super Admin from the backend env, OTP bypass code), 34 routes at 1440 and 375 with every API call recorded, a click sweep of the safe buttons, and the institution accreditation review driven against the test college left by the institution pass.
+- **Works (real data):** sign-in, home, accounts list, moderation (empty queues), verification queue (empty), reports, live ops, observability, comms, support, billing, AI usage, site copy, product names, handbook, and the Settings > Organisations accreditation review (list, open, 7 documents, View file returns base64 JSON, approved status shown).
+- **Fixed:** a 403 `TWO_STEP_REQUIRED_FOR_AREA` (Settings, Staff accounts, Audit log for staff without 2-step) read "Your role can't see this"; now "2-step verification needed" with a Set up 2-step link. The profile card said "2-step sign-in on" for an account without 2-step; it reads the sign-in set-up hint now. Home stats strip overflowed at 375 (three fixed 150px columns); now fluid. Stale ASSUMPTION headers settled (real staff session, content_editor exists, real account detail).
+- **Not verified:** Staff accounts, Audit log and Platform config content (blocked by 2-step on the shared Super Admin; not enrolled on purpose); every write that emails people or is hard to undo (decide, suspend, delete, bulk send, publish, staff create).
+- **Open:** see wiki/backend-integration-gaps.md section "Admin real-backend pass".
+
+## [2026-12-19] check | Agency portal on real data (local backend, real agency admin)
+
+- **Method:** real sign-in (temporary password changed, code 123456), then every agency route at 1440 and 375, plus a click sweep of Demand, Home, National, Queries, Data requests, Programmes and Settings. Network and console recorded per page.
+- **Result:** 28 routes x 2 widths, 0 failed API calls, 0 console errors. Demand (skills, trends, success), national, regions, compare, districts, report, settings, analysts, keys, audit, queries, MoU all answer 200 and draw real data. Saved-query create / refresh / delete, API-key create / revoke, districts CSV and welcome-seen verified against the real API.
+- **Fixed:** national filter row (Show by) overflowed sideways at 1440 with the rail open (idle nowrap moved from xl to 2xl); suppressed hero text ("<5 hired or placed") shrinks; stale MOCK / ASSUMPTION headers on settings, demand and trend data files replaced by what the backend settled; unused agencyCoreData.js mock removed.
+- **Follow-up:** Settings Change / Upload seal / Cancel checked directly: all three work (sweep artefact); seal is preview-only because the backend has no field. 375 skeleton pages load fully with a longer wait.
+- **Open:** see wiki/backend-integration-gaps.md section 7 (agency real-backend pass). UI-driven writes (data request, programme, analyst invite / remove, MoU upload, sign-up) not exercised.
+
+## [2026-12-18] check | Institution portal on real data (local backend, real account)
+
+- **Method:** real sign-in, accreditation uploaded and submitted through the UI, approved by a Super Admin (Gubli's session), then every institution screen driven against the real API at 1440 and 375. Details: [institution.md](institution.md) › Real-backend pass, [backend-integration-gaps.md](backend-integration-gaps.md) › Institution real-backend pass.
+- **Fixed:** roster aggregate-only 403 copy, "· joined" with no pronouns, credential dialog errors shown behind the modal, public verify of a short ID, guardian consent wording (backend is opt-out), CSV import `fileName`, stale mock-session comment, institution-bulk spec wait for the 403.
+- **Open:** roster levels / year groups and the 10,000-row rule are not in the UI (needs a design); dual approval, transfer acceptance and SMS were not exercised; `institution-bulk.spec` cross-institution step hits 403 MFA_ENROLMENT_REQUIRED for the shared second account. eslint clean on changed files; vite build to D: passes. Nothing committed.
+
+## [2026-12-17] fix | Recruiter controls: freelancer, Message, Next candidate, Copy link
+
+- Continue as freelancer (signed in) opens Create job; candidate Message opens the inbox with the candidate's conversation selected when it exists; Next candidate steps through the search list; Copy link in the published dialog confirms with Copied; Messages badge shows real unread. Preview as talent left (no design). Nothing hidden. eslint clean on the 4 changed files. Details in recruiter-click-through.md. Nothing committed.
+
+## [2026-12-17] check | Recruiter dialogs with the real account
+
+- Drove about 70 of 241 dialog states (Esc, backdrop, every button): all close correctly; destinations correct. Pipeline and message dialogs need applicants and conversations the account lacks. Fixed a blank posting dialog for unknown postings. Details in recruiter-click-through.md. eslint clean on the changed file; nothing committed.
+
+## [2026-12-17] fix | Recruiter click-through with a real staging account
+
+- **Method:** signed in as the throwaway freelance recruiter (staging, no mock), clicked every button and listed every link on 17 recruiter routes (1440), 13 (375), 6 (768). Details: [recruiter-click-through.md](recruiter-click-through.md).
+- **Matches:** live home equals the no-organisation Figma frame apart from real data and the SF Pro Rounded fallback; earlier frame tables (mostly 2-5 %) unchanged. No overflow at 375/768/1440; no failing recruiter API call.
+- **Fixed:** Career Buddy launcher opened the talent buddy for recruiters; sample 3 badges on the phone tab bar and tablet rail for a real account.
+- **Does nothing:** Preview as talent, Next candidate. **Questionable:** Continue as freelancer re-opens the type step; candidate Message opens the inbox.
+- **Not done:** talent search, candidate profile, pipeline, messages still sample data; dialogs inside flows not re-clicked (existing specs cover them); desktop Figma re-diff not re-run.
+- **Verified:** eslint on the two changed files, vite build to D: passes. Nothing committed.
+
+## [2026-12-14] fix | Agency, admin and public data Figma comparison and click-through
+
+- **Compared (local API mocks, no staging login):** agency 112 frames, mostly under 5 %. Admin 187 frames: chrome, fonts and colours match; 62 of 94 (7.0-7.7) and 20 of 95 (7.8) read over 5 %, almost all live data or Figma dialogs with no equivalent in the real-data build. Public data 100 frames with a URL: about 50 desktop frames under 5 % (landing 2.4 %, stats fallback 2.2 %); region pages 5-8 % (Figma draws districts, which are not public), story detail 14 % (no stories from the API), mobile and tablet frames 6-37 % (blurry 0.5x exports). 7 public-data frames have no URL and were not compared.
+- **Fixed:** agency rail highlight, analyst remove default, report headline colour, `dark` option on the checklist and feature cards; admin Merge dialog validation and phone bottom sheets for publish dialogs (`AgencyDialog` `sheetOnPhone`, `PublishModalShell`); public data mobile hero padding and the filter sheet "+6" chip.
+- **Click-through:** agency and public data: every link resolves and no button is dead (735 controls, 26 routes in public data). Admin: work-queue checkboxes and the fields demo controls do nothing; "Ask Buddy" on admin pages leads to a talent route.
+- **Not done:** admin real staff sign-in and data; Figma-only admin dialogs with no URL not built; admin has no responsive-gate routes (own overflow check, none found); public data fine mobile spacing only partly checked; bulk-onboarding frames still need the owner's file key.
+- **Verified:** eslint on every changed file, vite builds pass, overflow check 375/768/1440 clean for admin and public data. Nothing committed.
+
+## [2026-12-05] fix | Institution Figma comparison and click-through (3 agents)
+
+- **Compared:** settings 11.6.1a-g 2.2-3.4 %; sign-up, accreditation, status, welcome and tour, public verify all under 5 % except sign-up filled 9.3 % and already-registered 6.2 % (the app has four sign-up fields Figma does not draw). Pages behind the gate were compared against a local mock of the institution API: most are 3-5 %, the rest is sample data or dialog centring. States that need client state (bulk approve, preview, CSV checking/review) were compared through their flow, not their URL; the three CSV states were not compared.
+- **Fixed:** status hero buttons now match Figma (under review: Contact support; needs info: Upload document; View documents on the GTH review row); already-registered dialog title on one line; reject dialog note is one line high; audit-row arrow is a plain icon when the API sends no link; verify page shows a check time and Report a problem; accreditation header shows the drawn STEP 5 OF 7 stages; verification screens use the drawn grey text via a `dark` option on AgencyChecklistCard and AgencyFeatureCards.
+- **Not done:** the 11 bulk-onboarding frames (no image from the old file key; the owner must give the file key where they now live); 11.1.2e "Start an appeal" not built; mobile home 11.2.1c extra sections not built; report pages 1-8 not checked with real data.
+- **Verified:** eslint src tests clean, vite build passes; responsive gate: settings 3, onboarding 30, /institution/ at 768 and 1440 42 passed (375 partial); accreditation routes cannot be gated signed out. institution-register passed (creates a staging account by design); institution-bulk failed on a Playwright response-body protocol error in its own logging, not rerun. Nothing committed.
+
+## [2026-12-06] check | Parent with a linked ward (throwaway ward account)
+
+- One throwaway ward (talent minor) now exists on staging and is linked to the local parent test account; sign-in details are only in the git-ignored `wiki/test-accounts.local.md`. Naming the parent at sign-up did not link; the link worked with a 6-character code the ward's own session generated (`POST /parent/link-code`, which no screen calls), entered in the parent's "I have a link code" dialog.
+- Works: Home with a ward, My wards, ward page tabs, Flag a field, Opt-out and Restore access. By design not available yet: ward Evaluations, Wallet, Crew, Evaluate, ward wallets. Not exercised: Approve (needs the ward to correct a flag), Unlink (dialog only).
+- **Other role accounts (2026-12-06, throwaway, staging; details only in `wiki/test-accounts.local.md`):** created talent (adult), recruiter (freelance, Free plan) and institution admin; each signs in at /login. Not created, needs a person: **agency** (sign-up only sends an access request that a Super or Senior Admin approves in Platform Admin; the contact then gets a temporary password by email) and **admin / staff** (not self-serve; an existing Super Admin must create or invite, and the first sign-in uses that person's own password). The institution account stays on /institution/accreditation until platform staff approve its accreditation, so institution home, roster and credentials cannot be seen until an admin account exists. Public data pages need no account. Staging's organisation-registration endpoint returned 500 twice before a third try worked; `vite preview` has no `/api` proxy, so account work used the dev server.
+- New gaps (details in `backend-integration-gaps.md` section 4, "Signed-in parent with a linked ward"): no UI to create a link code; link dialog shows no success state; To review stays on "Loading…" and never lists the pending flag; flags and approvals create no notifications; relationship chips lack Mother and Father (as drawn). No source changed.
+
+## [2026-12-05] fix | Parent demo data no longer shown to a signed-in parent
+
+- **Bell panel:** `NotificationsPanel.jsx` now uses the real feed for a signed-in parent (same hook and row mapping as the Notifications page, newest 6) and shows "No notifications yet…" when empty; "Mark all read" calls the feed. The sample rows stay for the signed-out demo and frame URLs.
+- **Home loading text:** `ParentHomeLoading.jsx` / `ParentHomePage.jsx` say "Getting your wards' updates" when live; the demo keeps "Abena and Elliot".
+- **Milestone page:** `ParentMilestonePage.jsx` shows the shared "This update isn't available" card with a Back to notifications button when live (no milestone route exists); the demo keeps Abena's milestone.
+- **Sidebar links "Ward wallets" / "Home":** the earlier reports were script artifacts. 16 clicks with navigation waits from 8 parent pages all landed correctly. No change.
+- ✅ VERIFIED signed in (no ward) and signed out in the browser; eslint and prettier clean; parent specs (states, wiring, flows, review, wallets, spaces, dashboard-evaluate) 281 passed, 0 failed; production build to D: passes. Not checked: `/parent/buddy` timed out once on load and was not investigated. Frontend only; the two parent-token calls (403 opportunities, 400 journey) are still open.
+
+## [2026-12-05] check | Signed-in parent click-through (no ward)
+
+- Signed in as the local parent test account on staging (production build, private port, headless). Works: Home, My wards, To review, Evaluate, Wallets, Notifications, Help (6 articles), Settings Account / Your roles tabs, log-out confirm, account menu, accessibility panel; all show intentional empty states; no horizontal overflow at 375 on 11 parent routes.
+- Broken (new): the bell panel shows demo data while the Notifications page says "No notifications yet"; the Home loading text names Abena and Elliot; `/parent/notifications/milestone` shows a hard-coded ward. Both findings were checked in the source (`notificationsData.js`, `ParentHomeLoading.jsx`, `ParentMilestonePage.jsx`). Details and the two parent-token errors (403 opportunities, 400 journey): `backend-integration-gaps.md` section 4, "Signed-in parent check 2026-12-05".
+- Not done: ward-dependent pages (needs a child account naming the parent, a link code, or the ward data file); a hand re-check of three controls the script could not drive. Nothing fixed in code. Career Buddy re-diff was already done (2026-11-29 entry).
+
 ## [2026-12-05] feat | Build queue built: everything that needs no designer
 
 - Built from existing patterns by five builders (misc, parent, recruiter in two runs, talent in two parts); the list is in assumptions-and-built-states.md ("Build queue result"). Parent SMS / WhatsApp previews (PN-05 to PN-07) now use the drawn text and colours, read from Figma over REST.

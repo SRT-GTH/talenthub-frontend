@@ -298,3 +298,31 @@ Everything in the queue above was built, except what is listed under "Not built"
 - Talent: Events cards, Completed tab, filter empties, save-failed toast; short-check questions 2 and 3 and the "Next question" label; two PostgreSQL docs pages as placeholder Resources; quiet hours and ping choices kept on the device only; game end-card wording and the invented saved mid-run states of the demo.
 - Public data: three contact cards, search results layout.
 - The institution Appearance tab is the talent one including its Playful and Focused choice.
+
+## Institution pass assumptions (2026-12-05)
+
+- Not-approved hero keeps "Fix my documents" (no appeal flow). The audit-row arrow links only when the API supplies a link. Revoke ends on the certificate page with a toast. Published programme page is `?state=published`. Report map legend keeps the "Fewer than 5" privacy wording instead of Figma's "Under 10". ⚠️ ASSUMPTION
+
+## Public data pass (2026-12-14)
+
+- Compare ran with the API replaced by the repo's own sample data (no staging calls), so figure differences against the frames are small; remaining differences are listed in `public-data.md`.
+- Mobile landing hero: the text block sits 72px above the bottom of the card (the frame shows it higher than the bottom-left note in the code comment).
+- Mobile filter sheet: the interest "+N" chip reads "+6" with no "more" (as drawn); screen readers get "6 more Interest".
+- Accessibility and Privacy links in the footer are additions to the frames (site-wide pages).
+- Partner sign-in buttons go to `/login` (product decision), not the Partners directory as the prototype shows.
+- Range buttons on the outcomes page share the same sample figures.
+
+## Agency and admin pass assumptions (2026-12-14)
+
+- Agency left rail: no highlight on settings and the public page; Home stays lit only for `/agency/mou*`. The analyst remove dialog defaults to the first other active analyst when none is chosen.
+- Admin: the Merge duplicates dialog shows inline errors on an empty or invalid form. Every publish-flow dialog opens as a bottom sheet below the sm breakpoint (shared shell; Figma draws only 7.8.11c). `AgencyDialog` got an optional `sheetOnPhone` prop, default off. ⚠️ ASSUMPTION
+- Admin rail keeps Support, Site copy, Product names, Media library and Observability although the role frames do not show them; accounts tabs read All / Talents / Recruiters / Staff, not Figma's Talents / Organisations / All / Staff.
+- Home work-queue checkboxes only mark rows; no bulk action is invented. "Ask Buddy" on admin pages leads to the talent Career Buddy. ⚠️ ASSUMPTION
+- Institution (2026-12-18): Credential and revoke dialogs show API errors inside the dialog. Guardian consent dialog words the opt-out model as Notified / Opted out when the backend says basis opt-out. Roster error for aggregate-only data reads 'Student names are not shown for your institution.' with Try again kept. ⚠️ ASSUMPTION: the level and year-group UI for non-school institutions is not built (needs a design).
+
+- Assumption review (2026-12-20): password rule on the institution contact step and parent security step now follows the user stories (8+, upper, lower, number). Four markers settled by doc notes (SMS/email OTP, company-size bands, pipeline move list and order). About 1,094 markers remain because the docs are silent or the gap is a Figma gap; the Skills Lab games (282) are not covered by any story.
+
+- Assumption review, sweep end (2026-12-20): the docs cover Engagement, Highlighting, Job Prospecting and Onboarding only. They are silent on the Skills Lab games, public data, admin tools, agency analytics, recruiter settings and wallets, so those markers stay. Five contradictions with Figma or gaps are listed for the owner in wiki/backend-integration-gaps.md.
+
+- Owner decisions (2026-12-20): org size bands follow the code; pitch is 60 s (Figma); parent opt-out reason stays optional. The three markers say so now.
+- Games: starting a ranked game again (409 RANKED_USED) shows the same cool-down notice as GAME_COOLDOWN; 403 AGE_RESTRICTED shows the server message with no Try again. Tested with a mocked API in tests/e2e/game-gate-states.spec.js. Built without a Figma frame.

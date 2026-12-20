@@ -192,6 +192,22 @@ Live: `settings.api` (account, preferences, notifications, privacy, block, pause
   - **Bell panel "Mark all read":** `PUT /notifications/mark-all-read` exists but the panel shows the static list, so there is nothing to wire. 🔶 LIKELY
   - **Settings Change photo / Download PDF / Disconnect** and **Help WhatsApp**: already listed above; still inert on 2026-11-29. ✅ VERIFIED
   - **Certificate "Open full file"** (To review): no PDF in the mock and no viewer drawn.
+  - **Signed-in parent check 2026-12-05** (local parent test account, staging, production build, no linked ward; headless browser, one run). ✅ VERIFIED unless marked:
+    - **Bell panel shows demo data for a real parent** ("Abena wanted you to see this", "Payment request GHS 90.00", "Elliot reviewed your evaluation") while the Notifications page correctly says "No notifications yet". Source: `parent/notifications/data/notificationsData.js`. Wire the panel to the same feed as the page.
+    - **Home loading state names fake wards** ("Getting Abena and Elliot's updates…", `ParentHomeLoading.jsx`) for a few seconds before the empty state.
+    - **`/parent/notifications/milestone`** is reachable and shows "Abena's milestone" with a "View Abena" link: hard-coded (`ParentMilestonePage.jsx`, `MilestoneShared.jsx`), not tied to the account. `/parent/wards/abena` shows the My wards empty page, not a "ward not found" state.
+    - **My wards lists the labels "Active", "Opted out", "Pending link"** as static text with no wards under them.
+    - **Parent token calls talent routes:** `GET /guidance/opportunities` returns 403 on /parent/review, /parent/wallets and /parent/link-ward, and `GET /profiles/journey` returns 400 on /parent/notifications; both fire from the shared top bar (red console errors, no page errors). Fix: do not call them when the role is parent.
+    - **Not checkable without a ward:** the real ward page, Flag / Opt-out / Approve, To review items, Evaluate, ward wallets, milestone and message previews. Needs a child account naming this parent (phone or email match), a 6-character link code, or the ward data file.
+    - 🔶 LIKELY, unconfirmed by hand: the Settings Notifications and Security tabs and the EN language button did not respond in the script (selector may be wrong); the sidebar "Ward wallets" from /parent/evaluate went to /parent/evaluate once, and "Home" went to /parent/link-ward once. Update 2026-12-06: the two sidebar misroutes were script artifacts (16 waited clicks all correct); the bell, Home loading text and milestone page were fixed (see log).
+    - **Signed-in parent with a linked ward (2026-12-06, one throwaway ward, staging):** ✅ VERIFIED by the agent's run; the first two items also in source.
+      - **No UI makes a link code:** `createParentLinkCode` (`POST /parent/link-code`) is defined in `parent.api.js` and used nowhere, so a parent can only link with a code the ward obtained another way. Naming the parent by email at the minor sign-up did NOT auto-link (Home still said "No ward linked yet").
+      - **Link-code dialog:** `POST /parent/link-with-code` returned 200 but the dialog showed no success state and stayed open with the code in the URL. 🔶 LIKELY (one run).
+      - **Relationship chips** (Son, Daughter, Nephew, Niece, Ward) have no Mother or Father: as drawn in Figma, so a design question, not a code bug.
+      - **To review** stayed on "Loading what waits for you…" and never listed the ward's pending flag. 🔶 LIKELY.
+      - **Flags and approvals create no notification rows** (only the opt-out reversal did). 🔶 LIKELY.
+      - **Works:** Home with a ward, My wards row (Active, Open), ward page Overview / Profile / Flags, Flag a field (shows as Pending), Opt-out and Restore access (creates "Opt-Out Reversed"), Who can find dialog. **Not available yet (by design):** ward Evaluations, Wallet and Crew tabs, Evaluate, ward wallets. **Not exercised:** Approve (needs the ward to correct a flag, which is a separate ward sign-in), Unlink (dialog opens only).
+      - One burst of `GET /parent/me` and `/parent/wards/:id` returning 500 in one run; reruns clean (staging flake). "Learning settings" showed "Loading…" in two runs. 🔶 LIKELY.
 - [ ] **Inert:**
   - Change account type and avatar (`SettingsAccount.jsx:324,331`)
   - "Choose per skill" (`SettingsPrivacy.jsx:343`)
@@ -506,3 +522,96 @@ Built in the UI; waiting for the backend.
 - [ ] **No one-click unsubscribe** for talent and parent emails (no token endpoint or page): "Unsubscribe" opens notification settings. ⚠️ ASSUMPTION
 - [ ] **Public digest confirm:** needs a backend endpoint that consumes `{{confirm_url}}` and redirects into the app.
 - [ ] **TE-12 "Send a reminder":** no talent-side resend of the parent approval request; it opens `/settings/guardian`.
+
+## New gaps from the institution pass (2026-12-05)
+
+- [ ] **Appeal** after a not-approved verdict: no endpoint (Figma 11.1.2e "Start an appeal", reviewer note, 14-day window).
+- [ ] **Welcome video**: no asset or endpoint.
+- [ ] **Audit log rows** may arrive without a link; confirm what `GET /institution/audit` returns.
+- [ ] **Bulk onboarding:** the contact password is not kept, so a reload on the activate step fails; steps have no guards (`/upload` and `/validate` open without a registered session); `/copy/bundle` and `/config/public/onboarding.bulk_roster_template` return 404.
+- [ ] Programme, message, progress, report and public-page response shapes were mocked and are not confirmed against staging.
+- [ ] **Institution home layout (Customise)** lasts for the session only; needs a per-user layout endpoint (same as the parent and recruiter homes).
+
+## Public data `/data` (2026-12-14)
+
+- **Districts**: `GET /api/public-data/regions/:id` returns no district list. Needed for the district map and table in the region frames (if the product wants them public).
+- **Outcome stories**: no endpoint for case studies (`/data/outcomes/stories/:id` shows "story isn't available").
+- **Partners and opportunities directories**: the lists come from local sample data; there is no public endpoint.
+- **Showcase profiles** (Akosua O. and four others) are sample data; there is no public, consent-based profiles endpoint.
+- **Digest subscription**: the dialog posts to `POST /api/public/digest-subscriptions`; not verified that the backend serves it (the compare stub rejected it). Unsubscribe has no call; digest emails are static HTML.
+- **PDF export**: "Generating" and "Failed" are mocked; a real PDF needs the server (print via the browser works).
+- **Filter result count** in the mobile filter sheet ("Show 237 talents") needs a count call per draft filter set; the sheet shows "Show results" until it has one.
+- **Landing stats** (placements, partners, regions) use the overview call; the "Last 12 months" and quarter-change figures are not returned by it.
+
+## Agency `/agency` and Admin `/admin` pass (2026-12-14)
+
+- [ ] **Agency demand, success and trends:** response shapes are unverified against the real API.
+- [ ] **Agency seal upload:** the file is not stored by any endpoint.
+- [ ] **Agency districts:** no endpoint behind the `/agency/districts` stub; the approved dataset view has no district data.
+- [ ] **Agency sign-up:** email verification versus the access-request form; no endpoint decided.
+- [ ] **Agency appeal and document actions:** no endpoint (see the institution appeal gap).
+- [ ] **Admin live-ops:** `online.byPlatform` must always be present in the snapshot. `AdminLiveOps.jsx` throws a TypeError when it is missing.
+- [ ] **Admin, no backend for:** account Filters, team-health cards, second-approver approval dialogs, export request / ready, "claimed by a colleague", government-content block, communities review, accreditation / agency MoU / data-request / appeal review queues, work-queue bulk actions.
+- [ ] **Admin Site copy image and video fields (`/admin/site-copy/fields-demo`, frames 7.8.10a-h):** a Figma-frame demo host, not a real editor; the real editor owns `/admin/site-copy/*`. Backend needs: image/video upload from the field (media library uploads are simulated, `media/useMediaUploads.js:14`), crop and alt-text saved with the draft, and the same draft, Submit for approval, publish chain as text fields.
+- [ ] **Admin home work-queue checkboxes:** left as drawn, they do nothing today. Owner decision 2026-12-17: no front-end change for now. They need integration, and their flow (what ticking a row can do, any bulk actions) is to be built from what the backend provides.
+- [ ] **Admin "Ask Buddy":** the launcher opens the talent Career Buddy chat (`/profile/filling/career-buddy`). Backend must decide whether staff accounts may use the Career Buddy chat and voice endpoints, and with what staff context; until then a staff account may be refused. Owner direction 2026-12-17: Career Buddy should be built for staff too. The backend dev builds the staff flow as they integrate this button: the staff assistant's job (admin tasks and how-to help, not careers), the data and permissions it may use per staff role (no personal data to the wrong role), and its endpoints. The front end then connects the launcher to that flow; Figma draws no staff Buddy panel yet.
+- [ ] **Not probed on staging:** both agency and admin were compared against a local mock; no staff or agency account was used.
+
+## Recruiter real-account pass (2026-12-17)
+
+- Talent search results, candidate profile ("Next candidate" needs the result list), application pipeline cards and the messages inbox are sample data for a real recruiter.
+- Messages unread count is not in the recruiter shell, so the Messages nav badge is hidden when signed in; the Postings badge uses the live active count.
+- Candidate "Message" opens the inbox because no thread can be created yet.
+- POST /users/logout answered 401 during the recruiter log-out test (the local session still clears). Pipeline and message dialogs could not be exercised: the account has no applicants or conversations.
+- Candidate Message needs a backend start-conversation call (talent-messages) for a sourced candidate; Next candidate needs the real search result list and position; the published-job Copy link needs the real public job URL.
+
+## Institution real-backend pass (2026-12-18) — local backend `develop`, real test account
+
+Method: real sign-in, uploaded the four accreditation documents through the UI, submitted; a GTH Super Admin (done by Gubli's session, not this one) approved it and set student data to "identifiable". Then each screen was driven against the real API. Details: `D:\talenthub-figma\institution-real\report.md` (private, outside the repo).
+
+- **Roster levels and year groups (front end behind the backend).** `GET /api/institution/roster/upload-rules` returns `maxRows` 10000, `identity {ghanaCard: optional, studentIdAlternative}`, `suggestedLevel` and levels (jhs, shs, technical, tertiary …, each with its own year groups); `POST /students/import` also takes `defaultLevel` and `fileName`. The front end still draws Form 1/2/3/Graduates, says "Up to 2,000 rows", marks the Ghana Card column required in the CSV mapping, and sends no level. A university's students therefore get "Form 2" and the import reply says `levels: {SHS: n}`. ❓ NEEDS-CLARIFICATION: Figma draws Form 1-3 only; this needs a design for level and year group.
+- **Issuer line says "SHS".** `GET /institution/credentials/options` (`issuer.line`) and the credential view return `"SHS · <town>"` for a University. Backend wording; the front end prints it as given.
+- **Guardian consent is now opt-out (ADR-13).** Students under 18 are added active; `consent` is `{status: "agreed", basis: "opt-out"}` once the notice is delivered. The front end now words this "Notified / Opted out" (was "Agreed"). Home's `consentBasis` is returned but not yet used for the home cards.
+- **Accreditation number blank.** `accreditationNumber`, `gesNumber`, `email`, `phone`, `head` are empty for an institution registered by the older `/onboarding/institution` flow, so Settings › Institution shows blank contact fields (not a front-end fault).
+- **Dual approval not exercised.** One staff member only (a second needs the invite email link); revoke with one staff is immediate. Revoke with two staff and the "approve revocation" step are unverified on real data.
+- **Preview as a student** (programmes) draws the talent chrome, which calls `GET /profiles/me` and `/profiles/journey` (404 PROFILE_NOT_FOUND) and `/guidance/opportunities` (403 FEATURE_NOT_IN_SUBSCRIPTION) for an institution admin. The page still renders (dashes). Console noise only.
+- **First load of `/institution` fires `GET /institution/home` before the gate**, so an unaccredited school sees one 403 NOT_ACCREDITED in the console (handled; the gate redirects).
+- **One 500** on `POST /institution/accreditation/documents` when two uploads were started back to back (could not repeat it one at a time).
+- **Programme audience** (`POST /institution/programmes/audience`) is called 3x per load of the form (front-end debounce); backend fine.
+
+## Agency real-backend pass (2026-12-19)
+
+- ✅ VERIFIED: every GET the portal makes returns 200 for a real agency admin; shapes match what the code reads (demand, demand/trends, demand/success, trends, outcomes, report, regions, compare, districts, filters, queries, data-requests, mou, settings, analysts, api-keys, audit). The old ASSUMPTION about demand / success / trends shapes is settled.
+- 🔗 EXTERNAL: a session is bound to the way it signed in. A token from http://127.0.0.1:3000/api gets 401 through the Vite proxy (localhost:5173/api) and the other way round. Scripts and tests must sign in through the same origin the page uses.
+- ✅ VERIFIED: /agency/trends accepts range 90d | 1y | 24m | all only (12m answers 422); the page sends 24m. /agency/exports needs kind (query | district | month) and purpose.
+- ❓ NEEDS-CLARIFICATION (backend seed): the test agency has MoU categories = [] and an empty MoU reference, so the card reads "0 data categories" and no category is scoped. A real MoU needs categories to show the Figma state.
+- 🔗 EXTERNAL: no backend routes for /agency/quota, /agency/briefing, /agency/applicants (list), /agency/public-page, /agency/notifications; the front end does not call them (quota and counts come from /agency/me and /agency/home).
+- Not exercised through the UI: data request create / appeal / extend, programme create and publish, analyst invite and remove, revoke all keys, MoU document upload and submit, sign-up. Left alone because they send email or are hard to undo on a shared database.
+- 🔗 EXTERNAL (agency seal): Settings > Agency "Upload seal" opens the file picker and previews the image on the page only; the backend has no seal / logo field or upload for agencies, so it is not stored. Needs a field on /agency/settings/profile (or a media upload) before the front end can save it.
+- ✅ VERIFIED (2026-12-19 follow-up): Settings "Change" (links to /agency/settings/mou), "Upload seal" (file picker) and "Cancel" (resets the form) all work; the earlier sweep "click fail" was a sweep artefact (index drift and no network call to observe). At 375 the slow pages (regions, outcomes, success, data requests, report, new programme, MoU status) fully load in about 10 s with 2xx calls only; they showed a skeleton at 3.5 s because several agency endpoints take several seconds.
+
+## Admin real-backend pass (2026-12-20)
+
+- ✅ VERIFIED: staff endpoints answer 403 `TWO_STEP_REQUIRED_FOR_AREA` (data.area staff_access, audit_log, settings) until the staff member enrols 2-step: GET /admin/staff, /admin/audit/search, /admin/config, /security/mfa/staff-resets. The front end now shows a set-up notice. The Super Admin from the backend env is not enrolled, so those screens' real content was not checked.
+- ✅ VERIFIED: the institution accreditation admin API works (GET /admin/institutions/accreditation, /:orgId/accreditation, .../documents/:docId/file as base64 JSON). Only 5 routes are whitelisted (list, get, file, review document, decide): there is no admin route for a school's student data mode.
+- ✅ VERIFIED: /admin/verification/queue only covers recruiter KYB and affiliation requests (counts kyb, affiliation). Agency MoUs, data requests and appeals have no records yet (service header says so); those screens stay as drawn with no data.
+- 🔗 EXTERNAL: a token from the backend direct URL gets 401 through the Vite proxy and the other way round; use one origin per script.
+
+## Assumption review vs user stories (2026-12-20)
+
+- 🔗 EXTERNAL, needs owner: Settings > Organisation size bands. Docs (GTH_Onboarding_v1.3_POST_REVIEW_1.md) say 1-10, 11-50, 51-200, 201-500, 500+. Figma SR frame draws "50–200 people"; code (recruiterSettings/account/accountData.js ORG_SIZES, tabs/OrganisationTab.jsx) has 11–49 and 50–200. Not changed: Figma and docs disagree. Pick one.
+- ✅ VERIFIED: the docs list "500+" (not "501+"); the recruiter company edit form now matches.
+- Docs ask for contact OTP by SMS and/or email; the build verifies email only while SMS_ENABLED is off (backend SMS provider not wired).
+- Docs: stage changes are validated server-side and invalid jumps are rejected; the pipeline only offers forward moves in order.
+- 🔗 EXTERNAL, owner decision: Talent pitch length. Docs (GTH_Engagement_Batch1_v1_0.md, Talent Pitch): recording stops at 90 seconds, upload up to 200 MB, optional title up to 80 characters. Figma and the build say "up to 60 seconds" (engagementV2/pitch/pitchCapture.js MAX_PITCH_SECONDS). The backend accepts 15-120 s. Not changed.
+- 🔗 EXTERNAL, owner decision: Talent pitch is 18+ only in the docs ("Talent Pitch videos are available once you turn 18", no record option for minors). Needs a Figma frame for the minor state before building.
+- 🔗 EXTERNAL, owner decision: Parent opt-out. Docs: opt-out reason is required, confirmation required, notes up to 500 characters, reversible at any time. Build (parent/optout/OptOutDialog.jsx): reason optional, confirmation required. Figma PO-01 does not draw a reason-less state either way. Not changed because the parent a11y tests and frame URLs rely on opting out without a reason.
+- Not built, needs a design: retake cooldowns (assessments 90 days, games 7 days, best score kept; copy "You can retake this assessment in X days"), and the limits assessment starts max 3 per 24 h, video uploads max 5 per 24 h. The backend enforces them server-side (403 with expiry date); the UI has no state for it.
+
+### Owner decisions on the assumption review (2026-12-20)
+
+- ✅ Org size bands: follow the code (11–49, 50–200), not the user stories. No change.
+- ✅ Pitch length: follow Figma (60 s), not the user stories (90 s). No change. The backend accepts 15–120 s (engagement.videopitch.mixin.js).
+- ✅ Parent opt-out reason: stays optional, as built. The user stories say required. No change.
+- ❗ Backend must enforce 18+ for the talent pitch. Read-only check of srt-backend: engagement.submitVideoPitch (mixins/engagement/engagement.videopitch.mixin.js) has no age check and no minor error code; it only checks 15–120 s, format and size. The only age handling is that GET /profiles/journey drops the Pitch and Work stages for JHS talents (under 16 or JHS level, `jhs: true`), which the frontend already follows (EngagementStageFrame, journeyModel). A 16–17 year-old still sees the Pitch stage and can submit. Needed from the backend: reject the pitch for under-18s with a stable code (for example 403 AGE_RESTRICTED) and expose a flag on the journey/profile so the frontend can show a notice. The frontend has `isMinor` on the journey already; no new UI was invented. Missing state noted in wiki/missing-designs.md.
+- ❗ Retake cooldowns and caps: the backend does NOT enforce them for assessments. assessment.service.js states unlimited retakes (ADR-H-03) and never returns retake counts; the 90-day cooldown, 3 starts per 24 h and 5 pitch uploads per 24 h exist only as numbers in models/engagement/rateLimitConfig.js (used by MCP tools), with no API error. The games ARE enforced: 7-day ranked cooldown, 409 GAME_COOLDOWN or 409 RANKED_USED with data.nextRankedAt, and 403 AGE_RESTRICTED. The frontend shows those (see log). If the owner wants the 90-day assessment cooldown and the caps, the backend must enforce them and return a code with the retry date.
