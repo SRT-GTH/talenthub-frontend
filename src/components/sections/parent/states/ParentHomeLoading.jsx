@@ -49,10 +49,14 @@ const SideCard = ({ h }) => (
   </div>
 );
 
-export const ParentLoadingMain = () => (
+// `live`: a signed-in parent never sees the sample ward names while their own wards load.
+const loadingText = (live) =>
+  live ? 'Getting your wards’ updates' : 'Getting Abena and Elliot’s updates';
+
+export const ParentLoadingMain = ({ live = false }) => (
   <div
     role="status"
-    aria-label="Getting Abena and Elliot’s updates"
+    aria-label={loadingText(live)}
     className="mx-auto flex w-full max-w-[1376px] flex-col gap-[16px]"
   >
     <div
@@ -97,13 +101,13 @@ export const ParentLoadingMain = () => (
 );
 
 // The "Getting Abena and Elliot's updates…" pill under the top bar (Figma 10047:148025, left 904.5).
-export const ParentLoadingNote = () => (
+export const ParentLoadingNote = ({ live = false }) => (
   <div className="absolute top-[78px] left-[52.34%] z-30 flex items-center gap-[8px] rounded-[100px] border border-solid border-[rgba(28,42,33,0.1)] bg-white px-[14px] py-[10px] max-xl:left-1/2 max-xl:-translate-x-1/2">
     <span className="relative block size-[16px] shrink-0 motion-safe:animate-spin">
       <img src={spinner} alt="" className="absolute top-[2.42%] left-0 block w-full max-w-none" />
     </span>
     <span className="font-sans text-[13px] leading-[normal] font-semibold whitespace-nowrap text-[#1c2a21]">
-      Getting Abena and Elliot’s updates…
+      {loadingText(live)}…
     </span>
   </div>
 );

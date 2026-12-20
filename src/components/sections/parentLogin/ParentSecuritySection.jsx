@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { passwordError } from '../recruiterOnboarding/profile/profileValidation.js';
 import PasswordInput from '../../ui/form/PasswordInput.jsx';
 import Button from '../../ui/Button.jsx';
 import StickyActionBar from '../../ui/form/StickyActionBar.jsx';
@@ -28,7 +29,14 @@ const log = debug('ParentSecuritySection');
 
 const schema = z
   .object({
-    password: z.string().min(8, 'Password must be at least 8 characters'),
+    password: z
+      .string()
+      .min(8, 'Password must be at least 8 characters')
+      .superRefine((pw, ctx) => {
+        // Rule from docs/wiki/user-stories/GTH_Onboarding_v1.3_POST_REVIEW_1.md: min 8 chars, 1 upper, 1 lower, 1 number.
+        const message = passwordError(pw);
+        if (message) ctx.addIssue({ code: 'custom', message });
+      }),
     retypePassword: z.string().min(1, 'Please confirm your password'),
   })
   .refine((d) => d.password === d.retypePassword, {

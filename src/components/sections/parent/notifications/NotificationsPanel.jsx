@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { debug } from '../../../../utils/debug.js';
+import { useNotificationFeed } from '../../notifications/useNotificationFeed.js';
+import { useParentLiveMode } from '../live/parentLive.js';
 import { PANEL } from './data/notificationsData.js';
+import { toParentRow } from './parentNotificationsLive.js';
 import { SPACES_PANEL } from '../switch/switchData.js';
 import iconUserSolo from '../../../../assets/parent/notif-user.svg';
 import iconSpacesUsers from '../../../../assets/parent/spaces-users.svg';
@@ -15,9 +18,14 @@ const log = debug('NotificationsPanel');
  * Figma places it at x 1098..1558 of the 1728 frame, 78px under the top of the page: `right` is that 170px as a clamp so it stays under the bell on narrower screens.
  * Props: onClose, both (PN-02, `?spaces=both`: a parent who is also a talent — filter chips All · 7 / Parent · 5 / My career · 2, a space chip on each row and the two My career rows on top).
  * A11y: non-modal dialog; focus moves to the panel on open and returns to the bell on close; Esc and a click outside close it (a click on the bell is left to the bell's own toggle).
- * ⚠️ ASSUMPTION: "Mark all read" only logs (no read state is drawn); each row opens the screen listed in notificationsData.js and closes the panel.
+ * Live (signed-in parent, not a frame URL): the rows are the real feed (GET /api/notifications, the same hook and mapping as the Notifications page, newest 6), with the page's "No notifications yet" text when it is empty; "Mark all read" calls the feed. The sample rows below are for the signed-out demo only.
+ * ⚠️ ASSUMPTION: "Mark all read" only logs (demo) (no read state is drawn); each row opens the screen listed in notificationsData.js and closes the panel.
  */
-const NotificationsPanel = ({ onClose, both = false }) => {
+const NotificationsPanel = ({ onClose, both: bothProp = false }) => {
+  const live = useParentLiveMode();
+  const feed = useNotificationFeed({ enabled: live });
+  // Live shows one feed (no space filter chips, no sample career rows).
+  const both = bothProp && !live;
   const [filter, setFilter] = useState('all');
   const ref = useRef(null);
   const closeRef = useRef(onClose);
@@ -54,7 +62,21 @@ const NotificationsPanel = ({ onClose, both = false }) => {
         ...SPACES_PANEL.careerRows.map((r) => ({ ...r, icon: iconUserSolo, space: 'career' })),
         ...PANEL.items.map((r) => ({ ...r, space: 'parent' })),
       ].filter((r) => filter === 'all' || r.space === filter)
-    : PANEL.items;
+    : live
+      ? feed.items.slice(0, 6).map((i) => ({
+          ...toParentRow(i.raw),
+          to: toParentRow(i.raw).to || '/parent/notifications',
+        }))
+      : PANEL.items;
+  const liveNote = !live
+    ? null
+    : feed.loading
+      ? 'Loading your notifications…'
+      : feed.error
+        ? 'We couldn’t load your notifications. Try again from the Notifications page.'
+        : rows.length === 0
+          ? 'No notifications yet. Approvals, milestones and updates about your wards will show up here.'
+          : null;
 
   return (
     <div
@@ -70,7 +92,14 @@ const NotificationsPanel = ({ onClose, both = false }) => {
         </h2>
         <button
           type="button"
-          onClick={() => log('mark all read (no read state drawn)')}
+          onClick={() => {
+            if (live) {
+              log('mark all read (live)');
+              feed.markAllRead?.();
+              return;
+            }
+            log('mark all read (no read state drawn)');
+          }}
           className="cursor-pointer border-0 bg-transparent p-0 text-[13px] leading-[16px] font-semibold text-[#387440] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
         >
           {PANEL.markAllRead}
@@ -103,6 +132,11 @@ const NotificationsPanel = ({ onClose, both = false }) => {
             </button>
           ))}
         </div>
+      ) : null}
+      {liveNote ? (
+        <p role="status" className="m-0 pb-[8px] text-[14px] leading-[18px] text-[#575755]">
+          {liveNote}
+        </p>
       ) : null}
       <ul className="m-0 flex list-none flex-col gap-[12px] p-0">
         {rows.map((item, i) => (
