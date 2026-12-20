@@ -668,7 +668,13 @@ const RecruiterDashboardSection = () => {
               <OrgLinkCard
                 onRequest={() => go('request affiliation', AFFILIATION_TARGETS.request)}
                 onCreate={() => go('create organisation', AFFILIATION_TARGETS.create)}
-                onFreelancer={() => go('continue as freelancer', AFFILIATION_TARGETS.freelancer)}
+                // Signed in with no organisation the recruiter is already a freelancer: the next step is posting under their own name. The demo keeps the type step.
+                onFreelancer={() =>
+                  go(
+                    'continue as freelancer',
+                    isLive ? QUICK_ACTION_TARGETS.post : AFFILIATION_TARGETS.freelancer
+                  )
+                }
               />
             ) : (
               <>

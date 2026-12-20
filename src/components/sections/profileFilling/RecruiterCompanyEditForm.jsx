@@ -12,8 +12,9 @@ import kybUploadIcon from '../../../assets/recruiter/company-edit-kyb-upload.svg
 
 const log = debug('RecruiterCompanyEditForm');
 
-// ⚠️ ASSUMPTION: Figma draws only the selected values ("11 - 50", "+233"); the other options are invented.
-const COMPANY_SIZE_OPTIONS = ['1 - 10', '11 - 50', '51 - 200', '201 - 500', '501+'];
+// Size bands: docs/wiki/user-stories/GTH_Onboarding_v1.3_POST_REVIEW_1.md (1-10, 11-50, 51-200, 201-500, 500+).
+// ⚠️ ASSUMPTION: Figma draws only the selected phone code ("+233"); other codes are not specified.
+const COMPANY_SIZE_OPTIONS = ['1 - 10', '11 - 50', '51 - 200', '201 - 500', '500+'];
 const PHONE_CODE_OPTIONS = ['+233'];
 
 const INPUT_BOX =

@@ -63,7 +63,7 @@ const FooterButtons = ({
   </>
 );
 
-// ⚠️ ASSUMPTION: the "Move to" list holds the board stages a card can be moved forward to (only "Screening" is drawn).
+// The "Move to" list holds the stages a card can move forward to. Docs (GTH_JobProspecting_v1_0_STORY.md, 8-stage workflow) allow forward moves in order and reject invalid jumps; Figma draws only "Screening".
 const MOVE_TARGETS = ['screening', 'shortlisted', 'interview'].map((value) => ({
   value,
   label: STAGE_LABELS[value],

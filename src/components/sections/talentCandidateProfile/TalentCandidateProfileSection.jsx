@@ -1,3 +1,4 @@
+import { CANDIDATES as SEARCH_CANDIDATES } from '../talentSearch/talentSearchData.js';
 import { useEffect, useRef } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import Button from '../../ui/Button.jsx';
@@ -260,7 +261,18 @@ const TalentCandidateProfileSection = () => {
           <button
             type="button"
             aria-label={PROFILE_COPY.nextCandidate}
-            onClick={() => log('branch: next candidate', { drawn: 'chevron only' })}
+            onClick={() => {
+              // Steps through the search result list when this candidate is in it (wraps at the end); an applicant or a candidate outside the list has no list behind it yet.
+              const ids = SEARCH_CANDIDATES.map((c) => c.id);
+              const at = ids.indexOf(candidate.id);
+              if (at < 0 || ids.length < 2) {
+                log('branch: next candidate, no result list for', candidate.id);
+                return;
+              }
+              const next = ids[(at + 1) % ids.length];
+              log('branch: next candidate', next);
+              navigate(`/recruiter/talent-search/${next}?job=${get('job') || DEFAULT_JOB_ID}`);
+            }}
             className="flex size-[36px] cursor-pointer items-center justify-center rounded-[10px] border border-solid border-[#dbded9] bg-white p-0 text-[#111] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green"
           >
             <ChevronRightIcon className="size-[18px]" />
@@ -279,7 +291,9 @@ const TalentCandidateProfileSection = () => {
             savedListId={savedListId}
             menu={menu}
             onInvite={() => set({ modal: 'invite', menu: '', toast: '' }, { push: true })}
-            onMessage={() => navigate('/recruiter/messages')}
+            onMessage={() =>
+              navigate(`/recruiter/messages?conversation=${encodeURIComponent(candidate.id)}`)
+            }
             onToggleMenu={handleToggleMenu}
             onCloseMenu={() => set({ menu: '' })}
             onSelectList={handleSelectList}

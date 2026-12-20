@@ -1,6 +1,7 @@
 import { useLocation } from 'react-router-dom';
 import { icons } from '../community/communityIcons.js';
 import { SidebarProfileNotebookPenIcon } from './RecruiterSidebarIcons.jsx';
+import { useRecruiterShell } from '../../../hooks/useRecruiterShell.js';
 
 /*
  * dashboardNav.js — the ONE list of dashboard destinations, shared by the
@@ -96,7 +97,22 @@ const markActive = (items, pathname) =>
 
 export const useDashboardNav = () => {
   const { pathname } = useLocation();
-  const navItems = markActive(NAV_ITEMS, pathname);
+  // Signed in: the rail badges are the recruiter's own counts. The "3" values above are the Figma sample, so a real account (0 postings) never shows them. The signed-out demo keeps them.
+  const shell = useRecruiterShell();
+  const liveItems = shell
+    ? NAV_ITEMS.map((item) => {
+        if (item.id === 'job-postings') {
+          const active = shell.jobs?.active;
+          return { ...item, badge: active ? String(active) : undefined };
+        }
+        if (item.id === 'messages') {
+          const unread = shell.unreadMessages;
+          return { ...item, badge: unread ? String(unread) : undefined };
+        }
+        return item.badge ? { ...item, badge: undefined } : item;
+      })
+    : NAV_ITEMS;
+  const navItems = markActive(liveItems, pathname);
   const secondaryNavItems = markActive(SECONDARY_NAV_ITEMS, pathname);
   const tabItems = TAB_BAR_IDS.map((id) => navItems.find((item) => item.id === id));
   const moreItems = navItems.filter((item) => !TAB_BAR_IDS.includes(item.id));

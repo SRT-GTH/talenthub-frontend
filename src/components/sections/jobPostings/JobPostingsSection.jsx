@@ -399,10 +399,17 @@ const JobPostingsSection = () => {
   };
 
   const closeDialog = () => updateUrl({ modal: null, posting: null });
-  const modalKind = searchParams.get('modal');
+  const requestedModal = searchParams.get('modal');
   const modalPosting =
     postings.find((p) => p.id === searchParams.get('posting')) ??
     (isLive ? { id: '', title: '', totalApplicants: '0', awaiting: '0' } : postings[0]);
+  // Signed in, a posting dialog for a posting this account does not have (a stale or typed link) stays closed instead of opening blank.
+  const modalKind =
+    isLive &&
+    ['pause', 'close-applicants', 'delete-draft', 'save-template'].includes(requestedModal) &&
+    !modalPosting.id
+      ? null
+      : requestedModal;
   const toastKind = searchParams.get('toast');
   const toast = isLive
     ? liveToast(toastKind, postings.find((p) => p.id === searchParams.get('posting')) || lastActed)

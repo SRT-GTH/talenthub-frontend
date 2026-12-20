@@ -15,7 +15,7 @@ export const STAGE_LABELS = {
   'not-progressed': 'Not progressed',
 };
 
-// The stage a card moves to with the drawer's primary button. ⚠️ ASSUMPTION: only "Move to Screening" is drawn; the rest follow the board's stage order.
+// The stage a card moves to with the drawer's primary button. Only "Move to Screening" is drawn; the rest follow the board's stage order, which matches the documented 8-stage workflow (GTH_JobProspecting_v1_0_STORY.md: submitted > under_review > shortlisted > interview_scheduled > interviewed > offer_extended; invalid jumps are rejected).
 export const NEXT_STAGE = {
   applied: 'screening',
   screening: 'shortlisted',
