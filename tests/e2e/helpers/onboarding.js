@@ -17,7 +17,11 @@ const PNG_1PX = Buffer.from(
 export const uniqueSuffix = () => `${Date.now()}${Math.floor(Math.random() * 1000)}`;
 
 /** 9-digit Ghana local number so the mapper produces +233XXXXXXXXX. */
-export const uniquePhone = (prefix = '24') => `${prefix}${String(Date.now()).slice(-7)}`;
+// E2E_TEST_PHONE (national digits, e.g. 0501234567) makes every generated number that one handset, so no stranger is texted.
+export const uniquePhone = (prefix = '24') =>
+  process.env.E2E_TEST_PHONE
+    ? process.env.E2E_TEST_PHONE.replace(/\D/g, '').replace(/^0/, '')
+    : `${prefix}${String(Date.now()).slice(-7)}`;
 
 /** Log backend responses so a failure shows the API error, not just a timeout. */
 export const watchApi = (page) => {
