@@ -30,7 +30,7 @@ const LandingHero = ({ talents, returning = null }) => (
         aria-hidden="true"
         className="absolute inset-0 bg-[linear-gradient(180deg,rgba(20,41,23,0.1)_20%,rgba(20,41,23,0.92)_100%)] md:bg-[linear-gradient(90deg,rgba(20,41,23,0.92)_0%,rgba(20,41,23,0.35)_65%,rgba(20,41,23,0.1)_100%)]"
       />
-      <div className="relative z-10 flex w-full flex-col md:max-w-[864px] items-start gap-[10px] p-[20px] md:gap-[18px] md:px-[48px] md:pt-[72px] md:pb-[48px] xl:px-[72px] xl:pt-[110px]">
+      <div className="relative z-10 flex w-full flex-col md:max-w-[864px] items-start gap-[10px] p-[20px] pb-[72px] md:gap-[18px] md:px-[48px] md:pt-[72px] md:pb-[48px] xl:px-[72px] xl:pt-[110px]">
         {returning && (
           <Link
             to={returning.to}

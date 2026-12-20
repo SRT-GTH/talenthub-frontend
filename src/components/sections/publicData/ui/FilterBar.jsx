@@ -109,7 +109,7 @@ const FilterBar = ({
 
   const actionClass = (enabled) =>
     classNames(
-      '-my-[4px] min-h-[24px] cursor-pointer bg-transparent p-0 font-sans text-[14px] leading-[17px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]',
+      '-my-[4px] whitespace-nowrap min-h-[24px] cursor-pointer bg-transparent p-0 font-sans text-[14px] leading-[17px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]',
       enabled ? 'text-[#387440]' : 'cursor-not-allowed text-[#b5b5b5]'
     );
   const actionsEnabled = hasActive || state === 'zero' || state === 'suppressed';
@@ -123,7 +123,7 @@ const FilterBar = ({
   return (
     <div ref={rootRef} className={classNames('font-sans', className)}>
       {/* desktop + tablet */}
-      <div className="hidden min-h-[61px] flex-wrap items-center gap-x-[16px] gap-y-[8px] rounded-[16px] lg:flex-nowrap border border-solid border-[#e7e7e7] bg-white px-[16px] py-[12px] md:flex">
+      <div className="hidden min-h-[61px] flex-wrap items-center gap-x-[16px] gap-y-[8px] rounded-[16px] border border-solid border-[#e7e7e7] bg-white px-[16px] py-[12px] lg:flex-nowrap md:flex">
         <div className="flex flex-wrap items-center gap-[8px] lg:flex-nowrap">
           <PublicIconFilterBar className="size-[18px] shrink-0 text-[#70706e]" />
           <span className="mr-[0px] text-[14px] leading-[17px] font-semibold text-[#595959]">
