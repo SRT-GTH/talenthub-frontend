@@ -36,12 +36,12 @@ const whenLabel = (iso) => {
 };
 
 /*
- * GameV2LiveGate — what a live game shows before its board can be drawn (none of these states is drawn in Figma; ⚠️ ASSUMPTION:
+ * GameV2LiveGate — what a live game shows before its board can be drawn (none of these states is drawn in Figma: built without a frame, needs design review;
  * same card style as the result card):
  *   loading   "Setting up your game…"
  *   conflict  another level / mode of this game is open (409 GAME_IN_PROGRESS) → Resume it · Start over
- *   cooldown  ranked used this week (409 GAME_COOLDOWN) → Play practice · Back to games
- *   error     the message + Try again
+ *   cooldown  ranked used this week (409 GAME_COOLDOWN, or 409 RANKED_USED after starting a ranked run again) → Play practice · Back to games
+ *   error     the message + Try again (no Try again for 403 AGE_RESTRICTED: the game is not for the talent's age group)
  * Props: run (useGameRun), name, subtitleLead.
  */
 const GameV2LiveGate = ({ run, name, subtitleLead }) => {
@@ -103,13 +103,16 @@ const GameV2LiveGate = ({ run, name, subtitleLead }) => {
           {run.error}
         </p>
         <div className="flex flex-wrap gap-[12px]">
-          <button
-            type="button"
-            className={BTN_PRIMARY}
-            onClick={() => run.reload?.() ?? window.location.reload()}
-          >
-            Try again
-          </button>
+          {/* 403 AGE_RESTRICTED: the server says this game is not for the talent's age group, so retrying cannot help. */}
+          {run.errorCode === 'AGE_RESTRICTED' ? null : (
+            <button
+              type="button"
+              className={BTN_PRIMARY}
+              onClick={() => run.reload?.() ?? window.location.reload()}
+            >
+              Try again
+            </button>
+          )}
           <button type="button" className={BTN_BACK} onClick={g.exit}>
             Back to games
           </button>
