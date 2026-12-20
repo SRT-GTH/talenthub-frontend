@@ -158,7 +158,10 @@ const InstitutionStudentsPage = () => {
         className="rounded-[20px] border border-solid border-[#e6e6e6] bg-white p-[24px]"
       >
         <p className="m-0 font-sans text-[15px] text-[#1c2a21]">
-          We couldn’t load your students. {store.error}
+          {store.errorCode === 'STUDENT_DATA_AGGREGATE_ONLY'
+            ? 'Student names are not shown for your institution. '
+            : 'We couldn’t load your students. '}
+          {store.error}
         </p>
         <button
           type="button"

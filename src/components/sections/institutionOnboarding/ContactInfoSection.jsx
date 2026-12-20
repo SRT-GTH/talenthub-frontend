@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { passwordError } from '../recruiterOnboarding/profile/profileValidation.js';
 import Button from '../../ui/Button.jsx';
 import StickyActionBar from '../../ui/form/StickyActionBar.jsx';
 import WavyDivider from '../../shared/WavyDivider.jsx';
@@ -65,7 +66,14 @@ const schema = z
       .max(100, 'Must be 100 characters or fewer'),
     phoneNumber: z.string().min(7, 'Enter a valid phone number').max(20, 'Number is too long'),
     email: z.string().email('Enter a valid email address'),
-    password: z.string().min(8, 'Password must be at least 8 characters'),
+    password: z
+      .string()
+      .min(8, 'Password must be at least 8 characters')
+      .superRefine((pw, ctx) => {
+        // Rule from docs/wiki/user-stories/GTH_Onboarding_v1.3_POST_REVIEW_1.md: min 8 chars, 1 upper, 1 lower, 1 number.
+        const message = passwordError(pw);
+        if (message) ctx.addIssue({ code: 'custom', message });
+      }),
     confirmPassword: z.string(),
   })
   .refine((d) => d.password === d.confirmPassword, {

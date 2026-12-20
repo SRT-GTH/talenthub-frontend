@@ -21,7 +21,7 @@ const InstitutionDuplicateDialog = ({ institutionName, registeredOn, onClose }) 
       panelClassName="w-[min(557px,calc(100vw-32px))]"
     >
       <div className="flex flex-col items-center gap-[24px] rounded-[24px] bg-white px-[clamp(20px,9vw,48px)] py-[clamp(32px,12vw,64px)] text-center shadow-[0_4px_0_rgba(0,0,0,0.1),0_40px_100px_rgba(0,0,0,0.25)]">
-        <h2 className="m-0 font-sans text-[clamp(24px,6vw,32px)] leading-[1.25] font-semibold tracking-[-0.16px] text-[#1c2a21]">
+        <h2 className="m-0 font-sans text-[clamp(24px,6vw,32px)] sm:mx-[-12px] leading-[1.25] font-semibold tracking-[-0.16px] text-[#1c2a21]">
           Your institution is already on GTH
         </h2>
         <p className="m-0 max-w-[432px] font-sans text-[16px] leading-[24px] text-[#575755]">

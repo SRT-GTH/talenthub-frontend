@@ -16,12 +16,13 @@ import {
 const formatCount = (n) => Number(n || 0).toLocaleString('en-GB');
 
 /*
- * InstitutionHomeMobile — the body of the institution home below lg (Figma 11.2.1c "Institution home · Mobile" 8588:960, 360 wide; the top bar is the chrome's).
- * Live: greeting from the session; Verification from the session's accreditation (head, status, renewal date); "Your students" from GET /institution/home
- * (link rate, consent, the next step and the four most recent students).
- * The drawn Records / Programmes / Student journey / Top students / In-demand skills widgets are left out until those areas are integrated: there is no data
- * behind them yet, and showing sample figures to a school would mislead.
- * Props: session (useInstitutionSession()), home (the /institution/home response or null).
+ * InstitutionHomeMobile — the phone pieces of the institution home below lg (Figma 11.2.1c "Institution home · Mobile" 8588:960, 360 wide; the top bar is the chrome's).
+ * The phone home carries the same content as the desktop home (11.2.1a): the page (InstitutionHomePage) stacks these pieces with the desktop cards (quick actions,
+ * readiness, term + next step, glance), all of them reorderable through "Customise".
+ *   InstitutionMobileHead      greeting (+ Customise) and Verification, from the session's accreditation (head, status, renewal date)
+ *   InstitutionMobileStudents  "Your students" from GET /institution/home (link rate, consent, the four most recent students): the phone form of the desktop student table
+ * Owner decision 2026-12-11: the other widgets drawn on 11.2.1c (records waiting, programmes, student journey funnel, most-ready students, in-demand skills) are NOT built. The
+ * frame is a recruiter-dashboard copy with the wording swapped (layer names US-7.3-xx, chips reading "Accepted" on "Missing"), and the desktop frame draws none of them.
  */
 
 const SHELF_BTN =
@@ -40,10 +41,8 @@ const day = (iso) =>
       )
     : '';
 
-const InstitutionHomeMobile = ({ session, home }) => {
+export const InstitutionMobileHead = ({ session, onCustomize }) => {
   const { admin, institution, head, verify } = session;
-  const consentNeeded = home?.consentNeeded ?? 0;
-  const toConfirm = home?.notLinked ?? 0;
   return (
     <div className="flex flex-col gap-[16px]">
       <div className="flex flex-col gap-[4px]">
@@ -54,6 +53,15 @@ const InstitutionHomeMobile = ({ session, home }) => {
         <p className="m-0 font-sans text-[14px] leading-[24px] tracking-[0.2px] text-[#575755]">
           Here’s what needs you at {institution.short || institution.name} today.
         </p>
+        {onCustomize ? (
+          <button
+            type="button"
+            onClick={onCustomize}
+            className={`${SHELF_BTN} mt-[8px] w-fit cursor-pointer`}
+          >
+            Customise
+          </button>
+        ) : null}
       </div>
 
       <AgencyMobileWidget
@@ -133,7 +141,15 @@ const InstitutionHomeMobile = ({ session, home }) => {
           </Link>
         </div>
       </AgencyMobileWidget>
+    </div>
+  );
+};
 
+export const InstitutionMobileStudents = ({ home }) => {
+  const consentNeeded = home?.consentNeeded ?? 0;
+  const toConfirm = home?.notLinked ?? 0;
+  return (
+    <div className="flex flex-col gap-[16px]">
       <AgencyMobileWidget
         id="im-students"
         icon={<AgMUsers className="size-[16px]" />}
@@ -197,5 +213,3 @@ const InstitutionHomeMobile = ({ session, home }) => {
     </div>
   );
 };
-
-export default InstitutionHomeMobile;

@@ -27,6 +27,7 @@ let state = {
   loaded: false,
   loading: false,
   error: null,
+  errorCode: null,
   students: [],
   counts: {
     total: 0,
@@ -76,7 +77,7 @@ const attempt = async (what, fn, { reload = true } = {}) => {
 
 export const rosterActions = {
   async load() {
-    set({ loading: true, error: null });
+    set({ loading: true, error: null, errorCode: null });
     try {
       const out = await institutionStudents();
       set({
@@ -87,7 +88,11 @@ export const rosterActions = {
         programmes: out.programmes || [],
       });
     } catch (err) {
-      set({ loading: false, error: apiMessage(err) });
+      set({
+        loading: false,
+        error: apiMessage(err),
+        errorCode: err?.response?.data?.type || null,
+      });
     }
   },
   /** form: {name, email, phone, ghanaCard, programme, indexNumber, dateOfBirth, form, guardianName, guardianPhone, guardianEmail, invite} */
@@ -105,10 +110,10 @@ export const rosterActions = {
     return attempt('transfer', () => institutionTransferStudent(id, to, note));
   },
   /** rows: [{name, ghanaCard, programme, indexNumber, dateOfBirth, form, guardianPhone, email}]; commit false = check only. */
-  importRows(rows, commit, invite = true) {
+  importRows(rows, commit, invite = true, fileName = '') {
     return attempt(
       'import',
-      async () => ({ result: await institutionImportStudents(rows, commit, invite) }),
+      async () => ({ result: await institutionImportStudents(rows, commit, invite, fileName) }),
       { reload: commit }
     );
   },
@@ -141,4 +146,6 @@ export const consentRowsFor = (s) =>
         ? r.consent.status
         : 'none',
       date: r.consent?.date || '',
+      // ADR-13 (backend): under-18s are active at once and the guardian is notified, with a link to opt out
+      optOut: r.consent?.basis === 'opt-out',
     }));

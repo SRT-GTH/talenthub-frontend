@@ -19,7 +19,7 @@ const dateText = (iso) => {
  * (student name, date of award) with a Was / Now table of what changes, the shield note and "Issue corrected copy →".
  * Props: credential (GET /credentials/:id), busy, onConfirm({ studentName?, date? }), onClose.
  */
-const CredentialCorrectDialog = ({ credential, busy, onConfirm, onClose }) => {
+const CredentialCorrectDialog = ({ credential, busy, error, onConfirm, onClose }) => {
   const first = credential.student.split(' ')[0];
   const oldDate = dateText(credential.issuedOn);
   const [name, setName] = useState(credential.student);
@@ -106,6 +106,11 @@ const CredentialCorrectDialog = ({ credential, busy, onConfirm, onClose }) => {
           <CredentialsIconShield className="size-[16px] shrink-0 text-[#575755]" />
           {CORRECTION_NOTE}
         </p>
+        {error ? (
+          <p role="alert" className="m-0 text-[14px] leading-[20px] text-[#902b20]">
+            {error}
+          </p>
+        ) : null}
         <div className="flex flex-wrap justify-end gap-[12px] pt-[8px]">
           <Button variant="tertiary-subtle" size="lg" className="!py-[14px]" onClick={onClose}>
             Cancel

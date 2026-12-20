@@ -1,8 +1,8 @@
 /*
  * institutionCoreData.js — MOCK core data of the Theme 11 institution portal (Figma 11.2.1a "Institution home", 11.1.2b-e "Verification
  * status"; shaped like the future /institution/me + /institution/verification + /institution/counts API responses).
- * ⚠️ ASSUMPTION: no real auth, this "signed-in" session is a mock. Packages read it through useInstitutionSession()
- * (../useInstitutionSession.js), so the accreditation gate stays overridable with ?verify=.
+ * ✅ VERIFIED 2026-12-18: the session is real (GET /api/institution/me, InstitutionSessionContext); this file is only the Figma-persona fallback
+ * and the dev `?verify=` override read through useInstitutionSession() (../useInstitutionSession.js).
  */
 
 /* ---- institution + admin (Figma persona card "Iddrisu Abdul-Rahman · Admin · Registrar · Savannah Hills SHS") ---- */

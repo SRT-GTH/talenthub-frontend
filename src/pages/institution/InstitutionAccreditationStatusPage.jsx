@@ -111,6 +111,7 @@ const checklistOf = (status, view) => {
       state: status === 'approved' ? 'done' : 'todo',
       trailing:
         status === 'approved' ? 'Done' : status === 'under-review' ? 'In review' : undefined,
+      action: status === 'under-review' ? { label: 'View documents', to: LIST } : undefined,
     });
   }
   const total = rows.length || 4;
@@ -153,10 +154,10 @@ const InstitutionAccreditationStatusPage = () => {
   const vars = { first: session.admin.firstName, institution: session.institution.short };
   const danger = gate.tone === 'danger';
   const action =
-    status === 'needs-info' || status === 'not-approved'
-      ? { label: 'Fix my documents', to: LIST }
-      : status === 'under-review'
-        ? { label: 'View documents', to: LIST }
+    status === 'needs-info'
+      ? { label: 'Upload document', to: LIST }
+      : status === 'not-approved'
+        ? { label: 'Fix my documents', to: LIST }
         : gate.hero.action;
   const list = checklistOf(status, view);
 
@@ -179,7 +180,7 @@ const InstitutionAccreditationStatusPage = () => {
             </InstitutionButton>
           )
         }
-        className={`[&_h1]:text-[22px] [&_h1]:leading-[28px] ${danger ? '!bg-[#c0392b]' : ''}`}
+        className={`[&_h1]:text-[22px] [&_h1]:leading-[28px] ${danger ? '!bg-none !bg-[#c0392b]' : ''}`}
       />
       <AgencyQuickActions
         actions={gate.actions.map((a) =>
@@ -192,8 +193,9 @@ const InstitutionAccreditationStatusPage = () => {
         pct={view ? list.pct : 0}
         items={view ? list.items : []}
         headingId="verify-status-checks"
+        dark
       />
-      <AgencyFeatureCards {...gate.cards} headingId="verify-status-cards" />
+      <AgencyFeatureCards {...gate.cards} headingId="verify-status-cards" dark />
     </InstitutionFrame>
   );
 };

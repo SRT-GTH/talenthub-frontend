@@ -462,7 +462,7 @@ const ContactVerificationModal = ({ data, onClose }) => {
               className="font-sans text-[14px] leading-5 text-[#959592] max-sm:text-[13px]"
               style={{ letterSpacing: '0.1px' }}
             >
-              {/* ⚠️ ASSUMPTION: only the email is verified in this build (SMS_ENABLED is off). */}
+              {/* Docs (GTH_Onboarding_v1.3_POST_REVIEW_1.md, contact verification): OTP goes by SMS and/or email; this build verifies email only while SMS_ENABLED is off. */}
               {SMS_ENABLED
                 ? 'Both your phone and email are confirmed. Here’s what we stored.'
                 : 'Your email has been confirmed. Here’s what we verified.'}

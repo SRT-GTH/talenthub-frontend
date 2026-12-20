@@ -83,7 +83,7 @@ const RecordRejectDialog = ({ mode = 'reject', firstName, busy, onConfirm, onCan
           </label>
           <textarea
             id={noteId}
-            rows={3}
+            rows={ask ? 3 : 1}
             required={needsNote}
             minLength={needsNote ? 2 : undefined}
             maxLength={600}
@@ -94,7 +94,7 @@ const RecordRejectDialog = ({ mode = 'reject', firstName, busy, onConfirm, onCan
                 : 'Optional: what to fix'
             }
             onChange={(e) => setNote(e.target.value)}
-            className={`${fieldClass} resize-y py-[14px]`}
+            className={`${fieldClass} resize-y py-[14px] ${ask ? '' : 'min-h-[51px]'}`}
           />
         </div>
         <div className="flex flex-wrap justify-center gap-[8px]">

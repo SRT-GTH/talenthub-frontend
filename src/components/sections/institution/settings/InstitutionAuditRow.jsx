@@ -25,11 +25,11 @@ const Pill = ({ children }) => (
 /*
  * InstitutionAuditRow — one event of the audit list (Figma 11.6.1g "result" rows 8746:1225 / 1257 / 1286): 42 tile with the kind icon, title 16/600
  * (+ Logged / Rejected sticker), meta 13 #737373, chips (gold "Two approvals" / "One approver" with an eye, then green check chips), the count pill, the
- * day and an arrow (a "Details" button on the rejected row, which is drawn at 50% opacity). ⚠️ ASSUMPTION: the arrow and Details link to the item.
+ * day and an arrow (a "Details" button on the rejected row, which is drawn at 50% opacity). ⚠️ ASSUMPTION: the arrow and Details link to the item (`event.href` from the API); an event without a destination draws the arrow as a plain icon, not a dead link.
  * Props: event, grid (compact card layout).
  */
 const InstitutionAuditRow = ({ event: ev, grid = false }) => {
-  const Icon = KIND_ICON[ev.kind];
+  const Icon = KIND_ICON[ev.kind] ?? InstitutionSettingsFilterIcon;
   return (
     <li
       className={classNames(
@@ -95,7 +95,17 @@ const InstitutionAuditRow = ({ event: ev, grid = false }) => {
         >
           {ev.day}
         </span>
-        {ev.dim ? (
+        {!ev.href ? (
+          <span
+            aria-hidden="true"
+            className={classNames(
+              'flex size-[24px] shrink-0 items-center justify-center rounded-full text-[#2d5d33]',
+              ev.dim && 'opacity-50'
+            )}
+          >
+            <InstitutionSettingsArrowIcon className="size-[16px]" />
+          </span>
+        ) : ev.dim ? (
           <Link
             to={ev.href}
             className="inline-flex h-[40px] items-center rounded-[10px] border-2 border-solid border-[#1c2a21]/30 bg-white px-[16px] text-[16px] font-bold text-[#1c2a21] no-underline shadow-[0_4px_0_rgba(17,17,17,0.25)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"

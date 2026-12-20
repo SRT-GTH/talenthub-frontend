@@ -1,5 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useSearchParams } from 'react-router-dom';
+import {
+  EditHomeBanner,
+  EditHomeTray,
+  HomeCardChrome,
+} from '../../components/sections/talentHome/EditHomePanel.jsx';
+import {
+  useInstitutionFirstLoginLayout,
+  useInstitutionHomeLayout,
+} from '../../components/sections/institution/home/institutionHomeLayout.js';
 import AgencyChecklistCard from '../../components/sections/agency/home/AgencyChecklistCard.jsx';
 import AgencyFeatureCards from '../../components/sections/agency/home/AgencyFeatureCards.jsx';
 import AgencyQuickActions from '../../components/sections/agency/home/AgencyQuickActions.jsx';
@@ -12,7 +21,10 @@ import {
   REGION_DATA_TO,
   regionDataPath,
 } from '../../components/sections/institution/institutionNav.js';
-import InstitutionHomeMobile from '../../components/sections/institution/home/InstitutionHomeMobile.jsx';
+import {
+  InstitutionMobileHead,
+  InstitutionMobileStudents,
+} from '../../components/sections/institution/home/InstitutionHomeMobile.jsx';
 import InstitutionNextStepCard from '../../components/sections/institution/home/InstitutionNextStepCard.jsx';
 import InstitutionReadinessCard from '../../components/sections/institution/home/InstitutionReadinessCard.jsx';
 import InstitutionStudentTable from '../../components/sections/institution/home/InstitutionStudentTable.jsx';
@@ -45,7 +57,10 @@ const log = debug('InstitutionHomePage');
  *   POST /institution/home/welcome-seen   the first time an approved staff member opens the home, the welcome modal opens once and is marked seen
  * The first-login body (checklist + locked cards) shows while the roster is empty (or ?state=new); its "Add your students" step ticks itself once students exist.
  * While the institution is not approved the home redirects to the accreditation page or its status page.
- * ⚠️ ASSUMPTION: the hero "Customise" button has no destination drawn: it is left out.
+ * "Customise" (hero, and a button under the greeting on phones) turns on edit mode (?edit=1): the cards can be reordered, hidden and added back from the tray, the same
+ * behaviour as the talent / parent / recruiter homes (owner decision 2026-12-11). The layout lasts for the session only (no endpoint).
+ * Phone (below lg) carries the same cards as the desktop (11.2.1a), with the greeting + Verification on top and the phone student list; the other widgets drawn on 11.2.1c are not built
+ * (see institution/home/InstitutionHomeMobile.jsx).
  */
 
 const fill = (text, vars) => text.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
@@ -89,6 +104,16 @@ const InstitutionHomePage = () => {
   const [error, setError] = useState('');
   const welcomed = useRef(false);
   const firstLoad = useRef(true);
+  const homeLayout = useInstitutionHomeLayout();
+  const firstLayout = useInstitutionFirstLoginLayout();
+  const [params, setParams] = useSearchParams();
+  const editing = params.get('edit') === '1';
+  const setEditing = (on) => {
+    const next = new URLSearchParams(params);
+    if (on) next.set('edit', '1');
+    else next.delete('edit');
+    setParams(next, { replace: true });
+  };
 
   const load = useCallback(async () => {
     setError('');
@@ -157,6 +182,36 @@ const InstitutionHomePage = () => {
   const setup = overlay ? FIRST_LOGIN_OVERLAY : FIRST_LOGIN;
   const checklist = liveChecklist(setup.checklist, home?.total ?? 0);
 
+  const layout = firstLogin ? firstLayout : homeLayout;
+  const editHome = { update: ({ edit }) => setEditing(Boolean(edit)) };
+  const customise = () => {
+    log('Customise: edit home on');
+    setEditing(true);
+  };
+  const glance = glanceFor(home, institution.short || institution.name);
+  const nodes = firstLogin
+    ? {
+        actions: <AgencyQuickActions actions={actions} />,
+        checklist: <AgencyChecklistCard {...checklist} headingId="home-setup" />,
+        more: <AgencyFeatureCards {...setup.cards} dashed headingId="home-more" />,
+      }
+    : {
+        actions: <AgencyQuickActions actions={actions} />,
+        readiness: <InstitutionReadinessCard home={home} />,
+        overview: (
+          <div className="grid gap-[24px] xl:grid-cols-[minmax(0,878fr)_minmax(0,427fr)]">
+            <InstitutionTermCard home={home} />
+            <InstitutionNextStepCard home={home} />
+          </div>
+        ),
+        students: isDesktop ? (
+          <InstitutionStudentTable home={home} />
+        ) : (
+          <InstitutionMobileStudents home={home} />
+        ),
+        glance: <AgencyFeatureCards {...glance} headingId="home-glance" />,
+      };
+
   return (
     <InstitutionFrame data={data} title="Home">
       {error ? (
@@ -170,37 +225,27 @@ const InstitutionHomePage = () => {
           </InstitutionButton>
         </div>
       ) : null}
+      {editing ? <EditHomeBanner home={editHome} layout={layout} /> : null}
       {isDesktop ? (
-        <>
-          <InstitutionPageHero
-            title={fill(heroDef.title, vars)}
-            subtitle={fill(heroDef.subtitle, vars)}
-            className={firstLogin ? '[&_h1]:text-[22px] [&_h1]:leading-[28px]' : undefined}
-          />
-          <AgencyQuickActions actions={actions} />
-          {firstLogin ? (
-            <>
-              <AgencyChecklistCard {...checklist} headingId="home-setup" />
-              <AgencyFeatureCards {...setup.cards} dashed headingId="home-more" />
-            </>
-          ) : (
-            <>
-              <InstitutionReadinessCard home={home} />
-              <div className="grid gap-[24px] xl:grid-cols-[minmax(0,878fr)_minmax(0,427fr)]">
-                <InstitutionTermCard home={home} />
-                <InstitutionNextStepCard home={home} />
-              </div>
-              <InstitutionStudentTable home={home} />
-              <AgencyFeatureCards
-                {...glanceFor(home, institution.short || institution.name)}
-                headingId="home-glance"
-              />
-            </>
-          )}
-        </>
+        <InstitutionPageHero
+          title={fill(heroDef.title, vars)}
+          subtitle={fill(heroDef.subtitle, vars)}
+          actions={
+            <InstitutionButton size="md" onClick={customise}>
+              {heroDef.action}
+            </InstitutionButton>
+          }
+          className={firstLogin ? '[&_h1]:text-[22px] [&_h1]:leading-[28px]' : undefined}
+        />
       ) : (
-        <InstitutionHomeMobile session={session} home={home} />
+        <InstitutionMobileHead session={session} onCustomize={customise} />
       )}
+      {layout.onPage.map((c) => (
+        <HomeCardChrome key={c.id} id={c.id} editing={editing} layout={layout}>
+          {nodes[c.id]}
+        </HomeCardChrome>
+      ))}
+      {editing ? <EditHomeTray layout={layout} /> : null}
       <InstitutionWelcome data={data} />
     </InstitutionFrame>
   );

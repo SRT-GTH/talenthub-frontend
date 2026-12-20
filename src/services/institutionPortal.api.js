@@ -238,7 +238,14 @@ export const cancelRevokeCredential = (id) => api.post(`${C}/${id}/cancel-revoke
 export const correctCredential = (id, patch) => api.post(`${C}/${id}/correct`, patch).then(body);
 /** Public: no sign-in needed. */
 export const verifyCredential = (number) =>
-  api.get(`/verify/${encodeURIComponent(number)}`, { timeout: 60000 }).then(body);
+  api
+    .get(`/verify/${encodeURIComponent(number)}`, { timeout: 60000 })
+    .then(body)
+    .catch((err) => {
+      // The backend validates the number's length (6+ characters) and answers 422 for a shorter one: that is "no such credential", not a fault.
+      if (err?.response?.status === 422) return { status: 'not-found', number: String(number) };
+      throw err;
+    });
 
 /* ---- Student side of records / credentials (/api/school-links) ---- */
 export const myRecords = () => api.get('/school-links/records', { timeout: 60000 }).then(body);
@@ -292,9 +299,13 @@ export const institutionUpdateStudent = (id, patch) =>
   api.patch(`/institution/students/${id}`, patch).then(body);
 export const institutionAddStudent = (payload) =>
   api.post('/institution/students', payload, { timeout: 60000 }).then(body);
-export const institutionImportStudents = (rows, commit, invite = true) =>
+export const institutionImportStudents = (rows, commit, invite = true, fileName = '') =>
   api
-    .post('/institution/students/import', { rows, commit, invite }, { timeout: 300000 })
+    .post(
+      '/institution/students/import',
+      { rows, commit, invite, ...(fileName ? { fileName } : {}) },
+      { timeout: 300000 }
+    )
     .then(body);
 export const institutionRemindStudents = (ids) =>
   api.post('/institution/students/remind', ids ? { ids } : {}, { timeout: 60000 }).then(body);

@@ -69,7 +69,7 @@ const InstitutionUploadDialog = ({ stage, onStage, onClose }) => {
       () => setProgress((p) => (p === null ? p : Math.min(0.9, p + 0.08))),
       200
     );
-    const out = await rosterActions.importRows(list, false);
+    const out = await rosterActions.importRows(list, false, true, file.name);
     window.clearInterval(tick);
     if (mine !== job.current) return;
     if (!out.ok) {
@@ -101,7 +101,7 @@ const InstitutionUploadDialog = ({ stage, onStage, onClose }) => {
   const add = async () => {
     if (!rows || busy) return;
     setBusy(true);
-    const out = await rosterActions.importRows(rows, true, invite);
+    const out = await rosterActions.importRows(rows, true, invite, file?.name || '');
     setBusy(false);
     if (!out.ok) {
       setProblem(out.message);

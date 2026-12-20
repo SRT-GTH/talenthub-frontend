@@ -165,7 +165,8 @@ const CredentialPreviewView = ({ data, credentialId }) => {
           ? 'Revocation asked · a second staff member has to approve it'
           : `Credential revoked · gth.com/verify now shows it as revoked`
       );
-      reload();
+      // Figma 11.2.4f: after revoking, the screen is the credentials list with the toast (the list shows the "revoking" row and its approve action).
+      navigate('/institution/credentials');
     });
 
   const withdraw = () =>
@@ -471,6 +472,7 @@ const CredentialPreviewView = ({ data, credentialId }) => {
         <CredentialRevokeDialog
           credential={credential}
           busy={busy}
+          error={error}
           onCorrected={() => update({ modal: 'corrected' }, { replace: true })}
           onConfirm={revoke}
           onClose={closeModal}
@@ -480,6 +482,7 @@ const CredentialPreviewView = ({ data, credentialId }) => {
         <CredentialCorrectDialog
           credential={credential}
           busy={busy}
+          error={error}
           onConfirm={correct}
           onClose={closeModal}
         />

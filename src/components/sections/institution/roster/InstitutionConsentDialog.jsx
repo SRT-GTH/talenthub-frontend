@@ -33,8 +33,8 @@ const statusText = (r) =>
     : r.status === 'sent'
       ? `Sent ${r.date}`
       : r.status === 'declined'
-        ? `Declined ${r.date}`
-        : `Agreed ${r.date}`;
+        ? `${r.optOut ? 'Opted out' : 'Declined'} ${r.date}`
+        : `${r.optOut ? 'Notified' : 'Agreed'} ${r.date}`;
 const FIRST = 4;
 
 const GRID =
@@ -46,6 +46,7 @@ const InstitutionConsentDialog = ({ onClose }) => {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
   const rows = consentRowsFor(store);
+  const optOut = rows.some((r) => r.optOut);
   const waiting = rows.filter((r) => r.status !== 'agreed');
   const sendable = rows.filter(
     (r) => (r.status === 'none' || r.status === 'declined') && r.hasContact
@@ -74,9 +75,15 @@ const InstitutionConsentDialog = ({ onClose }) => {
         title={
           waiting.length
             ? `${waiting.length} student${waiting.length === 1 ? ' needs' : 's need'} guardian consent`
-            : 'Every guardian has agreed'
+            : optOut
+              ? 'Every guardian has been notified'
+              : 'Every guardian has agreed'
         }
-        text="Your staff see an under-18’s GTH profile and progress only after a parent or guardian agrees. We text or email each guardian a link; they don’t need a GTH account."
+        text={
+          optOut
+            ? 'An under-18 is on your roster at once. We text or email each guardian a notice with a link to opt out; they don’t need a GTH account. If a guardian opts out, the student’s profile is hidden from your staff.'
+            : 'Your staff see an under-18’s GTH profile and progress only after a parent or guardian agrees. We text or email each guardian a link; they don’t need a GTH account.'
+        }
       />
       <div className="flex flex-col gap-[14px]">
         {rows.length ? (

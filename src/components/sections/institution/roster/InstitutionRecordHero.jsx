@@ -70,7 +70,9 @@ const InstitutionRecordHero = ({ record, student, messageTo, onEdit }) => {
             ) : null}
           </div>
           <p className="m-0 font-sans text-[13px] leading-[16px] text-[#737373] max-lg:text-[13px]">
-            {record.pronouns} · joined {record.joined}
+            {[record.pronouns, record.joined ? `joined ${record.joined}` : '']
+              .filter(Boolean)
+              .join(' · ')}
           </p>
           <p className="m-0 flex items-center gap-[6px] font-sans text-[16px] leading-[19px] font-medium text-[#1c2a21]">
             {record.line}
