@@ -1,22 +1,22 @@
 import { classNames } from '../../../../utils/classNames.js';
 import { formatRosterCount } from './rosterFormat.js';
-import { FORM_TABS } from './data/rosterData.js';
 
 /*
  * InstitutionRosterTabs — the class tabs of the roster (Figma "tabs" 8590:383352, 1329 x 44, gap 4): Form 1 · Form 2 · Form 3 · Graduates.
  * Tab: p 10/14/12/14, gap 8, 15/18; the current tab is 600 #1c2a21 with a 2px #1c2a21 underline and a gold #c8951a count pill (white 11.5/14 700),
  * the others 500 #737373 with a #ebf1ec count pill (#2d5d33). Counts come from the roster store (the Figma counts are the base) and read
  * "1,204" style (roster counts are the institution's own data, not an aggregate: no "<5" suppression).
- * Props: counts ({ [tabId]: number }), current (tab id), onChange(id), className. URL key `form` is owned by the page.
+ * One tab per year group: the four Form tabs while no student has an education level, otherwise the year groups that have students (JHS 2, Year 3, Level 200 …, rosterLevels.buildTabs).
+ * Props: tabs ([{ id, label, count }]), current (tab id), onChange(id), className. URL key `form` is owned by the page.
  */
 
-const InstitutionRosterTabs = ({ counts, current, onChange, className }) => (
+const InstitutionRosterTabs = ({ tabs, current, onChange, className }) => (
   <div
     role="tablist"
     aria-label="Class"
     className={classNames('flex flex-wrap gap-[4px]', className)}
   >
-    {FORM_TABS.map((t) => {
+    {tabs.map((t) => {
       const on = t.id === current;
       return (
         <button
@@ -39,7 +39,7 @@ const InstitutionRosterTabs = ({ counts, current, onChange, className }) => (
               on ? 'bg-[#c8951a] text-white' : 'bg-[#ebf1ec] text-[#2d5d33]'
             )}
           >
-            {formatRosterCount(counts[t.id] ?? 0)}
+            {formatRosterCount(t.count ?? 0)}
           </span>
         </button>
       );

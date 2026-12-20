@@ -104,6 +104,21 @@ export const rosterActions = {
   addStudent(form) {
     return attempt('add', async () => ({ student: await institutionAddStudent(form) }));
   },
+  /**
+   * One student with a level and year group (ADR-11): the single-add endpoint only knows the old Form 1-3, so the form sends one row through the
+   * class-list import (check first: the row's own problem comes back in `message` and `field`; then add). row: the template keys.
+   */
+  async addOne(row, invite = true) {
+    const check = await rosterActions.importRows([row], false, invite);
+    if (!check.ok) return check;
+    const sum = check.result || {};
+    if (sum.fixes?.length)
+      return { ok: false, message: sum.fixes[0].problem, field: sum.fixes[0].field };
+    if (sum.skipped?.length)
+      return { ok: false, message: sum.skipped[0].problem, field: 'duplicate' };
+    const done = await rosterActions.importRows([row], true, invite);
+    return done.ok ? { ...done, summary: sum } : done;
+  },
   /** patch: {form, programme, indexNumber, guardianName, guardianPhone, guardianEmail}; resolves with the student's new detail. */
   updateStudent(id, patch) {
     return attempt('update', async () => ({ detail: await institutionUpdateStudent(id, patch) }));

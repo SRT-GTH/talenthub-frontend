@@ -5,6 +5,8 @@
  * the hero / overview / rail draw; firstNameOf(student); barText(student, record).
  */
 
+import { yearGroupLabel } from './rosterLevels.js';
+
 const PRONOUN_TEXT = { he: 'he/him', she: 'she/her', they: 'they/them' };
 const SKILL_ICONS = ['chart', 'dns', 'fn', 'voice'];
 const TINTS = ['#eaeffb', '#faf4e8', '#ebf1ec', '#f5f3ff'];
@@ -18,7 +20,7 @@ const day = (d) =>
 
 export const firstNameOf = (student) => String(student.name || '').split(' ')[0];
 
-const formLabel = (form) => (form === 'graduates' ? 'Graduate' : `Form ${form}`);
+const formLabel = (student) => yearGroupLabel(student);
 
 export const recordFor = (student, detail, institution = {}) => {
   const first = firstNameOf(student);
@@ -136,8 +138,8 @@ export const recordFor = (student, detail, institution = {}) => {
     pronouns: PRONOUN_TEXT[student.pronoun] ?? '',
     firstName: first,
     joined: detail?.joined || month(detail?.addedOn) || '',
-    line: [formLabel(student.form), student.programme, school, where].filter(Boolean).join(' · '),
-    formClass: formLabel(student.form),
+    line: [formLabel(student), student.programme, school, where].filter(Boolean).join(' · '),
+    formClass: formLabel(student),
     indexNo: detail?.indexNumber || null,
     open: null,
     chips: [
@@ -166,7 +168,7 @@ export const recordFor = (student, detail, institution = {}) => {
       (!student.linked ? `${first} hasn’t linked a GTH profile yet.` : null),
     enrolment: {
       badge: 'Enrolment',
-      title: `Enrolled · ${formLabel(student.form)}`,
+      title: `Enrolled · ${formLabel(student)}`,
       text: `On the ${school} roster since ${month(detail?.addedOn) || 'recently'}${detail?.indexNumber ? ` · index no. ${detail.indexNumber}` : ''}.`,
     },
     record,

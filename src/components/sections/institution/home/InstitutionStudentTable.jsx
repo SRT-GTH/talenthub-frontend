@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { classNames } from '../../../../utils/classNames.js';
 import { debug } from '../../../../utils/debug.js';
+import { yearGroupLabel } from '../roster/rosterLevels.js';
 import { IhRowDots } from './institutionHomeIcons.jsx';
 import { STUDENT_TABLE as T } from './data/institutionHomeData.js';
 
@@ -41,9 +42,7 @@ const toRow = (s, i) => {
     initials: s.initials,
     avatar: AVATARS[i % AVATARS.length],
     name: s.name,
-    cohort: [s.form === 'graduates' ? 'Graduate' : `Form ${s.form}`, s.programme]
-      .filter(Boolean)
-      .join(' · '),
+    cohort: [yearGroupLabel(s), s.programme].filter(Boolean).join(' · '),
     activity: consent
       ? {
           label:

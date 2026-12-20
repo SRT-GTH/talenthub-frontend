@@ -1,3 +1,9 @@
+## [2026-12-20] feat | Roster levels and year groups (add-one form, tabs, filter)
+
+- Deleted the unused `useParentNotifications.js` (nothing imported it); kept the institution home Customise button (owner decisions).
+- Add one student: level, year group, gender, student ID, Ghana Card per the platform rule, student phone, parent contacts; sent through the import endpoint as one row (the single-add endpoint only knows Form 1-3). Roster tabs are the year groups present, with a Level filter; rows, transfer dialog, record and home table show the year group label. Edit record shows the year group read-only for students with a level.
+- Needs backend: level and grade on add/update, per-year-group counts. Tests: `tests/unit/roster-levels.test.mjs` (8 pass). Not driven in a browser (needs a signed-in institution session).
+
 ## [2026-12-20] merge | origin/main into fix/real-backend-role-passes
 
 - Ten conflicts. Admin notice: partner's 2-step card plus our fallback. dashboardNav: partner's badge helper (signed-in sessions with no recruiter shell show none). Parent notifications panel and home loading: kept ours (same kinds and chips as the page; no ward names when live); partner's `useParentNotifications.js` is now unused. Game run: ranked-used comment only. Institution: partner's import options (level, year group, file name), aggregate-only roster, notified / opted-out consent statuses; home keeps our Customise layout and gains the partner's aggregate view and optional-accreditation note.

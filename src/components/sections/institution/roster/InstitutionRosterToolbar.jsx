@@ -14,7 +14,8 @@ const log = debug('InstitutionRosterToolbar');
  * ⚠️ ASSUMPTION: the search field fills the empty spacer of the Figma toolbar. Figma only draws its (hidden, 0 % opacity) placeholder text, "Search students"
  * or "Search 16 students" with the Not linked filter; the field is a visible white pill with the same type size. The sort pill is a native <select>
  * (Surname A–Z is drawn; "Surname Z–A" and "Profile % high to low" are mine).
- * Props: counts ({ all, linked, notLinked }), filter ('all' | 'linked' | 'not-linked'), onFilter, view ('list' | 'cards'), onView, sort, onSort, q, onQ, onAdd.
+ * Level filter (ADR-11, built without a Figma frame): a second pill select beside Sort, shown when the roster has more than one education level.
+ * Props: counts ({ all, linked, notLinked }), levels ([{ key, label }]), level ('' = all levels), onLevel, filter ('all' | 'linked' | 'not-linked'), onFilter, view ('list' | 'cards'), onView, sort, onSort, q, onQ, onAdd.
  */
 
 const LAYOUTS = [
@@ -33,6 +34,9 @@ const InstitutionRosterToolbar = ({
   q,
   onQ,
   onAdd,
+  levels = [],
+  level = '',
+  onLevel,
   className,
 }) => {
   const searchId = useId();
@@ -111,6 +115,24 @@ const InstitutionRosterToolbar = ({
           );
         })}
       </div>
+      {levels.length > 1 ? (
+        <div className="relative inline-flex h-[34px] items-center">
+          <select
+            aria-label="Education level"
+            value={level}
+            onChange={(e) => onLevel(e.target.value)}
+            className="h-[34px] cursor-pointer appearance-none rounded-full border border-solid border-[#e1eae2] bg-white pr-[32px] pl-[14px] font-sans text-[13px] leading-[16px] font-semibold text-[#595959] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
+          >
+            <option value="">All levels</option>
+            {levels.map((l) => (
+              <option key={l.key} value={l.key}>
+                {l.label}
+              </option>
+            ))}
+          </select>
+          <RosterArrowheadDownIcon className="pointer-events-none absolute right-[12px] size-[14px] text-[#595959]" />
+        </div>
+      ) : null}
       <div className="relative inline-flex h-[34px] items-center">
         <select
           aria-label="Sort"
