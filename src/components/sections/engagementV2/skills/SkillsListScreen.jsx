@@ -28,7 +28,7 @@ const log = debug('SkillsListScreen');
  * pill) · Lab nudge · "Your skills" header with All / Verified / Self-reported filter chips · skill rows (Verify in Lab,
  * Edit) · "Add another skill" · rail (Get more endorsements + proficiency guide).
  * Props: skills (array, see skillsData.MOCK_SKILLS / skillsFromProfile; `level` and `category` may be empty for rows loaded
- * from the profile), onAdd, onVerify(labId), onAllLabs, onEdit(skill) (edit is not drawn: logs only), onAskColleague (not
+ * from the profile), onAdd, onVerify(labId), onAllLabs, onEdit(skill) (opens the edit dialog), onAskColleague (not
  * drawn: logs only), progressSticker (hero sticker text; defaults to the drawn STICKERS.progress).
  */
 const Faces = ({ skill }) => (

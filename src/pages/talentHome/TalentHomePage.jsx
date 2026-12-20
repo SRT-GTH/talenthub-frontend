@@ -13,7 +13,6 @@ import UnlocksSection from '../../components/sections/talentHome/UnlocksSection.
 import ExploreRolesStrip from '../../components/sections/talentHome/ExploreRolesStrip.jsx';
 import MyAssessmentTab from '../../components/sections/talentHome/MyAssessmentTab.jsx';
 import RecruiterActivityTab from '../../components/sections/talentHome/RecruiterActivityTab.jsx';
-import GlobalSearchOverlay from '../../components/sections/talentHome/GlobalSearchOverlay.jsx';
 import {
   EditHomeBanner,
   EditHomeTray,
@@ -81,7 +80,6 @@ const TalentHomePage = () => {
       <div className="flex flex-col gap-[clamp(12px,0.926vw,16px)] px-[clamp(12px,1.4vw,24px)] py-[clamp(12px,1.2vw,20px)]">
         {renderBody()}
       </div>
-      {home.searchOpen && <GlobalSearchOverlay home={home} />}
       {home.newUser === 'welcome' && <NewUserWelcome home={home} />}
       {home.newUser === 'tour' && <GuidedTour home={home} />}
       {home.newUser === 'chat' && <CareerBuddyFirstChat home={home} />}

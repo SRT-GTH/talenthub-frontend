@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { debug } from '../../../../utils/debug.js';
 import Button from '../../../ui/Button.jsx';
 import AgencyButton from '../../agency/AgencyButton.jsx';
-import { Checkbox, TextInput } from '../../../ui/form';
+import { TextInput } from '../../../ui/form';
 import { ArrowRightIcon } from '../../../shared/assets.jsx';
 import WavyDivider from '../../../shared/WavyDivider.jsx';
 import eyeEmptySvg from '../../../../assets/entry/login-eye-a.svg';
@@ -17,9 +17,10 @@ const log = debug('AdminSignInForm');
 /*
  * AdminSignInForm — the left column of the staff sign-in (Figma 7.0.1a 8640:415409: "Frame 22" 698 wide, gap 32). The talent log-in layout with staff copy:
  * "GTH STAFF" chip · "Staff sign-in / Ghana Talent Hub." (54/59, "Staff" ink, the rest green) · 16/24 #737373 sub copy · wavy underline · Work email (the
- * sample address is pre-filled as drawn) · Password (lock + eye toggle, "Forgot password?") · "Trust this device for 12 hours" · primary button (grey
+ * sample address is pre-filled as drawn) · Password (lock + eye toggle, "Forgot password?") · primary button (grey
  * "Continue to 2-step sign-in" until the form is valid) · "New staff member?" divider · set-up card with "Ask your Super Admin".
- * Props: onSubmit({ email, password, trust }), error (server message shown under the password), busy (request in flight).
+ * Round 2 (staff console, MFA-B1, AD22-04): no "Trust this device" box: staff sign in with 2-step every time.
+ * Props: onSubmit({ email, password }), error (server message shown under the password), busy (request in flight).
  * The work-email domain is only enforced when VITE_ADMIN_STAFF_DOMAIN is set (the backend decides who is staff).
  * "Forgot password?" opens the normal password reset; "Ask your Super Admin" has no destination drawn: it calls onAskSuperAdmin, which opens
  * the "set-up link" notice (?state=setup).
@@ -32,7 +33,6 @@ const AdminSignInForm = ({ onSubmit, onAskSuperAdmin, error = null, busy = false
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [show, setShow] = useState(false);
-  const [trust, setTrust] = useState(false);
   const [emailError, setEmailError] = useState(null);
 
   const ready = email.trim() !== '' && password !== '' && !busy;
@@ -46,8 +46,8 @@ const AdminSignInForm = ({ onSubmit, onAskSuperAdmin, error = null, busy = false
       setEmailError(`Use your @${STAFF_DOMAIN} work email`);
       return;
     }
-    log('submit', { trust });
-    onSubmit({ email: value, password, trust });
+    log('submit');
+    onSubmit({ email: value, password });
   };
 
   return (
@@ -140,12 +140,6 @@ const AdminSignInForm = ({ onSubmit, onAskSuperAdmin, error = null, busy = false
             error={error || undefined}
           />
         </div>
-        <Checkbox
-          label="Trust this device for 12 hours"
-          checked={trust}
-          onChange={(e) => setTrust(e.target.checked)}
-          labelClassName="text-[12px] font-medium leading-[15px] text-[#70706e]"
-        />
       </div>
 
       <div className="flex flex-col gap-4">

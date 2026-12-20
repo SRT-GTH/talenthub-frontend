@@ -3,6 +3,8 @@ import { ArrowRightIcon } from '../../../shared/assets.jsx';
 import {
   EXAMPLE_GOAL,
   HOW_IT_WORKS,
+  MINOR_EXAMPLE_GOAL,
+  MINOR_HOW_IT_WORKS,
   goalHeading,
   goalMeta,
   goalTileIcon,
@@ -32,14 +34,26 @@ const MetaRow = ({ items }) => (
 
 /*
  * GoalCard props: goal, primary (first in the list), onEdit, dragProps (HTML5 drag handlers) / onMove(dir) (keyboard),
- * example (the "Example" card of the empty state: no handle / edit button, yellow "Example" chip).
+ * example (the "Example" card of the empty state: no handle / edit button, yellow "Example" chip),
+ * minor (under-18 talent: the under-18 example, and never a pay range).
  */
-export const GoalCard = ({ goal, primary = false, onEdit, dragProps, onMove, example = false }) => {
-  const meta = example ? EXAMPLE_GOAL.meta : goalMeta(goal);
-  const heading = example ? EXAMPLE_GOAL.title : goalHeading(goal);
-  const notes = example ? EXAMPLE_GOAL.notes : goal.notes;
-  const pay = example ? EXAMPLE_GOAL.pay : payLabel(goal);
+export const GoalCard = ({
+  goal,
+  primary = false,
+  onEdit,
+  dragProps,
+  onMove,
+  example = false,
+  minor = false,
+}) => {
+  const sample = minor ? MINOR_EXAMPLE_GOAL : EXAMPLE_GOAL;
+  const meta = example ? sample.meta : goalMeta(goal);
+  const heading = example ? sample.title : goalHeading(goal);
+  const notes = example ? sample.notes : goal.notes;
+  const pay = minor ? '' : example ? sample.pay : payLabel(goal);
   const typeChip = example ? null : primary ? 'Primary' : goalTypeChip(goal);
+  // Under-18: the kind of goal is the main fact about it, so the primary goal shows it next to "Primary".
+  const kindChip = !example && minor && primary ? goalTypeChip(goal) : null;
   const solidTile = !example && primary;
   return (
     <article
@@ -98,6 +112,13 @@ export const GoalCard = ({ goal, primary = false, onEdit, dragProps, onMove, exa
               {typeChip}
             </span>
           ) : null}
+          {kindChip ? (
+            <span
+              className={`rounded-full bg-[#ebf1ec] px-[10px] py-[4px] font-sans text-[11px] font-semibold leading-[13px] text-[#387440] max-lg:text-[12px] ${CHIP_LINE}`}
+            >
+              {kindChip}
+            </span>
+          ) : null}
         </div>
         <MetaRow items={meta} />
         {notes ? (
@@ -132,7 +153,7 @@ export const GoalCard = ({ goal, primary = false, onEdit, dragProps, onMove, exa
 };
 
 /* ---------- GO-01: empty state + "how it works" + example ---------- */
-export const GoalsEmpty = ({ onAdd, onSkip }) => (
+export const GoalsEmpty = ({ onAdd, onSkip, minor = false }) => (
   <>
     <section
       className={`flex flex-col items-center gap-4 px-5 pt-9 pb-9 text-center sm:px-12 sm:pt-11 ${CARD}`}
@@ -155,7 +176,9 @@ export const GoalsEmpty = ({ onAdd, onSkip }) => (
         <span className="text-[#387440]">What’s next for you?</span>
       </h2>
       <p className="m-0 max-w-[640px] font-sans text-[16px] leading-[24px] text-[#595959]">
-        Even one goal with a role, a place and a timeline makes your matches sharper straight away.
+        {minor
+          ? 'Even one goal with a place and a timeline makes what we suggest fit you better straight away.'
+          : 'Even one goal with a role, a place and a timeline makes your matches sharper straight away.'}
       </p>
       <Button size="md" rightIcon={<ArrowRightIcon />} onClick={onAdd}>
         Add your first goal
@@ -168,7 +191,7 @@ export const GoalsEmpty = ({ onAdd, onSkip }) => (
         Not sure yet? Skip this stage
       </button>
       <div className="mt-1 grid w-full max-w-[974px] gap-4 border-t border-solid border-[#e7e7e7] pt-[22px] text-left md:grid-cols-3">
-        {HOW_IT_WORKS.map((s) => (
+        {(minor ? MINOR_HOW_IT_WORKS : HOW_IT_WORKS).map((s) => (
           <div key={s.title} className="flex items-start gap-3">
             <IconTile
               icon={s.icon}
@@ -188,12 +211,12 @@ export const GoalsEmpty = ({ onAdd, onSkip }) => (
       </div>
     </section>
     <SectionLabel>WHAT A COMPLETE GOAL LOOKS LIKE</SectionLabel>
-    <GoalCard example />
+    <GoalCard example minor={minor} />
   </>
 );
 
 /* ---------- GO-02: the list ---------- */
-export const GoalsList = ({ goals, onEdit, onAdd, onReorder, onMoveBy }) => {
+export const GoalsList = ({ goals, onEdit, onAdd, onReorder, onMoveBy, minor = false }) => {
   return (
     <>
       <div className="flex flex-wrap items-center gap-3">
@@ -217,6 +240,7 @@ export const GoalsList = ({ goals, onEdit, onAdd, onReorder, onMoveBy }) => {
           key={g.id}
           goal={g}
           primary={i === 0}
+          minor={minor}
           onEdit={() => onEdit(g.id)}
           onMove={(dir) => onMoveBy(g.id, dir)}
           dragProps={{

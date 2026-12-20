@@ -1,4 +1,7 @@
-import { isCopyLive } from '../live/copyLive.js';
+import { isCopyLive, myStaffId, refreshSection, staffDisplayName } from '../live/copyLive.js';
+import { whenLabel } from '../live/copyFormat.js';
+import { COPY_PATHS, copyUrl } from '../copyUrl.js';
+import { usePublishGuard } from '../publish/usePublishGuard.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { debug } from '../../../../../utils/debug.js';
 import PagesTree from '../editor/PagesTree.jsx';
@@ -41,6 +44,18 @@ const optional = (name) =>
 
 const MINE = ['link', 'chip', 'reset', 'theirs'];
 
+/** "4 minutes ago" for the other editor's draft (Round 2, WP-R2-12). */
+const agoText = (at) => {
+  const ms = Date.now() - Date.parse(at);
+  if (!Number.isFinite(ms)) return 'recently';
+  const min = Math.round(ms / 60000);
+  if (min < 1) return 'just now';
+  if (min < 60) return `${min} ${min === 1 ? 'minute' : 'minutes'} ago`;
+  const h = Math.round(min / 60);
+  if (h < 24) return `${h} ${h === 1 ? 'hour' : 'hours'} ago`;
+  return `on ${whenLabel(at)}`;
+};
+
 const sectionIdOf = (ctx) => {
   try {
     return decodeURIComponent(ctx.segments[1] ?? '');
@@ -56,6 +71,23 @@ const SectionEditorBody = ({ ctx, data, session, sectionId, item, preset }) => {
   const [query, setQuery] = useState('');
   const [presetModalOff, setPresetModalOff] = useState(false);
   const snapshot = useRef({});
+  const [otherDraft, setOtherDraft] = useState(null);
+  const [leaveTo, setLeaveTo] = useState(null);
+
+  // Round 2 (WP-R2-12), live: read the section as the backend has it now, so another editor's draft shows (and who made it).
+  useEffect(() => {
+    if (!isCopyLive() || preset) return undefined;
+    let alive = true;
+    refreshSection(sectionId).then(async (info) => {
+      if (!alive || !info?.draftBy || !info.draftChanges) return;
+      if (String(info.draftBy) === myStaffId()) return;
+      const who = await staffDisplayName(info.draftBy);
+      if (alive) setOtherDraft({ name: who, ago: agoText(info.draftAt) });
+    });
+    return () => {
+      alive = false;
+    };
+  }, [sectionId, preset]);
 
   const urlModal = data.modal;
   const name = MINE.includes(urlModal)
@@ -115,12 +147,25 @@ const SectionEditorBody = ({ ctx, data, session, sectionId, item, preset }) => {
   const PublishDialogs = optional('PublishDialogs');
   const dialogChanges = editor.changes;
 
+  // Round 2 (WP-R2-12): leaving the editor with unpublished drafts says they are kept (7.8.4g "Your drafts are kept").
+  usePublishGuard({
+    active: !readOnly && !preset && canPublish && dialogChanges.length > 0 && !urlModal,
+    unload: false,
+    onBlock: (to) => {
+      log('leave with drafts', to);
+      setLeaveTo(to);
+      data.update({ modal: 'leave' });
+    },
+  });
+
   const portalLabel = section.portalLabel;
   const summaries = {};
   const heroDraft = editor.drafts['public.home.hero']?.fields?.headline?.draft;
   if (heroDraft && !editor.conflict) summaries['public.home.hero'] = heroDraft;
   const treeStatus = isCopyLive()
-    ? undefined
+    ? editor.published[sectionId]
+      ? 'edited'
+      : undefined
     : PAGES.flatMap((p) => p.sections).find((s) => s.id === sectionId)?.status;
 
   const rows = (
@@ -173,6 +218,7 @@ const SectionEditorBody = ({ ctx, data, session, sectionId, item, preset }) => {
             autoFocusKey={preset?.focus}
             activeTools={preset?.activeTools}
             onSeeTheirs={() => data.update({ modal: 'theirs' })}
+            otherDraft={otherDraft}
           />
         </div>
       </div>
@@ -196,14 +242,24 @@ const SectionEditorBody = ({ ctx, data, session, sectionId, item, preset }) => {
         <PublishDialogs
           modal={urlModal}
           changes={dialogChanges}
+          ctx={ctx}
+          leaveTo={leaveTo ?? undefined}
+          historyTo={copyUrl(ctx, COPY_PATHS.history(sectionId))}
+          onSwitch={(next) => data.update({ modal: next })}
           onClose={() => data.update({ modal: null })}
           onDone={(result) => {
-            const kind = typeof result === 'string' ? result : (result?.kind ?? result?.type);
+            const kind =
+              typeof result === 'string'
+                ? result
+                : (result?.kind ?? result?.type ?? result?.action);
             const ids = dialogChanges.map((c) => c.sectionId);
             log('publish dialogs done', { kind, ids });
-            if (kind === 'discard') editor.clearDrafts(ids);
-            else if (kind === 'publish') editor.goLive(ids, snapshot.current);
-            data.update({ modal: null });
+            if (kind === 'discard' || kind === 'discarded') editor.clearDrafts(ids);
+            else if (kind === 'publish' || kind === 'published')
+              editor.goLive(ids, snapshot.current);
+            // Round 2 (WP-R2-12): a publish ends with "Live · users will see this within a minute".
+            if (kind === 'left') return;
+            data.update({ modal: kind === 'publish' || kind === 'published' ? 'published' : null });
           }}
         />
       ) : null}

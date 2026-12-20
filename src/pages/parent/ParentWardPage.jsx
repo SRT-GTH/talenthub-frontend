@@ -51,6 +51,8 @@ import {
   approveWardFix,
   flagWardField,
   flagWardFieldAgain,
+  withdrawWardFlag,
+  requestOptOutCode,
   optOutWard,
   parentError,
   restoreWard,
@@ -126,6 +128,11 @@ const ParentWardPage = () => {
 
   const ward = live ? liveWard : WARDS[wardId];
   const optedOut = live ? Boolean(liveWard?.optedOut) : isOptedOut(access, wardId);
+  // Round 2 (ADR-32): an account GTH paused or that was turned off shows the paused page too, without "Restore access".
+  const held =
+    live && ['suspended', 'deactivated'].includes(liveWard?.accountStatus)
+      ? liveWard.accountStatus
+      : null;
   const notice =
     params.get('notice') === 'turning18' && (live ? ward?.turning18 : wardId === 'abena')
       ? 'turning18'
@@ -211,18 +218,24 @@ const ParentWardPage = () => {
           await flagWardFieldAgain(wardId, flagId, values);
           await refreshParent(wardId);
         },
+        withdraw: async (flagId, values) => {
+          await withdrawWardFlag(wardId, flagId, values);
+          await refreshParent(wardId);
+        },
       }
     : null;
 
   const liveAccess = live
     ? {
         optedOut,
-        optOut: async (values) => {
-          await optOutWard(wardId, optOutPayload(values));
+        // US-7.2-03: both need the 6-digit code emailed by requestCode.
+        requestCode: (purpose) => requestOptOutCode(wardId, purpose),
+        optOut: async (values, code) => {
+          await optOutWard(wardId, { ...optOutPayload(values), code });
           await refreshParent(wardId);
         },
-        restore: async () => {
-          await restoreWard(wardId);
+        restore: async (code) => {
+          await restoreWard(wardId, { code });
           await refreshParent(wardId);
         },
       }
@@ -293,9 +306,10 @@ const ParentWardPage = () => {
 
   return (
     <ParentFrame active="wards" sidebar="linked">
-      {optedOut ? (
+      {optedOut || held ? (
         <WardOptedOut
           ward={ward}
+          held={optedOut ? null : held}
           access={live ? accessFromDetail(detail.data) : access[wardId]}
           onRestore={() => setModal('restore')}
           onReport={() => setModal('report')}

@@ -148,7 +148,10 @@ export const milestoneModalFor = (n, model) => {
     },
     next:
       base.next && nextM
-        ? { ...base.next, label: `Next: ${nextM.label} · ${nextM.at - m.at} more stages` }
+        ? {
+            ...base.next,
+            label: `Next: ${nextM.label} · ${nextM.at - m.at} more ${nextM.at - m.at === 1 ? 'stage' : 'stages'}`,
+          }
         : base.next,
   };
   if (n === 3)

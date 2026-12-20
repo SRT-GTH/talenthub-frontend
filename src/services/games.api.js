@@ -11,6 +11,8 @@ const log = debug('games.api');
  *   POST /games/session/start             { gameKey, difficulty?, mode?: auto|ranked|practice, restart? }
  *                                         -> { runId, game, mode, difficulty, view, resumed }
  *                                         409 GAME_IN_PROGRESS { runId, mode, difficulty } · 409 GAME_COOLDOWN { nextRankedAt }
+ *                                         · 409 RANKED_USED { nextRankedAt } ("Start again" on a ranked run used the
+ *                                         week's ranked play) · a resumed run whose time ran out: { finished, card }
  *   GET  /games/session/:runId            -> { runId, game, mode, difficulty, view }
  *   POST /games/session/:runId/action     { action } -> { result, view, card? }   (card = the result card when the move ended the game)
  *   POST /games/session/:runId/submit     -> result card { points, measures, traits, percentile, xp, skillsStrengthened, summary, ... }

@@ -1,6 +1,6 @@
 import { createElement, useCallback, useEffect, useRef, useState } from 'react';
 import Toast from '../../ui/Toast.jsx';
-import { adminError, adminStatus } from '../../../services/admin.api.js';
+import { adminError, adminErrorType, adminStatus } from '../../../services/admin.api.js';
 import { debug } from '../../../utils/debug.js';
 
 const log = debug('useAdminData');
@@ -8,8 +8,12 @@ const log = debug('useAdminData');
 /*
  * useAdminData — loads one piece of Platform Admin data from the backend (services/admin.api.js).
  * loader: async () => value. deps: re-run when they change. Returns { data, error, status, loading, reload, setData }.
- * `status` is the HTTP status of the last failure (403 = the signed-in role can't see this).
+ * `status` is the HTTP status of the last failure (403 = the signed-in role can't see this), or TWO_STEP_AREA when this
+ * staff session must set up 2-step before it can use the area (Round 2, SS-08): AdminLoadNotice then shows the set-up card.
  */
+export const TWO_STEP_AREA = 'two-step-area';
+const statusOf = (err) =>
+  adminErrorType(err) === 'TWO_STEP_REQUIRED_FOR_AREA' ? TWO_STEP_AREA : adminStatus(err);
 export const useAdminData = (loader, deps = []) => {
   const [state, setState] = useState({ data: null, error: null, status: 0, loading: true });
   const seq = useRef(0);
@@ -30,7 +34,7 @@ export const useAdminData = (loader, deps = []) => {
         setState({
           data: null,
           error: adminError(err),
-          status: adminStatus(err),
+          status: statusOf(err),
           loading: false,
           refreshing: false,
         });

@@ -4,7 +4,7 @@ import { useCopyKv } from '../useCopyKv.js';
 import { countChars, sameValue, unknownChips } from './richText.js';
 import { resolveSection } from './sectionEditorData.js';
 import { savedLabel } from './editorTime.js';
-import { saveDraftField } from '../live/copyLive.js';
+import { isCopyLive, saveDraftField } from '../live/copyLive.js';
 
 const log = debug('useSectionEditor');
 
@@ -210,7 +210,10 @@ export const useSectionEditor = ({ section, preset, readOnly }) => {
             label: `${s.pageLabel} › ${s.label}`,
             name: s.label,
             // ⚠️ ASSUMPTION: a shared section (Footer) is used on 46 public pages (7.8.4d draws "46 public pages")
-            ...(s.shared ? { shared: { name: s.label.toLowerCase(), pages: 46 } } : {}),
+            // (live: no drawn page count, the dialog says "every public page")
+            ...(s.shared
+              ? { shared: { name: s.label.toLowerCase(), pages: isCopyLive() ? null : 46 } }
+              : {}),
             fields: Object.entries(sec.fields).map(([key, v]) => {
               const f = s.fields.find((x) => x.key === key);
               return {

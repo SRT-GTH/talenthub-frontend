@@ -1,11 +1,15 @@
 import api from './api.js';
+import { notOpenToMinorText } from './recruiterPipeline.api.js';
 
 /*
  * Screening criteria (recruiter Job Postings > Screening, Figma JS-01 … JS-14).
  *
  *   GET  /opportunities/my/list                   the recruiter's postings (to pick one)
- *   GET  /opportunities/:id/screening             { job, applicants, suggestions: { experience, region, skills } }
+ *   GET  /opportunities/:id/screening             { job, applicants, suggestions: { experience, region, skills },
+ *                                                   screeningChoice: null | { mode: 'none', removedName? } | { mode: 'criteria', name, criteria } }
+ *                                                 screeningChoice: what the job form's "Screening criteria" saved on the posting
  *   POST /opportunities/:id/screening             { criteria } -> { screened, counts, meet, close, dont }
+ *                                                 (no criteria: the posting's chosen set is used)
  *   GET  /recruiter/screening-criteria            { saved: [{ name, criteria, jobId, isDefault }] }
  *   PUT  /recruiter/screening-criteria            { name, criteria, jobId, isDefault } | { remove: name }
  *   PUT  /applications/:id/stage                  { stage: 'under_review' }  "Move to pipeline" (Screening column)
@@ -36,16 +40,21 @@ export const saveCriteria = async (body) =>
 export const openApplicantConversation = async (applicationId) =>
   unwrap(await api.post(`/applications/${applicationId}/conversation`))?.conversationId;
 
-/** Move applications to Screening; returns how many moved. */
+/**
+ * Move applications to Screening -> { movedIds, refused }. refused: the server's sentence when one was refused
+ * because the talent is under 18 and the role is not open to under-18s (else null).
+ */
 export const moveToScreening = async (ids = []) => {
-  let moved = 0;
+  const movedIds = [];
+  let refused = null;
   for (const id of ids) {
     try {
       await api.put(`/applications/${id}/stage`, { stage: 'under_review' });
-      moved += 1;
-    } catch {
+      movedIds.push(id);
+    } catch (err) {
       // keep going: one failure must not stop the rest
+      refused = refused || notOpenToMinorText(err);
     }
   }
-  return moved;
+  return { movedIds, refused };
 };

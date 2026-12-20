@@ -11,8 +11,10 @@ import EngagementStageFrame from '../../components/sections/engagementShell/Enga
 import {
   ENGAGEMENT_STAGES,
   STAGE_BY_ID,
+  stageCompleteProgress,
   stageNumber,
 } from '../../components/sections/engagementShell/engagementShellData.js';
+import { useLiveJourney } from '../../components/sections/engagementShell/useLiveJourney.js';
 import {
   AddRow,
   EmptyState,
@@ -62,6 +64,7 @@ const CertsPage = () => {
   const navigate = useNavigate();
   const url = useCertsState();
   const [live] = useState(isLiveProfile);
+  const journey = useLiveJourney();
   /* Live: 'loading' | 'ready' | 'error'. Nothing can be edited or saved until the profile has loaded. */
   const [load, setLoad] = useState(live ? 'loading' : 'ready');
   const ready = load === 'ready';
@@ -297,6 +300,7 @@ const CertsPage = () => {
       {showComplete ? (
         <CompleteDialog
           summary={summary}
+          progress={live ? stageCompleteProgress(journey, 'certs') : null}
           earnedLabels={{
             focused: COMPLETE_STATS.earnedFocused,
             playful: COMPLETE_STATS.earnedPlayful,

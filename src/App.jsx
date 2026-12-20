@@ -275,7 +275,8 @@ const ParentInviteConsentPage = lazy(
   () => import('./pages/parentLogin/ParentInviteConsentPage.jsx')
 );
 import { OnboardingProvider } from './providers/OnboardingProvider.jsx';
-import { logoHomePath } from './services/auth.api.js';
+import { isLoggedIn, logoHomePath } from './services/auth.api.js';
+import { isRecruiterSession } from './services/recruiterShell.api.js';
 import { RecruiterOnboardingProvider } from './providers/RecruiterOnboardingProvider.jsx';
 import CareerBuddyRoleProvider from './providers/CareerBuddyRoleProvider.jsx';
 import UiStyleProvider from './providers/UiStyleProvider.jsx';
@@ -301,6 +302,8 @@ const APP_AVATAR_INITIAL = {
 };
 import { useCareerBuddyRole } from './hooks/useCareerBuddyRole.js';
 import DemoNavigator from './components/shared/DemoNavigator.jsx';
+// Protected pages send signed-out visitors to sign in instead of drawing sample data (ADR-15).
+import { GatedRoutes } from './components/shared/SignInGate.jsx';
 import PageLoader from './components/ui/gthLoader/PageLoader.jsx';
 import SectionLoader from './components/ui/gthLoader/SectionLoader.jsx';
 import { routeLabel } from './components/ui/gthLoader/routeLabel.js';
@@ -350,6 +353,18 @@ function LegacyRecruiterBuddyRedirect() {
 
 const UnknownRouteRedirect = () => <Navigate to={logoHomePath()} replace />;
 
+/*
+ * Notification and email links to an application (the backend's actionUrl `/applications/:id`, "View application"):
+ * there is no page at that address, so the link fell through to the home page. A talent lands on their Applied list, a
+ * recruiter on the application pipeline; anyone else goes home as before.
+ */
+const ApplicationLinkRedirect = () => {
+  if (!isLoggedIn()) return <Navigate to={logoHomePath()} replace />;
+  if (isRecruiterSession()) return <Navigate to="/recruiter/application-pipeline" replace />;
+  const home = logoHomePath();
+  return <Navigate to={home === '/home' ? '/job-postings?tab=applied' : home} replace />;
+};
+
 function App() {
   // Site copy: re-render when newly published copy arrives, so open pages show it (copy/copyBind.js).
   useCopyVersion();
@@ -374,7 +389,7 @@ function App() {
               faroEnabled() && <PerfRouteMarker />
             )}
             <Suspense fallback={<RootFallback />}>
-              <Routes>
+              <GatedRoutes>
                 {/* Theme 7 Platform Admin — GTH staff back office, Figma canvas "Staff · Platform Admin (Theme 7)" 8520:12, Focused only.
             Signed-in staff chrome (mock session) with its own router in pages/admin/AdminApp.jsx. Outside MainLayout. */}
                 <Route
@@ -1791,9 +1806,16 @@ function App() {
                   />
                 </Route>
 
+                {/* "View application" links from notifications and emails. */}
+                <Route
+                  path="/applications/:applicationId/*"
+                  element={<ApplicationLinkRedirect />}
+                />
+                <Route path="/talent/applications" element={<ApplicationLinkRedirect />} />
+
                 {/* Unknown URLs: the signed-in user's home, or the landing page. */}
                 <Route path="*" element={<UnknownRouteRedirect />} />
-              </Routes>
+              </GatedRoutes>
             </Suspense>
           </CareerBuddyRoleProvider>
         </UiStyleProvider>

@@ -176,7 +176,9 @@ const ParentFrame = ({
             tabIndex={-1}
             className={
               mainClassName ||
-              'min-w-0 flex-1 overflow-y-auto pt-[32px] pr-[clamp(16px,3.24vw,56px)] pb-[40px] pl-[clamp(16px,2.31vw,40px)] outline-none'
+              // Bottom room for the fixed Ask Buddy button (72px + its offset; 56px on phones), so the last row of a page
+              // (Settings "Save changes") scrolls clear of it.
+              'min-w-0 flex-1 overflow-y-auto pt-[32px] pr-[clamp(16px,3.24vw,56px)] pb-[120px] pl-[clamp(16px,2.31vw,40px)] outline-none max-md:pb-[96px]'
             }
           >
             {children}

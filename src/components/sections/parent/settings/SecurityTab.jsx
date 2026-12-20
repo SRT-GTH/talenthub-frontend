@@ -23,7 +23,7 @@ import LiveSaveStatus from '../../talentSettings/LiveSaveStatus.jsx';
 import TwoStepSettingsRow from '../../twoStep/TwoStepSettingsRow.jsx';
 import ParentButton from '../ParentButton.jsx';
 import ParentToast from '../wards/dialogs/ParentToast.jsx';
-import { SECURITY } from './data/settingsData.js';
+import { useParentSettingsData } from './data/useParentSettingsData.js';
 import { liveDevices, passwordChangedLabel } from './settingsLive.js';
 
 const log = debug('SettingsSecurityTab');
@@ -44,6 +44,8 @@ const DEVICE_ICONS = {
  * TwoStepSettingsRow (opens /security/2-step, any signed-in account) and the Google row is hidden (Google sign-in is not built), as on the talent page.
  */
 const SecurityTab = ({ settings }) => {
+  // ADR-15: a signed-in parent gets no sample phone number, Google account or devices.
+  const { SECURITY } = useParentSettingsData();
   const live = settings?.live?.overview ? settings.live : null;
   const { signIn, devices } = SECURITY;
   const [twoStep, setTwoStep] = useState(true);
@@ -149,19 +151,21 @@ const SecurityTab = ({ settings }) => {
                 <SettingsToggle labelledBy="sec-two-step" checked={twoStep} onChange={setTwoStep} />
               }
             />
-            <SettingRow
-              top={false}
-              title={signIn.google.title}
-              description={signIn.google.email}
-              control={
-                <TextAction
-                  tone="danger"
-                  onClick={() => log('disconnect google (no dialog drawn)')}
-                >
-                  {signIn.google.cta}
-                </TextAction>
-              }
-            />
+            {signIn.google ? (
+              <SettingRow
+                top={false}
+                title={signIn.google.title}
+                description={signIn.google.email}
+                control={
+                  <TextAction
+                    tone="danger"
+                    onClick={() => log('disconnect google (no dialog drawn)')}
+                  >
+                    {signIn.google.cta}
+                  </TextAction>
+                }
+              />
+            ) : null}
           </>
         )}
       </GroupCard>

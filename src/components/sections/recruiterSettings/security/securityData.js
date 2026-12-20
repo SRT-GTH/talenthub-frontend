@@ -148,17 +148,19 @@ export const DELETE_COPY = {
 // SR-16 "Log out of GTH?".
 export const LOGOUT_COPY = {
   title: 'Log out of GTH?',
-  body: 'Your hiring streak and drafts are saved. Candidates can still message you.',
+  body: 'Your drafts are saved. Candidates can still message you.',
   stay: 'Stay',
   confirm: 'Log out',
 };
 
-// SR-27 "Logged out". ⚠️ ASSUMPTION: "Log back in" and "Not Joel? Use a different account" go to /login (no destination is drawn).
+// SR-27 "Logged out". ⚠️ ASSUMPTION: "Log back in" and "Not <name>? Use a different account" go to /login (no destination is drawn).
+// The frame's "Joel" is the real first name of whoever logged out, or left out when unknown (RecruiterLoggedOut); recruiters
+// have no streaks, so the frame's "hiring streak" is not mentioned.
 export const LOGGED_OUT_COPY = {
-  title: 'You’re logged out, Joel.',
-  body: 'Your drafts, notes and hiring streak are saved.',
+  title: 'You’re logged out',
+  body: 'Your drafts and notes are saved.',
   cta: 'Log back in',
-  other: 'Not Joel? Use a different account',
+  other: 'Use a different account',
   shared: 'On a shared computer? Close this browser window too.',
 };
 
@@ -220,16 +222,17 @@ export const RETENTION_OPTIONS = [
 ];
 export const LANGUAGE_DEFAULTS = { appLanguage: 'en-GH', assistantLanguage: 'en', retention: '12' };
 
-// SR-14 profile menu (recruiter, no mode switch). Mock account shaped for an API.
+// SR-14 profile menu (recruiter, no mode switch). The drawn sample account: demo and preview only (ADR-15, GM06-02);
+// a signed-in recruiter's menu is built from the recruiter shell (RecruiterProfileMenu).
 export const MENU_ACCOUNT = {
   name: 'Kwame Asante',
   email: 'k.asante89@silverrocktech.com',
+  verified: true,
   strength: 100,
-  tier: 'Top Recruiter',
+  // Round 2 (WP-R2-08): no "Top Recruiter" tier and no "+50pts" invite reward (recruiters have no gamification, CQ-10).
   applicants: 4,
   savedTalents: 3,
   language: 'English (GH)',
-  inviteReward: '+50pts',
 };
 
 export const LEAVE_COPY = {

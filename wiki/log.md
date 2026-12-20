@@ -1,3 +1,8 @@
+## [2026-12-20] merge | origin/main into fix/real-backend-role-passes
+
+- Ten conflicts. Admin notice: partner's 2-step card plus our fallback. dashboardNav: partner's badge helper (signed-in sessions with no recruiter shell show none). Parent notifications panel and home loading: kept ours (same kinds and chips as the page; no ward names when live); partner's `useParentNotifications.js` is now unused. Game run: ranked-used comment only. Institution: partner's import options (level, year group, file name), aggregate-only roster, notified / opted-out consent statuses; home keeps our Customise layout and gains the partner's aggregate view and optional-accreditation note.
+- Wiki lines on roster levels, loading names and the admin 2-step notice updated.
+
 ## [2026-12-20] fix | Owner decisions on the assumption review
 
 - Org size bands, pitch length and opt-out reason: kept as built; markers reworded.
@@ -190,6 +195,12 @@
   - Checkbox option cards are exempt, like radio cards.
   - Accordion triggers inside headings are exempt.
 - ✅ VERIFIED: the 320 list from the full run plus every affected group at 320 / 375 / 768, and `/` at all five widths, pass. Lint and build are clean.
+
+## [2026-11-24] fix | No sample data in signed-in sessions (ADR-15)
+
+- One rule (`src/utils/sampleMode.js`): Figma sample data only with `?copyPreview=`, `?demo=1` (also starts a per-tab demo session, `?demo=0` ends it), the Demo navigator (starts the demo session) or, in dev builds, localStorage `gth:demo=1` (Playwright sets it in `playwright.config.js`). ✅ VERIFIED (node check of the rule and route list).
+- Protected pages (`src/utils/protectedRoutes.js`) sit behind `GatedRoutes` (`src/components/shared/SignInGate.jsx`, App.jsx): signed out → `/login?next=…`; a non-recruiter account on `/recruiter/*` → its own home. Signed-out design checks of protected pages now need `?demo=1` once per tab.
+- Signed-in screens: recruiter rail / More sheet / public-profile card (`useSidebarProfile`), nav badges (`useDashboardNav`), recruiter notifications panel + bell (GET /notifications), pipeline drill-in (applications received), job preview (form values via router state), template visibility, templates footnotes + screening criteria (GET /recruiter/screening-criteria), Settings pause-hiring row (no API: off), talent `/notifications` side panels, circle pending count (GET /circle/summary), interests role matches (GET /guidance/jobs), Done page without a sign-up, `/wallet` (coming-soon state, no API), parent notifications page + bell panel, parent settings (`useParentSettingsData`), loader copy per portal, login card "Example profile". 🔶 LIKELY on the integrated build (not browser-checked here).
 
 ## [2026-11-22] fix | Profile-building UX follow-ups
 

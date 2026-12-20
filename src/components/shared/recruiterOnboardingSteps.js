@@ -50,3 +50,17 @@ export const RECRUITER_ROUTES = {
   review: { stepKey: 'review', percent: 90, path: `${RECRUITER_ONBOARDING_BASE}/review` },
   done: { stepKey: 'done', percent: 100, path: `${RECRUITER_ONBOARDING_BASE}/done` },
 };
+
+/**
+ * Where a signed-in recruiter who has not finished onboarding picks it up again, from GET /api/recruiter/onboarding
+ * (the same view the provider restores from). The order is the backend's own before it lets them finish: how they
+ * recruit, a plan, hiring preferences, then Review & Terms (which reports anything else still missing, e.g. payment).
+ * No view (it could not be read) -> Review & Terms, where the provider restores what is saved.
+ */
+export const recruiterResumePath = (onboarding) => {
+  const o = onboarding || null;
+  if (o && !o.recruiterType) return RECRUITER_ROUTES.type.path;
+  if (o && !o.plan?.tier) return RECRUITER_ROUTES.plan.path;
+  if (o && !o.preferences?.scope) return RECRUITER_ROUTES.preferences.path;
+  return RECRUITER_ROUTES.review.path;
+};

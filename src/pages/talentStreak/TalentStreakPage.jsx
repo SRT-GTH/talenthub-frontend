@@ -79,7 +79,7 @@ const TalentStreakPage = () => {
             <div className="flex min-w-0 flex-col gap-[18px]">
               <StreakPageHero summary={data.summary} />
               <StreakPageCalendar month={data.month} />
-              <StreakCountsCard />
+              <StreakCountsCard counting={streakLive ? data.counting : undefined} />
             </div>
             <div className="flex min-w-0 flex-col gap-[16px]">
               <StreakMilestonesCard milestones={data.milestones} />

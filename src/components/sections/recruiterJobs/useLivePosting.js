@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { isRecruiterSession } from '../../../services/recruiterShell.api.js';
 import { fetchPosting, fetchPostingPipeline } from '../../../services/recruiterPostings.api.js';
 import { debug } from '../../../utils/debug.js';
+import { employmentLabel } from '../../../utils/opportunityTypes.js';
 import { ago } from '../jobPostings/useLivePostings.js';
 import { fromOpportunity, placeLabel, splitDescription } from './liveJobForm.js';
 
@@ -26,13 +27,6 @@ const STATUS_LABEL = {
   expired: 'Closed',
   filled: 'Closed',
 };
-const TYPE_LABEL = {
-  'full-time-job': 'Full-time',
-  internship: 'Internship',
-  'training-program': 'Training programme',
-  'government-program': 'National Service (NSS)',
-  'international-opportunity': 'International',
-};
 const PER = {
   monthly: '/ month',
   yearly: '/ yr',
@@ -43,12 +37,15 @@ const PER = {
 
 const money = (n) => Number(n).toLocaleString('en-GH', { maximumFractionDigits: 0 });
 const payLabel = (s) => {
-  if (!s || (s.min == null && s.max == null)) return '';
+  // WP-R2-05: the stored pay type, and a note when talents don't see the range.
+  if (s?.payType === 'unpaid') return 'Unpaid';
+  if (!s || (s.min == null && s.max == null)) return s?.payType === 'stipend' ? 'Stipend' : '';
   const range =
     s.min != null && s.max != null && s.min !== s.max
       ? `${money(s.min)}–${money(s.max)}`
       : money(s.min ?? s.max);
-  return `${s.currency || 'GHS'} ${range} ${PER[s.type] || ''}`.trim();
+  const label = `${s.currency || 'GHS'} ${range} ${PER[s.type] || ''}`.trim();
+  return s.showPayRange === false ? `${label} · hidden from talent` : label;
 };
 const dayLabel = (iso) => {
   const d = new Date(iso);
@@ -103,7 +100,7 @@ export const toPostingView = (opp, pipeline = { stages: {}, total: 0 }) => {
       [placeText, setup && !placeText.startsWith('Remote') ? setup : '']
         .filter(Boolean)
         .join(' · '),
-      TYPE_LABEL[opp.type] || 'Job',
+      employmentLabel(opp),
       payLabel(opp.salary),
       closes,
     ],
@@ -146,7 +143,8 @@ export const toPostingView = (opp, pipeline = { stages: {}, total: 0 }) => {
       total: `${total} applicant${total === 1 ? '' : 's'}`,
       rows: PIPELINE_ROWS.map((r) => ({ label: r.label, value: count(r.stages), color: r.color })),
     },
-    share: `${window.location.origin}/jobs/${id}`,
+    // The talent app's job page (there is no /jobs/:id route: that link went to /home).
+    share: `${window.location.origin}/job-postings?job=${encodeURIComponent(id)}`,
     applicantCount: total,
   };
 };

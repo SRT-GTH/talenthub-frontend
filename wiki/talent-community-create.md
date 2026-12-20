@@ -8,6 +8,17 @@ CC-01 (the entry point) is drawn in neither section: the "Create a community" bu
 
 ✅ VERIFIED (Figma REST 2026-11-21): sections renamed "Create your own club"; copy now "Start a club", "Club name", "Almost ready to start a club", "Archive club", "Restore club", "This club is archived", "All clubs", "…clubs within 24 hours", etc. (`createCommunityData.js`). The owner page shows the "Clubs | My crew" switch above the hero (CC-06 … CC-17b draw it). The entry button is "Create a club" (see talent-community.md).
 
+## On the API (2026-12-13)
+
+The real flow (no `?demo` / `?state`) saves through the backend (`mixins/community/community.proposals.mixin.js`, ADR-21); the frame URLs keep the drawn flow on the session store.
+
+- **Who may start a club** is the server's answer: `GET /api/community/proposals/mine` → `{ proposals, clubCreation: { canStart, canRequest, mode, reason, message, ageRatings } }` (creation mode, the under-18 setting `community.under18_club_creation`, account kind and age). `CommunityBrowseLive` hides "Create a club", the "Start your own club" tile and "Start it yourself" when `canStart` is false; `/community/create` shows the server's message instead of the wizard.
+- **Wizard** (`CreateWizardDialog`, `live`): submit → `POST /api/community/proposals` (edit → `PATCH /api/community/proposals/:id`, only while staff asked for a change), then `/community/:id/manage`. Refusals show the server's message; a taken name returns to step 1. Age choices are limited to `clubCreation.ageRatings`. The cover photo is not sent (no club cover upload yet). Mapping: `create/clubProposals.js`.
+- **Status page** (`CommunityProposalLive`, `/community/:id/manage`): under review · needs a change (reason, "Edit and resubmit") · not approved (reason) · approved, waiting for a moderator · live ("Open club"). The browse page lists "Clubs you started" with the status.
+- **Request this club** (empty search): `GET` / `POST /api/community/club-requests` saves one ask per person per term and shows the server's count.
+- **Staff**: `/admin/moderation/communities` lists proposals (`GET /api/admin/communities?status=`) and what talents asked for; Senior and Super Admins decide (`POST /api/admin/communities/:id/decision`).
+- Not on the API yet: the drawn owner tools (invites, co-moderators, mentor, transfer, archive, join requests), the eligibility gate (CC-12) and recruiter-hosted clubs (the server answers talents only).
+
 ## Status
 
 Every frame renders at its URL in both styles and was compared with its Figma 0.5x export (framecmp, viewport = frame height − 52; community-create agent's run, not yet independently re-run by the lead). Playful 3.2–6.2 %, Focused 2.6–5.2 %; the wizard frames are the high end (Figma centres the dialog 26 px lower than our viewport does, and the Community browse page behind it is a different page). Layout of CC-02, CC-05, CC-06, CC-10, CC-12 (Playful) and CC-03 (Focused) was checked by eye against the frames.

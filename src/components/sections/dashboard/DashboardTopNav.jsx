@@ -131,7 +131,8 @@ const DashboardTopNav = ({ className, talentHome, orgSlot, panels }) => {
           ...TOP_NAV,
           profileName: recruiter.shortName || '\u00a0',
           messageCount: recruiter.unreadMessages || 0,
-          notificationCount: 0,
+          // The real unread count arrives below (GET /notifications); nothing until then (ADR-15).
+          notificationCount: '',
           streakCount: '\u2013',
         }
       : TOP_NAV;
@@ -179,9 +180,11 @@ const DashboardTopNav = ({ className, talentHome, orgSlot, panels }) => {
 
   // Bell count: the page load gives it (talentHomeState live.notifications.unread); after a read
   // in the pop-up / full screen the feed broadcasts and the count is re-read here.
+  // Signed-in recruiter: their own unread count, read on mount (no page load carries it) and after every read in the panel.
+  const recruiterBell = !isTalent && Boolean(recruiter);
   const [liveUnread, setLiveUnread] = useState(null);
   useEffect(() => {
-    if (!isTalent) return undefined;
+    if (!isTalent && !recruiterBell) return undefined;
     const onChange = () => {
       fetchNotifications({ limit: 1 })
         .then(({ unreadCount }) => {
@@ -190,11 +193,12 @@ const DashboardTopNav = ({ className, talentHome, orgSlot, panels }) => {
         })
         .catch((err) => log.error('bell count refresh failed:', err?.message));
     };
+    if (recruiterBell) onChange();
     window.addEventListener(NOTIFICATIONS_CHANGED, onChange);
     return () => window.removeEventListener(NOTIFICATIONS_CHANGED, onChange);
-  }, [isTalent]);
+  }, [isTalent, recruiterBell]);
   const bellCount =
-    isTalent && liveUnread !== null
+    (isTalent || recruiterBell) && liveUnread !== null
       ? liveUnread > 0
         ? String(liveUnread)
         : ''
@@ -382,35 +386,39 @@ const DashboardTopNav = ({ className, talentHome, orgSlot, panels }) => {
             <CommunityIcon src={icons.navSearch} size={20} />
           </button>
 
-          <StreakPillTag
-            as={isTalent ? 'button' : 'span'}
-            isTalent={isTalent}
-            pillRef={streakRef}
-            open={Boolean(streakState)}
-            count={streakCount}
-            onClick={() => handleAction('streak')}
-            className={classNames(
-              'inline-flex items-center gap-[6px] overflow-hidden rounded-[100px] px-[12px] py-[8px] max-md:py-[2px]',
-              isTalent ? 'bg-[#faf4e8]' : 'bg-accent-light'
-            )}
-          >
-            <CommunityIcon
-              src={icons.streakFire}
-              size={20}
-              className={isTalent ? 'playful:hidden' : undefined}
-            />
-            {isTalent && (
-              <TalentNavStreakPlayfulFigureIcon className="hidden size-[24px] shrink-0 select-none playful:block" />
-            )}
-            <span
+          {/* Round 2 (WP-R2-08): the streak chip is talents-only; recruiters and other roles have no gamification
+              (PO 24 Oct, ADR-04, CQ-10), so their pages no longer show a "🔥 –" chip. */}
+          {isTalent ? (
+            <StreakPillTag
+              as={isTalent ? 'button' : 'span'}
+              isTalent={isTalent}
+              pillRef={streakRef}
+              open={Boolean(streakState)}
+              count={streakCount}
+              onClick={() => handleAction('streak')}
               className={classNames(
-                'font-sans text-[14px] font-semibold leading-6 tracking-[0.1px]',
-                isTalent ? 'text-[#c8951a]' : 'text-accent'
+                'inline-flex items-center gap-[6px] overflow-hidden rounded-[100px] px-[12px] py-[8px] max-md:py-[2px]',
+                isTalent ? 'bg-[#faf4e8]' : 'bg-accent-light'
               )}
             >
-              {streakCount}
-            </span>
-          </StreakPillTag>
+              <CommunityIcon
+                src={icons.streakFire}
+                size={20}
+                className={isTalent ? 'playful:hidden' : undefined}
+              />
+              {isTalent && (
+                <TalentNavStreakPlayfulFigureIcon className="hidden size-[24px] shrink-0 select-none playful:block" />
+              )}
+              <span
+                className={classNames(
+                  'font-sans text-[14px] font-semibold leading-6 tracking-[0.1px]',
+                  isTalent ? 'text-[#c8951a]' : 'text-accent'
+                )}
+              >
+                {streakCount}
+              </span>
+            </StreakPillTag>
+          ) : null}
 
           {/* md–lg keeps only notifications + messages (help / language / accessibility
               stay lg+); phones reach them through the tab bar's More sheet. */}

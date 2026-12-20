@@ -1,4 +1,5 @@
 import api from './api.js';
+import { classYearLabel } from '../utils/education.js';
 import { debug } from '../utils/debug.js';
 
 const log = debug('parent.api');
@@ -11,8 +12,13 @@ const log = debug('parent.api');
  *   POST /parent/wards/:wardId/flags                    { fieldKey, severity, note }
  *   POST /parent/wards/:wardId/flags/:flagId/approve
  *   POST /parent/wards/:wardId/flags/:flagId/flag-again { severity, note }
- *   POST /parent-ward/opt-out                           { wardEntityId, reason, reasonCategory }
- *   POST /parent-ward/reverse-opt-out                   { wardEntityId, reversedReason? }
+ *   POST /parent/wards/:wardId/flags/:flagId/withdraw   { note? }  the parent takes the flag back
+ *   POST /parent-ward/opt-out/code                      { wardEntityId, purpose: opt_out | restore } emails a 6-digit code
+ *        errors: OPTOUT_DAILY_LIMIT (429, 5 a day) | OPTOUT_ALREADY_ACTIVE (409) | OPTOUT_CODE_LOCKED (429)
+ *   POST /parent-ward/opt-out                           { wardEntityId, reason, reasonCategory, code }
+ *   POST /parent-ward/reverse-opt-out                   { wardEntityId, reversedReason?, code }
+ *        code errors: OPTOUT_CODE_REQUIRED (403) | OPTOUT_CODE_INVALID (422, triesLeft) | OPTOUT_CODE_EXPIRED (410) |
+ *        OPTOUT_CODE_LOCKED (429, 15 minutes after 3 wrong codes)
  *   POST /parent-ward/unlink-ward                       { wardEntityId }
  *   POST /parent/link-with-code                         { code (6 chars), relationship }
  *        errors: CODE_INVALID | CODE_EXPIRED | WARD_ALREADY_LINKED | MAX_WARDS_REACHED
@@ -36,15 +42,33 @@ export const parentError = (err, fallback = 'Something went wrong. Try again.') 
 export const parentErrorCode = (err) =>
   err?.response?.data?.type || err?.response?.data?.code || null;
 
+/*
+ * Ward summaries as the screens show them: the class year reads "SHS 2" (the API sends the stored code "shs_2"), and
+ * wards who share a first name go by their full name, so tabs / buttons / sentences can tell them apart.
+ */
+const sameFirst = (a, b) =>
+  String(a.firstName || '').toLowerCase() === String(b.firstName || '').toLowerCase();
+const tidyWard = (w, all = []) =>
+  w && typeof w === 'object'
+    ? {
+        ...w,
+        grade: classYearLabel(w.grade),
+        firstName: w.name && all.some((o) => o !== w && sameFirst(o, w)) ? w.name : w.firstName,
+      }
+    : w;
+
 export const fetchParentMe = async () => {
   const data = unwrap(await api.get('/parent/me'));
   log('me', { wards: data?.wards?.length, toReview: data?.counts?.toReview });
-  return data;
+  if (!Array.isArray(data?.wards)) return data;
+  return { ...data, wards: data.wards.map((w) => tidyWard(w, data.wards)) };
 };
 
 export const fetchParentWard = async (wardId) => {
   const data = unwrap(await api.get(`/parent/wards/${enc(wardId)}`));
   log('ward', { wardId, flags: data?.flags?.length, status: data?.ward?.status });
+  if (data?.ward?.grade)
+    return { ...data, ward: { ...data.ward, grade: classYearLabel(data.ward.grade) } };
   return data;
 };
 
@@ -62,13 +86,28 @@ export const flagWardFieldAgain = async (wardId, flagId, { severity, note }) =>
     })
   );
 
-export const optOutWard = async (wardId, { reason, reasonCategory }) =>
-  unwrap(await api.post('/parent-ward/opt-out', { wardEntityId: wardId, reason, reasonCategory }));
+export const withdrawWardFlag = async (wardId, flagId, { note } = {}) =>
+  unwrap(
+    await api.post(
+      `/parent/wards/${enc(wardId)}/flags/${enc(flagId)}/withdraw`,
+      note ? { note } : {}
+    )
+  );
 
-export const restoreWard = async (wardId, reversedReason) =>
+/** US-7.2-03: email the parent the code that confirms a pause (purpose opt_out) or a restore. */
+export const requestOptOutCode = async (wardId, purpose = 'opt_out') =>
+  unwrap(await api.post('/parent-ward/opt-out/code', { wardEntityId: wardId, purpose }));
+
+export const optOutWard = async (wardId, { reason, reasonCategory, code }) =>
+  unwrap(
+    await api.post('/parent-ward/opt-out', { wardEntityId: wardId, reason, reasonCategory, code })
+  );
+
+export const restoreWard = async (wardId, { reversedReason, code } = {}) =>
   unwrap(
     await api.post('/parent-ward/reverse-opt-out', {
       wardEntityId: wardId,
+      code,
       ...(reversedReason ? { reversedReason } : {}),
     })
   );

@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { debug } from '../../utils/debug.js';
 import { useCareerBuddyRole } from '../../hooks/useCareerBuddyRole.js';
+import { isSampleMode, startDemoSession } from '../../utils/sampleMode.js';
+import { isLoggedIn } from '../../services/auth.api.js';
 
 const log = debug('DemoNavigator');
 
@@ -193,7 +195,12 @@ function buddyLocationKey(pathname, search) {
 
 export default function DemoNavigator() {
   const location = useLocation();
-  const navigate = useNavigate();
+  const routerNavigate = useNavigate();
+  // Every jump from the Demo navigator starts this tab's demo session (ADR-15), so its signed-out sample pages stay open.
+  const navigate = (...args) => {
+    startDemoSession('demo navigator');
+    routerNavigate(...args);
+  };
   const { role, setRole } = useCareerBuddyRole();
 
   const onCareerBuddy = location.pathname.startsWith(CAREER_BUDDY_PREFIX);
@@ -222,6 +229,8 @@ export default function DemoNavigator() {
 
   if (!import.meta.env.DEV) return null;
   if (isDemoHidden()) return null;
+  // ADR-15: a signed-in session sees demo tooling only in an explicit sample mode (?demo=1, ?copyPreview=).
+  if (isLoggedIn() && !isSampleMode(location.search)) return null;
   if (!onOnboarding && !onCareerBuddy && !onProfileFilling && !onRecruiter) return null;
 
   // The current URL always wins over a stale toggle click (e.g. the back

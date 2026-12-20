@@ -5,7 +5,8 @@ import LiveSaveStatus from '../../talentSettings/LiveSaveStatus.jsx';
 import Button from '../../../ui/Button.jsx';
 import ParentButton from '../ParentButton.jsx';
 import ParentTextField from '../ParentTextField.jsx';
-import { ACCOUNT, STATUS_LINES } from './data/settingsData.js';
+import { useParentSettingsData } from './data/useParentSettingsData.js';
+import { STATUS_LINES } from './data/settingsData.js';
 import { accountBody, accountErrors, liveAccountValues, LOCKED_HINT } from './settingsLive.js';
 
 const log = debug('SettingsAccountTab');
@@ -19,9 +20,10 @@ const log = debug('SettingsAccountTab');
  * the talent Settings use, it acts on whoever is signed in). Email and date of birth are read-only, as on the talent page.
  * ⚠️ ASSUMPTION: "Change photo" only logs: the parent has no profile page to upload a photo from and no parent photo endpoint exists.
  */
-const initial = () => Object.fromEntries(ACCOUNT.fields.map((f) => [f.id, f.value]));
-
 const AccountTab = ({ onRoles, settings }) => {
+  // The drawn persona in demo frames, the signed-in parent's own details otherwise (ADR-15); live values come from GET /settings/overview.
+  const { ACCOUNT } = useParentSettingsData();
+  const initial = () => Object.fromEntries(ACCOUNT.fields.map((f) => [f.id, f.value]));
   const live = settings?.live?.overview?.account ? settings.live : null;
   const [saved, setSaved] = useState(() =>
     live ? liveAccountValues(live.overview.account) : initial()

@@ -246,7 +246,14 @@ const PostingDetailPage = () => {
               </h2>
               <button
                 type="button"
-                onClick={() => navigate('/recruiter/job-screening')}
+                onClick={() =>
+                  // Signed in: the Screening page opens on this posting, with the criteria chosen for it.
+                  navigate(
+                    isLive
+                      ? `/recruiter/job-screening?posting=${postingId}`
+                      : '/recruiter/job-screening'
+                  )
+                }
                 className="inline-flex cursor-pointer items-center gap-[6px] border-0 bg-transparent p-0 font-sans text-[12px] leading-[16px] font-medium text-[#2a5730]"
               >
                 <FilterGlyph size={14} />

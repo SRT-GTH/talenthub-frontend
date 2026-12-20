@@ -78,6 +78,8 @@ export const useSkillsLabState = () => {
       a11yParam,
       update,
       searchOpen: params.get('search') === '1',
+      // ?search=1 is this page's own search mode (HubScreens), so the shell's global search overlay stays out.
+      ownSearch: true,
       editOpen: false,
       loading: null,
       newUser: null,

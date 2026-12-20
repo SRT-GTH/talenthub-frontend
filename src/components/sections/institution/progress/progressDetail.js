@@ -38,7 +38,13 @@ export const buildDetail = (api) => {
   const st = api.stats;
   const supported = api.status === 'support' || api.status === 'flagged';
   const statusWord =
-    api.status === 'flagged' ? 'flagged for coaching' : supported ? 'needs support' : 'on track';
+    api.status === 'flagged'
+      ? 'flagged for coaching'
+      : supported
+        ? 'needs support'
+        : api.status === 'new'
+          ? 'new on GTH'
+          : 'on track';
   const vibe = [
     ...p.goals.map((g) => ({ label: g, icon: 'target' })),
     ...p.interests.map((i) => ({ label: i, icon: 'heart' })),

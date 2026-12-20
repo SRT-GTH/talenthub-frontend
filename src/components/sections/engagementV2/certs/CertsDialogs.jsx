@@ -723,11 +723,20 @@ const STAT_TONES = [
   { key: 'earned', label: 'EARNED', bg: 'bg-[#faf4e8]', num: 'text-[#785910]' },
 ];
 
-export const CompleteDialog = ({ summary, onClose, onStay, onNext, earnedLabels }) => {
+// `progress` (signed in, engagementShellData.stageCompleteProgress): this talent's own stage figures instead of the drawn ones.
+export const CompleteDialog = ({
+  summary,
+  onClose,
+  onStay,
+  onNext,
+  earnedLabels,
+  progress = null,
+}) => {
   const uid = useId();
+  const p = progress;
   const values = {
-    stages: COMPLETE_STATS.stages,
-    profile: COMPLETE_STATS.profile,
+    stages: p ? `${p.done}/${p.total}` : COMPLETE_STATS.stages,
+    profile: p ? `${p.percent}%` : COMPLETE_STATS.profile,
     earned: earnedLabels.focused,
   };
   return (
@@ -776,7 +785,7 @@ export const CompleteDialog = ({ summary, onClose, onStay, onNext, earnedLabels 
           tilt={8}
           className="absolute top-[20px] left-[300px] max-sm:left-[12px]"
         >
-          STAGE 7 DONE
+          {`STAGE ${p?.n ?? 7} DONE`}
         </Sticker>
         <span
           aria-hidden="true"
@@ -791,7 +800,7 @@ export const CompleteDialog = ({ summary, onClose, onStay, onNext, earnedLabels 
       <div className="flex flex-col gap-[18px] px-[clamp(16px,1.85vw,32px)] pt-[0px]">
         <div className="flex flex-col items-center gap-[8px] pt-[18px] text-center">
           <p className="m-0 font-sans text-[11px] leading-[13px] font-bold tracking-[1.2px] text-[#387440] max-lg:text-[12px]">
-            STAGE 7 OF 9 COMPLETE
+            {`STAGE ${p?.n ?? 7} OF ${p?.total ?? 9} COMPLETE`}
           </p>
           <h2
             id={`${uid}-t`}

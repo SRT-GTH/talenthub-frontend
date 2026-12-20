@@ -34,6 +34,7 @@ const SectionEditorCard = ({
   activeTools,
   conflictOther = THEIR_VERSION,
   onSeeTheirs,
+  otherDraft = null,
 }) => {
   const n = editor.draftCounts[section.id] ?? 0;
   const chip = section.shared
@@ -118,6 +119,12 @@ const SectionEditorCard = ({
         <EditorBanner tone="info">
           You pasted text from another app. We kept bold, italic, lists and links, and removed the
           rest so the page stays on-brand.
+        </EditorBanner>
+      ) : null}
+      {otherDraft && !editor.conflict ? (
+        // Round 2 (WP-R2-12): another editor's unpublished draft is what the fields show; say whose it is before anyone publishes it.
+        <EditorBanner tone="warn">
+          {`${otherDraft.name} changed this section ${otherDraft.ago}. Their unpublished changes are shown here; what you change is added to them, and publishing publishes both.`}
         </EditorBanner>
       ) : null}
       {editor.conflict ? (

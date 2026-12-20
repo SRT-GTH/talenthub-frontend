@@ -96,15 +96,16 @@ export const sidebarState = (me) => {
   const c = me?.counts || {};
   const n = c.wards || 0;
   const rel = RELATIONSHIP_LABEL[me?.parent?.relationship] || 'Parent';
-  // "This week" checklist (3 steps): account verified, a ward linked, nothing left to check.
-  const done = [Boolean(me?.parent?.verified), n > 0, n > 0 && !c.toReview].filter(Boolean).length;
+  // "This week": there is no weekly checklist on the server, so no "N of 3 done" and no progress bar for a signed-in
+  // parent (done: null). The line says what waits for them instead, from the real counts.
+  const waiting = (c.toReview || 0) + (c.flagsToCheck || 0);
   let note = '';
   if (n === 0) note = 'Link your child to get started →';
   else if (c.flagsToCheck) note = `${plural(c.flagsToCheck, 'fix')} to check →`;
   return {
     role: n ? `${rel} · ${plural(n, 'ward')} linked` : `${rel} · no ward linked yet`,
-    done,
-    doneText: `${done} of 3 done`,
+    done: null,
+    doneText: n === 0 ? '' : waiting ? `${waiting} waiting for you` : 'Nothing waiting',
     note,
     noteTo:
       n === 0 ? '/parent/link-ward' : c.flagsToCheck ? '/parent/review?tab=corrections' : null,
@@ -441,6 +442,8 @@ export const wardView = (w, detail) => {
     photo: w.photo || initialsAvatar(w.name),
     status: 'active',
     optedOut: w.status === 'opted_out',
+    // Round 2 (ADR-32): active | opted_out (a parent paused it) | suspended (GTH) | deactivated (turned off)
+    accountStatus: w.status || 'active',
     listLine: [w.age != null ? String(w.age) : null, schoolLine(w) || null, linkedLine(w)]
       .filter(Boolean)
       .join(' · '),
@@ -531,7 +534,14 @@ export const accessFromDetail = (detail) => {
       ? `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
       : `${d.getDate()} ${MONTHS[d.getMonth()]}`
     : undefined;
-  return { status: 'opted-out', reasonLabel: CATEGORY_LABEL[o.reasonCategory] ?? undefined, at };
+  return {
+    status: 'opted-out',
+    reasonLabel: CATEGORY_LABEL[o.reasonCategory] ?? undefined,
+    at,
+    // Round 2: honest banner ("today, 15:20" / "on 3 Dec") and who paused it (only they can restore).
+    when: d ? (sameDay ? `today, ${at}` : `on ${at}`) : undefined,
+    byMe: o.byMe !== false,
+  };
 };
 
 const FLAG_ICON = { corrected: 'refresh', approved: 'check', pending: 'flag', reflagged: 'flag' };
@@ -550,4 +560,5 @@ export const flagRows = (detail) =>
     before: f.before ?? '—',
     now: f.now ?? '—',
     approvedOn: f.approvedAt ? shortDay(f.approvedAt) : undefined,
+    fixedOn: f.fixedAt ? shortDay(f.fixedAt) : undefined,
   }));

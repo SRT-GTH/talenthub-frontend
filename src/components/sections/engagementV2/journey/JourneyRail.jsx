@@ -263,7 +263,9 @@ const Milestones = ({ model, hoverFrame }) => {
                       on ? 'text-[#387440]' : hoverFrame ? 'text-[#c8951a]' : 'text-[#785910]'
                     )}
                   >
-                    {on ? 'Unlocked' : `${m.at - done} stages to go`}
+                    {on
+                      ? 'Unlocked'
+                      : `${m.at - done} ${m.at - done === 1 ? 'stage' : 'stages'} to go`}
                   </span>
                 </span>
                 <span className="text-[13px] font-normal leading-[16px] text-[#595959]">

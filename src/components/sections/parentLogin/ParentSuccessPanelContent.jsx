@@ -91,7 +91,8 @@ const SuccessPanelContent = () => {
         className="mt-[16px] font-sans"
         style={{ fontSize: 13, color: 'rgba(255,255,255,0.62)', lineHeight: '21.45px' }}
       >
-        Kofi&apos;s talent story is unfolding. Your account gives you a front-row seat — and a
+        {/* Figma names a sample ward ("Kofi's talent story"); this panel never knows the ward, so it names none (ADR-15). */}
+        Your ward&apos;s talent story is unfolding. Your account gives you a front-row seat — and a
         safety net if you ever need it.
       </p>
 

@@ -3,7 +3,16 @@
  * the icon rail (80) and the phone / tablet drawer. `icon` is a key of NAV_ICONS in AdminNavItem.jsx. `match` lists the pathname
  * prefixes that mark the item active (longest prefix wins). All five staff roles draw the same items (7.0.2a-e draw nine; Support
  * was added once support queries went live, 2026-10-31 — before that /admin/support was only reachable from the Support home).
+ * `roles` (optional) lists the staff roles that can open the area; a signed-in role outside it does not get the item
+ * (navForRole / canOpenNav). The lists mirror what refuses everyone else: Moderation = backend moderation.service.js
+ * role_group_moderation, Verification = adminVerification.service.js ALLOWED, Live ops = LIVE_ROLES (AdminLiveOpsPage),
+ * Settings = the Settings links of the search and profile menu. Approvals has no list: every staff role has "Asked by me".
  */
+
+const SENIOR_UP = ['senior', 'super'];
+
+/** True when `role` can open the nav item (items without `roles` are open to every staff role). */
+export const canOpenNav = (item, role) => !item.roles || item.roles.includes(role);
 
 import { billingV2Enabled } from '../../../services/billing.api.js';
 import { aiMeteringEnabled } from '../../../services/usage.api.js';
@@ -12,6 +21,14 @@ export const ADMIN_BASE = '/admin';
 
 export const PRIMARY_NAV = [
   { id: 'home', label: 'Home', to: ADMIN_BASE, icon: 'home' },
+  // Round 2: R2-A approvals (ADR-18). AdminSidebar draws the "needs you" count on it.
+  {
+    id: 'approvals',
+    label: 'Approvals',
+    to: `${ADMIN_BASE}/approvals`,
+    icon: 'file-check',
+    match: [`${ADMIN_BASE}/approvals`],
+  },
   {
     id: 'accounts',
     label: 'Accounts',
@@ -25,6 +42,7 @@ export const PRIMARY_NAV = [
     to: `${ADMIN_BASE}/moderation`,
     icon: 'warning',
     match: [`${ADMIN_BASE}/moderation`],
+    roles: [...SENIOR_UP, 'moderator'],
   },
   {
     id: 'comms',
@@ -46,6 +64,7 @@ export const PRIMARY_NAV = [
     to: `${ADMIN_BASE}/verification`,
     icon: 'user-check',
     match: [`${ADMIN_BASE}/verification`],
+    roles: SENIOR_UP,
   },
   {
     id: 'reports',
@@ -64,6 +83,7 @@ export const SECONDARY_NAV = [
     to: `${ADMIN_BASE}/live-ops`,
     icon: 'speedmeter',
     match: [`${ADMIN_BASE}/live-ops`],
+    roles: SENIOR_UP,
   },
   {
     id: 'observability',
@@ -85,6 +105,7 @@ export const SECONDARY_NAV = [
     to: `${ADMIN_BASE}/settings`,
     icon: 'settings',
     match: [`${ADMIN_BASE}/settings`, `${ADMIN_BASE}/staff`],
+    roles: [...SENIOR_UP, 'editor'],
   },
 ];
 
@@ -142,7 +163,7 @@ export const SUPER_NAV = [
 const defaultFlags = () => ({ billing: billingV2Enabled(), ai: aiMeteringEnabled() });
 
 /**
- * The two nav groups of a session: { primary, secondary }. Everybody gets the existing items; the Site copy items are added per
+ * The two nav groups of a session: { primary, secondary }. Everybody gets the items their role can open (canOpenNav); the Site copy items are added per
  * role (copyNavIds); the Content Editor sees Home + Site copy items | Settings only (7.8.0a).
  */
 export const navForRole = (role, copyIds = [], flags = defaultFlags()) => {
@@ -154,7 +175,11 @@ export const navForRole = (role, copyIds = [], flags = defaultFlags()) => {
     };
   }
   const extra = role === 'super' ? SUPER_NAV.filter((i) => flags[i.flag]) : [];
-  return { primary: [...PRIMARY_NAV, ...copy], secondary: [...extra, ...SECONDARY_NAV] };
+  const open = (i) => canOpenNav(i, role);
+  return {
+    primary: [...PRIMARY_NAV.filter(open), ...copy],
+    secondary: [...extra, ...SECONDARY_NAV.filter(open)],
+  };
 };
 
 /** The nav item id that is active for a pathname (longest matching prefix; Home on /admin). */

@@ -15,6 +15,7 @@ import DashboardTopNav from '../dashboard/DashboardTopNav.jsx';
 import TalentSidebar from './TalentSidebar.jsx';
 import TalentMobileNav from './TalentMobileNav.jsx';
 import TalentRailHome from './TalentRailHome.jsx';
+import GlobalSearchOverlay from './GlobalSearchOverlay.jsx';
 import TalentShellOverlays from '../talentSettings/TalentShellOverlays.jsx';
 import { TalentRailToggleChevronsIcon } from '../../shared/assets.jsx';
 import bgGrid from '../../../assets/community/bg-grid.png';
@@ -260,6 +261,9 @@ const TalentDashboardShell = ({
             )}
           >
             {children}
+            {/* The header search (click or Ctrl/⌘K sets ?search=1) opens on every talent page, not only Home.
+                Skills Lab keeps ?search=1 for its own in-page search (ownSearch). */}
+            {chrome?.searchOpen && !chrome.ownSearch ? <GlobalSearchOverlay home={chrome} /> : null}
           </main>
         </div>
 

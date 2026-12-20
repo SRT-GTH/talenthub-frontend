@@ -70,6 +70,101 @@ export const EMPTY_GOAL = {
 export const NOTES_MAX = 200;
 
 /*
+ * Under-18 talents (JHS and SHS alike; journey.isMinor): a goal is about exploring and growing, not about work. The
+ * kinds are these six: no full-time, part-time, gig or recruiter-contact goals, and no pay range anywhere on the screen.
+ * The server keeps the same list (backend utils/minorGoals.js) and clears anything else an under-18 sends.
+ * Timelines and places are not drawn in Figma for this form ⚠️ ASSUMPTION (school-shaped options).
+ */
+export const MINOR_GOAL_TYPES = [
+  'Careers and guidance',
+  'Assessments',
+  'Building skills',
+  'Volunteering',
+  'Internship',
+  'Finding a mentor',
+];
+export const MINOR_GOAL_AREAS = AREAS.map((a) => a.label);
+export const MINOR_GOAL_TIMELINES = [
+  'This term',
+  'This school year',
+  'Within 6 months',
+  'Within 1 year',
+];
+export const MINOR_GOAL_PLACES = ['At school', 'Near home', 'Online', 'Anywhere in Ghana'];
+export const MINOR_GOAL_REQUIRED_MESSAGES = {
+  title: 'Enter what you want to do or learn about',
+  type: 'Please select a kind of goal',
+  industry: 'Please select an area',
+  when: 'Please select when you want to start',
+};
+/** A goal as an under-18 may hold it: no pay range, and a kind outside the six is cleared (chosen again on edit). */
+export const minorGoal = (g) => ({
+  ...g,
+  type: MINOR_GOAL_TYPES.includes(g.type) ? g.type : '',
+  min: null,
+  max: null,
+});
+
+export const MINOR_HERO_LEAD =
+  'Say what you want to explore, learn or try next. Your primary goal shapes the guidance and activities we suggest.';
+export const MINOR_HERO_CARD_ROWS = [
+  {
+    icon: 'Target',
+    title: 'One clear thing',
+    text: '“Learn what a nurse does” beats “not sure yet”',
+  },
+  { icon: 'MarkerPin', title: 'Place and timing', text: 'At school, online, this term' },
+  {
+    icon: 'Diamond',
+    title: 'A next step',
+    text: 'A skill to build, a mentor to find, a place to help',
+  },
+];
+export const MINOR_HOW_IT_WORKS = [
+  {
+    icon: 'Target',
+    title: '1. Say what you want',
+    text: 'A career to explore or a skill to build.',
+  },
+  {
+    icon: 'Diamond',
+    title: '2. Pick the kind of goal',
+    text: 'Guidance, skills, volunteering and more.',
+  },
+  {
+    icon: 'MarkerPin',
+    title: '3. Set place and timing',
+    text: 'Where and when you want to start.',
+  },
+];
+export const MINOR_WHY_ROWS = [
+  {
+    icon: 'Target',
+    title: 'Suggestions that fit',
+    text: 'Courses, activities and guidance follow the goals you set.',
+  },
+  {
+    icon: 'Lock',
+    title: 'Yours to change',
+    text: 'Edit or delete a goal any time as your plans change.',
+  },
+];
+export const MINOR_EXAMPLE_GOAL = {
+  title: 'Learn what a nurse does · Health',
+  meta: [
+    { icon: 'MarkerPin', text: 'At school' },
+    { icon: 'Calendar', text: 'This term' },
+  ],
+  notes: 'I want to talk to someone who works in a hospital.',
+  pay: '',
+};
+export const MINOR_UNLOCK = {
+  icon: 'Search',
+  title: 'Suggestions for your goal',
+  text: 'Guidance, activities and learning now follow your primary goal.',
+};
+
+/*
  * Required-field messages for the add / edit goal dialog, shown under the field (shared form Field error row, as on the
  * talent sign-up steps) after a save attempt. Figma draws no error state for this dialog ⚠️ ASSUMPTION (copy follows
  * the app's "Please select a ..." / "Enter ..." wording).
@@ -129,6 +224,15 @@ export const ALMOST_ROWS = [
     icon: 'Diamond',
     title: 'One stage left',
     text: 'Finish Goals, then Pitch to reach Top Talent.',
+  },
+];
+
+/* Goals is the last stage of this talent's journey (JHS: no Pitch). */
+export const ALMOST_ROWS_LAST = [
+  {
+    icon: 'Diamond',
+    title: 'Last stage',
+    text: 'Finish Goals to reach Top Talent.',
   },
 ];
 
@@ -250,8 +354,10 @@ const goalSummary = (g) =>
     ? [goalHeading(g), g.type, g.where, g.when].filter((s) => s && String(s).trim()).join(' · ')
     : '';
 
-/* Whole-field write for PATCH /profiles/fields: { desiredCareers, careerGoals? }. `profile` = the last loaded profile. */
-export const goalsToProfile = (goals, profile) => {
+/* Whole-field write for PATCH /profiles/fields: { desiredCareers, careerGoals? }. `profile` = the last loaded profile.
+ * `minor`: an under-18's goals are written without a pay range or a kind outside MINOR_GOAL_TYPES. */
+export const goalsToProfile = (list, profile, { minor = false } = {}) => {
+  const goals = minor ? list.map(minorGoal) : list;
   const original = Array.isArray(profile?.desiredCareers) ? profile.desiredCareers : [];
   const byKey = new Map(original.filter(isOwnCareer).map((c) => [careerKey(c), c]));
   const own = goals.map((g) => {

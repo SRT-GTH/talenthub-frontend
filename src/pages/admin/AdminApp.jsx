@@ -21,6 +21,7 @@ import { readStaffSession } from '../../services/adminSession.js';
  *   /admin/billing                         customer invoices and receipts (Super Admin, VITE_BILLING_V2)
  *   /admin/ai-usage                        AI metering report (Super Admin, VITE_AI_METERING)
  *   /admin/audit-log[/:eventId]            7.5.3 audit log
+ *   /admin/approvals[?approval=<id>]       approvals: needs you, asked by you, all open, decided, decided alone (Round 2, ADR-18)
  *   /admin/handbook                        staff handbook (rail card; not drawn)    /admin/help/set-up  public "Ask your Super Admin" page (not drawn)
  *   /admin/report                          7.3.1d v2 A4 report pages (no chrome)
  *   /admin/*                               not-found
@@ -41,6 +42,8 @@ const AdminCommsPage = lazy(() => import('./AdminCommsPage.jsx'));
 const AdminSupportPage = lazy(() => import('./AdminSupportPage.jsx'));
 const AdminSettingsPage = lazy(() => import('./AdminSettingsPage.jsx'));
 const AdminAuditPage = lazy(() => import('./AdminAuditPage.jsx'));
+// Round 2: R2-A approvals (ADR-18)
+const AdminApprovalsPage = lazy(() => import('./AdminApprovalsPage.jsx'));
 const AdminBillingPage = lazy(() => import('./AdminBillingPage.jsx'));
 const AdminAiUsagePage = lazy(() => import('./AdminAiUsagePage.jsx'));
 const AdminReportPrintPage = lazy(() => import('./AdminReportPrintPage.jsx'));
@@ -86,6 +89,8 @@ const AdminApp = () => (
         <Route path="billing" element={<AdminBillingPage />} />
         <Route path="ai-usage" element={<AdminAiUsagePage />} />
         <Route path="audit-log" element={<AdminAuditPage />} />
+        {/* Round 2: R2-A approvals (ADR-18) */}
+        <Route path="approvals" element={<AdminApprovalsPage />} />
         <Route path="audit-log/:eventId" element={<AdminAuditPage />} />
         <Route path="handbook" element={<AdminHandbookPage />} />
         <Route path="report" element={<AdminReportPrintPage />} />

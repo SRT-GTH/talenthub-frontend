@@ -340,9 +340,10 @@ const STAGE_LABEL = {
   pitch: 'Pitch',
 };
 const STATUS_BY_MILESTONE = {
-  none: (n) => `${n} of 9 stages complete`,
-  discoverable: (n) => `${n} of 9 · recruiters can find you`,
-  top_20: (n) => `${n} of 9 · Top 20%`,
+  // `t`: this talent's stage count (7 for JHS talents, who have no Work or Pitch; 9 otherwise).
+  none: (n, t) => `${n} of ${t} stages complete`,
+  discoverable: (n, t) => `${n} of ${t} · recruiters can find you`,
+  top_20: (n, t) => `${n} of ${t} · Top 20%`,
   top_talent: () => 'Profile complete · Top Talent',
 };
 
@@ -410,7 +411,10 @@ const sidebarData = (stateKey = 'day1', live = null, activeNav, xp = null) => {
   const matches = live.matches?.total ?? 0;
   return {
     ...base,
-    status: (STATUS_BY_MILESTONE[j.milestone] || STATUS_BY_MILESTONE.none)(j.doneCount),
+    status: (STATUS_BY_MILESTONE[j.milestone] || STATUS_BY_MILESTONE.none)(
+      j.doneCount,
+      j.total || 9
+    ),
     journey:
       xp && Number.isFinite(xp.level) && j.doneCount >= (j.total || 9)
         ? xpJourney(xp)
@@ -418,6 +422,7 @@ const sidebarData = (stateKey = 'day1', live = null, activeNav, xp = null) => {
             label: 'Profile journey',
             count: `${j.doneCount} of ${j.total || 9}`,
             done: j.doneCount,
+            total: j.total || 9,
             caption: next ? `Continue: ${next} →` : 'View my profile →',
             // Where the caption goes: the next stage's screen, or the profile once all nine are done.
             to: next ? STAGE_BY_ID[j.nextStage]?.route || JOURNEY_MAP_ROUTE : '/profile',

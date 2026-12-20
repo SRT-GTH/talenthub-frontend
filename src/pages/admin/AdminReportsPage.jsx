@@ -322,7 +322,10 @@ const Builder = ({ role }) => {
                           key={c}
                           className="border-b border-solid border-[#f2f2f2] px-[10px] py-[7px] text-[#1c2a21]"
                         >
-                          {typeof r[c] === 'number' ? fmt(r[c]) : humanize(String(r[c] ?? '—'))}
+                          {/* a year is a label, not a quantity: 2026, never "2,026" */}
+                          {typeof r[c] === 'number' && !/year/i.test(c)
+                            ? fmt(r[c])
+                            : humanize(String(r[c] ?? '—'))}
                         </td>
                       ))}
                     </tr>

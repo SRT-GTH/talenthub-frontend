@@ -19,6 +19,7 @@ import {
 } from './talentShellData.js';
 import PublicProfileCard from './TalentPublicProfileCard.jsx';
 import SwitchSpaceMenu from '../parent/switch/SwitchSpaceMenu.jsx';
+import SavedAvatar from '../../ui/SavedAvatar.jsx';
 import emmaPhoto from '../../../assets/parent/emma.webp';
 // Site copy: the texts staff edit are applied to this portal's data (copy/copyBind.js).
 import '../../../copy/portals/talentCopy.js';
@@ -214,7 +215,7 @@ const TalentSidebar = ({ home, compact = false, className, activeId: activeIdPro
   const profile = getTalentProfile(home?.live, persona);
   const { journey } = data;
   const shelf = !data.flat;
-  const percent = journey.percent ?? ((journey.done ?? 0) / 9) * 100;
+  const percent = journey.percent ?? ((journey.done ?? 0) / (journey.total ?? 9)) * 100;
 
   log('render', { stateKey, tab: home?.tab, compact, chip: data.chip, shelf });
 
@@ -248,7 +249,13 @@ const TalentSidebar = ({ home, compact = false, className, activeId: activeIdPro
           aria-hidden="true"
           className={classNames(avatarClass(shelf), 'size-[40px] rounded-full')}
         >
-          <TalentSidebarProfileAvatarIllustration className="absolute -top-[3px] left-1/2 h-[45px] w-[44px] max-w-none -translate-x-1/2 select-none" />
+          <SavedAvatar
+            size="100%"
+            enabled={!persona}
+            fallback={
+              <TalentSidebarProfileAvatarIllustration className="absolute -top-[3px] left-1/2 h-[45px] w-[44px] max-w-none -translate-x-1/2 select-none" />
+            }
+          />
         </span>
         <nav aria-label="Main" className="flex w-full flex-col gap-[4px]">
           {mainItems.map((item) => (
@@ -315,7 +322,12 @@ const TalentSidebar = ({ home, compact = false, className, activeId: activeIdPro
           {persona ? (
             <img src={emmaPhoto} alt="" className="size-full object-cover" draggable="false" />
           ) : (
-            <TalentSidebarProfileAvatarIllustration className="h-[70px] w-[69px] max-w-none shrink-0 select-none" />
+            <SavedAvatar
+              size="100%"
+              fallback={
+                <TalentSidebarProfileAvatarIllustration className="h-[70px] w-[69px] max-w-none shrink-0 select-none" />
+              }
+            />
           )}
         </span>
 

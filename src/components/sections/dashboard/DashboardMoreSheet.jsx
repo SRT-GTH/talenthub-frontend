@@ -4,7 +4,8 @@ import { debug } from '../../../utils/debug.js';
 import Modal from '../../ui/Modal.jsx';
 import CommunityIcon from '../community/CommunityIcon.jsx';
 import { icons } from '../community/communityIcons.js';
-import { SIDEBAR_PROFILE, TOP_NAV } from './dashboardData.js';
+import { TOP_NAV } from './dashboardData.js';
+import { useSidebarProfile } from './useSidebarProfile.js';
 import NavBadge from './NavBadge.jsx';
 import PublicProfileCard from './PublicProfileCard.jsx';
 import avatarLarge from '../../../assets/community/avatar-recruiter-large.svg';
@@ -89,6 +90,19 @@ const DashboardMoreSheet = ({
   footer,
 }) => {
   const handleSelect = (label) => log('sheet row:', label);
+  // Signed in (ADR-15): the user's own card and no drawn notification count; demo / preview modes keep the sample.
+  const { profile: SIDEBAR_PROFILE, live, initials } = useSidebarProfile();
+  // A portal header (`profile`, e.g. the parent chrome) without a photo shows its own initials, never the sample avatar.
+  const headInitials = profile
+    ? String(profile.name || '')
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((w) => w[0].toUpperCase())
+        .join('')
+    : live
+      ? initials
+      : '';
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} size="sm" ariaLabel="More navigation">
@@ -109,12 +123,18 @@ const DashboardMoreSheet = ({
                 backgroundImage: 'linear-gradient(135deg, #387440 14.637%, #84cc16 85.349%)',
               }}
             >
-              <img
-                src={avatarLarge}
-                alt=""
-                draggable="false"
-                className="h-[54px] w-[53px] max-w-none select-none"
-              />
+              {headInitials ? (
+                <span className="font-sans text-[18px] font-semibold text-white" aria-hidden="true">
+                  {headInitials}
+                </span>
+              ) : (
+                <img
+                  src={avatarLarge}
+                  alt=""
+                  draggable="false"
+                  className="h-[54px] w-[53px] max-w-none select-none"
+                />
+              )}
             </span>
           )}
           <div className="flex min-w-0 flex-col">
@@ -170,7 +190,7 @@ const DashboardMoreSheet = ({
               <SheetRow
                 icon={icons.navNotification}
                 label="Notifications"
-                badge={TOP_NAV.notificationCount}
+                badge={live ? undefined : TOP_NAV.notificationCount}
                 onSelect={handleSelect}
               />
               <SheetRow icon={icons.navHelp} label="Help" onSelect={handleSelect} />

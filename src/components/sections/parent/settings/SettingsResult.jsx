@@ -1,3 +1,4 @@
+import { loggedOutFirstName } from '../../../../services/auth.api.js';
 import { debug } from '../../../../utils/debug.js';
 import ParentButton from '../ParentButton.jsx';
 import spotSent from '../../../../assets/parent/spot-sent.svg';
@@ -9,7 +10,7 @@ const log = debug('SettingsResult');
 /*
  * SettingsResult — the two full-page result screens of the Settings flow: PS-06b "You’re logged out" (Figma 10056:157278) and PS-07b "Parent account closed" (10056:157684). A 34/600 page title and
  * one white card (r24, #e7e7e7 hairline, soft shadow, p44, gap14, centred): a 96px spot, a 24/600 title, a 14/400 #575755 body (max 520 / 560) and the buttons.
- * Props: kind ('logged-out' | 'closed'), onLogIn, onCareer, onUndo, name (the signed-in parent's first name for "See you soon, …"; the drawn Emma when absent).
+ * Props: kind ('logged-out' | 'closed'), onLogIn, onCareer, onUndo, name (the signed-in parent's first name for "See you soon, …"; no name when unknown, never the drawn Emma).
  */
 const Card = ({ spot, title, body, preserve, children }) => (
   <section
@@ -30,6 +31,8 @@ const Card = ({ spot, title, body, preserve, children }) => (
 const SettingsResult = ({ kind, onLogIn, onCareer, onUndo, name }) => {
   log('render', { kind });
   const closed = kind === 'closed';
+  // The real first name of whoever just logged out (passed in, else the one endSession kept in memory; none after a reload): never a sample name.
+  const first = closed ? null : name || loggedOutFirstName();
   return (
     <div className="flex flex-col gap-[24px]">
       <h1 className="m-0 text-[clamp(26px,1.97vw,34px)] leading-[1.2] font-semibold tracking-[-0.68px] text-[#1c2a21]">
@@ -45,7 +48,7 @@ const SettingsResult = ({ kind, onLogIn, onCareer, onUndo, name }) => {
       ) : (
         <Card
           spot={spotSent}
-          title={name ? `See you soon, ${name}` : LOGGED_OUT.title}
+          title={first ? `${LOGGED_OUT.title}, ${first}` : LOGGED_OUT.title}
           body={LOGGED_OUT.body}
         >
           <ParentButton onClick={onLogIn}>{LOGGED_OUT.cta}</ParentButton>

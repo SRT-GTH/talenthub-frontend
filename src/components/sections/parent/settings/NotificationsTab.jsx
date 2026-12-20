@@ -6,7 +6,8 @@ import { GroupCard, SettingRow, SettingsToggle } from '../../talentSettings/Sett
 import LiveSaveStatus from '../../talentSettings/LiveSaveStatus.jsx';
 import { useSaveAction } from '../../talentSettings/useSaveAction.js';
 import Button from '../../../ui/Button.jsx';
-import { NOTIFICATIONS, STATUS_LINES } from './data/settingsData.js';
+import { useParentSettingsData } from './data/useParentSettingsData.js';
+import { STATUS_LINES } from './data/settingsData.js';
 
 const log = debug('SettingsNotificationsTab');
 
@@ -50,6 +51,8 @@ const TimePill = ({ value, onChange, label }) => (
  * they are; rows the server has no value for start from the drawn defaults. 🔶 LIKELY: whether the backend keeps parent row ids needs a signed-in parent check.
  */
 const NotificationsTab = ({ settings }) => {
+  // ADR-15: no sample ward names for a signed-in parent.
+  const { NOTIFICATIONS } = useParentSettingsData();
   const { matrix, quiet, weekly, pauseAll, save } = NOTIFICATIONS;
   const ln = settings?.live?.notifications || null;
   const live = ln ? settings.live : null;

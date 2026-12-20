@@ -24,9 +24,20 @@ const CARD =
 const HelpGuides = ({ onReport }) => {
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
-  const q = query.trim().toLowerCase();
-  const topics = q
-    ? HELP_TOPICS.filter((t) => `${t.title} ${t.text}`.toLowerCase().includes(q))
+  // Every word typed must be in the topic (title or text); hyphens and punctuation count as spaces, so "opt out" finds
+  // "opt-out" and "payment limit" finds "Payments over your limit".
+  const plain = (s) =>
+    String(s || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim();
+  const q = plain(query);
+  const words = q ? q.split(' ') : [];
+  const topics = words.length
+    ? HELP_TOPICS.filter((t) => {
+        const text = plain(`${t.title} ${t.text}`);
+        return words.every((w) => text.includes(w));
+      })
     : HELP_TOPICS;
   const contact = HELP_COPY.contact;
   log('render', { query: q, topics: topics.length });

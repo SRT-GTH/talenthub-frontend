@@ -322,8 +322,9 @@ export const STICKERS = {
  * [{ name, proficiency: Beginner|Intermediate|Advanced|Expert, yearsOfExperience }]. Rows loaded from the profile keep
  * their original item in `source`, so `_id` and fields this screen does not edit (yearsOfExperience, anything Skills Lab
  * or Career Buddy wrote) are written back unchanged. Skills added here go to softSkills when their category is a people
- * skill (SOFT_CATEGORIES), else technicalSkills. Category / "where you used it" have no profile slot and are not saved;
- * rows loaded from the profile show "Technical skill" / "Soft skill" instead. Verified badges and endorsements are not
+ * skill (SOFT_CATEGORIES), else technicalSkills. Category / "where you used it" are sent as `category` / `usedIn` on
+ * each item and read back when the API returns them 🔗 EXTERNAL (the profile schema has no slot for them yet, so the
+ * server drops them); rows that come back without a category show "Technical skill" / "Soft skill" instead. Verified badges and endorsements are not
  * in the profile yet, so live rows are always self-reported with no endorsers.
  */
 export const SOFT_CATEGORIES = ['Leadership', 'Communication'];
@@ -361,12 +362,31 @@ export const skillFromDraft = (draft, index) => ({
   endorsers: [],
 });
 
+/* A row with the "Edit skill" dialog's values on top. The list (technical / soft) follows the category when one of the
+ * drawn categories is picked; a row that never had one keeps its list. */
+export const skillWithDraft = (row, draft) => ({
+  ...row,
+  name: draft.name,
+  level: draft.level,
+  category: draft.category || row.category,
+  usedIn: draft.usedIn || '',
+  kind: SKILL_CATEGORIES.includes(draft.category) ? kindForCategory(draft.category) : row.kind,
+  labId: labFor(draft.name),
+});
+export const draftFromSkill = (row) => ({
+  name: row.name,
+  level: row.level || 'Intermediate',
+  category: SKILL_CATEGORIES.includes(row.category) ? row.category : '',
+  usedIn: row.usedIn || '',
+});
+
 const rowFromItem = (item, kind, i) => ({
   id: String(item?._id ?? item?.id ?? `${kind}-${i}`),
   name: item?.name || '',
   icon: kind === 'soft' ? 'users' : 'function',
   level: LEVEL_IDS.includes(item?.proficiency) ? item.proficiency : null,
-  category: KIND_LABEL[kind],
+  category: item?.category || KIND_LABEL[kind],
+  usedIn: item?.usedIn || '',
   kind,
   labId: labFor(item?.name),
   verified: false,
@@ -390,6 +410,10 @@ const itemFromRow = (row) => {
   delete out.id;
   out.name = row.name;
   if (row.level) out.proficiency = row.level;
+  if (row.category && !Object.values(KIND_LABEL).includes(row.category))
+    out.category = row.category;
+  if (row.usedIn) out.usedIn = row.usedIn;
+  else delete out.usedIn; // cleared in the edit dialog
   return out;
 };
 

@@ -30,14 +30,37 @@ const TITLE_21 =
 const TITLE_19 =
   'm-0 font-sans text-[19px] font-semibold leading-[24px] text-[#1c2a21] playful:font-heading';
 
-export const StreakCountsCard = () => (
+/*
+ * Live: the actions that count come from GET /streak `counting` [{ kind, label }] (Round 2 WP-R2-08: the drawn list left
+ * out profile filling and posting, PO 25 Oct). Each kind links to where it is done.
+ */
+const COUNT_LINKS = {
+  lesson: { icon: 'book', to: '/learning' },
+  course: { icon: 'book', to: '/learning' },
+  lab: { icon: 'quiz', to: '/skills-lab' },
+  game: { icon: 'game', to: '/skills-lab?tab=games' },
+  assessment: { icon: 'clip', to: '/my-assessment' },
+  profile: { icon: 'check', to: '/profile/engagement' },
+  skills: { icon: 'check', to: '/profile/filling/skills' },
+  post: { icon: 'check', to: '/community' },
+};
+const countItemsFrom = (counting) =>
+  (counting || [])
+    .filter((c) => c && c.kind && c.label)
+    .map((c) => ({
+      id: c.kind,
+      label: c.label,
+      ...(COUNT_LINKS[c.kind] || { icon: 'check', to: '/streak' }),
+    }));
+
+export const StreakCountsCard = ({ counting } = {}) => (
   <section
     aria-label={STREAK_PAGE_COPY.counts.title}
     className={classNames(CARD, 'flex flex-col gap-[12px] p-[20px]')}
   >
     <h2 className={TITLE_19}>{STREAK_PAGE_COPY.counts.title}</h2>
     <ul className="m-0 flex list-none flex-wrap gap-[10px] p-0">
-      {STREAK_PAGE_COPY.counts.items.map((item) => (
+      {(counting ? countItemsFrom(counting) : STREAK_PAGE_COPY.counts.items).map((item) => (
         <li key={item.id} className="inline-flex">
           <Link
             to={withDemoFlag(item.to)}
@@ -45,7 +68,7 @@ export const StreakCountsCard = () => (
             className="inline-flex items-center gap-[8px] rounded-full border border-solid border-[#c1d4c4] bg-[#ebf1ec] py-[9px] pl-[10px] pr-[14px] font-sans text-[13.5px] font-semibold leading-[16px] text-[#2d5d33] no-underline hover:border-[#387440] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440] max-lg:text-[14px]"
           >
             <img
-              src={ICONS[item.icon]}
+              src={ICONS[item.icon] || iconCheck}
               alt=""
               aria-hidden="true"
               className="size-[16px] shrink-0"
@@ -197,10 +220,14 @@ export const StreakRemindersCard = (props) => {
  * Leaderboard (Figma S-07). Live (`board` from GET /streak): opt-in only (US-7.1-12). Nobody is listed
  * until they join; joining is confirmed here first (what others will see), leaving is one tap.
  * Under-18s can't join yet (a parent's consent is needed first). Rank numbers only for the top half.
+ * Round 2 (WP-R2-08, US-7.1-12): club boards only. Under-18s get no card and no opt-in nudge (`reason: 'minor'`); a
+ * talent in no club gets "Join a club to see its leaderboard" and no rows (`reason: 'no_club'`); a club with fewer
+ * than 5 people who joined shows the small-group note. Equal streaks share a rank (the API sends it).
  */
 export const StreakLeaderboardCard = (props) => {
   const board = props.board || null;
-  const rows = props.rows;
+  const noClub = board?.reason === 'no_club';
+  const rows = noClub ? [] : props.rows || [];
   // Live: "Top streaks in <your community>" from the API; the drawn frame says Data Gang GH.
   const title = props.title ?? STREAK_PAGE_COPY.leaderboardTitle;
   const [optedIn, setOptedIn] = useState(Boolean(board?.optedIn));
@@ -229,6 +256,26 @@ export const StreakLeaderboardCard = (props) => {
       setBusy(false);
     }
   };
+
+  if (board?.reason === 'minor') return null;
+  if (noClub) {
+    return (
+      <section aria-label={title} className={classNames(CARD, 'flex flex-col gap-[8px] p-[20px]')}>
+        <h2 className={classNames(TITLE_19, 'pb-[4px]')}>{title}</h2>
+        <p className="m-0 font-sans text-[13.5px] leading-[19px] text-[#595959]">
+          {board.notice || 'Join a club to see its leaderboard.'} Boards only show people in the
+          same club who chose to join.
+        </p>
+        <Link
+          to="/community"
+          onClick={() => log('leaderboard: find a club')}
+          className="self-start rounded-full border border-solid border-[#387440] bg-white px-[14px] py-[6px] font-sans text-[13px] font-semibold text-[#387440] no-underline"
+        >
+          Find a club
+        </Link>
+      </section>
+    );
+  }
 
   return (
     <section aria-label={title} className={classNames(CARD, 'flex flex-col gap-[6px] p-[20px]')}>
@@ -274,7 +321,7 @@ export const StreakLeaderboardCard = (props) => {
             </span>
             <span className="flex items-center gap-[4px] font-sans text-[13.5px] font-bold leading-[16px] text-[#1c2a21]">
               <img src={flameSm} alt="" aria-hidden="true" className="size-[14px]" />
-              {row.days}
+              {row.days ?? row.value}
             </span>
           </li>
         ))}

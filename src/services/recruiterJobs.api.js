@@ -57,6 +57,7 @@ const FIELD_LABEL = {
   deadline_past: 'a deadline in the future',
   salary: 'a valid salary (the minimum can’t be above the maximum)',
   category: 'a job type',
+  location: 'a location (a town or area, or “Remote · anywhere in Ghana”)',
 };
 
 /** Human copy for a failed post. */
@@ -79,5 +80,8 @@ export const jobPostErrorText = (err) => {
   if (type === 'POSTING_LIMIT_EXCEEDED')
     return 'You can post up to 10 jobs a day. Please try again tomorrow.';
   if (type === 'RECRUITER_ONLY') return 'Only recruiter accounts can post jobs.';
+  // The chosen screening criteria are no longer in the recruiter's saved list: the server's sentence names the set.
+  if (type === 'SCREENING_CRITERIA_NOT_FOUND' || type === 'INVALID_SCREENING_CHOICE')
+    return data?.message || 'Choose your screening criteria again, or “No screening”.';
   return 'The job couldn’t be posted. Please try again.';
 };

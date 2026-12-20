@@ -8,7 +8,11 @@ import {
   saveProfileFields,
 } from '../../services/profileStages.api.js';
 import EngagementStageFrame from '../../components/sections/engagementShell/EngagementStageFrame.jsx';
-import { nextStageRoute } from '../../components/sections/engagementShell/engagementShellData.js';
+import {
+  nextStageRoute,
+  stageCompleteProgress,
+} from '../../components/sections/engagementShell/engagementShellData.js';
+import { useLiveJourney } from '../../components/sections/engagementShell/useLiveJourney.js';
 import {
   AddAnotherRole,
   EmptyState,
@@ -62,6 +66,7 @@ const WorkPage = () => {
   const navigate = useNavigate();
   const ws = useWorkState();
   const [live] = useState(isLiveProfile);
+  const journey = useLiveJourney();
   const [roles, setRoles] = useState(() =>
     !live && (ws.state || ws.modal) ? SEED_ROLES.map((r) => ({ ...r })) : []
   );
@@ -299,6 +304,7 @@ const WorkPage = () => {
       {loaded && ws.state === 'complete' && !ws.modal ? (
         <CompleteDialog
           roleCount={roles.length}
+          progress={live ? stageCompleteProgress(journey, 'work') : null}
           yearsLabel={years}
           onStay={() => ws.update({ state: 'list' })}
           onNext={() => {

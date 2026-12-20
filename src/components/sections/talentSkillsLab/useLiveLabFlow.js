@@ -65,7 +65,9 @@ export const useLiveLabFlow = ({ labId, enabled, restart = false }) => {
       Screen: screen === 'ext' ? ExtLabScreen : undefined,
       total: lab.total,
       passMark: lab.passMark,
-      correctXp: lab.correctXp ?? 10,
+      // Round 2 (WP-R2-08): no XP per answer on screen. The lab pays when it is finished (the results modal shows
+      // the server's figure), so a right answer can't promise "+10" that a run below the pass mark pays as 5.
+      correctXp: 0,
       hintCost: lab.hintCost ?? 5,
       questions,
       // Resume where the server says. The header starts from the talent's XP total (XP ledger) and current streak; this

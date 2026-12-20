@@ -29,9 +29,65 @@ const log = debug('PlatformConfigTab');
  *                   (which it never executes yet), so the dialog says so; operational / integration flags change straight away.
  *   Other settings  "Change" → new value + reason → PATCH /config/:key. Sensitive values stay hidden (the backend masks them).
  *   History         GET /config/:key/history (previous / new value, who, when, reason).
+ *   Verification gates (ADR-05)  the on/off settings verification.* (institution accreditation, recruiter KYB) have their own group
+ *                   and are saved with PATCH /config/:key (on/off settings that are not feature flags go that way too).
  */
 
+/* Plain names and switch-dialog text for the verification gates (backend utils/verificationGates.js). */
+const GATE_COPY = {
+  'verification.institution_accreditation_required': {
+    title: 'Institution accreditation required',
+    on: 'Institutions that are not approved yet will only see the accreditation pages and settings until GTH staff approve their documents. Institutions already approved are not affected.',
+    off: 'New institutions will open their portal (students, bulk upload, records, credentials) straight after registering, without documents or staff approval. Use this when agreements are made off the platform. Documents stay optional and staff can still review them; a school you marked "not approved" stays closed.',
+  },
+  'verification.recruiter_kyb_required': {
+    title: 'Recruiter KYB required',
+    on: 'Recruiters will be asked for KYB documents, and only organisations whose documents GTH staff approved show as verified. Job posting is not blocked.',
+    off: 'Recruiters will no longer be asked for KYB documents. Organisations that were not verified show "Verification not required", never "Verified". Organisations staff already verified keep their badge.',
+  },
+};
+const isGate = (c) => String(c.key).startsWith('verification.');
+
+// Round 2: WP-R2-01 — Privacy and contact (ADR-28; WP-R2-06 adds its messaging.* rows here, ADR-29 / ADR-30).
+// Plain names and the meaning of each value; the edit dialog offers these labels.
+const PRIVACY_COPY = {
+  'privacy.talent_default_visibility': {
+    title: 'Default profile visibility',
+    options: {
+      everyone_adults:
+        'Adults: everyone on GTH · under-18s: verified recruiters only (recommended)',
+      everyone: 'Everyone on GTH (under-18s still follow the eligibility rules)',
+      verified: 'Verified recruiters only',
+    },
+  },
+};
+const isPrivacy = (c) => /^(privacy|messaging)\./.test(String(c.key));
+// Club settings whose key and values don't read well on their own (backend utils/communitySettings.js).
+const COMMUNITY_COPY = {
+  'community.under18_club_creation': {
+    title: 'Under-18s starting clubs',
+    options: {
+      never: 'Never: under-18s don’t see “Start a club” and can’t propose or ask for one',
+      per_talent: 'Per talent: the existing club rules decide for each under-18',
+    },
+  },
+};
+const optionLabel = (key, value) =>
+  PRIVACY_COPY[key]?.options?.[value] || COMMUNITY_COPY[key]?.options?.[value] || String(value);
+
 const GROUPS = [
+  {
+    id: 'verification',
+    title: 'Verification gates',
+    sub: 'Whether institutions and recruiters must be checked by GTH staff before they get full access or a verified badge. Changes are logged with your reason and take effect within a few seconds.',
+    match: isGate,
+  },
+  {
+    id: 'privacy',
+    title: 'Privacy and contact',
+    sub: 'Who can find talents who never chose, and how recruiters may reach under-18s. A talent’s own choice always wins. Changes are logged with your reason and take effect within a few seconds.',
+    match: isPrivacy,
+  },
   {
     id: 'feature_flag',
     title: 'Feature flags',
@@ -48,9 +104,36 @@ const GROUPS = [
     title: 'Integrations',
     sub: 'IDs for connected services. Values are hidden; you can replace them.',
   },
+  // Round 2: security settings (ADR-18 and the other Round 2 designs). Loosening one waits for a second Super Admin.
+  {
+    id: 'security',
+    title: 'Security and approvals',
+    sub: 'Rules for staff access and approvals. Tightening applies at once; loosening waits for a second Super Admin (see Approvals). The per-action approval rules are in Settings › Approvals and staff access.',
+  },
 ];
 
-const label = (key) => humanize(String(key).split('.').slice(1).join(' ') || key);
+// Round 2: R2-A plain names for settings whose key doesn't read well.
+const KEY_LABELS = {
+  'threshold.self_approval_cooldown_hours': 'Lone admin: wait before a self-approved action runs',
+  'approvals.lone_admin_fallback': 'If nobody else can approve',
+  // Round 2: staff console
+  'staff.unverified_session_access': 'Staff who haven’t set up 2-step',
+};
+const label = (key) =>
+  KEY_LABELS[key] ||
+  GATE_COPY[key]?.title ||
+  PRIVACY_COPY[key]?.title ||
+  COMMUNITY_COPY[key]?.title ||
+  humanize(String(key).split('.').slice(1).join(' ') || key);
+// Round 2: R2-A: a change that loosens a security setting is sent for a second Super Admin instead of saved.
+const savedOrSent = (res, toast, what, live) =>
+  res?.status === 'pending_approval'
+    ? toast(
+        'Sent for approval',
+        `${what} changes once a second Super Admin approves it in Approvals.`,
+        'info'
+      )
+    : toast(live[0], live[1]);
 const show = (c) =>
   c.isSensitive
     ? 'Hidden'
@@ -58,7 +141,12 @@ const show = (c) =>
       ? c.value
         ? 'On'
         : 'Off'
-      : String(c.value ?? '—');
+      : PRIVACY_COPY[c.key]
+        ? optionLabel(c.key, c.value)
+        : String(c.value ?? '—');
+// ADR-28 combination warning: with recruiter KYB off no organisation is verified.
+const KYB_OFF_WARNING =
+  'Recruiter KYB is off, so no organisation counts as verified. Talents on “Verified recruiters only”, by their choice or by the default above, are hidden from every recruiter.';
 
 const PlatformConfigTab = () => {
   const cfg = useAdminData(() => listConfig(), []);
@@ -101,7 +189,14 @@ const PlatformConfigTab = () => {
     setBusy(true);
     setError('');
     try {
-      if (dialog.kind === 'toggle') {
+      if (dialog.kind === 'toggle' && !c.isFeatureFlag) {
+        // An on/off setting that is not a feature flag (e.g. a verification gate): a plain, audited value change.
+        const res = await updateConfig(c.key, !c.value, reason.trim());
+        savedOrSent(res, toast, label(c.key), [
+          `${label(c.key)} ${!c.value ? 'on' : 'off'}`,
+          'The change is live.',
+        ]);
+      } else if (dialog.kind === 'toggle') {
         const res = await toggleFlag(c.key, !c.value, reason.trim());
         if (res?.status === 'pending_approval')
           toast(
@@ -115,8 +210,8 @@ const PlatformConfigTab = () => {
         if (c.valueType === 'number') v = Number(value);
         if (c.valueType === 'boolean') v = value === 'true';
         if (c.valueType === 'number' && !Number.isFinite(v)) throw new Error('Enter a number.');
-        await updateConfig(c.key, v, reason.trim());
-        toast('Setting saved', `${label(c.key)} updated.`);
+        const res = await updateConfig(c.key, v, reason.trim());
+        savedOrSent(res, toast, label(c.key), ['Setting saved', `${label(c.key)} updated.`]);
       }
       close();
       cfg.reload();
@@ -137,11 +232,13 @@ const PlatformConfigTab = () => {
       >
         {GROUPS.map((g) => {
           // JSON settings (like the onboarding template) have their own editors.
-          const items = configs.filter(
-            (c) =>
-              c.valueType !== 'json' &&
-              (c.category === g.id ||
-                (g.id === 'operational' && !GROUPS.some((x) => x.id === c.category)))
+          const items = configs.filter((c) =>
+            g.match
+              ? g.match(c)
+              : c.valueType !== 'json' &&
+                !GROUPS.some((x) => x.match && x.match(c)) &&
+                (c.category === g.id ||
+                  (g.id === 'operational' && !GROUPS.some((x) => x.id === c.category)))
           );
           if (!items.length) return null;
           return (
@@ -154,6 +251,17 @@ const PlatformConfigTab = () => {
               gap="gap-0"
               danger={g.id === 'integration'}
             >
+              {g.id === 'privacy' &&
+              configs.some(
+                (c) => c.key === 'verification.recruiter_kyb_required' && c.value === false
+              ) ? (
+                <p
+                  role="note"
+                  className="m-0 rounded-[12px] bg-[#faf4e8] px-[14px] py-[10px] font-sans text-[13px] leading-[18px] text-[#463409]"
+                >
+                  {KYB_OFF_WARNING}
+                </p>
+              ) : null}
               {items.map((c) => (
                 <SettingRow
                   key={c.key}
@@ -189,9 +297,11 @@ const PlatformConfigTab = () => {
         <AdminConfirmDialog
           title={`Turn ${label(dialog.c.key)} ${dialog.c.value ? 'off' : 'on'}?`}
           body={
-            dialog.c.category === 'feature_flag'
-              ? 'Feature flag changes need a second Super Admin to approve them before they take effect.'
-              : 'This takes effect straight away for everyone.'
+            GATE_COPY[dialog.c.key]
+              ? GATE_COPY[dialog.c.key][dialog.c.value ? 'off' : 'on']
+              : dialog.c.isFeatureFlag && dialog.c.category === 'feature_flag'
+                ? 'Feature flag changes need a second Super Admin to approve them before they take effect.'
+                : 'This takes effect straight away for everyone.'
           }
           primary={{
             label: busy ? 'Saving…' : dialog.c.value ? 'Turn off' : 'Turn on',
@@ -225,6 +335,18 @@ const PlatformConfigTab = () => {
                 label="New value"
                 required
                 options={['true', 'false']}
+                value={value}
+                onChange={setValue}
+              />
+            ) : Array.isArray(dialog.c.allowedValues) && dialog.c.allowedValues.length ? (
+              // keys seeded with allowedValues (e.g. institution.student_data_mode) take only those values
+              <Select
+                label="New value"
+                required
+                options={dialog.c.allowedValues.map((v) => ({
+                  value: String(v),
+                  label: optionLabel(dialog.c.key, v),
+                }))}
                 value={value}
                 onChange={setValue}
               />

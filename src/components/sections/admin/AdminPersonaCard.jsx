@@ -1,4 +1,7 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { STORAGE_KEYS } from '../../../constants/storageKeys.js';
+import { getMfaStatus } from '../../../services/mfa.api.js';
 import { classNames } from '../../../utils/classNames.js';
 import { debug } from '../../../utils/debug.js';
 import { AgencyShieldIcon } from '../agency/agencyIcons.jsx';
@@ -10,7 +13,8 @@ const log = debug('AdminPersonaCard');
  * AdminPersonaCard — "Persona card" of the admin rail (Figma 279 x 327, r16, border #e1eae2; the same card as the agency rail):
  * monogram 62 (#387440) · name 14/600 + Admin chip (#eaeffb, #244a9f 10/600) · "Senior Admin · Trust & Safety" 12 · "GTH staff · 2-step
  * sign-in on" · SLA bar (gradient #1f4a2b → #3f7f4c on #ebf1ec/50) · "View my permissions →" · stats strip (3 role-specific counts).
- * Props: session (useAdminSession()). Everything role-specific comes from session.staff.
+ * Props: session (useAdminSession()). Everything role-specific comes from session.staff. A signed-in staff member's SLA is
+ * null (no backend yet): "—" and an empty bar.
  */
 
 const Stat = ({ value, label }) => (
@@ -24,8 +28,46 @@ const Stat = ({ value, label }) => (
   </div>
 );
 
+/*
+ * Round 2 (staff console, AD21-01 note): "2-step sign-in on" only when this session really signed in with 2-step
+ * (GET /security/mfa signedInWith2Step); otherwise say so. Asked once per sign-in (keyed by the token).
+ */
+let twoStepCache = { token: null, line: null };
+const lineOf = (s) => {
+  if (!s || s.available === false) return 'GTH staff';
+  if (s.signedInWith2Step) return 'GTH staff · 2-step sign-in on';
+  return s.enabled ? 'GTH staff · signed in without 2-step' : 'GTH staff · 2-step not set up';
+};
+const useTwoStepLine = () => {
+  const token = (() => {
+    try {
+      return localStorage.getItem(STORAGE_KEYS.authToken);
+    } catch {
+      return null;
+    }
+  })();
+  const cached = twoStepCache.token === token ? twoStepCache.line : null;
+  const [line, setLine] = useState(cached);
+  useEffect(() => {
+    if (cached || !token) return undefined;
+    let live = true;
+    getMfaStatus()
+      .then((s) => {
+        twoStepCache = { token, line: lineOf(s) };
+        if (live) setLine(twoStepCache.line);
+      })
+      .catch((err) => log('2-step status unavailable', err?.response?.status));
+    return () => {
+      live = false;
+    };
+  }, [cached, token]);
+  return line || 'GTH staff';
+};
+
 const AdminPersonaCard = ({ session, onNavigate, className }) => {
-  const { staff, statusLine } = session;
+  const { staff } = session;
+  const statusLine = useTwoStepLine();
+  const sla = typeof staff.slaPct === 'number' ? staff.slaPct : null;
   log('render', { role: staff.id });
   return (
     <section
@@ -65,7 +107,7 @@ const AdminPersonaCard = ({ session, onNavigate, className }) => {
             {staff.slaLabel}
           </span>
           <span className="font-sans text-[11px] leading-[16px] font-medium tracking-[0.2px] text-[#babab7] max-lg:text-[12px]">
-            {staff.slaPct}%
+            {sla === null ? '—' : `${sla}%`}
           </span>
         </div>
         <div
@@ -73,12 +115,13 @@ const AdminPersonaCard = ({ session, onNavigate, className }) => {
           aria-label={staff.slaLabel}
           aria-valuemin={0}
           aria-valuemax={100}
-          aria-valuenow={staff.slaPct}
+          aria-valuenow={sla === null ? undefined : sla}
+          aria-valuetext={sla === null ? 'Not measured yet' : undefined}
           className="h-[7px] w-full overflow-hidden rounded-[4px] bg-[#ebf1ec]/50"
         >
           <div
             className="h-full rounded-[4px] bg-[linear-gradient(135deg,#1f4a2b,#3f7f4c)]"
-            style={{ width: `${staff.slaPct}%` }}
+            style={{ width: `${sla ?? 0}%` }}
           />
         </div>
         <Link

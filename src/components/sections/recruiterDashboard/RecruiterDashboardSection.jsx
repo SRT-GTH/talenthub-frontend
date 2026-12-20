@@ -2,6 +2,12 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useRecruiterShell } from '../../../hooks/useRecruiterShell.js';
 import { fetchReceivedApplications } from '../../../services/recruiterPipeline.api.js';
+import {
+  KYB_TYPE_IDS,
+  kybErrorText,
+  uploadKybDocument,
+} from '../../../services/recruiterCompany.api.js';
+import { refreshRecruiterShell } from '../../../services/recruiterShell.api.js';
 import { liveHero, liveJobs, livePipeline } from './liveDashboard.js';
 import { useLiveHomeExtras } from './useLiveHomeExtras.js';
 import { debug } from '../../../utils/debug.js';
@@ -326,25 +332,28 @@ const RecruiterDashboardSection = () => {
               else if (JOBS_STATE_TARGETS[kind]) go(`jobs ${kind}`, JOBS_STATE_TARGETS[kind]);
             }}
           />
-          <VerificationWidget
-            org={org.name}
-            live={isLive ? shell.kyb || { documents: [] } : null}
-            readOnly={pending}
-            variant={
-              isLive
-                ? shell.kyb?.verified
-                  ? 'verified'
-                  : ''
-                : ['verified', 'rejected', 'owner'].includes(get('verify'))
-                  ? get('verify')
-                  : ''
-            }
-            onUpload={() => set({ dialog: 'upload', step: 'choose' })}
-            onNotifyOwner={() => {
-              log('branch: notify the org owner (confirm in place, no endpoint yet)');
-              set({ toast: 'ownerNotified' });
-            }}
-          />
+          {/* Signed in: no KYB state is drawn until the real one has arrived (a placeholder read "Not verified"). */}
+          {isLive && !shell.kyb ? null : (
+            <VerificationWidget
+              org={org.name}
+              live={isLive ? shell.kyb : null}
+              readOnly={pending}
+              variant={
+                isLive
+                  ? shell.kyb?.verified
+                    ? 'verified'
+                    : ''
+                  : ['verified', 'rejected', 'owner'].includes(get('verify'))
+                    ? get('verify')
+                    : ''
+              }
+              onUpload={() => set({ dialog: 'upload', step: 'choose' })}
+              onNotifyOwner={() => {
+                log('branch: notify the org owner (confirm in place, no endpoint yet)');
+                set({ toast: 'ownerNotified' });
+              }}
+            />
+          )}
         </div>
       </>
     ),
@@ -589,6 +598,7 @@ const RecruiterDashboardSection = () => {
               query={get('q')}
               onClose={() => set({ panel: '', q: '' })}
               onNavigate={(to) => go('search result', to)}
+              live={isLive ? { jobs: shell.jobList, apps } : null}
             />
           ) : null,
         onNotifications: () =>
@@ -717,14 +727,36 @@ const RecruiterDashboardSection = () => {
         />
       ) : null}
 
-      {drawerStage ? <StageDrawer stage={drawerStage} onClose={() => set({ stage: '' })} /> : null}
+      {drawerStage ? (
+        <StageDrawer
+          stage={drawerStage}
+          onClose={() => set({ stage: '' })}
+          live={isLive ? { apps, jobs: shell.jobList || [] } : null}
+        />
+      ) : null}
 
       {dialog === 'upload' ? (
         <UploadDialog
           org={org.name}
           step={get('step') === 'uploading' ? 'uploading' : 'choose'}
           onCancel={() => set({ dialog: '', step: '' })}
-          onDone={() => set({ dialog: '', step: '', toast: 'uploaded' })}
+          onDone={() => set({ dialog: '', step: '', toast: isLive ? 'kyb-uploaded' : 'uploaded' })}
+          // Signed in: the real KYB upload (US-7.3-05), preset to the first missing document; the widget refreshes after.
+          onUploadFile={
+            isLive
+              ? async (file, type) => {
+                  log('kyb upload', type);
+                  try {
+                    await uploadKybDocument(file, KYB_TYPE_IDS[type]);
+                  } catch (err) {
+                    log.error('kyb upload failed', err?.response?.status || err?.message);
+                    throw new Error(kybErrorText(err));
+                  }
+                  await refreshRecruiterShell().catch(() => null);
+                }
+              : undefined
+          }
+          defaultType={isLive ? shell.kyb?.missing?.[0]?.label : undefined}
         />
       ) : null}
 

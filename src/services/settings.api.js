@@ -18,7 +18,7 @@ const log = debug('settings.api');
  *   GET  /settings/sessions · DELETE /settings/sessions/:id · POST /settings/sessions/revoke-others
  *   GET  /settings/export            JSON copy of the talent's data
  *   POST /settings/deactivate { confirm: 'DELETE' }   turns the account off (log back in to turn it on)
- *   POST /users/logout               ends this device's session
+ * Logging out (POST /users/logout) is auth.api endSession(), shared by every role.
  */
 const unwrap = (res) => (res?.data?.data !== undefined ? res.data.data : res?.data);
 const enc = encodeURIComponent;

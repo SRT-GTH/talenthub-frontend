@@ -164,6 +164,9 @@ export const useGameRun = ({ enabled = true, finishDelayMs = 900 } = {}) => {
           difficulty: data.difficulty,
         });
         applyRun(data);
+        // Round 2 (WP-R2-08, F-04): a resumed run whose time ran out comes back finished, with its result card.
+        if (data.card) showCard(data.card, 0);
+        else if (data.view?.finished) submit();
       } catch (err) {
         if (seq !== startSeq.current) return;
         const code = gameErrorCode(err);
@@ -190,7 +193,7 @@ export const useGameRun = ({ enabled = true, finishDelayMs = 900 } = {}) => {
         }
       }
     },
-    [gameKey, applyRun]
+    [gameKey, applyRun, showCard, submit]
   );
 
   // one run per game / mode / level
@@ -209,11 +212,13 @@ export const useGameRun = ({ enabled = true, finishDelayMs = 900 } = {}) => {
     const runId = runRef.current;
     if (!runId) return;
     try {
-      applyRun(await fetchGameRun(runId));
+      const data = await fetchGameRun(runId);
+      applyRun(data);
+      if (data.card) showCard(data.card, 0);
     } catch (err) {
       log.error('reload failed', gameErrorMessage(err));
     }
-  }, [applyRun]);
+  }, [applyRun, showCard]);
 
   const sendNow = useCallback(
     async (action, { quiet = false } = {}) => {

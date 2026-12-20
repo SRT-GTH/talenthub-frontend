@@ -53,6 +53,43 @@ export const nextStageRoute = (stageId) => {
   return (i >= 0 && stages[i + 1]?.route) || JOURNEY_MAP_ROUTE;
 };
 
+/* The stage after `stageId` in this talent's journey, or null after the last one (Goals is the last JHS stage). */
+export const nextStageOf = (stageId, jhs = isJhsJourney()) => {
+  const stages = stagesFor(jhs);
+  const i = stages.findIndex((s) => s.id === stageId);
+  return (i >= 0 && stages[i + 1]) || null;
+};
+
+/* The stage before `stageId` in this talent's journey, or null before the first one. */
+export const prevStageOf = (stageId, jhs = isJhsJourney()) => {
+  const stages = stagesFor(jhs);
+  const i = stages.findIndex((s) => s.id === stageId);
+  return (i > 0 && stages[i - 1]) || null;
+};
+
+/*
+ * Figures for a stage-complete dialog from the signed-in talent's live journey (useLiveJourney: { doneIds, total, jhs }),
+ * counting `stageId` as done (the journey refetch may still be in flight when the dialog opens). null without a journey
+ * (demo): the dialog keeps its drawn figures.
+ */
+export const stageCompleteProgress = (journey, stageId) => {
+  if (!journey) return null;
+  const stages = stagesFor(Boolean(journey.jhs));
+  const ids = new Set(stages.map((s) => s.id));
+  const done = new Set([...(journey.doneIds || []), stageId].filter((id) => ids.has(id))).size;
+  const total = stages.length;
+  return {
+    n: stages.find((s) => s.id === stageId)?.n ?? null,
+    total,
+    done,
+    left: total - done,
+    percent: Math.round((done / total) * 100),
+    // Same rule as the server (utils/profileJourney.js): Top 20% at two thirds of the stages.
+    top20: done >= Math.round((total * 2) / 3),
+    next: nextStageOf(stageId, Boolean(journey.jhs)),
+  };
+};
+
 /* Segment states for the stage bar: stages in doneIds are done, currentId is in progress, the rest are todo. */
 export const buildStageSegments = ({ doneIds = [], currentId = null, jhs = false } = {}) =>
   stagesFor(jhs).map((s) =>

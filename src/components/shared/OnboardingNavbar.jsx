@@ -5,6 +5,7 @@ import parentGuardianShield from '../../assets/onboarding/parent-guardian-shield
 import { classNames } from '../../utils/classNames.js';
 import { getNavAuthCta } from '../../constants/authRoutes.js';
 import { debug } from '../../utils/debug.js';
+import { isLoggedIn } from '../../services/auth.api.js';
 import StyleSwitch from '../ui/StyleSwitch.jsx';
 import UiStyleScope from './UiStyleScope.jsx';
 
@@ -76,6 +77,8 @@ const OnboardingNavbar = () => {
   const { pathname } = useLocation();
   const cta = getNavAuthCta(pathname);
   const showCreate = cta.mode === 'signin';
+  // Already signed in (the later sign-up steps, e.g. recruiter onboarding after the account is made): no "Log In" link.
+  const signedIn = isLoggedIn();
   const showParentPill = PARENT_FLOW_B_STEP.test(pathname);
   const styleModes = hasStyleModes(pathname);
   log(
@@ -128,7 +131,7 @@ const OnboardingNavbar = () => {
               {cta.label}
             </span>
           </Link>
-        ) : (
+        ) : signedIn ? null : (
           <Link
             to={cta.to}
             className="relative inline-flex items-center justify-center rounded-[2px] px-2 text-[14px] font-semibold leading-6 text-brand-green max-md:before:absolute max-md:before:-inset-x-1 max-md:before:-inset-y-2.5 max-md:before:content-['']"

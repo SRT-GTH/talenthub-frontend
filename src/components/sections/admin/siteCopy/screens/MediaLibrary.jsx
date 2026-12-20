@@ -23,16 +23,21 @@ import {
   MEDIA_MAX_IMAGE_BYTES,
 } from '../media/mediaLibraryData.js';
 import {
+  NEEDS_ALT_MESSAGE,
   assetNoun,
   filterAssets,
   headerLine,
   kindOfName,
+  liveAssets,
   refusedByName,
+  titleError,
   tooLargeMessage,
   uniqueId,
   usedCount,
 } from '../media/mediaLibraryModel.js';
 import { describeImageFile, useMediaUploads } from '../media/useMediaUploads.js';
+import { useMediaLibrary } from '../media/useMediaLibrary.js';
+import { isCopyLive } from '../live/copyLive.js';
 
 const log = debug('MediaLibrary');
 
@@ -51,24 +56,44 @@ const log = debug('MediaLibrary');
 const DIALOGS = ['upload', 'details', 'describe', 'refused', 'replace', 'archive'];
 
 const BANNER_AMBER = '#8a6100';
+const NO_EXTRAS = { images: 0, documents: 0 };
 
 const MediaLibrary = ({ ctx, data, session }) => {
   const navigate = useNavigate();
-  const canEdit = Boolean(session.copy?.media);
-  const [assets, setAssets] = useCopyKv('media.assets', MEDIA_ASSETS);
+  // Round 2 (WP-R2-12): a real staff session lists, uploads, edits, replaces and archives through /api/admin/media (no sample
+  // grid, ADR-15); the `?role=` mock and frame URLs keep the drawn sample library in sessionStorage.
+  const live = isCopyLive();
+  const lib = useMediaLibrary({ live });
+  const [mockAssets, setAssets] = useCopyKv('media.assets', live ? [] : MEDIA_ASSETS, {
+    persist: !live,
+  });
+  const assets = live ? lib.assets : mockAssets;
+  const canEdit = live
+    ? lib.permissions.length
+      ? lib.permissions.includes('copy.edit')
+      : Boolean(session.copy?.media)
+    : Boolean(session.copy?.media);
   const [toastEl, toast] = useAdminToast();
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
+  const [replacing, setReplacing] = useState(false);
 
   const filter = ['images', 'documents', 'unused', 'alt'].includes(data.params.get('filter'))
     ? data.params.get('filter')
     : null;
   const q = data.q;
-  const emptyState = data.state === 'empty';
+  const loading = live && lib.status === 'loading';
+  const failed = live && lib.status === 'error';
+  const emptyState = live
+    ? lib.status === 'ready' && liveAssets(assets).length === 0
+    : data.state === 'empty';
   const assetId = ctx.segments[0] ?? null;
   const modal = canEdit && DIALOGS.includes(data.modal) ? data.modal : null;
   const asset = assetId ? (assets.find((a) => a.id === assetId) ?? null) : null;
 
   const uploads = useMediaUploads(
     useMemo(() => {
+      if (live) return {}; // the drawn in-progress / refused files are mock only
       if (data.modal === 'upload' && data.params.get('progress')) {
         const p = Number(data.params.get('progress')) || 0;
         return {
@@ -105,14 +130,14 @@ const MediaLibrary = ({ ctx, data, session }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [assetId, data.modal, filter, q, emptyState, canEdit]);
 
-  // An unknown asset id goes back to the library.
+  // An unknown asset id goes back to the library (once the real library has loaded).
   useEffect(() => {
-    if (assetId && !asset) {
+    if (assetId && !asset && (!live || lib.status === 'ready')) {
       log('unknown asset, back to the library', assetId);
       navigate(copyUrl(ctx, COPY_PATHS.media), { replace: true });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [assetId, asset]);
+  }, [assetId, asset, lib.status]);
 
   const libUrl = useCallback(
     (extra = {}) => copyUrl(ctx, COPY_PATHS.media, { filter, q, ...extra }),
@@ -130,13 +155,45 @@ const MediaLibrary = ({ ctx, data, session }) => {
     () => (emptyState ? [] : filterAssets(assets, { filter, q })),
     [assets, filter, q, emptyState]
   );
-  const subtitle = headerLine({ assets, filter, q, results: list.length, empty: emptyState });
+  const subtitle = loading
+    ? 'Loading…'
+    : failed
+      ? 'Something went wrong'
+      : headerLine({
+          assets,
+          filter,
+          q,
+          results: list.length,
+          empty: emptyState,
+          ...(live ? { extras: NO_EXTRAS } : {}),
+        });
 
   const setFilter = (id) => navigate(libUrl({ filter: id }), { replace: true });
   const setSearch = (value) => navigate(libUrl({ q: value }), { replace: true });
 
   const patchAsset = (id, patch) =>
     setAssets((list0) => list0.map((a) => (a.id === id ? { ...a, ...patch } : a)));
+
+  // Detail drawer edits: the real library checks the limits first (title <= 80, an image needs alt text unless decorative).
+  const saveField = (target, patch) => {
+    if (!live) {
+      patchAsset(target.id, patch);
+      return;
+    }
+    const titleProblem = patch.title !== undefined ? titleError(patch.title) : '';
+    const altProblem =
+      patch.alt !== undefined && target.kind === 'image' && !target.decorative && !patch.alt.trim()
+        ? NEEDS_ALT_MESSAGE
+        : '';
+    if (titleProblem || altProblem) {
+      toast('That change wasn’t saved', titleProblem || altProblem, 'error');
+      return;
+    }
+    lib
+      .patch(target.id, patch)
+      .then(() => toast('Saved', `${patch.title ?? target.title} is up to date.`))
+      .catch((e) => toast('That change wasn’t saved', e.message, 'error'));
+  };
 
   // ---- upload flow ----
   const openUpload = () => {
@@ -184,6 +241,24 @@ const MediaLibrary = ({ ctx, data, session }) => {
 
   const saveDescribed = (values) => {
     const item = describeItem;
+    if (live) {
+      // The real upload: POST /api/admin/media with the file and its description.
+      if (!item.file || saving) return;
+      setSaving(true);
+      setSaveError('');
+      lib
+        .upload(item, values)
+        .then(() => {
+          log('uploaded to the library', item.name);
+          const rest = queue.filter((x) => x.id !== item.id);
+          setQueue(rest);
+          toast('Saved to the library', `${values.title} is ready to use on any page.`);
+          if (rest.length === 0) navigate(libUrl({ modal: null, progress: null }));
+        })
+        .catch((e) => setSaveError(e.message))
+        .finally(() => setSaving(false));
+      return;
+    }
     const id = uniqueId(values.title, assets);
     const added = {
       id,
@@ -240,6 +315,7 @@ const MediaLibrary = ({ ctx, data, session }) => {
     const meta = kind === 'image' ? await describeImageFile(file) : {};
     const ext = (file.name.split('.').pop() || '').toUpperCase();
     setReplacement({
+      file,
       src: meta.src ?? null,
       width: meta.width ?? null,
       height: meta.height ?? null,
@@ -248,6 +324,27 @@ const MediaLibrary = ({ ctx, data, session }) => {
     });
   };
   const confirmReplace = ({ keepAlt }) => {
+    if (live) {
+      // The real replace keeps the description (an image can't be left without one); edit it in the drawer afterwards.
+      if (!replacement?.file || replacing) return;
+      setReplacing(true);
+      lib
+        .replace(asset.id, replacement.file)
+        .then(() => {
+          setReplacement(null);
+          const n = usedCount(asset);
+          toast(
+            'File replaced',
+            n === 0
+              ? `${asset.title} has a new file. The old one is in its history.`
+              : `${n} ${n === 1 ? 'section shows' : 'sections show'} the new file once you publish ${n === 1 ? 'it' : 'them'}.`
+          );
+          navigate(assetUrl(asset.id));
+        })
+        .catch((e) => toast('The file wasn’t replaced', e.message, 'error'))
+        .finally(() => setReplacing(false));
+      return;
+    }
     const next = replacement ?? MEDIA_REPLACEMENT_SAMPLE;
     const v = (asset.history[0]?.v ?? 1) + 1;
     patchAsset(asset.id, {
@@ -284,6 +381,17 @@ const MediaLibrary = ({ ctx, data, session }) => {
       data.update({ modal: 'archive' });
       return;
     }
+    if (live) {
+      lib
+        .archive(asset.id)
+        .then(() => {
+          log('archived', asset.id);
+          toast('Archived', `${asset.title} left the library.`);
+          navigate(libUrl());
+        })
+        .catch((e) => toast('The file wasn’t archived', e.message, 'error'));
+      return;
+    }
     patchAsset(asset.id, { archived: true });
     log('archived', asset.id);
     toast('Archived', `${asset.title} left the library.`);
@@ -316,6 +424,25 @@ const MediaLibrary = ({ ctx, data, session }) => {
 
       <div className="flex flex-col gap-[24px]">
         <MediaToolbar filter={filter} q={q} onFilter={setFilter} onSearch={setSearch} />
+        {loading ? (
+          <p
+            role="status"
+            className="m-0 rounded-[16px] border border-solid border-[#e7e7e7] bg-white p-[24px] text-center font-sans text-[15px] leading-[22px] text-[#575755]"
+          >
+            Loading the media library…
+          </p>
+        ) : null}
+        {failed ? (
+          <section
+            role="alert"
+            className="flex flex-col items-center gap-[12px] rounded-[16px] border border-solid border-[#e7e7e7] bg-white p-[24px] text-center font-sans"
+          >
+            <p className="m-0 text-[15px] leading-[22px] text-[#c0392b]">{lib.error}</p>
+            <MediaButton size="header" onClick={lib.reload}>
+              Try again
+            </MediaButton>
+          </section>
+        ) : null}
         {filter === 'alt' && !emptyState ? (
           <div
             role="status"
@@ -326,7 +453,7 @@ const MediaLibrary = ({ ctx, data, session }) => {
           </div>
         ) : null}
 
-        {emptyState ? (
+        {loading || failed ? null : emptyState ? (
           <section className="flex flex-col items-center gap-[14px] rounded-[20px] border border-solid border-[#1c2a21]/10 bg-white p-[clamp(24px,5vw,64px)] text-center font-sans">
             <span className="grid size-[66px] place-items-center rounded-full bg-[#ebf1ec]/50 text-[#27522e]">
               <MediaFile30Icon className="size-[30px]" />
@@ -371,7 +498,7 @@ const MediaLibrary = ({ ctx, data, session }) => {
           canEdit={canEdit}
           hrefFor={sectionUrl}
           onClose={closeToLibrary}
-          onSaveField={(patch) => patchAsset(asset.id, patch)}
+          onSaveField={(patch) => saveField(asset, patch)}
           onReplace={() => {
             setReplacement(null);
             data.update({ modal: 'replace' });
@@ -391,7 +518,7 @@ const MediaLibrary = ({ ctx, data, session }) => {
       ) : null}
       {modal === 'refused' ? (
         <MediaRefusedDialog
-          files={refused.length ? refused : MEDIA_DEMO_REFUSED}
+          files={refused.length || live ? refused : MEDIA_DEMO_REFUSED}
           onClose={() => {
             setRefused([]);
             refusedClose();
@@ -399,12 +526,14 @@ const MediaLibrary = ({ ctx, data, session }) => {
           onChooseOther={refusedChooseOther}
         />
       ) : null}
-      {modal === 'details' || modal === 'describe' ? (
+      {(modal === 'details' || modal === 'describe') && (!live || describeItem.file) ? (
         <MediaDescribeDialog
           key={describeItem.id}
           item={describeItem}
           initialErrors={describeErrors}
           onSave={saveDescribed}
+          saving={saving}
+          serverError={saveError}
           onCancel={() => {
             discard();
             closeToLibrary();
@@ -418,7 +547,8 @@ const MediaLibrary = ({ ctx, data, session }) => {
       {modal === 'replace' && asset ? (
         <MediaReplaceDialog
           asset={asset}
-          replacement={replacement ?? MEDIA_REPLACEMENT_SAMPLE}
+          replacement={live ? replacement : (replacement ?? MEDIA_REPLACEMENT_SAMPLE)}
+          busy={replacing}
           onPick={pickReplacement}
           onReplace={confirmReplace}
           onCancel={() => data.update({ modal: null })}

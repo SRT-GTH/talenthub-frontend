@@ -40,6 +40,7 @@ import {
   SIDE_RIGHT,
 } from '../../../components/sections/talentCommunity/communityPageStyles.js';
 import { useCommunityState } from '../../../components/sections/talentCommunity/communityState.js';
+import CommunityProposalLive from './CommunityProposalLive.jsx';
 
 const log = debug('CommunityOwnerPage');
 
@@ -61,8 +62,15 @@ const VISIBILITY = { public: 'Public', request: 'Request to join', invite: 'Invi
  * Status drives the banner, the sticker, the hero buttons and the empty-feed copy (OWNER_STATUS_COPY); `?modal=` opens the dialogs.
  * Owner-only for now: nothing here is shown to other members (⚠️ ASSUMPTION: the public page of an owned community is the existing
  * Community page, which does not know owned communities yet).
+ * These drawn owner tools are the frame URLs only (`?demo=1` / `?state=`). A signed-in account without them gets
+ * CommunityProposalLive: the real status of a club it started, from the API (ADR-15).
  */
 const CommunityOwnerPage = () => {
+  const { demo } = useCreateCommunityState();
+  return demo ? <OwnerDemo /> : <CommunityProposalLive />;
+};
+
+const OwnerDemo = () => {
   const { communityId } = useParams();
   const navigate = useNavigate();
   const create = useCreateCommunityState();
@@ -311,10 +319,11 @@ const CommunityOwnerPage = () => {
       moreMembers: false,
       membersSearch: `Search ${community.members.length} ${community.members.length === 1 ? 'member' : 'members'}`,
       topicsTitle: OWNER_COPY.topicsTitle,
-      topics: OWNER_PAGE_ASSETS.topics,
-      related: OWNER_PAGE_ASSETS.related,
+      // The drawn AgriTech topics and related clubs (2,400 / 380 / 890 members) are sample data: frame URLs only (ADR-15).
+      topics: demo ? OWNER_PAGE_ASSETS.topics : [],
+      related: demo ? OWNER_PAGE_ASSETS.related : [],
     };
-  }, [community, live, OWNER_COPY]);
+  }, [community, live, OWNER_COPY, demo]);
 
   if (!community || !detail) return demo ? null : <Navigate to={base} replace />;
 
@@ -361,7 +370,7 @@ const CommunityOwnerPage = () => {
           status={status}
           copy={copy}
           photos={OWNER_PAGE_ASSETS.collage}
-          faces={OWNER_PAGE_ASSETS.faces}
+          faces={demo ? OWNER_PAGE_ASSETS.faces : []}
           showEvents={live}
           onAction={onAction}
         />
@@ -402,8 +411,8 @@ const CommunityOwnerPage = () => {
             ) : null}
           </div>
           <aside className={`order-3 flex shrink-0 flex-col gap-[20px] ${SIDE_RIGHT}`}>
-            <TopicsCard detail={detail} gap={14} tagGap={16} />
-            <RelatedCard detail={detail} gap={24} />
+            {detail.topics.length ? <TopicsCard detail={detail} gap={14} tagGap={16} /> : null}
+            {detail.related.length ? <RelatedCard detail={detail} gap={24} /> : null}
           </aside>
         </div>
       </div>

@@ -620,8 +620,10 @@ const STAT_TONES = [
   { bg: 'bg-[#faf4e8]', fg: 'text-[#785910]', label: 'EARNED', key: 'earned' },
 ];
 
-export const CompleteDialog = ({ roleCount, yearsLabel, onStay, onNext }) => {
+// `progress` (signed in, engagementShellData.stageCompleteProgress): this talent's own stage figures instead of the drawn ones.
+export const CompleteDialog = ({ roleCount, yearsLabel, onStay, onNext, progress = null }) => {
   const { uiStyle } = useUiStyle();
+  const p = progress;
   return (
     <DialogShell
       labelledBy="work-done-title"
@@ -660,13 +662,15 @@ export const CompleteDialog = ({ roleCount, yearsLabel, onStay, onNext }) => {
         </span>
       </div>
       <Sticker rotate={8} className="absolute top-[18px] left-[calc(50%+16px)] ml-[56px]">
-        STAGE 5 DONE
+        {`STAGE ${p?.n ?? 5} DONE`}
       </Sticker>
       <Star color="text-[#ffd86b]" className="top-[50px] left-[calc(50%-90px)] size-[18px]" />
       <CloseButton onClick={onStay} size={36} className="top-[20px] right-[16px]" />
       <div className="flex flex-col gap-[18px] px-[clamp(16px,2vw,32px)] pt-[18px] pb-[28px]">
         <div className="flex flex-col items-center gap-[8px] text-center">
-          <span className={classNames(EYEBROW, 'text-[#387440]')}>STAGE 5 OF 9 COMPLETE</span>
+          <span className={classNames(EYEBROW, 'text-[#387440]')}>
+            {`STAGE ${p?.n ?? 5} OF ${p?.total ?? 9} COMPLETE`}
+          </span>
           <AccentTitle
             as="h2"
             id="work-done-title"
@@ -681,7 +685,12 @@ export const CompleteDialog = ({ roleCount, yearsLabel, onStay, onNext }) => {
         </div>
         <div className="grid grid-cols-3 gap-[10px] max-sm:grid-cols-1">
           {STAT_TONES.map((s) => {
-            const raw = COMPLETE_STATS[s.key];
+            const raw =
+              p && s.key === 'stagesDone'
+                ? `${p.done}/${p.total}`
+                : p && s.key === 'profile'
+                  ? `${p.percent}%`
+                  : COMPLETE_STATS[s.key];
             const value =
               typeof raw === 'string' ? raw : raw[uiStyle === 'playful' ? 'playful' : 'focused'];
             return (

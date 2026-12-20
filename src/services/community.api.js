@@ -77,6 +77,69 @@ export const fetchCommunities = async ({ q, category, withMeta = false } = {}) =
 };
 
 /**
+ * Start a club / Request this club (backend mixins/community/community.proposals.mixin.js). The server decides who may
+ * start a club (community.creation_mode, community.under18_club_creation, the account's kind and age) and answers
+ * with `clubCreation`; screens follow it and never work it out.
+ *
+ *   GET   /community/proposals/mine           { proposals[], clubCreation: { canStart, canRequest, mode, reason, message, ageRatings[] } }
+ *   POST  /community/proposals  { name, about, topic, joinPolicy, ageRating, regions[], rules[], checkFirstPosts, allowEvents }
+ *                                             { live, proposal }   live = it opened at once ('open' mode, rated 18)
+ *   PATCH /community/proposals/:id  (same body)   { proposal }     only while staff asked for a change
+ *   GET   /community/club-requests?term       { term, asked, requested }
+ *   POST  /community/club-requests  { term }  { term, asked, requested: true }
+ * proposal = { id, slug, name, about, topic, joinPolicy, ageRating, regions, rules[{ id, title, detail }], checkFirstPosts,
+ *              allowEvents, status: proposed|needs_change|rejected|waiting_moderator|active|archived, reason, submittedAt, decidedAt }
+ * Refusals carry `type`: TALENTS_ONLY, CLUB_CREATION_STAFF_ONLY, UNDER18_CLUB_CREATION_OFF (403), CLUB_AGE_RATING_ABOVE_OWN
+ * (422), CLUB_NAME_TAKEN (409), CLUB_PROPOSAL_LIMIT (429); `message` is plain text for the screen.
+ */
+const NO_CLUB_CREATION = {
+  canStart: false,
+  canRequest: false,
+  mode: null,
+  reason: null,
+  message: null,
+  ageRatings: [],
+};
+
+/** The caller's own club proposals and the server's answer on starting one. Throws when it can't be read. */
+export const fetchMyClubProposals = async () => {
+  const data = unwrap(await api.get('/community/proposals/mine'));
+  log('my proposals', { n: data?.proposals?.length, creation: data?.clubCreation?.reason ?? 'ok' });
+  return {
+    proposals: data?.proposals || [],
+    clubCreation: { ...NO_CLUB_CREATION, ...(data?.clubCreation || {}) },
+  };
+};
+
+/** As fetchMyClubProposals, but never throws: when it can't be read nothing is offered (like the backend's safe values). */
+export const fetchClubCreation = () =>
+  fetchMyClubProposals().catch((err) => {
+    log('club creation not readable', err?.response?.status || err?.message);
+    return { proposals: [], clubCreation: NO_CLUB_CREATION };
+  });
+
+export const proposeClub = async (body) => unwrap(await api.post('/community/proposals', body));
+
+export const resubmitClub = async (id, body) =>
+  unwrap(await api.patch(`/community/proposals/${enc(id)}`, body));
+
+export const fetchClubRequest = async (term) =>
+  unwrap(await api.get('/community/club-requests', { params: { term } }));
+
+export const requestClub = async (term) =>
+  unwrap(await api.post('/community/club-requests', { term }));
+
+/** The server's refusal as { type, message } (message is plain text written for the screen). */
+export const clubError = (err, fallback = 'Something went wrong. Try again.') => {
+  const d = err?.response?.data;
+  return {
+    type: d?.type || null,
+    message: d?.message || fallback,
+    status: err?.response?.status || 0,
+  };
+};
+
+/**
  * One section of the catalogue (GET /api/community, paged). Recommended first, then most-joined.
  *   { q, category }      server-side filter
  *   { excludeJoined }    leave out joined communities ("Picked for you", "All communities")

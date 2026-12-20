@@ -29,7 +29,9 @@ export const formatShortDate = (iso) => {
 /** '2400 × 1600 · 3.0 MB' for images, 'PDF · 12 pages · 2.1 MB' for documents (card caption). */
 export const assetCaption = (a) =>
   a.kind === 'document'
-    ? `PDF · ${a.pages} pages · ${formatBytes(a.bytes)}`
+    ? a.pages
+      ? `PDF · ${a.pages} pages · ${formatBytes(a.bytes)}`
+      : `PDF · ${formatBytes(a.bytes)}` // the library doesn't count pages (live)
     : `${a.width} × ${a.height} · ${formatBytes(a.bytes)}`;
 
 export const usedCount = (a) => a.usedIn?.length ?? 0;
@@ -79,11 +81,14 @@ export const uniqueId = (title, assets) => {
 
 export const liveAssets = (assets) => assets.filter((a) => !a.archived);
 
-/** Counts for the header: itemised assets plus the files that exist but are not itemised (MEDIA_EXTRAS). */
-export const mediaCounts = (assets) => {
+/**
+ * Counts for the header: itemised assets plus the files that exist but are not itemised (MEDIA_EXTRAS, mock only: the drawn
+ * header counts). The real library passes `extras` { images: 0, documents: 0 } (Round 2, WP-R2-12).
+ */
+export const mediaCounts = (assets, extras = MEDIA_EXTRAS) => {
   const live = liveAssets(assets);
-  const images = live.filter((a) => a.kind !== 'document').length + MEDIA_EXTRAS.images;
-  const documents = live.filter((a) => a.kind === 'document').length + MEDIA_EXTRAS.documents;
+  const images = live.filter((a) => a.kind !== 'document').length + extras.images;
+  const documents = live.filter((a) => a.kind === 'document').length + extras.documents;
   return {
     images,
     documents,
@@ -110,8 +115,8 @@ export const filterAssets = (assets, { filter, q }) => {
 
 const plural = (n, one, many) => (n === 1 ? one : many);
 
-export const headerLine = ({ assets, filter, q, results, empty }) => {
-  const c = mediaCounts(empty ? [] : assets);
+export const headerLine = ({ assets, filter, q, results, empty, extras = MEDIA_EXTRAS }) => {
+  const c = mediaCounts(empty ? [] : assets, extras);
   if (empty) return '0 images · 0 documents';
   const needle = String(q ?? '').trim();
   if (needle) return `${results} ${plural(results, 'result', 'results')} for “${needle}”`;
@@ -149,6 +154,14 @@ export const kindOfName = (name) =>
   ACCEPTED[(String(name).split('.').pop() || '').toLowerCase()] ?? null;
 export const FAKE_IMAGE_MESSAGE = `This file isn’t really an image. ${REFUSED_TAIL}`;
 /** ⚠️ ASSUMPTION (size limits are drawn in the dropzone caption, the refusal wording is not). */
+/** Round 2 (WP-R2-12): the limits the backend enforces (platformMedia.service.js). */
+export const TITLE_MAX = 80;
+export const titleError = (title) =>
+  String(title ?? '').trim().length > TITLE_MAX
+    ? `Keep the title to ${TITLE_MAX} characters or fewer.`
+    : '';
+export const NEEDS_ALT_MESSAGE = 'Needs alt text. Describe the image, or tick “Decorative image”.';
+
 export const tooLargeMessage = (kind) =>
   kind === 'document'
     ? 'This PDF is over 10 MB. PDFs can be up to 10 MB.'

@@ -165,6 +165,7 @@ const applyBlock = (block) => {
     drafts[sectionId] = {
       fields: draft,
       savedAt: block.draftAt ? Date.parse(block.draftAt) : Date.now(),
+      by: block.draftBy ?? null, // who saved the draft last (the editor warns another editor)
     };
   } else delete drafts[sectionId];
   writeCopyKv('site-copy.published', pub);
@@ -176,6 +177,33 @@ const refreshBlock = async (key) => {
   applyBlock(b);
   return b;
 };
+
+/**
+ * Round 2 (WP-R2-12): the section as the backend has it now (another editor's draft included), applied to the store.
+ * Resolves to { draftBy, draftAt, draftChanges, version } or null (mock mode / error).
+ */
+export const refreshSection = async (sectionId) => {
+  if (!state.live) return null;
+  try {
+    const b = await refreshBlock(toCopyKey(sectionId));
+    state.versions[b.key] = b.version ?? 0;
+    return {
+      draftBy: b.draftBy ?? null,
+      draftAt: b.draftAt ?? null,
+      draftChanges: b.draftChanges ?? 0,
+      version: b.version ?? 0,
+    };
+  } catch (e) {
+    log('refresh section failed', sectionId, e?.message);
+    return null;
+  }
+};
+
+/** Display name of a staff id ("You" for the signed-in staff member). */
+export const staffDisplayName = (id) => staffName(id);
+
+/** The signed-in staff member's id (live mode). */
+export const myStaffId = () => (state.session ? String(state.session.entityId ?? '') : '');
 
 /**
  * Fill the store from the backend. A super admin also registers sections the backend doesn't know yet (manifest sync,
@@ -215,7 +243,11 @@ export const hydrateCopy = async ({ force = false } = {}) => {
       if (!sectionId) return;
       if (Object.keys(published).length) pub[sectionId] = published;
       if (Object.keys(draft).length) {
-        drafts[sectionId] = { fields: draft, savedAt: b.draftAt ? Date.parse(b.draftAt) : 0 };
+        drafts[sectionId] = {
+          fields: draft,
+          savedAt: b.draftAt ? Date.parse(b.draftAt) : 0,
+          by: b.draftBy ?? null,
+        };
       }
     });
     writeCopyKv('site-copy.published', pub);
@@ -354,7 +386,10 @@ export const loadHistory = async (sectionId) => {
         who: await staffName(v.by),
         when: whenLabel(v.at),
         why: v.reason ?? '',
-        ...(v.restoredFrom ? { restoredFrom: v.restoredFrom + 1 } : {}),
+        // restoredFrom 0 = the original (screen version 1)
+        ...(v.restoredFrom !== null && v.restoredFrom !== undefined
+          ? { restoredFrom: v.restoredFrom + 1 }
+          : {}),
         fields,
       });
       before = now;
@@ -372,14 +407,9 @@ export const restoreLive = async (sectionId, from, reason) => {
   if (!state.live) return;
   const key = toCopyKey(sectionId);
   try {
-    if (from <= 1) {
-      const meta = sectionOf(key);
-      await flushSection(sectionId);
-      await saveCopyDraft(key, Object.fromEntries(meta.fields.map((f) => [f.path, null])));
-      await publishCopyBlock(key, reason);
-    } else {
-      await restoreCopyBlock(key, from - 1, reason);
-    }
+    // Round 2 (WP-R2-12): the original is backend version 0, so it is stored and audited as a restore (COPY_RESTORED).
+    await flushSection(sectionId);
+    await restoreCopyBlock(key, Math.max(0, from - 1), reason);
   } catch (e) {
     fail(e, 'restore that version');
   }

@@ -287,11 +287,25 @@ export const ContributorsCard = ({ detail }) => (
     <h2 className={CARD_TITLE}>{detail.contributorsTitle}</h2>
     {detail.contributors.map((person) => (
       <div key={person.name} className="flex items-center gap-[10px]">
-        <img
-          src={person.avatar}
-          alt=""
-          className="size-[36px] shrink-0 rounded-full object-cover"
-        />
+        {person.avatar ? (
+          <img
+            src={person.avatar}
+            alt=""
+            className="size-[36px] shrink-0 rounded-full object-cover"
+          />
+        ) : (
+          <span
+            aria-hidden="true"
+            className="flex size-[36px] shrink-0 items-center justify-center rounded-full bg-[#ebf1ec] font-sans text-[13px] font-semibold text-[#387440]"
+          >
+            {String(person.name || '?')
+              .split(/\s+/)
+              .filter(Boolean)
+              .slice(0, 2)
+              .map((p) => p[0].toUpperCase())
+              .join('')}
+          </span>
+        )}
         <div className="flex min-w-0 flex-1 flex-col gap-px">
           <span className="truncate font-sans text-[14px] font-semibold leading-[17px] text-[#1c2a21]">
             {person.name}

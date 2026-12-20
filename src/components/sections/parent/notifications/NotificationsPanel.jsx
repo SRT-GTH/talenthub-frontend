@@ -147,7 +147,7 @@ const NotificationsPanel = ({ onClose, both: bothProp = false }) => {
             }
           >
             <Link
-              to={item.to}
+              to={item.to || '/parent/notifications'}
               onClick={() => {
                 log('open row', item.id);
                 onClose();

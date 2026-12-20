@@ -26,12 +26,13 @@ export const useGridServerEntry = (run) => {
   const [ui, setUi] = useState({ selected: null, notesOn: false, notes: {}, lastEdit: -1 });
   const [error, setError] = useState(null);
   const alive = useRef(true);
-  useEffect(
-    () => () => {
+  // Set on every mount (React StrictMode in dev runs mount, cleanup, mount again).
+  useEffect(() => {
+    alive.current = true;
+    return () => {
       alive.current = false;
-    },
-    []
-  );
+    };
+  }, []);
 
   const values = useMemo(
     () => serverCells.map((c) => (c.index in pending ? pending[c.index] : c.value || 0)),

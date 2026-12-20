@@ -29,6 +29,12 @@ const BASE = [
     icon: 'folder',
     to: '/admin/settings/onboarding',
   },
+  {
+    id: 'eligibility',
+    label: 'Opportunity eligibility',
+    icon: 'shield',
+    to: '/admin/settings/eligibility',
+  },
   { id: 'observability', label: 'Observability', icon: 'sliders', to: '/admin/observability' },
   {
     id: 'accessibility',
@@ -37,9 +43,17 @@ const BASE = [
     to: '/admin/settings/accessibility',
   },
   { id: 'flags', label: 'Feature flags', icon: 'sliders', to: '/admin/settings#feature_flag' },
+  { id: 'gates', label: 'Verification gates', icon: 'lock', to: '/admin/settings#verification' },
   { id: 'values', label: 'Platform values', icon: 'folder', to: '/admin/settings/values' },
   { id: 'integrations', label: 'Integrations', icon: 'globe', to: '/admin/settings#integration' },
   { id: 'security', label: 'Security', icon: 'lock', to: '/admin/settings/security' },
+  // Round 2: R2-A approvals (ADR-18)
+  {
+    id: 'approvals',
+    label: 'Approvals and staff access',
+    icon: 'shield',
+    to: '/admin/settings/approvals',
+  },
   { id: 'two-step', label: 'My 2-step verification', icon: 'lock', to: '/admin/settings/two-step' },
   {
     id: 'staff',

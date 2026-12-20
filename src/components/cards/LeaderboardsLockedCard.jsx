@@ -52,7 +52,7 @@ const LeaderboardsLockedCard = ({ remainingStages = 7, city = 'Accra', onClick, 
           onClick={onClick}
           className="font-semibold text-content-primary underline underline-offset-2 hover:text-brand-green focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green rounded"
         >
-          {remainingStages} more stages
+          {remainingStages} more {remainingStages === 1 ? 'stage' : 'stages'}
         </button>{' '}
         to start competing with other talents in {city}.
       </p>

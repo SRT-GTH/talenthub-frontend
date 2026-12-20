@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { logout as clearLocalSession } from '../../../../services/auth.api.js';
-import { serverLogout } from '../../../../services/settings.api.js';
+import { endSession } from '../../../../services/auth.api.js';
 import { debug } from '../../../../utils/debug.js';
 import LiveSettingsStatus from '../../talentSettings/LiveSettingsStatus.jsx';
 import { useLiveSettings } from '../../talentSettings/useLiveSettings.js';
@@ -15,6 +14,7 @@ import CloseAccountDialog from './CloseAccountDialog.jsx';
 import DataTab from './DataTab.jsx';
 import LogoutDialog from './LogoutDialog.jsx';
 import NotificationsTab from './NotificationsTab.jsx';
+import ParentLoggedOut from './ParentLoggedOut.jsx';
 import RolesTab from './RolesTab.jsx';
 import SecurityTab from './SecurityTab.jsx';
 import SettingsResult from './SettingsResult.jsx';
@@ -61,9 +61,8 @@ const SettingsPage = () => {
   const logOut = async () => {
     const first = live?.overview?.account?.firstName || me.data?.parent?.firstName || '';
     log('log out', { live: Boolean(live) });
-    // The server call never blocks the screen for long (a cold staging server can take many seconds).
-    await Promise.race([serverLogout(), new Promise((r) => setTimeout(r, 3000))]);
-    clearLocalSession();
+    // Ends the session on the server, then clears this browser (every role does the same: ADR-08; waits at most 8 s).
+    await endSession();
     resetParentLive();
     setByeName(first);
     st.update({ modal: null, state: 'logged-out' }, { replace: true });
@@ -76,6 +75,10 @@ const SettingsPage = () => {
     p.set('tab', item.id);
     return `${pathname}?${p.toString()}`;
   };
+
+  // After a log out the session is gone, so the logged-out card stands without the parent chrome (ADR-08).
+  if (st.result === 'logged-out')
+    return <ParentLoggedOut name={byeName} onLogIn={() => navigate('/login')} />;
 
   if (st.result) {
     return (

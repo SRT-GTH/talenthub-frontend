@@ -1,10 +1,8 @@
 import { useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams, Navigate } from 'react-router-dom';
 import { debug } from '../../utils/debug.js';
 import ParentFrame from '../../components/sections/parent/ParentFrame.jsx';
 import { useParentLiveMode } from '../../components/sections/parent/live/parentLive.js';
-import ParentNotYet from '../../components/sections/parent/states/ParentNotYet.jsx';
-import { NOT_YET_PAGES } from '../../components/sections/parent/states/notYetCopy.js';
 import QuestionScreen from '../../components/sections/parent/evaluate/questions/QuestionScreen.jsx';
 import DiscardDialog from '../../components/sections/parent/evaluate/questions/DiscardDialog.jsx';
 import {
@@ -83,14 +81,8 @@ const ParentEvaluateQuestionPage = () => {
     }
   };
 
-  // Live (signed-in parent, no frame `?state=`): no evaluation endpoint yet (see ParentEvaluatePage).
-  if (live) {
-    return (
-      <ParentFrame active="evaluate" sidebar="linked">
-        <ParentNotYet {...NOT_YET_PAGES.evaluate} />
-      </ParentFrame>
-    );
-  }
+  // Live (signed-in parent, no frame `?state=`): the real flow lives on /parent/evaluate (?ev=<id>), see EvaluateLive.
+  if (live) return <Navigate to={`/parent/evaluate${window.location.search}`} replace />;
 
   return (
     <ParentFrame active="evaluate" sidebar="linked">

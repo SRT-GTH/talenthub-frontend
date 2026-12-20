@@ -152,6 +152,9 @@ export const unflagStudent = (id) =>
   api.delete(`/institution/progress/students/${id}/flag`).then(body);
 export const progressOutcomes = (period) =>
   api.get('/institution/progress/outcomes', { params: { period }, timeout: 60000 }).then(body);
+/** Totals and breakdowns with groups of 1-4 suppressed (ADR-14): the Students, Progress and Home pages in the aggregate mode. */
+export const progressOverview = () =>
+  api.get('/institution/progress/overview', { timeout: 60000 }).then(body);
 /** -> { fileName, mime, content (base64) } */
 export const exportOutcomes = ({ period, readiness, names }) =>
   api
@@ -264,6 +267,24 @@ export const institutionHome = () => api.get('/institution/home', { timeout: 600
  * institutionHomeFirst() (a fresh request when there is none, or it is older than 15 s).
  */
 let homeEarly = null;
+// Whether GET /institution/me last said the portal is open, kept for this browser session (the early home request reads it).
+const PORTAL_OPEN_KEY = 'th:institution-portal-open';
+export const rememberPortalOpen = (open) => {
+  try {
+    if (open) sessionStorage.setItem(PORTAL_OPEN_KEY, '1');
+    else sessionStorage.removeItem(PORTAL_OPEN_KEY);
+  } catch {
+    // no session storage: the home page simply loads after /me
+  }
+  if (!open) homeEarly = null;
+};
+export const wasPortalOpen = () => {
+  try {
+    return sessionStorage.getItem(PORTAL_OPEN_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
 export const prefetchInstitutionHome = () => {
   const p = institutionHome();
   p.catch(() => {}); // the home page reports errors when it takes the promise
@@ -280,17 +301,44 @@ export const institutionSettings = () => api.get('/institution/settings').then(b
 export const institutionUpdateProfile = (patch) =>
   api.patch('/institution/settings/profile', patch).then(body);
 
-export const institutionAccreditation = () => api.get('/institution/accreditation').then(body);
+/*
+ * GET /institution/accreditation. The accreditation pages each read it when they open; a page opened again within a few
+ * seconds (a redirect from a closed portal, back and forth between the two pages) shares the answer instead of asking again.
+ * Every change to the documents drops the kept answer.
+ */
+const ACCREDITATION_KEEP_MS = 10000;
+let accreditationKept = null;
+const dropAccreditation = (res) => {
+  accreditationKept = null;
+  return res;
+};
+export const institutionAccreditation = () => {
+  const kept = accreditationKept;
+  if (kept && Date.now() - kept.at < ACCREDITATION_KEEP_MS) return kept.p;
+  const p = api.get('/institution/accreditation').then(body);
+  const entry = { at: Date.now(), p };
+  accreditationKept = entry;
+  p.catch(() => {
+    if (accreditationKept === entry) accreditationKept = null;
+  });
+  return p;
+};
 export const institutionAccreditationUpload = (payload) =>
-  api.post('/institution/accreditation/documents', payload, { timeout: 120000 }).then(body);
+  api
+    .post('/institution/accreditation/documents', payload, { timeout: 120000 })
+    .then(body)
+    .then(dropAccreditation);
 export const institutionAccreditationDetails = (kind, details) =>
-  api.put(`/institution/accreditation/details/${kind}`, { details }).then(body);
+  api
+    .put(`/institution/accreditation/details/${kind}`, { details })
+    .then(body)
+    .then(dropAccreditation);
 export const institutionAccreditationRemove = (id) =>
-  api.delete(`/institution/accreditation/documents/${id}`).then(body);
+  api.delete(`/institution/accreditation/documents/${id}`).then(body).then(dropAccreditation);
 export const institutionAccreditationFile = (id) =>
   api.get(`/institution/accreditation/documents/${id}/file`, { timeout: 120000 }).then(body);
 export const institutionAccreditationSubmit = () =>
-  api.post('/institution/accreditation/submit', {}).then(body);
+  api.post('/institution/accreditation/submit', {}).then(body).then(dropAccreditation);
 
 export const institutionStudents = () =>
   api.get('/institution/students', { timeout: 60000 }).then(body);
@@ -299,14 +347,28 @@ export const institutionUpdateStudent = (id, patch) =>
   api.patch(`/institution/students/${id}`, patch).then(body);
 export const institutionAddStudent = (payload) =>
   api.post('/institution/students', payload, { timeout: 60000 }).then(body);
-export const institutionImportStudents = (rows, commit, invite = true, fileName = '') =>
+/** Checks (commit false) or adds (commit true) a class list; opts: { defaultLevel, defaultGrade, fileName }. */
+export const institutionImportStudents = (rows, commit, invite = true, opts = {}) =>
   api
     .post(
       '/institution/students/import',
-      { rows, commit, invite, ...(fileName ? { fileName } : {}) },
+      {
+        rows,
+        commit,
+        invite,
+        ...(opts.defaultLevel ? { defaultLevel: opts.defaultLevel } : {}),
+        // Round 2: WP-R2-10 — the year group of rows that leave Grade empty
+        ...(opts.defaultGrade ? { defaultGrade: opts.defaultGrade } : {}),
+        ...(opts.fileName ? { fileName: opts.fileName } : {}),
+      },
       { timeout: 300000 }
     )
     .then(body);
+/** Row limit, levels and year groups, identity rule and each level's CSV template (backend institutionRoster.uploadRules). */
+export const institutionUploadRules = () => api.get('/institution/roster/upload-rules').then(body);
+/** Processing summary and per-row log of one upload. */
+export const institutionImportStatus = (id) =>
+  api.get(`/institution/roster/imports/${encodeURIComponent(id)}`).then(body);
 export const institutionRemindStudents = (ids) =>
   api.post('/institution/students/remind', ids ? { ids } : {}, { timeout: 60000 }).then(body);
 export const institutionSendConsent = (ids) =>
@@ -338,22 +400,25 @@ export const answerSchoolLink = (id, accept) =>
 /* ---- organisation invites (the link in the invite email: /auth/complete-invite/:token) ---- */
 export const inviteInfo = (token) =>
   api.get(`/institution-signup/invite/${encodeURIComponent(token)}`).then(body);
-/** Finishes the invite: creates the account with the invitee's password (and phone when the invite has none). */
-export const completeInvite = (token, { password, phoneNumber }) =>
-  api
+/** Finishes the invite: creates the account with the invitee's password (and the phone or email the invite doesn't have). */
+export const completeInvite = (token, { password, phoneNumber, email }) => {
+  const additionalData = {
+    ...(phoneNumber ? { phoneNumber: toGhanaE164(phoneNumber) } : {}),
+    ...(email ? { email: email.trim().toLowerCase() } : {}),
+  };
+  return api
     .post(
       `/users/complete-invite/${encodeURIComponent(token)}`,
-      {
-        password,
-        ...(phoneNumber ? { additionalData: { phoneNumber: toGhanaE164(phoneNumber) } } : {}),
-      },
+      { password, ...(Object.keys(additionalData).length ? { additionalData } : {}) },
       { timeout: 120000 }
     )
     .then(body);
+};
 
 export const guardianConsentInfo = (token) => api.get(`/guardian-consent/${token}`).then(body);
-export const guardianConsentAnswer = (token, decision) =>
-  api.post(`/guardian-consent/${token}`, { decision }).then(body);
+/** decision: agree | decline (older consent requests) · opt-out ({reason, comments, confirm}) | undo (opt-out notices). */
+export const guardianConsentAnswer = (token, decision, extra = {}) =>
+  api.post(`/guardian-consent/${token}`, { decision, ...extra }).then(body);
 
 /** The server's message for a failed call (axios hides it under response.data). */
 export const apiMessage = (err) =>

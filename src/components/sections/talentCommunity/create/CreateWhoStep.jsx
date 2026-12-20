@@ -3,6 +3,7 @@ import { debug } from '../../../../utils/debug.js';
 import Button from '../../../ui/Button.jsx';
 import { CREATE_AGE_OPTIONS, CREATE_JOIN_OPTIONS, CREATE_REGIONS } from './createCommunityData.js';
 import { useCreateCommunityCopy } from './useCreateCommunityCopy.js';
+import { ageRatingOf } from './clubProposals.js';
 import { FilterChip, FooterBar, Section } from './CreateDialogParts.jsx';
 import { ChoiceCard } from './CreateWizardParts.jsx';
 import { CcSettingsIcon } from './CreateCommunityIcons.jsx';
@@ -29,12 +30,23 @@ const ALL = CREATE_REGIONS[0];
 /*
  * Step 2 · Who can join — CC-03. Props: draft, patchDraft, onBack(), onNext().
  * Join policy + age rule are radio groups; regions are chips ("All of Ghana" excludes the others, none picked falls back to it).
+ * `ageRatings` (the real flow): the minimum ages the server lets this founder ask for; other choices are not offered.
  */
-const CreateWhoStep = ({ draft, patchDraft, onBack, onNext }) => {
+const CreateWhoStep = ({ draft, patchDraft, onBack, onNext, ageRatings = null }) => {
   const { CREATE_COPY } = useCreateCommunityCopy();
   const copy = CREATE_COPY.who;
   const [more, setMore] = useState(() => draft.regions.some((r) => MORE_REGIONS.includes(r)));
   const regions = more ? [...CREATE_REGIONS.slice(0, -1), ...MORE_REGIONS] : CREATE_REGIONS;
+  const ageOptions = ageRatings
+    ? CREATE_AGE_OPTIONS.filter((option) => ageRatings.includes(ageRatingOf(option.id)))
+    : CREATE_AGE_OPTIONS;
+  const ageAllowed = ageOptions.some((option) => option.id === draft.ageRule);
+  const firstAge = ageOptions[0]?.id;
+
+  // The saved draft may hold a choice this founder can't make: move it to the first one they can.
+  useEffect(() => {
+    if (!ageAllowed && firstAge) patchDraft({ ageRule: firstAge });
+  }, [ageAllowed, firstAge, patchDraft]);
 
   useEffect(() => {
     log('render', draft.joinPolicy, draft.ageRule, draft.regions.length);
@@ -70,7 +82,7 @@ const CreateWhoStep = ({ draft, patchDraft, onBack, onNext }) => {
       </Section>
       <Section title={copy.ageTitle} className="gap-[10px]">
         <div role="radiogroup" aria-label={copy.ageTitle} className="flex flex-col gap-[10px]">
-          {CREATE_AGE_OPTIONS.map((option) => (
+          {ageOptions.map((option) => (
             <ChoiceCard
               key={option.id}
               {...option}

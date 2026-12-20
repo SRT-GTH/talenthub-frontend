@@ -198,14 +198,15 @@ export const NAME_COPY = {
   draftOnly: 'You can draft this rename. A super admin publishes it.',
   columns: ['NAME', 'FULL NAME', 'SHORT NAME', 'PLURAL', 'FORMER NAMES', 'STATUS'],
   errors: {
-    shortTooLong: 'Keep the short name under 15 characters. It appears in small buttons.',
+    // Round 2 (WP-R2-12): say the real limit (14 is allowed, 15 is not).
+    shortTooLong: 'Keep the short name to 14 characters or fewer. It appears in small buttons.',
     unsafe: 'Names can use letters, numbers, spaces and - ’ & . only. No line breaks.',
     reasonMissing:
       'Add a reason before publishing a rename. Everyone on the team sees it in the history.',
     // ⚠️ ASSUMPTION: not drawn (the frames only draw the three above); written in the voice of the drawn messages.
     nameMissing: 'Add a full name.',
-    nameTooLong: 'Keep the full name under 41 characters.',
-    pluralTooLong: 'Keep the plural under 41 characters.',
+    nameTooLong: 'Keep the full name to 40 characters or fewer.',
+    pluralTooLong: 'Keep the plural to 40 characters or fewer.',
     unchanged: 'Change a name before you save.',
   },
 };

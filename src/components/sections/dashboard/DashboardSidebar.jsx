@@ -4,12 +4,12 @@ import { classNames } from '../../../utils/classNames.js';
 import { debug } from '../../../utils/debug.js';
 import CommunityIcon from '../community/CommunityIcon.jsx';
 import { icons } from '../community/communityIcons.js';
-import { SIDEBAR_PROFILE, SIDEBAR_PUBLIC_PROFILE } from './dashboardData.js';
+import { SIDEBAR_PUBLIC_PROFILE } from './dashboardData.js';
+import { useSidebarProfile } from './useSidebarProfile.js';
 import { useDashboardNav } from './dashboardNav.js';
 import NavBadge from './NavBadge.jsx';
 import PublicProfileCard from './PublicProfileCard.jsx';
 import avatarLarge from '../../../assets/community/avatar-recruiter-large.svg';
-import { useRecruiterShell } from '../../../hooks/useRecruiterShell.js';
 
 const log = debug('DashboardSidebar');
 
@@ -90,9 +90,9 @@ const DashboardSidebar = ({ collapsed, onToggle, compact = false, className }) =
      /community/:id both resolve to the Community item, and items with no `to`
      stay inactive, exactly as before. */
   const { navItems, secondaryNavItems } = useDashboardNav();
-  // Signed in: the recruiter's own initials and plan badge (signed out keeps the Figma sample avatar and "New").
-  const shell = useRecruiterShell();
-  const badge = shell ? shell.plan?.badge || 'Free' : SIDEBAR_PROFILE.badge;
+  // Signed in: the recruiter's own initials and plan badge (ADR-15, useSidebarProfile); demo / preview modes keep the Figma sample avatar and "New".
+  const { profile: SIDEBAR_PROFILE, live, initials } = useSidebarProfile();
+  const badge = SIDEBAR_PROFILE.badge;
 
   /* Figma annotation (7025:87865): "Appears when link Icon is hovered or
      clicked." Hover and click are tracked separately so a click that follows
@@ -164,12 +164,12 @@ const DashboardSidebar = ({ collapsed, onToggle, compact = false, className }) =
               backgroundImage: 'linear-gradient(135deg, #387440 14.637%, #84cc16 85.349%)',
             }}
           >
-            {shell ? (
+            {live ? (
               <span
                 className="font-sans text-[22px] font-semibold text-white"
-                aria-label={shell.fullName || undefined}
+                aria-label={SIDEBAR_PROFILE.name.trim() || undefined}
               >
-                {shell.initials || ''}
+                {initials}
               </span>
             ) : (
               <img

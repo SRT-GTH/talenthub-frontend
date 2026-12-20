@@ -47,12 +47,19 @@ export const getStaff = (id) => get(`/admin/staff/${id}`);
 export const createStaff = (p) => post('/admin/staff', clean(p));
 export const updateStaff = (id, p) => patch(`/admin/staff/${id}`, clean(p));
 export const deactivateStaff = (id, reason) => post(`/admin/staff/${id}/deactivate`, { reason });
-export const reactivateStaff = (id) => post(`/admin/staff/${id}/reactivate`, {});
+// Round 2: staff console: every staff access change carries a reason (10+). Create, a role that isn't lower and
+// reactivate may answer 202 { status: 'pending_approval', pendingApproval } (a second Super Admin approves in Approvals).
+export const reactivateStaff = (id, reason) =>
+  post(`/admin/staff/${id}/reactivate`, clean({ reason }));
 
 // ── Accounts (SA, SNA, AG) ───────────────────────────────────────────────────
 export const searchAccounts = (p = {}) =>
   get('/admin/accounts', clean({ limit: 50, offset: 0, ...p }));
 export const viewAccount = (id) => get(`/admin/accounts/${id}`);
+// Round 2: staff console: an under-18 account answers a summary ({ summaryOnly, needsReason }); its full record needs a
+// case reason (and an optional open support case, SUP-…) and "Confirm it's you". Answers the full record.
+export const openMinorRecord = (id, { reason, caseRef }) =>
+  post(`/admin/accounts/${id}/open-record`, clean({ reason, caseRef }));
 export const accountActivity = (entityId, p = {}) =>
   get(`/audit/entity/${entityId}`, clean({ limit: 20, ...p }));
 
@@ -72,13 +79,8 @@ export const reverseOverride = (id, overrideIndex, reason) =>
   post(`/admin/lifecycle/${id}/reverse-override`, { overrideIndex, reason });
 
 // ── Approvals ────────────────────────────────────────────────────────────────
-export const listApprovals = async (p = {}) => {
-  const data = await get('/admin/approvals', clean({ limit: 50, offset: 0, ...p }));
-  return Array.isArray(data) ? data : data?.records || [];
-};
-export const getApproval = (approvalId) => get(`/admin/approvals/${approvalId}`);
-export const resolveApproval = (approvalId, decision, reason) =>
-  post(`/admin/approvals/${approvalId}/resolve`, clean({ decision, reason }));
+// Round 2: R2-A (ADR-18): the approvals calls live in services/approvals.api.js (list by tab, counts, policy, decide, cancel,
+// self-approve, retry). The old { decision, reason } resolve and the raw-payload list are gone.
 
 // ── Moderation (SA, SNA, CM) ─────────────────────────────────────────────────
 export const flagQueue = (p = {}) =>
@@ -107,6 +109,14 @@ export const reviewPost = (postId, decision, reason, updatedAt) =>
 export const reclassifyPost = (postId, newTag, reason) =>
   post(`/admin/moderation/posts/${postId}/reclassify`, clean({ newTag, reason }));
 export const issueWarning = (p) => post('/admin/moderation/warnings', clean(p));
+
+// ── Club proposals (read: SA, SNA, CM; decide: SA, SNA) ──────────────────────
+// { records[{ id, name, about, topic, joinPolicy, ageRating, regions, rules, status, reason, submittedAt, founder: { name } }],
+//   total, clubRequests[{ term, asked, lastAt }] }   status: proposed (default) | needs_change | rejected | waiting_moderator | active
+export const clubProposals = (p = {}) => get('/admin/communities', clean({ limit: 100, ...p }));
+// decision: approve | needs_change | reject (the last two need a reason the founder reads); ageRating only with approve.
+export const decideClubProposal = (communityId, decision, reason, ageRating) =>
+  post(`/admin/communities/${communityId}/decision`, clean({ decision, reason, ageRating }));
 
 // ── Reports (generate: all staff, scoped by type; realtime: SA, SNA) ─────────
 export const generateReport = (reportType, p = {}) =>
@@ -230,6 +240,11 @@ export const orgAddAdmin = (organizationId, entityId) =>
   post('/organizations/add-admin', { organizationId, entityId });
 export const orgRemoveAdmin = (organizationId, entityId) =>
   api.delete('/organizations/remove-admin', { data: { organizationId, entityId } }).then(body);
+/** An institution's student data mode (ADR-14): {platform, override, mode, source, setAt, setByName, reason, history}. Super / Senior Admin. */
+export const institutionDataMode = (orgId) => get(`/admin/institution-data/${orgId}`);
+/** mode: aggregate | identifiable | platform (follow the platform default). The reason is logged. */
+export const setInstitutionDataMode = (orgId, mode, reason) =>
+  put(`/admin/institution-data/${orgId}`, { mode, reason });
 export const orgMembers = async (entityId) =>
   arr(await get(`/links/entity/${entityId}`), 'links', 'data', 'records');
 
@@ -370,6 +385,9 @@ export const humanize = (s) =>
     .replace(/\s+/g, ' ')
     .trim()
     .replace(/^\w/, (c) => c.toUpperCase());
+
+/** "a talent", "an admin": the word with its article. */
+export const withArticle = (word) => `${/^[aeiou]/i.test(String(word)) ? 'an' : 'a'} ${word}`;
 
 export const ENTITY_LABEL = {
   talent: 'Talent',

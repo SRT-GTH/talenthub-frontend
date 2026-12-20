@@ -4,7 +4,9 @@ import { debug } from '../../../utils/debug.js';
 import { fetchTalentJobs } from '../../../services/talentJobs.api.js';
 import { fetchCommunities } from '../../../services/community.api.js';
 import { circleApi } from '../../../services/circle.api.js';
+import { searchGth } from '../../../services/search.api.js';
 import { slugify } from '../talentAssessment/liveOverview.js';
+import { lockLabelOf } from '../talentJobs/talentJobsLive.js';
 import { classNames } from '../../../utils/classNames.js';
 import { LIFT } from './TabsParts.jsx';
 import {
@@ -33,15 +35,49 @@ const log = debug('GlobalSearchOverlay');
  * restored on close, ↑/↓ move the highlighted row, Enter opens it.
  *
  * Live (signed in, no `?state=` design frame): the panel has its own query field (the talent top-nav
- * field is read-only and only opens the overlay), and results are searched in the browser over real data
- * loaded once when the overlay opens — roles from the job feed (GET /guidance/jobs), communities from
- * the catalogue (GET /community), the talent's own skills (-> /my-assessment/skills/<slug>) and the app's own
- * pages. People come from GET /circle/search as the talent types (2+ characters; the same minor-safe rules as
- * My circle) and open /community/people/<id>. Demo (`?state=` frames): the Figma results (talentHomeTabsData).
+ * field is read-only and only opens the overlay). Two sources of real data:
+ *   - loaded once when the overlay opens and filtered in the browser: roles from the job feed (GET /guidance/jobs),
+ *     communities from the catalogue (GET /community), the talent's own skills (-> /my-assessment/skills/<slug>)
+ *     and the app's own pages;
+ *   - searched on the server as the talent types (2+ characters): content from GET /guidance/search (roles, courses,
+ *     Skills Lab labs / games / assessments, careers, SHS programmes, tertiary programmes, communities, articles;
+ *     the server applies the age and education rules) and people from GET /circle/search (the same minor-safe
+ *     rules as My circle; open /community/people/<id>).
+ * Demo (`?state=` frames): the Figma results (talentHomeTabsData).
  * Opening a row routes by its type: role -> /job-postings?job=<id>, community -> /community/<slug>,
- * page -> its route; demo skills -> /my-assessment, demo people -> /community. The "Ask Career Buddy" row
- * opens Buddy with the typed query as the talent's message; "See all" opens Browse all on Job Postings.
+ * page -> its route, a search card -> its `link`, or (a card without a page: career, programme, assessment)
+ * Career Buddy with the card's question; demo skills -> /my-assessment, demo people -> /community. The "Ask
+ * Career Buddy" row opens Buddy with the typed query as the talent's message; "See all" opens Browse all.
+ * With a query, a section without a match says so ("No courses match ...") instead of disappearing.
  */
+
+// What GET /guidance/search is asked for (people keep their own call) and the section each type lands in.
+const SEARCH_TYPES = [
+  'opportunity',
+  'course',
+  'lab',
+  'game',
+  'assessment',
+  'career',
+  'elective',
+  'programme',
+  'community',
+  'post',
+];
+const SECTION_OF = {
+  opportunity: 'roles',
+  lab: 'skills',
+  game: 'skills',
+  assessment: 'skills',
+  course: 'learning',
+  post: 'learning',
+  career: 'careers',
+  elective: 'careers',
+  programme: 'careers',
+  community: 'communities',
+};
+// Sections the server search fills (alone or with a browser-side list), for "Searching…" and the failure note.
+const SERVER_SECTIONS = ['roles', 'skills', 'learning', 'careers', 'communities'];
 
 // Pages a talent can jump to from search (all routed in App.jsx).
 const PAGES = [
@@ -105,7 +141,37 @@ const hit = (q, ...fields) =>
       .includes(q)
   );
 
-const liveGroups = (src, q, people = []) => {
+// A GET /guidance/search card -> a result row. `feed` = the job feed by id, for a role's match and lock label.
+const cardRow = (card, q, feed) => {
+  const job = card.type === 'opportunity' ? feed.get(String(card.id)) : null;
+  return {
+    id: `${card.type}-${card.id}`,
+    kind: card.type,
+    to: card.link || null,
+    ask: card.link ? null : card.ask || card.title,
+    parts: highlight(card.title, q),
+    sub: (card.facts || []).filter(Boolean).join(' · ') || card.snippet || '',
+    // A role the jobs API says this talent may not apply to carries the Opportunities page's lock label.
+    chip: job ? lockLabelOf(job) || (job.match ? `${Math.round(job.match)}% match` : null) : null,
+    icon: card.type === 'opportunity' ? 'wallet' : 'function',
+  };
+};
+
+const NO_SOURCES = { jobs: [], communities: [] };
+const SOURCE_NAMES = ['roles', 'communities'];
+
+const liveGroups = (src, q, people = [], cards = []) => {
+  const feed = new Map((src.jobs || []).map((j) => [String(j.id), j]));
+  const found = { roles: [], skills: [], learning: [], careers: [], communities: [] };
+  cards.forEach((c) => {
+    const section = SECTION_OF[c.type];
+    if (section && c.title) found[section].push(cardRow(c, q, feed));
+  });
+  // Browser-side rows first, then the server's that are not already listed (same route = same thing).
+  const merge = (local, server) => {
+    const seen = new Set(local.map((r) => r.to));
+    return [...local, ...server.filter((r) => !r.to || !seen.has(r.to))];
+  };
   const skills = (src.skills || [])
     .filter((name) => hit(q, name))
     .map((name) => ({
@@ -136,7 +202,7 @@ const liveGroups = (src, q, people = []) => {
       to: `/job-postings?job=${encodeURIComponent(j.id)}`,
       parts: highlight(`${j.title}${j.company?.name ? ` · ${j.company.name}` : ''}`, q),
       sub: [j.location, j.typeLabel].filter(Boolean).join(' · ') || 'Open role',
-      chip: j.match ? `${Math.round(j.match)}% match` : null,
+      chip: lockLabelOf(j) || (j.match ? `${Math.round(j.match)}% match` : null),
       icon: 'wallet',
     }));
   const communities = (src.communities || [])
@@ -159,11 +225,23 @@ const liveGroups = (src, q, people = []) => {
     icon: 'function',
   }));
   return [
-    { id: 'roles', label: 'Roles', rows: roles },
-    { id: 'skills', label: 'Skills', rows: skills },
-    { id: 'people', label: 'People', rows: persons },
-    { id: 'communities', label: 'Communities', rows: communities },
-    { id: 'pages', label: 'Pages', rows: pages },
+    { id: 'roles', label: 'Roles', noun: 'roles', rows: merge(roles, found.roles) },
+    {
+      id: 'skills',
+      label: 'Skills',
+      noun: 'skills, labs or games',
+      rows: [...skills, ...found.skills],
+    },
+    { id: 'learning', label: 'Learning', noun: 'courses or articles', rows: found.learning },
+    { id: 'careers', label: 'Careers', noun: 'careers or programmes', rows: found.careers },
+    { id: 'people', label: 'People', noun: 'people', rows: persons },
+    {
+      id: 'communities',
+      label: 'Communities',
+      noun: 'communities',
+      rows: merge(communities, found.communities),
+    },
+    { id: 'pages', label: 'Pages', noun: 'pages', rows: pages },
   ];
 };
 
@@ -205,12 +283,16 @@ const GlobalSearchOverlay = ({ home }) => {
   const [pos, setPos] = useState({ top: 64, left: 12, scrimTop: 56 });
   // Live = a signed-in talent on the real home (home.live is null on `?state=` design frames).
   const live = Boolean(home?.live);
-  // Live sources: null = loading; each list stays [] if its call failed (see `failed`).
-  const [src, setSrc] = useState(null);
+  // Live sources, filled in one by one as each call answers; a list stays [] if its call failed
+  // (see `failed`). `waiting` names the sources that have not answered yet.
+  const [src, setSrc] = useState(NO_SOURCES);
+  const [waiting, setWaiting] = useState(SOURCE_NAMES);
   const [failed, setFailed] = useState([]);
   // People are searched on the server as the talent types: { q, items } for the latest finished query.
   const [people, setPeople] = useState({ q: '', items: [] });
   const peopleQuery = query.trim();
+  // Content is searched on the server the same way: { q, cards, failed } for the latest finished query.
+  const [content, setContent] = useState({ q: '', cards: [], failed: false });
 
   const close = () => {
     log('close');
@@ -220,21 +302,24 @@ const GlobalSearchOverlay = ({ home }) => {
   useEffect(() => {
     if (!live) return undefined;
     let alive = true;
-    const miss = [];
-    const grab = (label, p) =>
-      p.catch((err) => {
-        log.error(`${label} failed:`, err?.response?.status || err?.code || err?.message);
-        miss.push(label);
-        return null;
-      });
-    Promise.all([grab('roles', fetchTalentJobs()), grab('communities', fetchCommunities())]).then(
-      ([feed, communities]) => {
-        if (!alive) return;
-        log('sources', { jobs: feed?.jobs?.length ?? 0, communities: communities?.length ?? 0 });
-        setFailed(miss);
-        setSrc({ jobs: feed?.jobs || [], communities: communities || [] });
-      }
-    );
+    // Each source shows as soon as it answers, so a slow one does not hold the others back.
+    const grab = (label, key, p, pick) =>
+      p
+        .then((out) => {
+          if (!alive) return;
+          const list = pick(out) || [];
+          log('source', label, list.length);
+          setSrc((cur) => ({ ...cur, [key]: list }));
+        })
+        .catch((err) => {
+          log.error(`${label} failed:`, err?.response?.status || err?.code || err?.message);
+          if (alive) setFailed((cur) => (cur.includes(label) ? cur : [...cur, label]));
+        })
+        .finally(() => {
+          if (alive) setWaiting((cur) => cur.filter((name) => name !== label));
+        });
+    grab('roles', 'jobs', fetchTalentJobs(), (feed) => feed?.jobs);
+    grab('communities', 'communities', fetchCommunities(), (list) => list);
     return () => {
       alive = false;
     };
@@ -258,8 +343,36 @@ const GlobalSearchOverlay = ({ home }) => {
     };
   }, [live, peopleQuery]);
 
+  useEffect(() => {
+    if (!live || peopleQuery.length < 2) return undefined;
+    let alive = true;
+    const timer = setTimeout(() => {
+      searchGth(peopleQuery, { types: SEARCH_TYPES, limit: 20 })
+        .then((out) => {
+          if (!alive) return;
+          log('content', { results: out.results.length, unavailable: out.unavailable });
+          setContent({ q: peopleQuery, cards: out.results, failed: out.unavailable });
+        })
+        .catch((err) => {
+          log.error('content search failed:', err?.response?.status || err?.message);
+          if (alive) setContent({ q: peopleQuery, cards: [], failed: true });
+        });
+    }, 300);
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+    };
+  }, [live, peopleQuery]);
+
   // Opening a row: route by its type (see the header), then close the overlay.
   const open = (row) => {
+    if (!row.to && row.ask) {
+      // A search card without a page of its own (career, programme, assessment): Career Buddy answers it.
+      log('open result', row.id, '-> career buddy');
+      home.update({ search: false });
+      navigate('/profile/filling/career-buddy', { state: { prompt: row.ask } });
+      return;
+    }
     const to = row.to || DEMO_ROUTE[row.group] || `/job-postings?job=${encodeURIComponent(row.id)}`;
     log('open result', row.id, '->', to);
     home.update({ search: false });
@@ -289,15 +402,21 @@ const GlobalSearchOverlay = ({ home }) => {
 
   const liveAll = useMemo(
     () =>
-      live && src
+      live
         ? liveGroups(
             { ...src, skills },
             query.trim().toLowerCase(),
-            people.q === peopleQuery && peopleQuery.length >= 2 ? people.items : []
+            people.q === peopleQuery && peopleQuery.length >= 2 ? people.items : [],
+            content.q === peopleQuery && peopleQuery.length >= 2 ? content.cards : []
           )
         : null,
-    [live, src, skills, query, people, peopleQuery]
+    [live, src, skills, query, people, content, peopleQuery]
   );
+  // The server answers for the typed text are still on their way (2+ characters start a search).
+  const searching = live && peopleQuery.length >= 2;
+  const contentPending = searching && content.q !== peopleQuery;
+  const peoplePending = searching && people.q !== peopleQuery;
+  const contentFailed = searching && !contentPending && content.failed;
   const categories = liveAll
     ? [
         {
@@ -315,13 +434,25 @@ const GlobalSearchOverlay = ({ home }) => {
     if (live) {
       return (liveAll || [])
         .filter((g) => cat === 'all' || g.id === cat)
-        .map((g) => ({
-          id: g.id,
-          heading: `${g.label.toUpperCase()} · ${g.rows.length}`,
-          // "All" shows the top few of each group; a category tab shows them all.
-          rows: cat === 'all' ? g.rows.slice(0, g.id === 'pages' ? 3 : 4) : g.rows,
-        }))
-        .filter((g) => g.rows.length);
+        .map((g) => {
+          const server = SERVER_SECTIONS.includes(g.id);
+          const pending = server ? contentPending : g.id === 'people' && peoplePending;
+          return {
+            id: g.id,
+            heading: `${g.label.toUpperCase()} · ${g.rows.length}`,
+            // "All" shows the top few of each group; a category tab shows them all.
+            rows: cat === 'all' ? g.rows.slice(0, g.id === 'pages' ? 3 : 4) : g.rows,
+            // With a query, a section without a match says so (or that it is still searching).
+            note: g.rows.length
+              ? null
+              : pending
+                ? 'Searching…'
+                : server && contentFailed
+                  ? 'We couldn’t search this right now.'
+                  : `No ${g.noun} match “${peopleQuery}”.`,
+          };
+        })
+        .filter((g) => g.rows.length || searching);
     }
     const q = query.trim().toLowerCase();
     return SEARCH_GROUPS.filter((g) => cat === 'all' || g.id === cat)
@@ -340,7 +471,17 @@ const GlobalSearchOverlay = ({ home }) => {
       }))
       .map((g) => ({ ...g, rows: g.rows.map((r) => ({ ...r, group: g.id })) }))
       .filter((g) => g.rows.length);
-  }, [live, liveAll, cat, query]);
+  }, [
+    live,
+    liveAll,
+    cat,
+    query,
+    searching,
+    contentPending,
+    contentFailed,
+    peoplePending,
+    peopleQuery,
+  ]);
   const flat = useMemo(() => groups.flatMap((g) => g.rows), [groups]);
 
   useEffect(() => {
@@ -446,7 +587,7 @@ const GlobalSearchOverlay = ({ home }) => {
               setQuery(e.target.value);
               setActive(0);
             }}
-            placeholder="Search roles, communities and pages"
+            placeholder="Search roles, courses, skills, people and more"
             aria-label="Search"
             className="h-[44px] w-full rounded-[12px] border border-solid border-[#dfdfdc] bg-white px-[14px] font-sans text-[14px] text-[#1c2a21] outline-none placeholder:text-[#bfbfbf] focus-visible:border-[#387440]"
           />
@@ -509,27 +650,49 @@ const GlobalSearchOverlay = ({ home }) => {
           </span>
         </button>
 
-        {live && !src ? (
+        {live && waiting.length ? (
           <p role="status" className="text-[13px] text-[#595959]">
-            Loading results…
+            {`Loading ${waiting.join(' and ')}…`}
           </p>
         ) : null}
-        {live && src && failed.length ? (
+        {live && failed.length ? (
           <p role="status" className="text-[13px] text-[#595959]">
             {`We couldn’t load ${failed.join(' or ')} right now. Other results still show.`}
           </p>
         ) : null}
-        {live && src && !flat.length ? (
+        {contentFailed ? (
+          <p role="status" className="text-[13px] text-[#595959]">
+            We couldn’t search courses, labs and careers right now. Other results still show.
+          </p>
+        ) : null}
+        {live && !waiting.length && !flat.length && !groups.length ? (
           <p role="status" className="text-[13px] text-[#595959]">
             {query.trim()
               ? `Nothing matches “${query.trim()}”. Try Career Buddy above.`
-              : 'Nothing to show yet.'}
+              : cat === 'all'
+                ? 'Nothing to show yet.'
+                : 'Type 2 or more letters to search.'}
+          </p>
+        ) : null}
+        {live &&
+        !waiting.length &&
+        !flat.length &&
+        groups.length &&
+        !contentPending &&
+        !peoplePending ? (
+          <p role="status" className="text-[13px] text-[#595959]">
+            Try another word, or ask Career Buddy above.
           </p>
         ) : null}
 
         {groups.map((g) => (
           <div key={g.id} role="group" aria-label={g.heading} className="flex flex-col gap-[16px]">
             <p className="text-[12px] font-bold tracking-[1.2px] text-[#595959]">{g.heading}</p>
+            {g.note ? (
+              <p role="status" className="px-[12px] text-[13px] text-[#595959]">
+                {g.note}
+              </p>
+            ) : null}
             <ul className="flex flex-col">
               {g.rows.map((r) => {
                 idx += 1;

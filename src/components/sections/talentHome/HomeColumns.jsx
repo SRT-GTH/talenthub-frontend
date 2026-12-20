@@ -5,6 +5,8 @@ import { isLoggedIn } from '../../../services/auth.api.js';
 import { debug } from '../../../utils/debug.js';
 import { classNames } from '../../../utils/classNames.js';
 import Button from '../../ui/Button.jsx';
+import BannerToast from '../../ui/BannerToast.jsx';
+import { useTermText } from '../../../copy/useTerm.js';
 import careerBuddyTile from '../../../assets/talent-home/career-buddy-robot.png';
 import {
   TalentHomeActivityCheckCircleIcon,
@@ -157,8 +159,11 @@ const SaveHeart = ({ card }) => {
   const [saved, setSaved] = useState(Boolean(card.saved));
   const [bookmarkId, setBookmarkId] = useState(card.bookmarkId ?? null);
   const [busy, setBusy] = useState(false);
+  // The save / unsave that did not go through ('save' | 'remove'): a warning with "Try again", as on Job postings.
+  const [failed, setFailed] = useState(null);
   const toggle = async () => {
     if (busy) return;
+    setFailed(null);
     const next = !saved;
     log('save toggle', { id: card.id, next, live: Boolean(card.live) });
     setSaved(next);
@@ -175,16 +180,35 @@ const SaveHeart = ({ card }) => {
     } catch (err) {
       log.error('save failed, rolling back', err?.response?.status);
       setSaved(!next);
+      setFailed(next ? 'save' : 'remove');
     } finally {
       setBusy(false);
     }
   };
   return (
+    <>
+      {failed ? (
+        <BannerToast
+          tone="warning"
+          title={failed === 'remove' ? 'Couldn’t remove this role' : 'Couldn’t save this role'}
+          message="Check your connection and try again."
+          actionLabel="Try again"
+          onAction={toggle}
+          onClose={() => setFailed(null)}
+        />
+      ) : null}
+      <SaveHeartButton card={card} saved={saved} onClick={toggle} />
+    </>
+  );
+};
+
+const SaveHeartButton = ({ card, saved, onClick }) => {
+  return (
     <button
       type="button"
       aria-pressed={saved}
       aria-label={saved ? `Remove ${card.title} from saved` : `Save ${card.title}`}
-      onClick={toggle}
+      onClick={onClick}
       className={classNames(
         '-m-[6px] flex size-[30px] shrink-0 cursor-pointer items-center justify-center rounded-full border-0 p-0 transition-[background-color,transform] duration-150 active:scale-90 focus-visible:outline-2 focus-visible:outline-brand-green',
         saved ? 'bg-[#e2f1e4]' : 'bg-transparent hover:bg-[#f1f1ee]'
@@ -478,9 +502,11 @@ const ActivityCard = ({ data }) => {
 
 const BuddyCard = ({ data }) => {
   const navigate = useNavigate();
+  // The card is titled with the assistant's published name ({assistant}, Round 2 WP-R2-12).
+  const title = useTermText(data.title);
   return (
     <section
-      aria-label="Career Buddy"
+      aria-label={title}
       className={classNames(
         'relative flex flex-col gap-[14px] rounded-[24px] bg-gradient-to-r from-[#2e6436] to-[#387440] p-[clamp(14px,1.3vw,22px)]',
         CARD_INK
@@ -497,7 +523,7 @@ const BuddyCard = ({ data }) => {
           />
         </span>
         <span className="flex flex-col gap-[2px] leading-[normal] text-white">
-          <span className="text-[16px] font-semibold">{data.title}</span>
+          <span className="text-[16px] font-semibold">{title}</span>
           <span className="text-[12px] font-medium">{data.sub}</span>
         </span>
       </div>

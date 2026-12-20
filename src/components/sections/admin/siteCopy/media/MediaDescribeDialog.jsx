@@ -6,7 +6,7 @@ import MediaCheckRow from './MediaCheckRow.jsx';
 import MediaDialogShell from './MediaDialogShell.jsx';
 import { MediaEditIcon, MediaFile36Icon, MediaWarning14Icon } from './MediaIcons.jsx';
 import { HERO_MIN_WIDTH } from './mediaLibraryData.js';
-import { formatBytes } from './mediaLibraryModel.js';
+import { NEEDS_ALT_MESSAGE, TITLE_MAX, formatBytes, titleError } from './mediaLibraryModel.js';
 
 const log = debug('MediaDescribeDialog');
 
@@ -38,7 +38,17 @@ const FieldError = ({ id, children }) => (
   </p>
 );
 
-const MediaDescribeDialog = ({ item, initialErrors = false, onSave, onCancel, onClose }) => {
+// Round 2 (WP-R2-12): the title stops at 80 characters and an image with no description and not decorative shows "Needs alt
+// text" (both also refused by the backend); `saving` / `serverError` belong to the real upload (MediaLibrary, live mode).
+const MediaDescribeDialog = ({
+  item,
+  initialErrors = false,
+  onSave,
+  onCancel,
+  onClose,
+  saving = false,
+  serverError = '',
+}) => {
   const isDoc = item.kind === 'document';
   const [title, setTitle] = useState(item.title ?? '');
   const [alt, setAlt] = useState(item.alt ?? '');
@@ -50,15 +60,23 @@ const MediaDescribeDialog = ({ item, initialErrors = false, onSave, onCancel, on
   const titleId = useId();
 
   const altError = !isDoc && !decorative && alt.trim().length < ALT_MIN;
+  const altEmpty = !isDoc && !decorative && !alt.trim();
   const consentError = !isDoc && people && !consent;
+  const titleProblem = titleError(title);
   const showAltError = submitted && altError;
   const showConsentError = submitted && consentError;
   const bigEnough = (item.width ?? 0) >= HERO_MIN_WIDTH;
 
   const save = () => {
     setSubmitted(true);
-    log('save', { altError, consentError, decorative, people, consent });
-    if (altError || consentError) return;
+    log('save', {
+      altError,
+      consentError,
+      titleProblem: Boolean(titleProblem),
+      decorative,
+      people,
+    });
+    if (altError || consentError || titleProblem || saving) return;
     onSave({
       title: title.trim() || String(item.name ?? '').replace(/\.[a-z0-9]+$/i, ''),
       alt: decorative || isDoc ? '' : alt.trim(),
@@ -101,20 +119,35 @@ const MediaDescribeDialog = ({ item, initialErrors = false, onSave, onCancel, on
       </div>
 
       <div className="flex flex-col gap-[8px]">
-        <label
-          htmlFor={titleId}
-          className="text-[14px] leading-[24px] font-medium tracking-[0.2px] text-[#1c2a21]"
-        >
-          Title
-        </label>
+        <div className="flex items-center gap-[8px]">
+          <label
+            htmlFor={titleId}
+            className="text-[14px] leading-[24px] font-medium tracking-[0.2px] text-[#1c2a21]"
+          >
+            Title
+          </label>
+          <span className="grow" />
+          <span
+            aria-live="polite"
+            className={classNames(
+              'text-[12.5px] leading-[15px] font-semibold',
+              titleProblem ? 'text-[#c0392b]' : 'text-[#575755]'
+            )}
+          >
+            {title.trim().length} / {TITLE_MAX}
+          </span>
+        </div>
         <input
           id={titleId}
           type="text"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          className={fieldClass}
+          aria-invalid={titleProblem ? true : undefined}
+          aria-describedby={titleProblem ? `${titleId}-error` : undefined}
+          className={classNames(fieldClass, titleProblem && 'border-2 border-[#c0392b]')}
           data-autofocus={isDoc || undefined}
         />
+        {titleProblem ? <FieldError id={`${titleId}-error`}>{titleProblem}</FieldError> : null}
       </div>
 
       {isDoc ? null : (
@@ -155,7 +188,9 @@ const MediaDescribeDialog = ({ item, initialErrors = false, onSave, onCancel, on
             />
             {showAltError ? (
               <FieldError id={`${altId}-help`}>
-                Use at least 5 characters, or tick “Decorative image”.
+                {altEmpty
+                  ? NEEDS_ALT_MESSAGE
+                  : 'Use at least 5 characters, or tick “Decorative image”.'}
               </FieldError>
             ) : (
               <p id={`${altId}-help`} className="m-0 text-[12.5px] leading-[15px] text-[#575755]">
@@ -198,12 +233,13 @@ const MediaDescribeDialog = ({ item, initialErrors = false, onSave, onCancel, on
         </>
       )}
 
+      {serverError ? <FieldError>{serverError}</FieldError> : null}
       <div className="flex gap-[12px] max-sm:flex-col-reverse">
-        <MediaButton variant="secondary" className="flex-1" onClick={onCancel}>
+        <MediaButton variant="secondary" className="flex-1" onClick={onCancel} disabled={saving}>
           Cancel
         </MediaButton>
-        <MediaButton className="flex-1" onClick={save}>
-          Save to library
+        <MediaButton className="flex-1" onClick={save} disabled={saving}>
+          {saving ? 'Saving…' : 'Save to library'}
         </MediaButton>
       </div>
     </MediaDialogShell>

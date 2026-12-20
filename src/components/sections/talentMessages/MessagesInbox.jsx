@@ -112,9 +112,14 @@ const MessagesInbox = ({ messages }) => {
         : live && !counts.unread
           ? null
           : `${counts.unread} new`;
+  // Live, loaded and no chats: the drawn empty sticker reads "First recruiter chat loading…", which looks like a
+  // load that never ends. Loading is over here, so it says what is true.
+  const emptyArtCopy = live ? { sticker: 'No recruiter chats yet' } : null;
   const artCopy = live
     ? {
-        label: `${plural(counts.all + counts.requests, 'recruiter')} in your inbox`,
+        label: live.error
+          ? 'We couldn’t load your inbox'
+          : `${plural(counts.all + counts.requests, 'recruiter')} in your inbox`,
         week: counts.requests
           ? `${plural(counts.requests, 'request')} waiting`
           : `${counts.unread} unread`,
@@ -132,7 +137,7 @@ const MessagesInbox = ({ messages }) => {
         <MessagesTitleRow
           stickerLabel={stickerLabel}
           artState={loading ? 'loading' : empty ? 'empty' : 'default'}
-          copy={loading || empty ? null : artCopy}
+          copy={loading ? null : empty ? emptyArtCopy : artCopy}
         />
       </div>
       <div

@@ -169,7 +169,8 @@ export const MatchCard = ({
       <div className="flex flex-wrap gap-[6px]">
         <MetaChip icon={JobPinIcon}>{job.location}</MetaChip>
         <MetaChip icon={JobBriefIcon}>{job.type}</MetaChip>
-        <MetaChip icon={JobCashIcon}>{job.pay}</MetaChip>
+        {job.pay ? <MetaChip icon={JobCashIcon}>{job.pay}</MetaChip> : null}
+        {job.lock ? <MetaChip icon={JobConfidentialLockIcon}>{job.lock}</MetaChip> : null}
       </div>
       <div
         className={classNames(
@@ -309,7 +310,9 @@ export const JobListRow = ({ job, saved, onSave, onOpen }) => {
           {job.isNew ? <JobSticker>New</JobSticker> : null}
         </span>
         <span className="font-sans text-[12px] leading-[16px] text-[#737373]">
-          {job.company.name} · {job.location} · {job.type} · {job.pay}
+          {[job.company.name, job.location, job.type, job.pay, job.lock]
+            .filter(Boolean)
+            .join(' · ')}
         </span>
       </div>
       <div className="flex flex-wrap items-center gap-[8px] max-lg:hidden">

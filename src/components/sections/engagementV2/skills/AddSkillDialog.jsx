@@ -16,6 +16,9 @@ const log = debug('AddSkillDialog');
  * Fields: Skill name (required), Your level (Beginner..Expert), Category (pick one), Where you used it (optional).
  * Props: initial ({ name, level, category, usedIn }), onCancel, onSubmit(draft). Esc / scrim / close button / Cancel close it.
  * The "Tableau can be verified in Skills Lab" note shows once a name is typed; its second line is the drawn copy.
+ * mode 'edit' (the pencil on a skill row; not drawn in Figma ⚠️ ASSUMPTION: the same card): "Edit skill" heading,
+ * "Save changes", and "Remove this skill" (onRemove). nameLocked: a skill verified in Skills Lab keeps its name, since
+ * the Verified badge belongs to that name.
  */
 const Label = ({ htmlFor, children, hint, required, size = 15 }) => (
   <div className="flex items-baseline justify-between gap-[12px]">
@@ -40,7 +43,15 @@ const Label = ({ htmlFor, children, hint, required, size = 15 }) => (
 const INPUT =
   'w-full rounded-[10px] border border-solid border-[#cccccc] bg-white py-[13px] pl-[20px] pr-[16px] font-sans text-[14px] leading-[24px] tracking-[0.014em] text-[#1c2a21] shadow-[0_1px_2px_rgba(28,42,33,0.04),0_2px_8px_rgba(28,42,33,0.04)] placeholder:text-[#595959] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]';
 
-const AddSkillDialog = ({ initial, onCancel, onSubmit }) => {
+const AddSkillDialog = ({
+  initial,
+  onCancel,
+  onSubmit,
+  mode = 'add',
+  onRemove,
+  nameLocked = false,
+}) => {
+  const editing = mode === 'edit';
   const [draft, setDraft] = useState(initial);
   const dialogRef = useRef(null);
   const nameRef = useRef(null);
@@ -103,15 +114,27 @@ const AddSkillDialog = ({ initial, onCancel, onSubmit }) => {
           <SkillsCloseIcon className="size-[20px]" />
         </button>
         <header className="flex max-w-[560px] flex-col items-start gap-[8px]">
-          <SkChip tone="soft">Add a skill</SkChip>
+          <SkChip tone="soft">{editing ? 'Edit skill' : 'Add a skill'}</SkChip>
           <h2
             id={`${ids}-title`}
             className="m-0 font-sans text-[clamp(28px,2.2vw,38px)] font-semibold leading-[1.21] text-[#111111] playful:font-heading"
           >
-            What are you <span className="text-[#387440]">adding?</span>
+            {editing ? (
+              <>
+                What do you want to <span className="text-[#387440]">change?</span>
+              </>
+            ) : (
+              <>
+                What are you <span className="text-[#387440]">adding?</span>
+              </>
+            )}
           </h2>
           <p className="m-0 font-sans text-[15px] leading-[18px] text-[#595959] max-lg:leading-[22px]">
-            Name it, set your level honestly and say where you used it. You can verify it later.
+            {editing
+              ? nameLocked
+                ? 'This skill is verified, so its name stays. You can change the level, category and where you used it.'
+                : 'Change the name, level, category or where you used it.'
+              : 'Name it, set your level honestly and say where you used it. You can verify it later.'}
           </p>
         </header>
 
@@ -128,7 +151,8 @@ const AddSkillDialog = ({ initial, onCancel, onSubmit }) => {
               onChange={(e) => set({ name: e.target.value })}
               autoComplete="off"
               required
-              className={classNames(INPUT, 'pr-[52px] font-medium')}
+              readOnly={nameLocked}
+              className={classNames(INPUT, 'pr-[52px] font-medium', nameLocked && 'bg-[#f7f8f4]')}
             />
             <span
               aria-hidden="true"
@@ -202,7 +226,7 @@ const AddSkillDialog = ({ initial, onCancel, onSubmit }) => {
           />
         </div>
 
-        {name ? (
+        {name && !editing ? (
           <div className="flex items-center gap-[12px] rounded-[14px] border border-solid border-[#eedeb8] bg-[#faf4e8] py-[14px] pl-[16px] pr-[14px]">
             <span className="inline-flex size-[36px] shrink-0 items-center justify-center rounded-[10px] bg-[#c8951a] text-white">
               <SkillsGameIcon className="size-[18px]" />
@@ -219,6 +243,18 @@ const AddSkillDialog = ({ initial, onCancel, onSubmit }) => {
         ) : null}
 
         <div className="flex flex-wrap items-center justify-end gap-[12px] pt-[8px]">
+          {editing && onRemove ? (
+            <button
+              type="button"
+              onClick={onRemove}
+              className={classNames(
+                'mr-auto inline-flex min-h-[24px] cursor-pointer items-center border-0 bg-transparent p-0 font-sans text-[14px] font-semibold leading-[17px] text-[#902b20]',
+                SOFT_FOCUS
+              )}
+            >
+              Remove this skill
+            </button>
+          ) : null}
           <Button variant="tertiary-subtle" size="lg" className="!py-[14px]" onClick={onCancel}>
             Cancel
           </Button>
@@ -228,7 +264,7 @@ const AddSkillDialog = ({ initial, onCancel, onSubmit }) => {
             disabled={!name}
             rightIcon={<SkillsArrowRightIcon className="size-[20px]" />}
           >
-            Add skill
+            {editing ? 'Save changes' : 'Add skill'}
           </Button>
         </div>
       </form>

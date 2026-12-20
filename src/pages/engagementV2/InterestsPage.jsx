@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import EngagementStageFrame from '../../components/sections/engagementShell/EngagementStageFrame.jsx';
-import { nextStageRoute } from '../../components/sections/engagementShell/engagementShellData.js';
+import {
+  nextStageRoute,
+  stageCompleteProgress,
+} from '../../components/sections/engagementShell/engagementShellData.js';
+import { useLiveJourney } from '../../components/sections/engagementShell/useLiveJourney.js';
 import AddAreaDialog from '../../components/sections/engagementV2/interests/AddAreaDialog.jsx';
 import AreasList, {
   MentorRail,
@@ -39,6 +43,8 @@ const log = debug('InterestsPage');
  */
 const InterestsPage = () => {
   const navigate = useNavigate();
+  // Signed in: the talent's real journey, for the stage-complete figures (null in the demo).
+  const journey = useLiveJourney();
   const { uiStyle } = useUiStyle();
   const st = useInterestsState();
   const { draft, status, saveError, save, setAreas, addAreas, addSpecific, removeSpecific } =
@@ -181,6 +187,7 @@ const InterestsPage = () => {
       {ready && st.complete ? (
         <StageCompleteDialog
           areas={draft.areas}
+          progress={stageCompleteProgress(journey, 'interests')}
           specificsCount={specificsCount}
           uiStyle={uiStyle}
           onClose={() => st.update({ state: null })}

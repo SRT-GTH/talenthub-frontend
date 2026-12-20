@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { debug } from '../../../utils/debug.js';
 import useParentChrome from './live/useParentChrome.js';
+import { SEARCH_COPY } from './chrome/parentSearchIndex.js';
 import { A11yPanel } from '../talentHome/TalentA11yMenu.jsx';
 import logo from '../../../assets/engagement/GTHLogo 1.svg';
 import searchIcon from '../../../assets/parent/search-0-1.svg';
@@ -29,7 +30,7 @@ const PANELS = ['search', 'language', 'a11y', 'account'];
 
 /*
  * ParentTopBar — "GTH · Top bar" as the parent screens draw it (Figma `Nav` 10034:2874, 87 high, white, 1px #e7e7e7 under, shadow 0 1 1 rgba(27,36,44,.12)): logo 71 x 66 + search field 553 wide
- * ("Search opportunities, skills, communities..." with the ⌘K badge), the "Parent view" ink chip, help / notifications / messages (red count badges) / EN / accessibility, and the profile chip "Emma M.".
+ * (the ⌘K badge; Figma's "Search opportunities, skills, communities..." is replaced by what the panel really searches: wards, reviews, wallets, help), the "Parent view" ink chip, help / notifications / messages (red count badges) / EN / accessibility, and the profile chip "Emma M.".
  * Props: bell (count, default 5), messages (count, default 4), name, onBell (toggles the notifications panel, PN-01), bellOpen (aria-expanded of the bell), onSwitchSpace,
  * onMessages (the messages icon), career ('talent' | 'none', the account menu's career row), onBuildCareer.
  * The Parents file draws the controls but none of their pop-ups (its prototype links are empty), so each opens the app's own pop-up for that control
@@ -141,7 +142,7 @@ const ParentTopBar = ({
               <img src={searchIcon} alt="" className="size-[20px]" />
             </span>
             <span className="min-w-0 flex-1 truncate font-sans text-[14px] leading-[20px] tracking-[0.2px] text-[#bfbfbf]">
-              Search opportunities, skills, communities...
+              {SEARCH_COPY.placeholder}
             </span>
             <span className="shrink-0 rounded-[6px] border border-solid border-[#e5e7eb] bg-white px-[10px] py-[6px] font-sans text-[12px] leading-[normal] font-semibold text-[#2d5d33] shadow-[0_1px_1px_rgba(0,0,0,0.05)]">
               ⌘K

@@ -16,7 +16,7 @@ import {
 import { CARD_INK, CARD_SOFT, CtaButton, HEAD, MetaPill, Sticker } from './coreUi.jsx';
 import { HomeTabs } from './TabsParts.jsx';
 import { JOURNEY_COPY } from './talentHomeCoreData.js';
-import { JOURNEY_MAP_ROUTE } from '../engagementShell/engagementShellData.js';
+import { JOURNEY_MAP_ROUTE, STAGE_BY_ID } from '../engagementShell/engagementShellData.js';
 
 const log = debug('JourneyCard');
 
@@ -186,6 +186,12 @@ const Minimized = ({ home }) => {
   const { snapshot } = home;
   const { stages, doneCount } = snapshot;
   const copy = (home.content?.journeyCopy ?? JOURNEY_COPY).min;
+  // Signed in: "Continue: Interests" opens the stage it names; with every stage done the button reads "View my profile".
+  const liveJourney = home.live && !home.live.placeholder ? home.live.journey : null;
+  const ctaTo = liveJourney
+    ? STAGE_BY_ID[liveJourney.nextStage]?.route ||
+      (liveJourney.nextStage ? CAREER_BUDDY_ROUTE : '/profile')
+    : CAREER_BUDDY_ROUTE;
   const r = 21.36; // 48px ring, 5.28 stroke
   const c = 2 * Math.PI * r;
   const pct = (doneCount / stages.length) * 100;
@@ -238,7 +244,7 @@ const Minimized = ({ home }) => {
         ))}
       </span>
       <span className="hidden flex-1 md:block" />
-      <CtaButton size="sm" onClick={() => navigate(CAREER_BUDDY_ROUTE)} className="max-md:hidden">
+      <CtaButton size="sm" onClick={() => navigate(ctaTo)} className="max-md:hidden">
         {copy.cta}
       </CtaButton>
       <button

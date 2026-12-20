@@ -1,0 +1,13 @@
+{
+  "src/components/sections/engagementV2/arcade/ArcadeHub.jsx": 1,
+  "src/components/sections/engagementV2/cv/CvReview.jsx": 1,
+  "src/components/sections/profileFilling/CareerBuddySection.jsx": 1,
+  "src/components/sections/profileFilling/PickYourVibeModal.jsx": 1,
+  "src/components/sections/profileFilling/PlayfulProfilePanel.jsx": 1,
+  "src/components/sections/talentHome/ApplyGateModal.jsx": 4,
+  "src/components/sections/talentHome/CareerBuddyFirstChat.jsx": 1,
+  "src/components/sections/talentSettings/ProfileMenu.jsx": 2,
+  "src/pages/engagement/MilestoneUnlockPage.jsx": 1,
+  "src/pages/engagement/Top20MilestonePage.jsx": 1,
+  "src/pages/engagement/TopTalentMilestonePage.jsx": 1
+}

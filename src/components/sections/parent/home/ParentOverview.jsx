@@ -6,6 +6,7 @@ import WardsCard from './WardsCard.jsx';
 import WaitingCard from './WaitingCard.jsx';
 import ActivityCard from './ActivityCard.jsx';
 import ParentRail from './ParentRail.jsx';
+import WardAccessCard, { WardAccessBanner } from './WardAccessCard.jsx';
 import { EditHomeBanner, EditHomeTray, HomeCardChrome } from '../../talentHome/EditHomePanel.jsx';
 import { useParentHomeLayout } from './parentHomeLayout.js';
 import offlineWarning from '../../../../assets/parent/home-offline-warning.svg';
@@ -39,6 +40,7 @@ const log = debug('ParentOverview');
  * real wards, flags and activity; the "Who viewed" card is hidden because no such data exists for parents yet).
  * Layout: >= xl two columns (912fr / 448fr, gap 16), below that one column. Tabs only change the selected look (no routing yet).
  * The Abena / Elliot tabs open that ward's page; the offline banner is role="status".
+ * Live (Round 2): a paused ward shows WardAccessBanner on top (PD03-08) and WardAccessCard closes the main column (PD06-01); neither is part of the editable layout.
  */
 // Overview stays on this page; the ward tabs open that ward's page (Abena: her flag, Elliot: the ward page).
 const TAB_TO = { abena: '/parent/wards/abena?tab=flags', elliot: '/parent/wards/elliot' };
@@ -107,6 +109,8 @@ const ParentOverview = ({ variant = 'busy', offline = false, live = null }) => {
         </div>
       )}
 
+      {/* Round 2 (PD03-08): a paused ward is said on the home, not only on its own page. */}
+      {live ? <WardAccessBanner wards={live.wards} /> : null}
       {editing && <EditHomeBanner home={editHome} layout={layout} />}
 
       {live ? (
@@ -163,6 +167,8 @@ const ParentOverview = ({ variant = 'busy', offline = false, live = null }) => {
           {layout.onPage
             .filter((c) => c.id !== 'waiting' || data.showWaiting)
             .map((c) => card(c.id, mainCards[c.id]))}
+          {/* Round 2 (PD06-01): one place that lists every ward with its access, to opt out or restore (fixed: not part of the editable layout). */}
+          {live ? <WardAccessCard wards={live.wards} /> : null}
         </div>
         {live ? (
           <ParentRail guide={homeGuide(live)} readiness={homeReadiness(live)} viewers={null} />

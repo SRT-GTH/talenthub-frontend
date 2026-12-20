@@ -1,9 +1,38 @@
-/*
- * AdminLoadNotice — inline notice for a loading / failed / restricted (403) admin section; renders children once loaded.
- */
-
 import { Link, useLocation } from 'react-router-dom';
 import { twoStepPath } from '../../../services/mfa.api.js';
+import { TWO_STEP_AREA } from './useAdminData.js';
+
+/*
+ * AdminLoadNotice — inline notice for a loading / failed / restricted (403) admin section; renders children once loaded.
+ * Round 2 (staff console, SS-08, AD18-02): status TWO_STEP_AREA (useAdminData) means this staff session didn't sign in
+ * with 2-step and the area is one of the sensitive ones: a "Set up 2-step verification to use this" card with Set up now.
+ */
+
+/** "Set up 2-step verification to use this" (Set up now returns here afterwards). */
+export const TwoStepAreaCard = ({ message }) => {
+  const { pathname, search } = useLocation();
+  return (
+    <div
+      role="alert"
+      className="flex flex-col gap-[10px] rounded-[20px] border border-solid border-[#eedeb8] bg-[#faf4e8] px-[18px] py-[16px] font-sans text-[#1c2a21]"
+    >
+      <p className="m-0 text-[16px] leading-[22px] font-semibold">
+        Set up 2-step verification to use this
+      </p>
+      <p className="m-0 text-[14px] leading-[20px] text-[#463409]">
+        {message && !/^Set up 2-step verification to use this\.?/.test(message)
+          ? message
+          : 'This part of the staff console needs a sign-in with 2-step verification. It takes about two minutes.'}
+      </p>
+      <Link
+        to={twoStepPath({ required: true, next: `${pathname}${search}` })}
+        className="inline-flex min-h-[44px] w-fit items-center rounded-[10px] border-2 border-solid border-[#2a5730] bg-[#387440] px-[18px] font-sans text-[14px] font-semibold text-white no-underline shadow-[0_4px_0_#2a5730] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
+      >
+        Set up now
+      </Link>
+    </div>
+  );
+};
 
 /** Inline notice for a load error or an empty / restricted section. */
 const AdminLoadNotice = ({ loading, error, status, onRetry, children }) => {
@@ -18,6 +47,7 @@ const AdminLoadNotice = ({ loading, error, status, onRetry, children }) => {
       </p>
     );
   }
+  if (error && status === TWO_STEP_AREA) return <TwoStepAreaCard message={error} />;
   if (error) {
     // The backend answers 403 TWO_STEP_REQUIRED_FOR_AREA for staff who haven't set up 2-step yet (Settings, Staff, Audit log): not a role problem.
     const needsTwoStep = status === 403 && /2-step/i.test(String(error));

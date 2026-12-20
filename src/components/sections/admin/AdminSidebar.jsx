@@ -1,5 +1,7 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { classNames } from '../../../utils/classNames.js';
+import { cachedApprovalCounts } from '../../../services/approvals.api.js';
 import { debug } from '../../../utils/debug.js';
 import AdminNavItem from './AdminNavItem.jsx';
 import AdminHandbookCard from './AdminHandbookCard.jsx';
@@ -33,9 +35,23 @@ const AdminSidebar = ({
   // Site copy screens (7.8) draw the active item as a gradient; the older screens keep the solid fill.
   const gradient =
     session.role === 'editor' || /^\/admin\/(site-copy|product-names|media)/.test(pathname);
+  // Round 2: R2-A approvals (ADR-18): "Approvals" carries what needs you (Senior / Super Admin) or your own waiting requests.
+  const [approvalCount, setApprovalCount] = useState(null);
+  const decides = session.role === 'senior' || session.role === 'super';
+  useEffect(() => {
+    if (session.role === 'editor') return undefined;
+    let live = true;
+    cachedApprovalCounts().then((c) => {
+      if (live && c) setApprovalCount(decides ? c.needsMe : c.askedByMe);
+    });
+    return () => {
+      live = false;
+    };
+  }, [pathname, decides, session.role]);
   // The Content Editor's "Site copy" item carries the drafts count (7.8.0a).
   const badges = {
     'site-copy': session.role === 'editor' ? session.staff.stats?.[0]?.value : undefined,
+    approvals: approvalCount ? String(approvalCount) : undefined,
   };
   log('render', { variant, activeId, role: session.role });
   return (

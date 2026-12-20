@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import Button from '../components/ui/Button.jsx';
 import {
   COMPACT_PRIMARY_BUTTON,
@@ -8,7 +8,13 @@ import {
 import { TextInput, Checkbox, VerificationCode } from '../components/ui/form';
 import ApiErrorNote from '../components/shared/ApiErrorNote.jsx';
 import { getApiErrorCode, getApiErrorMessage } from '../services/apiErrors.js';
-import { LOGIN_MODE, requestLoginOtp, resolveHomePath } from '../services/auth.api.js';
+import {
+  LOGIN_MODE,
+  requestLoginOtp,
+  resolveHomePath,
+  signInNeedsReload,
+} from '../services/auth.api.js';
+import { SESSION_END_NOTES } from '../services/sessionEnd.js';
 import { toGhanaE164 } from '../services/onboardingMappers.js';
 import WavyDivider from '../components/shared/WavyDivider.jsx';
 import {
@@ -132,6 +138,33 @@ const MethodToggle = ({ method, onChange }) => (
   </div>
 );
 
+/*
+ * Why the session ended (`?state=<reason>`, set when the server ended the session under an open page: SignInGate,
+ * services/sessionEnd.js). Unknown states show nothing.
+ */
+const SessionEndNote = () => {
+  const [params] = useSearchParams();
+  const note = SESSION_END_NOTES[params.get('state')];
+  if (!note) return null;
+  return (
+    <div
+      role="status"
+      className="flex flex-col gap-1 rounded-[12px] border border-[#c1d4c4] bg-[#f3f7f3] px-4 py-3 text-left"
+    >
+      <p className="m-0 text-[14px] leading-5 font-semibold text-content-primary">{note.title}</p>
+      <p className="m-0 text-[13px] leading-5 text-[#575755]">{note.body}</p>
+      {note.help ? (
+        <Link
+          to="/faq"
+          className="text-[13px] leading-5 font-semibold text-brand-green underline-offset-2 hover:underline"
+        >
+          Contact support and help
+        </Link>
+      ) : null}
+    </div>
+  );
+};
+
 const FieldError = ({ id, message }) => (
   <div id={id} role="alert" className="flex items-center gap-2 px-2 text-danger">
     <DangerAlertIcon className="size-4 shrink-0" />
@@ -232,7 +265,9 @@ const LoginForm = ({ onAuthFailure, onClearAuthFailure }) => {
           const home = await resolveHomePath(user);
           const to = opts?.to ? `${opts.to}?next=${encodeURIComponent(home)}` : home;
           log('logged in with 2-step; going to', to);
-          navigate(to, { replace: true });
+          // After a logout in this tab: load the app afresh, so nothing the last person loaded stays in memory.
+          if (signInNeedsReload()) window.location.replace(to);
+          else navigate(to, { replace: true });
         }}
         onRestart={() => {
           setMfaStep(null);
@@ -310,6 +345,8 @@ const LoginForm = ({ onAuthFailure, onClearAuthFailure }) => {
 
         <WavyDivider />
       </header>
+
+      <SessionEndNote />
 
       {/* fields */}
       <div className="flex flex-col gap-4 max-md:gap-3">

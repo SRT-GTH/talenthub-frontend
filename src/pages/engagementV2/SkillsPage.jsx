@@ -8,7 +8,12 @@ import {
 } from '../../services/profileStages.api.js';
 import Button from '../../components/ui/Button.jsx';
 import EngagementStageFrame from '../../components/sections/engagementShell/EngagementStageFrame.jsx';
-import { STAGE_BY_ID } from '../../components/sections/engagementShell/engagementShellData.js';
+import {
+  JOURNEY_MAP_ROUTE,
+  STAGE_BY_ID,
+  nextStageOf,
+} from '../../components/sections/engagementShell/engagementShellData.js';
+import { useLiveJourney } from '../../components/sections/engagementShell/useLiveJourney.js';
 import AddSkillDialog from '../../components/sections/engagementV2/skills/AddSkillDialog.jsx';
 import SkillsEmptyScreen from '../../components/sections/engagementV2/skills/SkillsEmptyScreen.jsx';
 import SkillsLabFooter from '../../components/sections/engagementV2/skills/SkillsLabFooter.jsx';
@@ -18,8 +23,10 @@ import {
   DRAFT_BLANK,
   DRAFT_DRAWN,
   MOCK_SKILLS,
+  draftFromSkill,
   mergeSavedSkills,
   skillFromDraft,
+  skillWithDraft,
   skillsFromProfile,
   skillsToProfile,
   verifiedFirst,
@@ -40,7 +47,8 @@ const log = debug('SkillsPage');
  * on ?state=list. Nothing (list, add dialog, ?modal=add deep link) is shown until the load succeeds; a failed load shows a
  * role="status" message and nothing can be saved. Save failures keep the local list and show a role="status" line;
  * "Save and continue" only navigates once the save succeeded. Demo (signed out): MOCK_SKILLS seeded from the URL on first render, kept in page state only.
- * Adding a skill switches to the list.
+ * Adding a skill switches to the list. The pencil on a row opens the same dialog in edit mode (page state, no URL): save
+ * changes or remove the skill; both write the whole list back like an add.
  */
 const SAVE_ERROR = 'We couldn’t save your skills. Check your connection and try again.';
 const LOAD_ERROR = 'We couldn’t load your profile. Refresh to try again.';
@@ -51,6 +59,7 @@ const SkillsPage = () => {
   const navigate = useNavigate();
   const state = useSkillsState();
   const [live] = useState(isLiveProfile);
+  const journey = useLiveJourney();
   const [skills, setSkills] = useState(() =>
     !live && (state.list || state.modal) ? MOCK_SKILLS : []
   );
@@ -60,6 +69,7 @@ const SkillsPage = () => {
   const [saveError, setSaveError] = useState('');
   const saveSeq = useRef(0);
   const verificationsRef = useRef([]); // live: the talent's skill verification rows (Verified badges)
+  const [editingId, setEditingId] = useState(null); // the row open in the edit dialog
 
   useEffect(() => {
     log('mount', {
@@ -132,7 +142,9 @@ const SkillsPage = () => {
     }
   };
 
-  const next = STAGE_BY_ID.work.route;
+  // The next stage in this talent's journey: Work, or Portfolio for JHS talents (no Work stage).
+  const nextStage = nextStageOf('skills', Boolean(journey?.jhs));
+  const next = nextStage?.route || JOURNEY_MAP_ROUTE;
   const back = STAGE_BY_ID.personality.route;
   const openAdd = () => {
     log('open add dialog');
@@ -145,6 +157,23 @@ const SkillsPage = () => {
     const next = [...skills, skillFromDraft(draft, skills.length)];
     setSkills(next);
     state.update({ modal: null, blank: null, state: 'list' });
+    persist(next);
+  };
+  const editing = skills.find((s) => s.id === editingId) || null;
+  const saveEdit = (draft) => {
+    if (!loaded || !editing) return;
+    log('edit skill', editing.id);
+    const next = skills.map((s) => (s.id === editing.id ? skillWithDraft(s, draft) : s));
+    setSkills(next);
+    setEditingId(null);
+    persist(next);
+  };
+  const removeSkill = () => {
+    if (!loaded || !editing) return;
+    log('remove skill', editing.id);
+    const next = skills.filter((s) => s.id !== editing.id);
+    setSkills(next);
+    setEditingId(null);
     persist(next);
   };
   const verify = (labId) => {
@@ -217,7 +246,7 @@ const SkillsPage = () => {
           : {
               left: backButton,
               autoSaved: false,
-              continueLabel: 'Next: Work',
+              continueLabel: nextStage ? `Next: ${nextStage.label}` : 'Continue',
               disabled: true,
               onSkip: () => navigate(next),
             }
@@ -233,13 +262,27 @@ const SkillsPage = () => {
           onAdd={openAdd}
           onVerify={verify}
           onAllLabs={() => state.update({ view: 'lab' })}
-          onEdit={(skill) => log('edit skill (not drawn in Figma)', skill.id)}
+          onEdit={(skill) => {
+            log('open edit dialog', skill.id);
+            setEditingId(skill.id);
+          }}
           onAskColleague={() => log('ask a colleague (not drawn in Figma)')}
         />
       ) : (
         <SkillsEmptyScreen onAdd={openAdd} onImport={() => navigate('/profile/filling/cv')} />
       )}
-      {loaded && state.modal ? (
+      {loaded && editing ? (
+        <AddSkillDialog
+          key={editing.id}
+          mode="edit"
+          initial={draftFromSkill(editing)}
+          nameLocked={Boolean(editing.verified)}
+          onCancel={() => setEditingId(null)}
+          onSubmit={saveEdit}
+          onRemove={removeSkill}
+        />
+      ) : null}
+      {loaded && state.modal && !editing ? (
         <AddSkillDialog
           initial={state.blank || live ? DRAFT_BLANK : DRAFT_DRAWN}
           onCancel={closeAdd}
