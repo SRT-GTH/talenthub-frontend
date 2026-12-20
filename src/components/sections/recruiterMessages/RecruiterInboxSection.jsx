@@ -78,6 +78,25 @@ const RecruiterInboxSection = () => {
     [setParams]
   );
 
+  // The conversation options menu closes on Esc and on a click outside it.
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const close = () => update({ menu: null });
+    const onKey = (event) => {
+      if (event.key === 'Escape') close();
+    };
+    const onPointer = (event) => {
+      if (event.target.closest?.('[role="menu"], [aria-label="Conversation options"]')) return;
+      close();
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('mousedown', onPointer);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('mousedown', onPointer);
+    };
+  }, [menuOpen, update]);
+
   const inbox = useMemo(
     () =>
       isLive

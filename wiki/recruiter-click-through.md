@@ -43,3 +43,15 @@ Gaps: POST /users/logout returned 401 on log-out (local session still clears) - 
 - **Preview as talent**: left as is (closes the menu / no action). No recruiter public profile exists or is designed; listed in missing-designs.
 - **Job published > Copy link**: now copies and the label switches to "Copied" for 2 s (was silent). Fixed. The copied text is still the sample posting URL; a real public job URL needs the backend.
 - **Messages nav badge**: now the real unread count from the shell (was hidden).
+
+## Dialog pass with live data (2026-12-20) ✅ VERIFIED
+
+Test recruiter now has an org, 1 live job, 1 draft, 1 applicant (via the app's own flows, local backend).
+
+- Tested open/Esc/backdrop/buttons: pipeline card menu, candidate drawer, Not progressing, Schedule interview (confirm Book / No keep editing, interview card), job-card menus (live + draft), Pause, Close posting, Duplicate as template, Delete draft, messages thread menu, sort menu, talent-search filter dropdowns.
+- Fixed: job-card menu and messages thread menu did not close on Esc or outside click.
+- Works: Message from card opens the conversation; Book interview puts the card in Interview with Reschedule.
+- By design: Schedule dialog Esc/Cancel/Close open a "cancel interview?" confirm rather than closing.
+- Not reached (needs more data or time): bulk move, extend offer, hired/handoff, Help me reply, archived list, template builder, settings edit states, community and help states.
+- Talent-search skills dropdown shows suggested skills with percentages on a signed-in screen (looks like sample data; backend has none). 🔶 LIKELY
+- JT-03 e2e (job form frame) fails on the merged branch even without these edits: partner's skills-field change vs the old frame test. Owner to decide.

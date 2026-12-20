@@ -351,6 +351,29 @@ const JobPostingsSection = () => {
     setSearchParams(next);
   };
 
+  // The card menu closes on Esc and on a click anywhere outside it (it only closed through its own trigger before).
+  useEffect(() => {
+    if (!openMenuId) return undefined;
+    const close = () => {
+      log('branch: card menu closed by Esc / outside click');
+      updateUrl({ menu: null, menuKind: null, menuItem: null });
+    };
+    const onKey = (event) => {
+      if (event.key === 'Escape') close();
+    };
+    const onPointer = (event) => {
+      if (event.target.closest?.('[role="menu"], [aria-label^="Options for"]')) return;
+      close();
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('mousedown', onPointer);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('mousedown', onPointer);
+    };
+    // updateUrl closes over searchParams; re-bind whenever the URL changes.
+  }, [openMenuId, searchParams]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const postings = useMemo(
     () =>
       (isLive ? live.postings : [...(published ? [NEW_POSTING] : []), ...POSTINGS])

@@ -4,6 +4,10 @@
 - Add one student: level, year group, gender, student ID, Ghana Card per the platform rule, student phone, parent contacts; sent through the import endpoint as one row (the single-add endpoint only knows Form 1-3). Roster tabs are the year groups present, with a Level filter; rows, transfer dialog, record and home table show the year group label. Edit record shows the year group read-only for students with a level.
 - Needs backend: level and grade on add/update, per-year-group counts. Tests: `tests/unit/roster-levels.test.mjs` (8 pass). Not driven in a browser (needs a signed-in institution session).
 
+## [2026-12-20] fix | recruiter dialog pass with live data
+
+Local backend, TEST recruiter built through the app (org, onboarding, 1 live job, 1 draft, 1 applicant from the test talent). Driven live: pipeline card menu, drawer, Not progressing, Schedule interview (+ Book / keep editing confirm, interview card), job card menu, Pause, Close posting, Duplicate as template, Delete draft, messages thread/sort menus, talent-search filter dropdowns. Fixed: job-card menu and messages thread menu now close on Esc and outside click. Open: Schedule dialog ignores Esc/backdrop (opens a Cancel confirm instead, by design); JT-03 e2e frame fails on the merged branch with or without these edits (job form skills change). ✅ VERIFIED
+
 ## [2026-12-20] merge | origin/main into fix/real-backend-role-passes
 
 - Ten conflicts. Admin notice: partner's 2-step card plus our fallback. dashboardNav: partner's badge helper (signed-in sessions with no recruiter shell show none). Parent notifications panel and home loading: kept ours (same kinds and chips as the page; no ward names when live); partner's `useParentNotifications.js` is now unused. Game run: ranked-used comment only. Institution: partner's import options (level, year group, file name), aggregate-only roster, notified / opted-out consent statuses; home keeps our Customise layout and gains the partner's aggregate view and optional-accreditation note.
