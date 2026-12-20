@@ -57,13 +57,15 @@ const RecruiterHelpSupportSection = () => {
   const data = useMemo(
     () => ({
       ...PAGE_DATA,
+      // Signed in: no sample candidate ("Kwame A.") under the report title.
+      ...(live ? { report: { ...PAGE_DATA.report, subtitle: '' } } : {}),
       onContact: (id) => {
         log('contact row', id);
         if (id === 'buddy') navigate(RECRUITER_ASSISTANT_ROUTE);
         else if (id === 'email') update({ help: 'contact', q: null });
       },
     }),
-    [navigate, update]
+    [navigate, update, live]
   );
   useEffect(() => {
     log('mount', { help: state.help, q: state.q });

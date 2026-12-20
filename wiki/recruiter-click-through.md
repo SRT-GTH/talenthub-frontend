@@ -63,3 +63,12 @@ Test recruiter now has an org, 1 live job, 1 draft, 1 applicant (via the app's o
 - Messages: archived banner uses the real first name. Archive and Unarchive work live (toasts shown). Mute, Report, Block and Delete conversation only show a toast and change nothing on the server (no backend route); Delete just hides the row until refresh. Left in place, listed in backend-integration-gaps.
 - Settings: Change password dialog opens and closes (Esc, outside, Cancel, Close). Billing "Compare plans"/"Upgrade" go to the onboarding plan page.
 - Data-gated, not reachable: bulk move, extend offer, hired and handoff (the only candidate sits in Interview until 22 Dec; Free plan allows one post a month, already used). Hiring-preference pickers, Export CSV, Pause hiring, device log-out, keyboard shortcuts, template builder, community and help states: not driven because the local backend went down mid-run.
+
+### Round 3 (2026-12-20, backend back up) ✅ VERIFIED
+
+- Fixed: Hiring "Choose screening" showed sample criteria names; now the recruiter's own saved criteria + "No screening". Help "Report a problem" lost its sample candidate line when signed in.
+- Works: Settings pickers and auto-message editors (Esc closes), accessibility switches with Save and Cancel, Export CSV toast, Contact support -> help contact, Report dialog Esc/outside, template builder category and screening pickers, Ask Hiring Assistant.
+- By design: "Pause hiring" disabled with a reason when signed in.
+- Community (🔶 LIKELY issue, partner area): "Join" on a club leaves /recruiter for /community/<club>; the club list looks like sample data. Left for the owner.
+- Template builder "Save template" with an empty form: not driven to a result (control not found by name in my script); wiki note only.
+- Still data-gated: bulk move, extend offer, hired, handoff.
