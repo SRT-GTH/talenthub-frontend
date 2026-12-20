@@ -1,6 +1,6 @@
 /*
  * adminAccountDetailData — copy of the account detail screens (Figma canvas 8520:12, frames 7.1.2a Talent 8623:1242, 7.1.2b Minor 8623:2039, 7.1.2c Super Admin
- * unmasked 8640:418285, 7.1.3a-d suspend / suspended / reactivate / second approval, 7.1.4a delete, 7.1.6a-b override). ⚠️ ASSUMPTION: frontend only, one sample
+ * unmasked 8640:418285, 7.1.3a-d suspend / suspended / reactivate / second approval, 7.1.4a delete, 7.1.6a-b override). ⚠️ Settled 2026-12-20: the real account detail reads GET /admin/accounts (adminAccountModel); this file is the ?role= demo sample only, one sample
  * account (Kofi Agyekum, TAL-204-8812); the profile body (About, Top skills, Experience, Portfolio, Badges) is the talent profile demo content.
  */
 

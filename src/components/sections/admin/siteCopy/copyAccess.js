@@ -10,8 +10,8 @@
  *   Data Protection Officer: none (7.8.7d "Site copy isn't part of your role")
  *
  * ⚠️ ASSUMPTION: Media library follows "edit": the roles that can edit (Senior, Super, Content Editor) see it in the nav (7.8.6f /
- * 7.8.7c draw Support with "Site copy" only). ⚠️ ASSUMPTION: no backend role "Content Editor" exists yet, so this whole area runs on
- * mock data and a mock role (`?role=editor`, see useAdminSession) — see wiki/admin.md.
+ * 7.8.7c draw Support with "Site copy" only). ⚠️ Settled 2026-12-20: the backend has a content_editor staff type; Site copy and Product names run live for real sessions and stay on
+ * mock data under a mock role (`?role=editor`, see useAdminSession) — see wiki/admin.md.
  */
 const NONE = {
   read: false,

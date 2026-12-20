@@ -1,5 +1,5 @@
 /*
- * adminCoreData — mock staff data of the Platform Admin chrome (Figma canvas 8520:12, frames 7.0.2a-e). ⚠️ ASSUMPTION: no real auth /
+ * adminCoreData — mock staff data of the Platform Admin chrome (Figma canvas 8520:12, frames 7.0.2a-e). ⚠️ SETTLED 2026-12-20: the real chrome uses the backend staff session (useAdminSession); this file is the mock data of the ?role= demo personas only. No real auth /
  * API (frontend only); every value is copied from the role-home frames. Five roles with least privilege.
  * Figma quirk kept as drawn: the Data Protection Officer's avatar monogram reads "SU" (name Kwabena Ofori).
  */
@@ -98,7 +98,7 @@ export const STAFF = {
     ],
     handbook: 'handbook.gth.internal/data-protection',
   },
-  // Content Editor (Platform Admin 7.8, Figma 7.8.0a). ⚠️ ASSUMPTION: mock persona — the backend has no such role yet.
+  // Content Editor (Platform Admin 7.8, Figma 7.8.0a). ⚠️ Settled 2026-12-20: the backend does have content_editor (adminAccount.service); this persona is the mock ?role=editor demo only.
   editor: {
     id: 'editor',
     name: 'Ama Owusu',

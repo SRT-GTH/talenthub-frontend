@@ -16,12 +16,12 @@ const AdminStatsCard = ({ stats, className }) => (
       </span>
     </div>
     <div className="flex flex-wrap items-end justify-between gap-x-[24px] gap-y-[16px]">
-      <dl className="m-0 flex items-stretch gap-[8.5px]">
+      <dl className="m-0 flex min-w-0 max-w-full items-stretch gap-[clamp(3px,1.2vw,8.5px)]">
         {stats.items.map((s, i) => (
-          <div key={s.label} className="flex items-stretch gap-[8.5px]">
+          <div key={s.label} className="flex min-w-0 items-stretch gap-[clamp(3px,1.2vw,8.5px)]">
             {i > 0 ? <span aria-hidden="true" className="w-px self-stretch bg-[#dfdfdc]" /> : null}
-            <div className="flex w-[150px] flex-col items-center gap-[6px] px-[16px] pt-[3px]">
-              <dt className="font-sans text-[16px] leading-[24px] tracking-[0.2px] text-[#999999]">
+            <div className="flex w-[clamp(80px,25vw,150px)] min-w-0 flex-col items-center gap-[6px] px-[clamp(4px,1.5vw,16px)] pt-[3px]">
+              <dt className="text-center font-sans text-[clamp(13px,3.6vw,16px)] leading-[24px] tracking-[0.2px] text-[#999999]">
                 {s.label}
               </dt>
               <dd

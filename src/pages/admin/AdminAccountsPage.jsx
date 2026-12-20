@@ -201,33 +201,39 @@ const MergeDialog = ({ primaryId = '', busy, error, onClose, onSubmit }) => {
   const [primary, setPrimary] = useState(primaryId);
   const [secondary, setSecondary] = useState('');
   const [reason, setReason] = useState('');
-  const ok =
-    /^[a-f0-9]{24}$/i.test(primary.trim()) &&
-    /^[a-f0-9]{24}$/i.test(secondary.trim()) &&
-    reason.trim().length >= 3;
+  const [tried, setTried] = useState(false);
+  const idOk = (v) => /^[a-f0-9]{24}$/i.test(v.trim());
+  const ok = idOk(primary) && idOk(secondary) && reason.trim().length >= 3;
+  const idError = (v) =>
+    tried && !idOk(v) ? 'Paste the 24-character account id from the account page.' : undefined;
   return (
     <AdminConfirmDialog
       title="Merge duplicate accounts"
       body="The duplicate is marked inactive and linked to the account you keep. Staff accounts can’t be merged. Paste both account ids (from the account page)."
       primary={{ label: busy ? 'Merging…' : 'Merge', arrow: true }}
       secondary="Cancel"
-      onPrimary={() =>
-        ok &&
-        !busy &&
-        onSubmit({ primary: primary.trim(), secondary: secondary.trim(), reason: reason.trim() })
-      }
+      onPrimary={() => {
+        if (busy) return;
+        if (!ok) {
+          setTried(true);
+          return;
+        }
+        onSubmit({ primary: primary.trim(), secondary: secondary.trim(), reason: reason.trim() });
+      }}
       onClose={onClose}
     >
       <div className="flex flex-col gap-[12px]">
         <TextInput
           label="Account to keep (id)"
           required
+          error={idError(primary)}
           value={primary}
           onChange={(e) => setPrimary(e.target.value)}
         />
         <TextInput
           label="Duplicate to retire (id)"
           required
+          error={idError(secondary)}
           value={secondary}
           onChange={(e) => setSecondary(e.target.value)}
         />
@@ -236,7 +242,12 @@ const MergeDialog = ({ primaryId = '', busy, error, onClose, onSubmit }) => {
           required
           value={reason}
           onChange={(e) => setReason(e.target.value)}
-          error={error || undefined}
+          error={
+            error ||
+            (tried && reason.trim().length < 3
+              ? 'Give a reason of at least 3 characters.'
+              : undefined)
+          }
         />
       </div>
     </AdminConfirmDialog>
