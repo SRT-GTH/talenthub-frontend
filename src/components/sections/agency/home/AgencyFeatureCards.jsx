@@ -8,12 +8,21 @@ import { AgLockBadge, AgShieldCheck, AgSparkle, AgVisibility } from './agencyHom
  * Figma "Unlock feature cards" 8597:398560 (1329 x 192, gap 14): card 434 x 192, white, r16, p 16, gap 12, node opacity .92; dashed = 1px #387440 7/5 dash
  * (SVG rect, CSS cannot set the dash length), solid = 1px #387440. Head: 44 icon tile + badge pill (lock 11 #70706e + 12/20 500 #babab7);
  * body: title 14/20 600 #142916, text 12/18 #595959, progress pill (56 x 6 track #e1eae2, fill #387440, label 12/18 600 #387440), foot 12/18 #387440.
+ * `dark` (the institution verification frames): the subtitle and the badge text are #6b6b6b instead of #babab7.
  * Props: title, subtitle, cards [{ id, icon: 'sparkle'|'shield'|'eye', badge, title, text, progressLabel, fillPct, foot }], dashed (bool), className.
  */
 
 const ICONS = { sparkle: AgSparkle, shield: AgShieldCheck, eye: AgVisibility };
 
-const AgencyFeatureCards = ({ title, subtitle, cards, dashed = false, headingId, className }) => (
+const AgencyFeatureCards = ({
+  title,
+  subtitle,
+  cards,
+  dashed = false,
+  headingId,
+  className,
+  dark = false,
+}) => (
   <section
     aria-labelledby={headingId}
     className={classNames('flex flex-col gap-[12px]', className)}
@@ -25,7 +34,12 @@ const AgencyFeatureCards = ({ title, subtitle, cards, dashed = false, headingId,
       >
         {title}
       </h2>
-      <p className="m-0 font-sans text-[12px] leading-[18px] tracking-[0.2px] text-[#babab7]">
+      <p
+        className={classNames(
+          'm-0 font-sans text-[12px] leading-[18px] tracking-[0.2px]',
+          dark ? 'text-[#6b6b6b]' : 'text-[#babab7]'
+        )}
+      >
         {subtitle}
       </p>
     </div>
@@ -62,7 +76,12 @@ const AgencyFeatureCards = ({ title, subtitle, cards, dashed = false, headingId,
               </span>
               <span className="inline-flex items-center gap-[4px] rounded-full border border-solid border-[#e7e7e7] bg-white py-[3px] pr-[9px] pl-[8px]">
                 <AgLockBadge className="size-[11px] text-[#70706e]" />
-                <span className="font-sans text-[12px] leading-[20px] font-medium tracking-[0.2px] text-[#babab7]">
+                <span
+                  className={classNames(
+                    'font-sans text-[12px] leading-[20px] font-medium tracking-[0.2px]',
+                    dark ? 'text-[#6b6b6b]' : 'text-[#babab7]'
+                  )}
+                >
                   {c.badge}
                 </span>
               </span>

@@ -15,7 +15,7 @@ import {
 } from './queriesIcons.jsx';
 
 /*
- * SavedQueryCard â€” one saved query (Figma "match card" 8609:2508 in 11.5.1e, re-used from the recruiter job card: 430 wide, r22, p18, gap 16):
+ * SavedQueryCard — one saved query (Figma "match card" 8609:2508 in 11.5.1e, re-used from the recruiter job card: 430 wide, r22, p18, gap 16):
  *   top   : 40px icon tile (#ebf1ec, r12) + name 13.5/600 over "Moved 7% this month" 12/400 #737373 · schedule sticker (#ebf1ec, 11/700) · 34px round bookmark
  *   title : 22/28 600 · meta pills (#f8f8f4, r999, 12/500: pin · brief · cash) · result panel (r16, p 12/14): "12,410 talents" + meter (110 x 8; green or amber)
  *           + "✓ District · ✓ Readiness · ✓ Age" pills · footer "Saved 2 Sep · Efua Owusu" + the action

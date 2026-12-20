@@ -1,5 +1,5 @@
 /*
- * dataRequestsData.js â€” copy of the privileged-data request flow (Figma 11.4.3aâ€“i) and the builders that turn the live API
+ * dataRequestsData.js — copy of the privileged-data request flow (Figma 11.4.3a–i) and the builders that turn the live API
  * (GET /agency/data-requests, GET /agency/data-requests/:id) into what the list rows and the request page draw.
  * A request is approved by a GTH programme manager AND the data protection officer (DPO); access then lasts 30 days.
  */
@@ -23,7 +23,7 @@ const fmtLong = (d) =>
     : '';
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
-/** Adds n working days (Monâ€“Fri) to a date. */
+/** Adds n working days (Mon–Fri) to a date. */
 const addWorkingDays = (from, n) => {
   const d = new Date(from);
   let left = n;
@@ -58,7 +58,7 @@ export const toRow = (s) => {
   const days = s.daysLeft ?? 0;
   const notes = {
     approved: `Access ends in ${plural(days, 'day')}`,
-    pending: `In review Â· day ${Math.min(s.reviewDay, 10)} of 10`,
+    pending: `In review · day ${Math.min(s.reviewDay, 10)} of 10`,
     'needs-detail': 'Detail needed from you',
     rejected:
       s.appealBy && new Date(s.appealBy) > Date.now()
@@ -82,7 +82,7 @@ export const toRow = (s) => {
     detail:
       s.status === 'rejected' && s.rejectionReason
         ? s.rejectionReason
-        : `Aggregates Â· ${s.regionsLabel} Â· requested ${fmtDay(s.createdAt)}`,
+        : `Aggregates · ${s.regionsLabel} · requested ${fmtDay(s.createdAt)}`,
     icon: ICON_FOR[s.category] || 'map',
     note: { tone: 'access', label: notes[s.status] || '' },
     chips: [s.categoryLabel],
@@ -95,7 +95,7 @@ export const toRow = (s) => {
 
 export const bannerFor = (ending) =>
   ending
-    ? `Access to â€œ${ending.title}â€ ends in ${plural(
+    ? `Access to “${ending.title}” ends in ${plural(
         Math.max(0, Math.ceil((new Date(ending.accessEndsAt) - Date.now()) / DAY)),
         'day'
       )}. Download what you need before then.`
@@ -103,9 +103,9 @@ export const bannerFor = (ending) =>
 
 /* ---- new request form (11.4.3b) ---- */
 export const CATEGORY_OPTIONS = [
-  { key: 'readiness', label: 'Readiness Â· in your MoU' },
-  { key: 'skills', label: 'Skills Â· in your MoU' },
-  { key: 'outcomes', label: 'Programme outcomes Â· in your MoU' },
+  { key: 'readiness', label: 'Readiness · in your MoU' },
+  { key: 'skills', label: 'Skills · in your MoU' },
+  { key: 'outcomes', label: 'Programme outcomes · in your MoU' },
 ];
 
 export const NEW_REQUEST = {
@@ -113,13 +113,13 @@ export const NEW_REQUEST = {
   intro:
     'A GTH programme manager and the data protection officer review every request within 10 working days. Approved access lasts 30 days and every download is logged.',
   attachTitle: 'Attach a research brief',
-  attachHint: 'PDF Â· optional Â· helps the reviewers decide faster',
+  attachHint: 'PDF · optional · helps the reviewers decide faster',
   attachButton: 'Attach brief',
   divider: 'request details',
   categories: CATEGORY_OPTIONS.map((c) => c.label),
-  levelOfDetail: 'Aggregates only Â· groups under 5 hidden',
+  levelOfDetail: 'Aggregates only · groups under 5 hidden',
   accessFor: '30 days',
-  confirm: 'I confirm this follows MoU clause 4.2 and wonâ€™t be shared outside my agency',
+  confirm: 'I confirm this follows MoU clause 4.2 and won’t be shared outside my agency',
   cancel: 'Cancel',
   submit: 'Send for approval',
 };
@@ -136,7 +136,7 @@ export const toCreatePayload = (form, briefName) => ({
   confirm: true,
 });
 
-/* ---- request page (11.4.3câ€“g, i) ---- */
+/* ---- request page (11.4.3c–g, i) ---- */
 const cardsFor = (title, open, endsAt) =>
   [
     {
@@ -156,7 +156,7 @@ const cardsFor = (title, open, endsAt) =>
     {
       id: 'audit',
       title: 'Audit log',
-      text: 'You, the reviewers and your agencyâ€™s DPO can see who opened it.',
+      text: 'You, the reviewers and your agency’s DPO can see who opened it.',
       icon: 'audit',
       fill: 45,
     },
@@ -203,10 +203,10 @@ const stepRows = (r) => {
     done: pm.status === 'approved',
     sub:
       pm.status === 'approved'
-        ? `Approved Â· ${fmtDay(pm.at)}${pm.by ? ` Â· ${pm.by}` : ''}`
+        ? `Approved · ${fmtDay(pm.at)}${pm.by ? ` · ${pm.by}` : ''}`
         : pm.status === 'rejected'
-          ? `Not approved Â· ${pm.note || ''}`
-          : `${r.appealOpen ? 'Appeal in review' : 'In review'} Â· started ${fmtDateTime(pm.at)}`,
+          ? `Not approved · ${pm.note || ''}`
+          : `${r.appealOpen ? 'Appeal in review' : 'In review'} · started ${fmtDateTime(pm.at)}`,
     right:
       pm.status === 'approved'
         ? 'Done'
@@ -221,13 +221,13 @@ const stepRows = (r) => {
     done: dpo.status === 'approved',
     sub:
       dpo.status === 'approved'
-        ? `Approved by the GTH DPO Â· ${fmtDay(dpo.at)}`
+        ? `Approved by the GTH DPO · ${fmtDay(dpo.at)}`
         : dpo.status === 'rejected'
-          ? `Not approved Â· ${dpo.note || ''}`
+          ? `Not approved · ${dpo.note || ''}`
           : dpo.status === 'needs-detail'
             ? `Asked: ${dpo.note || r.question || ''}`
             : dpo.status === 'in-review'
-              ? `In review Â· since ${fmtDateTime(dpo.at)}`
+              ? `In review · since ${fmtDateTime(dpo.at)}`
               : pm.status === 'rejected'
                 ? 'Not needed unless you appeal'
                 : 'The GTH DPO checks it follows your MoU',
@@ -243,7 +243,7 @@ const stepRows = (r) => {
                 ? `Appeal by ${fmtDay(r.appealBy)}`
                 : 'Closed'
               : pm.status === 'rejected'
-                ? 'â€”'
+                ? '—'
                 : 'Next',
   };
   return [
@@ -254,7 +254,7 @@ const stepRows = (r) => {
       sub:
         r.status === 'needs-detail'
           ? 'More detail needed'
-          : `${r.details?.length ? `Detail added ${fmtDay(r.details[r.details.length - 1].at)}` : `Sent Â· ${fmtDay(r.createdAt)}`}`,
+          : `${r.details?.length ? `Detail added ${fmtDay(r.details[r.details.length - 1].at)}` : `Sent · ${fmtDay(r.createdAt)}`}`,
       action: detailAction,
     },
     pmRow,
@@ -290,17 +290,17 @@ export const buildDetail = (r) => {
         ...base,
         tone: 'green',
         heroTitle: 'Request approved',
-        heroText: `â€œ${r.title}â€ is approved. You can open it until ${fmtDate(r.accessEndsAt)}. Every view and download is logged.`,
+        heroText: `“${r.title}” is approved. You can open it until ${fmtDate(r.accessEndsAt)}. Every view and download is logged.`,
         heroAction: { id: 'dataset', label: 'Open dataset' },
         stepsSub: `Both reviewers signed off on ${fmtDay(r.approvedAt)}.`,
-        stepsBadge: '4 of 4 Â· approved',
+        stepsBadge: '4 of 4 · approved',
       };
     case 'rejected':
       return {
         ...base,
         tone: 'red',
-        heroTitle: 'We couldnâ€™t approve this request',
-        heroText: `â€œ${r.title}â€: ${r.rejectionReason || 'not approved'}. ${
+        heroTitle: 'We couldn’t approve this request',
+        heroText: `“${r.title}”: ${r.rejectionReason || 'not approved'}. ${
           appealOpen
             ? `You can appeal by ${fmtDate(r.appealBy)}; a different reviewer looks at appeals. Or send a narrower request.`
             : 'The 14-day appeal window has closed. You can send a new, narrower request.'
@@ -309,16 +309,16 @@ export const buildDetail = (r) => {
           ? { id: 'appeal', label: 'Start an appeal' }
           : { id: 'new', label: 'New request' },
         stepsSub: `${rejectStep.key === 'dpo' ? 'The data protection officer' : 'The programme manager'} stopped the request.`,
-        stepsBadge: `Not approved Â· ${fmtDay(rejectStep.at)}`,
+        stepsBadge: `Not approved · ${fmtDay(rejectStep.at)}`,
       };
     case 'ended':
       return {
         ...base,
         tone: 'red',
         heroTitle: 'Your access has ended',
-        heroText: `Access to â€œ${r.title}â€ ended on ${fmtDate(r.accessEndsAt)}. Views and downloads you made stay logged. Ask to extend for up to 30 more days, with a reason.`,
+        heroText: `Access to “${r.title}” ended on ${fmtDate(r.accessEndsAt)}. Views and downloads you made stay logged. Ask to extend for up to 30 more days, with a reason.`,
         heroAction: { id: 'extend', label: 'Ask to extend' },
-        stepsSub: `Approved ${fmtDay(r.approvedAt)} Â· access closed ${fmtDay(r.accessEndsAt)}.`,
+        stepsSub: `Approved ${fmtDay(r.approvedAt)} · access closed ${fmtDay(r.accessEndsAt)}.`,
         stepsBadge: 'Access ended',
         progress: 100,
       };
@@ -327,16 +327,16 @@ export const buildDetail = (r) => {
         ...base,
         tone: 'green',
         heroTitle: 'We need more detail on your request',
-        heroText: `The data protection officer asked about â€œ${r.title}â€: â€œ${r.question || ''}â€. Add the detail and it goes straight back to them.`,
+        heroText: `The data protection officer asked about “${r.title}”: “${r.question || ''}”. Add the detail and it goes straight back to them.`,
         heroAction: { id: 'detail', label: 'Add detail' },
-        stepsBadge: '3 of 4 Â· action needed',
+        stepsBadge: '3 of 4 · action needed',
       };
     case 'withdrawn':
       return {
         ...base,
         tone: 'red',
         heroTitle: 'You withdrew this request',
-        heroText: `â€œ${r.title}â€ was withdrawn and wonâ€™t be reviewed. You can send a new request at any time.`,
+        heroText: `“${r.title}” was withdrawn and won’t be reviewed. You can send a new request at any time.`,
         heroAction: { id: 'new', label: 'New request' },
         stepsSub: 'Withdrawn by your agency.',
         stepsBadge: 'Withdrawn',
@@ -348,10 +348,10 @@ export const buildDetail = (r) => {
         tone: 'green',
         heroTitle: r.appealOpen ? 'Your appeal is in review' : 'Your request is in review',
         heroText: atDpo
-          ? `The programme manager approved â€œ${r.title}â€. The data protection officer is checking it follows your MoU.`
-          : `${r.appealOpen ? 'A different programme manager is reviewing your appeal on' : 'A programme manager is reviewing'} â€œ${r.title}â€. Youâ€™ll hear from us by ${fmtLong(due)}.`,
+          ? `The programme manager approved “${r.title}”. The data protection officer is checking it follows your MoU.`
+          : `${r.appealOpen ? 'A different programme manager is reviewing your appeal on' : 'A programme manager is reviewing'} “${r.title}”. You’ll hear from us by ${fmtLong(due)}.`,
         heroAction: { id: 'support', label: 'Contact support' },
-        stepsBadge: atDpo ? '4 of 4 Â· in review' : '3 of 4 Â· in review',
+        stepsBadge: atDpo ? '4 of 4 · in review' : '3 of 4 · in review',
       };
     }
   }

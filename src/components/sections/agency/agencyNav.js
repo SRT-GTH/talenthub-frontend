@@ -85,12 +85,7 @@ export const activeNavId = (pathname) => {
       }
     }
   }
-  // ⚠️ ASSUMPTION: the MoU status pages and settings keep Home highlighted (the MoU frames do).
-  if (
-    !best &&
-    (path.startsWith(`${AGENCY_BASE}/mou`) || path.startsWith(`${AGENCY_BASE}/settings`))
-  ) {
-    return 'home';
-  }
+  // The MoU frames keep Home highlighted; the settings and public page frames highlight no rail item.
+  if (!best && path.startsWith(`${AGENCY_BASE}/mou`)) return 'home';
   return best;
 };
