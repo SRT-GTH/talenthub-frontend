@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { classNames } from '../../../utils/classNames.js';
 import { debug } from '../../../utils/debug.js';
+import { isRecruiterSession } from '../../../services/recruiterShell.api.js';
 import { FilterRemoveIcon } from './talentSearchIcons.jsx';
 import { MenuDivider, MenuGroupLabel, MenuPanel, MenuRow } from '../../ui/MenuPanel.jsx';
 import {
@@ -108,7 +109,8 @@ export const SkillsMenu = ({ skills, onChange, className }) => {
               key={item.id}
               icon={<PlusIcon className="size-[18px]" />}
               label={item.label}
-              description={item.meta}
+              /* The match percentages are sample data: signed-in recruiters see the skill without them. */
+              description={isRecruiterSession() ? undefined : item.meta}
               onClick={() => add(item.id)}
             />
           ))}

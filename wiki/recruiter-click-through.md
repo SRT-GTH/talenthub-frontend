@@ -55,3 +55,11 @@ Test recruiter now has an org, 1 live job, 1 draft, 1 applicant (via the app's o
 - Not reached (needs more data or time): bulk move, extend offer, hired/handoff, Help me reply, archived list, template builder, settings edit states, community and help states.
 - Talent-search skills dropdown shows suggested skills with percentages on a signed-in screen (looks like sample data; backend has none). 🔶 LIKELY
 - JT-03 e2e (job form frame) fails on the merged branch even without these edits: partner's skills-field change vs the old frame test. Owner to decide.
+
+### Round 2 (2026-12-20) ✅ VERIFIED
+
+- JT-03 resolved: only the demo location sample text was restored (Figma shows it); signed-in keeps no sample counts.
+- Skills suggestions: percentages hidden when signed in, control kept.
+- Messages: archived banner uses the real first name. Archive and Unarchive work live (toasts shown). Mute, Report, Block and Delete conversation only show a toast and change nothing on the server (no backend route); Delete just hides the row until refresh. Left in place, listed in backend-integration-gaps.
+- Settings: Change password dialog opens and closes (Esc, outside, Cancel, Close). Billing "Compare plans"/"Upgrade" go to the onboarding plan page.
+- Data-gated, not reachable: bulk move, extend offer, hired and handoff (the only candidate sits in Interview until 22 Dec; Free plan allows one post a month, already used). Hiring-preference pickers, Export CSV, Pause hiring, device log-out, keyboard shortcuts, template builder, community and help states: not driven because the local backend went down mid-run.

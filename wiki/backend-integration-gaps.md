@@ -621,3 +621,5 @@ Method: real sign-in, uploaded the four accreditation documents through the UI, 
 - Publishing before onboarding is finished saves a draft (reason org_pending) but the app toasts as if it were saved normally; the dashboard has no gate mid-onboarding. 🔗 EXTERNAL
 - Talent-search suggested skills ("In 74% of top matches") have no backend source. ⚠️ ASSUMPTION
 - POST /users/logout returns 401 on sign-out. 🔶 LIKELY
+- Recruiter messages: mute, report, block and delete conversation have no backend route; the app shows a success toast only. 🔗 EXTERNAL
+- Interview-stage card has no menu or drawer, so a scheduled candidate cannot be moved on until the time passes. ❓ NEEDS-CLARIFICATION

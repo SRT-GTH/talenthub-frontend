@@ -4,6 +4,10 @@
 - Add one student: level, year group, gender, student ID, Ghana Card per the platform rule, student phone, parent contacts; sent through the import endpoint as one row (the single-add endpoint only knows Form 1-3). Roster tabs are the year groups present, with a Level filter; rows, transfer dialog, record and home table show the year group label. Edit record shows the year group read-only for students with a level.
 - Needs backend: level and grade on add/update, per-year-group counts. Tests: `tests/unit/roster-levels.test.mjs` (8 pass). Not driven in a browser (needs a signed-in institution session).
 
+## [2026-12-20] fix | recruiter dialog pass, round 2
+
+Fixed: JT-03 frame (the partner's WP-R2-05 had also stripped "1,240 talents nearby" from the demo location list, which Figma shows; restored for demo frames only, signed-in recruiters keep the count-free LIVE_LOCATIONS); Talent Search suggested skills no longer show invented "In 74% of top matches" when signed in (control and skill kept); archived-conversation banner no longer says "Ama" on a real thread. Tested live: Help me reply, archive and unarchive, thread menu items, settings change-password dialog, billing links. Blocked: the local backend stopped and port 3000 now serves another project, so remaining data dialogs could not be driven. ✅ VERIFIED
+
 ## [2026-12-20] fix | recruiter dialog pass with live data
 
 Local backend, TEST recruiter built through the app (org, onboarding, 1 live job, 1 draft, 1 applicant from the test talent). Driven live: pipeline card menu, drawer, Not progressing, Schedule interview (+ Book / keep editing confirm, interview card), job card menu, Pause, Close posting, Duplicate as template, Delete draft, messages thread/sort menus, talent-search filter dropdowns. Fixed: job-card menu and messages thread menu now close on Esc and outside click. Open: Schedule dialog ignores Esc/backdrop (opens a Cancel confirm instead, by design); JT-03 e2e frame fails on the merged branch with or without these edits (job form skills change). ✅ VERIFIED

@@ -300,7 +300,10 @@ const RecruiterThreadView = ({
                 {ARCHIVE_VIEW.banner.title}
               </span>
               <span className="font-sans text-[12px] leading-[16px] text-[#575755]">
-                {ARCHIVE_VIEW.banner.body}
+                {ARCHIVE_VIEW.banner.body.replace(
+                  'Ama',
+                  String(conversation.name || 'they').split(' ')[0]
+                )}
               </span>
             </span>
           </span>
