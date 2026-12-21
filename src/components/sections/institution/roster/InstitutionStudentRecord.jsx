@@ -77,33 +77,36 @@ const InstitutionStudentRecord = ({ student: base, onAction }) => {
         messageTo={messageTo}
         onEdit={() => setEditing(true)}
       />
-      <div role="tablist" aria-label="Student record" className="flex flex-wrap gap-[4px]">
-        {record.tabs.map((t) => {
-          const on = t.id === tab;
-          return (
-            <button
-              key={t.id}
-              type="button"
-              role="tab"
-              aria-selected={on}
-              onClick={() => select(t.id)}
-              className={classNames(
-                'inline-flex min-h-[40px] cursor-pointer items-center gap-[8px] border-0 bg-transparent px-[14px] pt-[10px] pb-[12px] font-sans text-[15px] leading-[18px] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#387440]',
-                on
-                  ? 'border-b-2 border-solid border-[#387440] font-semibold text-[#387440]'
-                  : 'font-medium text-[#737373]'
-              )}
-            >
-              {t.label}
-              {t.count ? (
-                <span className="inline-flex h-[16px] items-center rounded-full bg-[#ebf1ec] px-[7px] text-[11.5px] leading-[14px] font-bold text-[#2d5d33]">
-                  {t.count}
-                </span>
-              ) : null}
-            </button>
-          );
-        })}
-      </div>
+      {/* A lone "Overview" tab switches nothing: the strip shows once the profile has a second section. */}
+      {record.tabs.length > 1 ? (
+        <div role="tablist" aria-label="Student record" className="flex flex-wrap gap-[4px]">
+          {record.tabs.map((t) => {
+            const on = t.id === tab;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                role="tab"
+                aria-selected={on}
+                onClick={() => select(t.id)}
+                className={classNames(
+                  'inline-flex min-h-[40px] cursor-pointer items-center gap-[8px] border-0 bg-transparent px-[14px] pt-[10px] pb-[12px] font-sans text-[15px] leading-[18px] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#387440]',
+                  on
+                    ? 'border-b-2 border-solid border-[#387440] font-semibold text-[#387440]'
+                    : 'font-medium text-[#737373]'
+                )}
+              >
+                {t.label}
+                {t.count ? (
+                  <span className="inline-flex h-[16px] items-center rounded-full bg-[#ebf1ec] px-[7px] text-[11.5px] leading-[14px] font-bold text-[#2d5d33]">
+                    {t.count}
+                  </span>
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
       <div className="grid gap-[24px] xl:grid-cols-[minmax(0,880fr)_minmax(0,425fr)]">
         <InstitutionRecordOverview record={record} />
         <InstitutionRecordRail
