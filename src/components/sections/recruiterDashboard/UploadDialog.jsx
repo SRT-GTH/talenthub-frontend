@@ -3,6 +3,7 @@ import { classNames } from '../../../utils/classNames.js';
 import Button from '../../ui/Button.jsx';
 import Modal from '../../ui/Modal.jsx';
 import Select from '../../ui/form/Select.jsx';
+import { DocStatus } from './VerificationWidget.jsx';
 import { dashIcons } from './recruiterDashboardIcons.js';
 import { UPLOAD_DIALOG } from './recruiterDashboardData.js';
 
@@ -21,7 +22,15 @@ const sizeLabel = (n) =>
   n >= 1024 * 1024
     ? `${(n / (1024 * 1024)).toFixed(1)} MB`
     : `${Math.max(1, Math.round(n / 1024))} KB`;
-const UploadDialog = ({ org, step = 'choose', onCancel, onDone, onUploadFile, defaultType }) => {
+const UploadDialog = ({
+  org,
+  step = 'choose',
+  onCancel,
+  onDone,
+  onUploadFile,
+  defaultType,
+  documents,
+}) => {
   const live = typeof onUploadFile === 'function';
   const [type, setType] = useState(
     live && UPLOAD_DIALOG.types.includes(defaultType) ? defaultType : 'TIN certificate'
@@ -30,6 +39,8 @@ const UploadDialog = ({ org, step = 'choose', onCancel, onDone, onUploadFile, de
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const input = useRef(null);
+  // Radio rows with the Missing / Verified chips (Figma D51). Demo: the drawn documents; signed in: the real statuses only.
+  const docRows = documents && documents.length ? documents : null;
   const uploading = live ? busy : step === 'uploading';
   const pick = (f) => {
     if (!f) return;
@@ -158,14 +169,61 @@ const UploadDialog = ({ org, step = 'choose', onCancel, onDone, onUploadFile, de
           </ul>
         ) : (
           <div className="flex flex-col gap-[14px]">
-            <Select
-              label={UPLOAD_DIALOG.typeLabel}
-              options={UPLOAD_DIALOG.types}
-              value={type}
-              onChange={setType}
-            />
+            {docRows ? (
+              <div
+                role="radiogroup"
+                aria-label={UPLOAD_DIALOG.typeLabel}
+                className="flex flex-col gap-[14px]"
+              >
+                <span className="font-sans text-[14px] leading-[24px] font-medium text-[#111]">
+                  {UPLOAD_DIALOG.typeLabel}
+                </span>
+                {docRows.map((doc) => {
+                  const on = type === doc.label;
+                  const locked = doc.status === 'Verified';
+                  return (
+                    <button
+                      key={doc.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      disabled={locked}
+                      onClick={() => setType(doc.label)}
+                      className={classNames(
+                        'flex w-full cursor-pointer items-center justify-between gap-[12px] rounded-[10px] border border-solid px-[16px] py-[12px] text-left font-sans text-[14px] leading-[24px] text-[#111] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green disabled:cursor-default',
+                        on
+                          ? 'border-[1.5px] border-[#387440] bg-[#ebf1ec]/50 font-medium'
+                          : 'border-[#dbddd8] bg-transparent font-normal',
+                        locked && 'opacity-60'
+                      )}
+                    >
+                      <span className="flex items-center gap-[10px]">
+                        <span
+                          aria-hidden="true"
+                          className={classNames(
+                            'flex size-[16px] shrink-0 items-center justify-center rounded-full border border-solid',
+                            on ? 'border-[#387440]' : 'border-[#c9cac5]'
+                          )}
+                        >
+                          {on ? <span className="size-[8px] rounded-full bg-[#387440]" /> : null}
+                        </span>
+                        {doc.label}
+                      </span>
+                      <DocStatus status={doc.status} />
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <Select
+                label={UPLOAD_DIALOG.typeLabel}
+                options={UPLOAD_DIALOG.types}
+                value={type}
+                onChange={setType}
+              />
+            )}
             <div
-              className="flex flex-col items-center gap-[6px] rounded-[16px] border border-dashed border-[#c1d4c4] bg-[#fafcfa] px-[24px] py-[32px] text-center"
+              className="flex flex-col items-center gap-[8px] rounded-[16px] border-[1.5px] border-dashed border-[#387440] bg-[#fffefc] px-[24px] py-[28px] text-center"
               onDragOver={live ? (e) => e.preventDefault() : undefined}
               onDrop={
                 live
@@ -176,12 +234,14 @@ const UploadDialog = ({ org, step = 'choose', onCancel, onDone, onUploadFile, de
                   : undefined
               }
             >
-              <img
-                src={dashIcons.uploadDialogTile}
-                alt=""
-                aria-hidden="true"
-                className="size-[22px]"
-              />
+              <span className="flex size-[48px] items-center justify-center rounded-full bg-[#ebf1ec]">
+                <img
+                  src={dashIcons.uploadDialogTile}
+                  alt=""
+                  aria-hidden="true"
+                  className="size-[22px]"
+                />
+              </span>
               <p className="m-0 font-sans text-[14px] leading-[24px] text-[#111]">
                 {UPLOAD_DIALOG.dropLead(type)}{' '}
                 {live ? (
@@ -216,34 +276,43 @@ const UploadDialog = ({ org, step = 'choose', onCancel, onDone, onUploadFile, de
                   {busy ? ' · uploading…' : ''}
                 </p>
               ) : null}
+              <p className="m-0 font-sans text-[12px] leading-[20px] text-[#575755]">
+                {UPLOAD_DIALOG.privacy}
+              </p>
             </div>
             {error ? (
               <p role="alert" className="m-0 font-sans text-[13px] leading-[20px] text-[#902b20]">
                 {error}
               </p>
             ) : null}
-            <p className="m-0 font-sans text-[12px] leading-[20px] text-[#575755]">
-              {UPLOAD_DIALOG.privacy}
-            </p>
           </div>
         )}
 
         <div className="flex justify-end gap-[12px]">
-          <Button variant="tertiary" onClick={onCancel}>
+          <Button
+            variant="tertiary"
+            size="sm"
+            className="!py-[11px] !text-[14px] !leading-[22px] !font-medium"
+            onClick={onCancel}
+          >
             {UPLOAD_DIALOG.cancel}
           </Button>
           <Button
             variant="primary"
+            size="sm"
+            className="!py-[11px] !text-[14px] !leading-[22px] !font-medium disabled:!border-transparent disabled:!bg-transparent disabled:!text-[#a8aaa5] disabled:!opacity-100 disabled:!drop-shadow-none"
             disabled={live ? !file || busy : !uploading}
             onClick={live ? send : onDone}
           >
-            <img
-              src={dashIcons.uploadConfirmDisabledIcon}
-              alt=""
-              aria-hidden="true"
-              className="size-[16px]"
-            />
-            {uploading ? UPLOAD_DIALOG.uploading : UPLOAD_DIALOG.upload}
+            <span className="inline-flex items-center gap-2">
+              <img
+                src={dashIcons.uploadConfirmDisabledIcon}
+                alt=""
+                aria-hidden="true"
+                className="size-[16px] shrink-0"
+              />
+              {uploading ? UPLOAD_DIALOG.uploading : UPLOAD_DIALOG.upload}
+            </span>
           </Button>
         </div>
       </div>

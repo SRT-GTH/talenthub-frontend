@@ -305,22 +305,32 @@ export const MENU_TOASTS = {
   refreshed: { tone: 'success', title: 'Success - Inbox up to date', message: '' },
 };
 
-/* Help me reply: short replies a recruiter can send as they are or edit. Written without names so they fit any thread. */
+/* Help me reply (Figma 10124:24983): three reply ideas. They are fixed templates filled with the candidate's first name; there is
+   no reply-suggestion service behind them (wiki/backend-integration-gaps.md), so nothing here pretends to be AI-written. */
+export const REPLY_IDEAS_COPY = {
+  title: 'Hiring Assistant · reply ideas',
+  close: 'Close',
+  use: 'Use',
+  note: 'Drafts are only suggestions. Nothing is sent until you press send.',
+};
 export const REPLY_IDEAS = [
   {
-    id: 'thanks',
-    label: 'Thank them',
-    text: 'Thanks for applying. We are reviewing your application and will update you soon.',
+    id: 'portfolio',
+    label: 'Thank and ask for portfolio',
+    text: (first) =>
+      `Hi ${first}, thanks for applying! Could you share 2–3 projects you’re proudest of?`,
   },
   {
-    id: 'interview',
-    label: 'Ask for a time',
-    text: 'Thanks for your interest. Which days this week suit you for a short interview?',
+    id: 'intro-call',
+    label: 'Invite to a short intro call',
+    text: (first) =>
+      `Hi ${first}, your experience stands out. Are you free for a 30-minute call this week?`,
   },
   {
-    id: 'details',
-    label: 'Ask for details',
-    text: 'Could you share a little more about your recent experience for this role?',
+    id: 'availability',
+    label: 'Ask about availability',
+    text: () =>
+      'Thanks for applying! When could you start, and are you open to the work setup in the posting?',
   },
 ];
 

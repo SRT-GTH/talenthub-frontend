@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { CANDIDATES } from '../talentCandidateProfile/talentCandidateProfileData.js';
 import { debug } from '../../../utils/debug.js';
 import { MeatballMenuIcon } from '../jobPostings/jobPostingsIcons.jsx';
@@ -14,6 +14,7 @@ import {
   EMPTY,
   MENU_ITEMS,
   REPLY_IDEAS,
+  REPLY_IDEAS_COPY,
   THREADS,
   THREAD_HEADER,
 } from './recruiterInboxData.js';
@@ -206,12 +207,15 @@ const RecruiterThreadView = ({
   // Signed in: the composer sends for real (onSend) and the thread is the API's messages (liveThread).
   const [draft, setDraft] = useState('');
   // Help me reply: three short ideas above the composer; picking one puts it in the box to edit and send.
-  const [ideasOpen, setIdeasOpen] = useState(false);
+  const [searchParams] = useSearchParams();
+  const [ideasOpen, setIdeasOpen] = useState(searchParams.get('reply') === 'ideas');
+  const firstName = String(conversation?.name || 'there').split(' ')[0];
   const inputRef = useRef(null);
   const pickIdea = (idea) => {
     log('help me reply: idea picked', idea.id);
-    if (onSend) setDraft(idea.text);
-    else if (inputRef.current) inputRef.current.value = idea.text;
+    const text = idea.text(firstName);
+    if (onSend) setDraft(text);
+    else if (inputRef.current) inputRef.current.value = text;
     setIdeasOpen(false);
     inputRef.current?.focus();
   };
@@ -371,24 +375,47 @@ const RecruiterThreadView = ({
         <div
           role="region"
           aria-label="Reply ideas"
-          className="mt-[12px] flex shrink-0 flex-col gap-[8px] rounded-[16px] border border-solid border-[#c1d4c4] bg-[#f3f6f3] px-[14px] py-[12px]"
+          className="mt-[12px] flex shrink-0 flex-col gap-[12px] rounded-[16px] bg-[#ebf1ec]/50 p-[16px]"
         >
-          <span className="font-sans text-[12px] leading-[16px] font-semibold text-[#2a5730]">
-            Pick a reply, then edit it before you send
-          </span>
-          <div className="flex flex-wrap gap-[8px]">
-            {REPLY_IDEAS.map((idea) => (
-              <button
-                key={idea.id}
-                type="button"
-                title={idea.text}
-                onClick={() => pickIdea(idea)}
-                className="inline-flex min-h-[32px] cursor-pointer items-center rounded-full border border-solid border-[#c1d4c4] bg-white px-[14px] font-sans text-[13px] leading-[16px] font-medium text-[#1c2a21] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
-              >
-                {idea.label}
-              </button>
-            ))}
+          <div className="flex items-center justify-between gap-[12px]">
+            <span className="flex items-center gap-[8px] font-sans text-[14px] leading-[24px] font-semibold text-[#111]">
+              <InboxGlyph name="sparkles-reply" className="size-[18px]" />
+              {REPLY_IDEAS_COPY.title}
+            </span>
+            <button
+              type="button"
+              onClick={() => setIdeasOpen(false)}
+              className="cursor-pointer border-0 bg-transparent p-0 font-sans text-[14px] leading-[24px] font-medium text-[#387440] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
+            >
+              {REPLY_IDEAS_COPY.close}
+            </button>
           </div>
+          {REPLY_IDEAS.map((idea) => (
+            <div
+              key={idea.id}
+              className="flex flex-col gap-[4px] rounded-[16px] border border-solid border-[#e5e8e2] bg-white p-[12px]"
+            >
+              <div className="flex items-center justify-between gap-[12px]">
+                <span className="font-sans text-[14px] leading-[24px] font-medium text-[#111]">
+                  {idea.label}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => pickIdea(idea)}
+                  aria-label={`${REPLY_IDEAS_COPY.use}: ${idea.label}`}
+                  className="cursor-pointer border-0 bg-transparent p-0 font-sans text-[14px] leading-[24px] font-medium text-[#387440] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
+                >
+                  {REPLY_IDEAS_COPY.use}
+                </button>
+              </div>
+              <span className="font-sans text-[12px] leading-[20px] text-[#575755]">
+                “{idea.text(firstName)}”
+              </span>
+            </div>
+          ))}
+          <span className="font-sans text-[10px] leading-[16px] tracking-[0.4px] text-[#575755] uppercase">
+            {REPLY_IDEAS_COPY.note}
+          </span>
         </div>
       ) : null}
       <form

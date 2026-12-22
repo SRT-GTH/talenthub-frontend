@@ -77,7 +77,7 @@ const MIN_CHARS = 20;
 export const FeedbackDialog = ({ candidate, initial = {}, onCancel, onSubmit }) => {
   const first = candidate.name.split(' ')[0];
   const [rating, setRating] = useState(initial.rating ?? 0);
-  const [levels, setLevels] = useState({});
+  const [levels, setLevels] = useState(initial.levels ?? {});
   const [text, setText] = useState(initial.text ?? '');
   const tooShort = text.length > 0 && text.length < MIN_CHARS;
   const canSubmit = rating > 0 && text.length >= MIN_CHARS;
@@ -188,26 +188,37 @@ export const FeedbackDialog = ({ candidate, initial = {}, onCancel, onSubmit }) 
           value={text}
           onChange={(event) => setText(event.target.value)}
           error={tooShort ? FEEDBACK_DIALOG.tooShort : undefined}
-          counterSuffix={FEEDBACK_DIALOG.counterSuffix}
+          counterSuffix={tooShort ? undefined : FEEDBACK_DIALOG.counterSuffix}
+          counterInside
+          rows={2}
           counterErrorTone
         />
 
         <div className="flex justify-end gap-[12px]">
-          <Button variant="tertiary" onClick={onCancel}>
+          <Button
+            variant="tertiary"
+            size="sm"
+            className="!py-[11px] !text-[14px] !leading-[22px] !font-medium"
+            onClick={onCancel}
+          >
             {FEEDBACK_DIALOG.cancel}
           </Button>
           <Button
             variant="primary"
+            size="sm"
+            className="!py-[11px] !text-[14px] !leading-[22px] !font-medium"
             disabled={!canSubmit}
             onClick={() => onSubmit({ rating, levels, text })}
           >
-            <img
-              src={dashIcons.feedbackSubmitDisabledSend}
-              alt=""
-              aria-hidden="true"
-              className="size-[16px]"
-            />
-            {FEEDBACK_DIALOG.submit}
+            <span className="inline-flex items-center gap-2">
+              <img
+                src={dashIcons.feedbackSubmitDisabledSend}
+                alt=""
+                aria-hidden="true"
+                className="size-[16px] shrink-0"
+              />
+              {FEEDBACK_DIALOG.submit}
+            </span>
           </Button>
         </div>
       </div>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import DashboardPageBackground from '../dashboard/DashboardPageBackground.jsx';
 import OnboardingHeader from '../../shared/OnboardingHeader.jsx';
 import { RECRUITER_API_ERROR_EVENT } from '../../../services/recruiterOnboarding.api.js';
 import RecruiterOnboardingPanel from './RecruiterOnboardingPanel.jsx';
@@ -80,14 +81,17 @@ const RecruiterOnboardingShell = ({
         </div>
       )}
       <div className="relative flex flex-1 min-h-0 overflow-clip">
-        <div className="flex flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden no-scrollbar max-md:scroll-pb-28 max-lg:relative max-lg:z-10">
+        <DashboardPageBackground variant="onboarding" />
+        <div className="relative flex flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden no-scrollbar max-md:scroll-pb-28 max-lg:relative max-lg:z-10">
           <div
             className={classNames(
-              'flex min-w-0 flex-1 items-start justify-center px-6 pt-12 pb-12 md:pt-16 max-md:px-4 max-md:pt-3 max-md:pb-3',
+              'flex min-w-0 flex-1 items-start justify-center px-6 pt-12 pb-12 md:py-12 max-md:px-4 max-md:pt-3 max-md:pb-3',
               className
             )}
           >
-            {children}
+            {/* my-auto: centred under the stepper when the content is shorter than the page, top-aligned and
+                scrollable when it is taller (Figma 7374:*). */}
+            <div className="flex w-full min-w-0 justify-center md:my-auto">{children}</div>
           </div>
         </div>
         {panel !== false && panel}
