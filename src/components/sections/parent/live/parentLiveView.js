@@ -98,10 +98,11 @@ export const sidebarState = (me) => {
   const rel = RELATIONSHIP_LABEL[me?.parent?.relationship] || 'Parent';
   // "This week": there is no weekly checklist on the server, so no "N of 3 done" and no progress bar for a signed-in
   // parent (done: null). The line says what waits for them instead, from the real counts.
-  const waiting = (c.toReview || 0) + (c.flagsToCheck || 0);
+  // toReview already includes the fixes to check (backend: toReview = flagsToCheck for now), so take the larger, never the sum.
+  const waiting = Math.max(c.toReview || 0, c.flagsToCheck || 0);
   let note = '';
   if (n === 0) note = 'Link your child to get started →';
-  else if (c.flagsToCheck) note = `${plural(c.flagsToCheck, 'fix')} to check →`;
+  else if (c.flagsToCheck) note = `${plural(c.flagsToCheck, 'fix', 'fixes')} to check →`;
   return {
     role: n ? `${rel} · ${plural(n, 'ward')} linked` : `${rel} · no ward linked yet`,
     done: null,

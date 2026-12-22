@@ -12,7 +12,10 @@ import {
   submitEvaluation,
 } from '../../../../services/parentEvaluations.api.js';
 import ParentButton from '../ParentButton.jsx';
+import checkIcon from '../../../../assets/parent/eval-check-circle.svg';
+import clockIcon from '../../../../assets/parent/eval-time-clock.svg';
 import TabCard from '../wards/tabs/TabCard.jsx';
+import { WardTabError, WardTabLoading } from '../wards/WardStates.jsx';
 
 const log = debug('EvaluateLive');
 
@@ -43,6 +46,34 @@ const day = (iso) =>
     ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
     : '';
 
+const H20 =
+  'm-0 font-sans text-[20px] leading-[1.25] font-semibold tracking-[-0.1px] text-[#1c2a21]';
+
+/* Round avatar: the child's photo when the API sends one, else their initials. */
+const Initials = ({ name, photo, size }) =>
+  photo ? (
+    <img
+      src={photo}
+      alt=""
+      draggable="false"
+      style={{ width: size, height: size }}
+      className="shrink-0 rounded-full object-cover"
+    />
+  ) : (
+    <span
+      aria-hidden="true"
+      style={{ width: size, height: size }}
+      className="flex shrink-0 items-center justify-center rounded-full bg-[#dfeadf] font-sans text-[13px] font-semibold text-[#2a5730]"
+    >
+      {String(name || '?')
+        .split(/\s+/)
+        .map((p) => p[0])
+        .slice(0, 2)
+        .join('')
+        .toUpperCase()}
+    </span>
+  );
+
 const ErrorLine = ({ children }) =>
   children ? (
     <p role="alert" className="m-0 font-sans text-[14px] leading-[20px] text-[#b42318]">
@@ -53,8 +84,8 @@ const ErrorLine = ({ children }) =>
 /* One radio row (a child, a kind of evaluation, an answer). */
 const Choice = ({ name, checked, onChange, disabled, children, hint }) => (
   <label
-    className={`flex items-start gap-[12px] rounded-[14px] border border-solid px-[16px] py-[12px] ${
-      checked ? 'border-[#387440] bg-[#f5f9f5]' : 'border-[#e7e7e7] bg-white'
+    className={`flex items-center gap-[12px] rounded-[14px] border border-solid px-[16px] py-[12px] ${
+      checked ? 'border-[#387440] bg-[#ebf1ec]' : 'border-[#e7e7e7] bg-white'
     } ${disabled ? 'opacity-60' : 'cursor-pointer'}`}
   >
     <input
@@ -63,7 +94,7 @@ const Choice = ({ name, checked, onChange, disabled, children, hint }) => (
       checked={checked}
       disabled={disabled}
       onChange={onChange}
-      className="mt-[4px] size-[16px] accent-[#387440]"
+      className="size-[16px] accent-[#387440]"
     />
     <span className="flex min-w-0 flex-col">
       <span className={LABEL}>{children}</span>
@@ -81,9 +112,12 @@ const Start = ({ onOpen }) => {
   const [wardId, setWardId] = useState('');
   const [kind, setKind] = useState('general');
   const [busy, setBusy] = useState(false);
+  const [discarding, setDiscarding] = useState('');
+  const [tries, setTries] = useState(0);
 
   useEffect(() => {
     let alive = true;
+    setError('');
     fetchEvaluations()
       .then((out) => {
         if (!alive) return;
@@ -99,7 +133,7 @@ const Start = ({ onOpen }) => {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [tries]);
 
   const start = async () => {
     setBusy(true);
@@ -117,7 +151,30 @@ const Start = ({ onOpen }) => {
     }
   };
 
-  if (!data) return error ? <ErrorLine>{error}</ErrorLine> : <p className={TEXT}>Loading…</p>;
+  const discard = async (id) => {
+    setBusy(true);
+    setError('');
+    try {
+      await discardEvaluation(id);
+      setData((d) => ({ ...d, evaluations: (d.evaluations || []).filter((x) => x.id !== id) }));
+      setDiscarding('');
+    } catch (err) {
+      setError(parentError(err, 'We couldn’t discard the evaluation. Try again.'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!data)
+    return error ? (
+      <WardTabError
+        title="We couldn’t load evaluations"
+        message={error}
+        onRetry={() => setTries((n) => n + 1)}
+      />
+    ) : (
+      <WardTabLoading label="Loading evaluations" />
+    );
   const wards = data.wards || [];
   const open = (data.evaluations || []).filter((e) => e.status === 'pending');
   const sent = (data.evaluations || []).filter((e) => e.status !== 'pending');
@@ -128,54 +185,129 @@ const Start = ({ onOpen }) => {
   return (
     <>
       {open.length ? (
-        <TabCard title="Continue where you left off" gap={12}>
+        <section
+          aria-label="Continue where you left off"
+          className="flex flex-col gap-[14px] overflow-clip rounded-[24px] border border-solid border-[#e7e7e7] bg-white p-[24px] shadow-[0_5px_17px_rgba(28,42,33,0.03)]"
+        >
+          <p className="m-0 font-sans text-[10px] leading-[normal] font-bold tracking-[0.8px] text-[#387440] uppercase max-lg:text-[12px]">
+            Continue where you left off
+          </p>
           {open.map((e) => (
-            <div key={e.id} className="flex flex-wrap items-center justify-between gap-[12px]">
-              <span className={TEXT}>
-                {nameOf(e)} · {e.kindLabel} · {e.answered} of {e.total} answered
-                {e.expiresAt ? ` · kept until ${day(e.expiresAt)}` : ''}
-              </span>
-              <button type="button" className={LINK} onClick={() => onOpen(e.id)}>
-                Continue
-              </button>
+            <div key={e.id} className="flex flex-col gap-[10px]">
+              <div className="flex min-h-[70px] items-center gap-[14px] max-md:flex-wrap">
+                <Initials name={nameOf(e)} size={48} />
+                <div className="flex min-w-0 flex-1 flex-col gap-[6px] max-md:basis-[calc(100%-62px)]">
+                  <p className="m-0 font-sans text-[17px] leading-[normal] font-semibold text-[#1c2a21]">
+                    {e.kindLabel} evaluation · {nameOf(e)}
+                  </p>
+                  <p className="m-0 font-sans text-[12.5px] leading-[normal] text-[#575755]">
+                    {e.answered} of {e.total} answered
+                    {e.expiresAt ? ` · kept until ${day(e.expiresAt)}` : ''}
+                  </p>
+                  <div
+                    role="progressbar"
+                    aria-label="Evaluation progress"
+                    aria-valuemin={0}
+                    aria-valuemax={e.total}
+                    aria-valuenow={e.answered}
+                    className="h-[6px] w-full overflow-clip rounded-[3px] bg-[#ebf1ec]"
+                  >
+                    <div
+                      className="h-[6px] rounded-[3px] bg-[#387440]"
+                      style={{
+                        width: `${e.total ? Math.round((e.answered / e.total) * 100) : 0}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+                {discarding === e.id ? (
+                  <>
+                    <span className="font-sans text-[14px] font-semibold text-[#1c2a21]">
+                      Discard this evaluation?
+                    </span>
+                    <ParentButton variant="secondary" onClick={() => setDiscarding('')}>
+                      Keep going
+                    </ParentButton>
+                    <ParentButton onClick={() => discard(e.id)} disabled={busy}>
+                      {busy ? 'Discarding…' : 'Discard'}
+                    </ParentButton>
+                  </>
+                ) : (
+                  <>
+                    <ParentButton variant="secondary" onClick={() => setDiscarding(e.id)}>
+                      Discard
+                    </ParentButton>
+                    <ParentButton onClick={() => onOpen(e.id)}>Continue</ParentButton>
+                  </>
+                )}
+              </div>
+              <p className="m-0 font-sans text-[12px] leading-[normal] text-[#575755]">
+                You can have one evaluation going per ward. Finish or discard this one to start a
+                new one for {nameOf(e)}.
+              </p>
             </div>
           ))}
-        </TabCard>
+        </section>
       ) : null}
-      <TabCard title="Start an evaluation" gap={16}>
-        <p className={TEXT}>
-          Answer a short set of questions about your child. They see every answer first and can
-          accept it or ask for a review before anything shows on their profile.
-        </p>
-        <fieldset className="m-0 flex min-w-0 flex-col gap-[8px] border-0 p-0">
-          <legend className={`${LABEL} mb-[8px] p-0`}>Who are you evaluating?</legend>
-          {wards.map((w) => (
-            <Choice
-              key={w.wardId}
-              name="ward"
-              checked={wardId === w.wardId}
-              disabled={!w.eligible}
-              onChange={() => setWardId(w.wardId)}
-              hint={
-                w.eligible ? null : `${w.firstName} ${BLOCKED[w.blockedReason] || BLOCKED.off}.`
-              }
-            >
-              {label[w.wardId] || w.firstName}
-            </Choice>
-          ))}
+      <section
+        aria-label="Start an evaluation"
+        className="flex flex-col gap-[14px] rounded-[24px] border border-solid border-[#e7e7e7] bg-white p-[22px] shadow-[0_5px_17px_rgba(28,42,33,0.03)]"
+      >
+        <fieldset className="m-0 flex min-w-0 flex-col gap-[14px] border-0 p-0">
+          <legend className={`${H20} mb-[14px] p-0`}>Who are you evaluating?</legend>
+          <div className="flex flex-wrap items-start gap-[12px]">
+            {wards.map((w) => (
+              <label
+                key={w.wardId}
+                className={`flex items-center gap-[10px] rounded-[16px] border border-solid p-[14px] ${
+                  wardId === w.wardId
+                    ? 'border-[#387440] bg-[#ebf1ec]'
+                    : 'border-[#e7e7e7] bg-white'
+                } ${w.eligible ? 'cursor-pointer' : 'opacity-60'} focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#387440]`}
+              >
+                <input
+                  type="radio"
+                  name="ward"
+                  checked={wardId === w.wardId}
+                  disabled={!w.eligible}
+                  onChange={() => setWardId(w.wardId)}
+                  className="sr-only"
+                />
+                <Initials name={w.name || w.firstName} photo={w.photo} size={36} />
+                <span className="flex flex-col">
+                  <span className="font-sans text-[15px] leading-[normal] font-semibold whitespace-nowrap text-[#1c2a21]">
+                    {w.firstName}
+                    {w.age != null ? ` · ${w.age}` : ''}
+                  </span>
+                  {w.eligible ? null : (
+                    <span className="font-sans text-[12px] text-[#575755]">
+                      {w.firstName} {BLOCKED[w.blockedReason] || BLOCKED.off}.
+                    </span>
+                  )}
+                </span>
+              </label>
+            ))}
+          </div>
         </fieldset>
-        <fieldset className="m-0 flex min-w-0 flex-col gap-[8px] border-0 p-0">
-          <legend className={`${LABEL} mb-[8px] p-0`}>What kind of evaluation?</legend>
+        <fieldset className="m-0 flex min-w-0 flex-col gap-[10px] border-0 p-0">
+          <legend className={`${H20} mb-[14px] p-0`}>What kind of evaluation?</legend>
           {(data.kinds || []).map((k) => (
-            <Choice
+            <label
               key={k.key}
-              name="kind"
-              checked={kind === k.key}
-              onChange={() => setKind(k.key)}
-              hint={`${k.count} questions`}
+              className={`flex w-full cursor-pointer flex-col gap-[2px] rounded-[16px] border border-solid p-[16px] leading-[normal] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#387440] ${
+                kind === k.key ? 'border-[#387440] bg-[#ebf1ec]' : 'border-[#e7e7e7] bg-white'
+              }`}
             >
-              {k.label}
-            </Choice>
+              <input
+                type="radio"
+                name="kind"
+                checked={kind === k.key}
+                onChange={() => setKind(k.key)}
+                className="sr-only"
+              />
+              <span className="font-sans text-[15px] font-semibold text-[#1c2a21]">{k.label}</span>
+              <span className="font-sans text-[13px] text-[#575755]">{k.count} questions</span>
+            </label>
           ))}
         </fieldset>
         <ErrorLine>{error}</ErrorLine>
@@ -184,7 +316,7 @@ const Start = ({ onOpen }) => {
             {busy ? 'Starting…' : 'Start evaluation'}
           </ParentButton>
         </div>
-      </TabCard>
+      </section>
       {sent.length ? (
         <TabCard title="Evaluations you sent" gap={12}>
           {sent.map((e) => (
@@ -205,13 +337,18 @@ const Start = ({ onOpen }) => {
 };
 
 /* One question: the options and an optional note. `onSave(value, comment)` resolves when stored. */
-const AnswerForm = ({ question, initial, saveLabel, busy, onSave, onBack }) => {
+const AnswerForm = ({ question, initial, saveLabel, busy, name, onSave, onBack, footer }) => {
   const [value, setValue] = useState(initial?.value || '');
   const [comment, setComment] = useState(initial?.comment || '');
   return (
     <>
+      {question.short ? (
+        <p className="m-0 font-sans text-[10px] leading-[normal] font-bold tracking-[0.8px] text-[#387440] uppercase max-lg:text-[12px]">
+          {question.short}
+        </p>
+      ) : null}
       <fieldset className="m-0 flex min-w-0 flex-col gap-[8px] border-0 p-0">
-        <legend className="m-0 mb-[12px] p-0 font-sans text-[20px] leading-[28px] font-semibold text-[#1c2a21]">
+        <legend className="m-0 mb-[12px] p-0 font-sans text-[22px] leading-[28px] font-semibold tracking-[-0.1px] text-[#1c2a21]">
           {question.question}
         </legend>
         {(question.options || []).map((o) => (
@@ -226,29 +363,32 @@ const AnswerForm = ({ question, initial, saveLabel, busy, onSave, onBack }) => {
         ))}
       </fieldset>
       <label className="flex flex-col gap-[6px]">
-        <span className={LABEL}>
-          Add a note{' '}
-          <span className="font-normal text-[#575755]">
-            (optional, {comment.length} / {NOTE_MAX})
-          </span>
+        <span className="font-sans text-[13px] leading-[normal] font-semibold text-[#1c2a21]">
+          Add a note <span className="font-normal text-[#575755]">(optional)</span>
         </span>
         <textarea
           rows={2}
           maxLength={NOTE_MAX}
           value={comment}
           onChange={(e) => setComment(e.target.value)}
-          className="w-full resize-none rounded-[10px] border border-solid border-[#cccccc] bg-white px-[16px] py-[12px] font-sans text-[14px] leading-[20px] text-[#1c2a21] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
+          className="w-full resize-none rounded-[10px] border border-solid border-[#cccccc] bg-white px-[16px] py-[12px] font-sans text-[14px] leading-[20px] text-[#1c2a21] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440] md:max-w-[520px]"
         />
+        <span className="font-sans text-[12px] leading-[normal] text-[#575755]">
+          Up to {NOTE_MAX} characters ({comment.length} used). {name} and recruiters can see notes.
+        </span>
       </label>
-      <div className="flex flex-wrap items-center gap-[12px]">
-        {onBack ? (
-          <ParentButton variant="secondary" onClick={onBack} disabled={busy}>
-            Back
+      <div className="flex flex-wrap items-center justify-between gap-[12px]">
+        <div className="min-w-0">{footer}</div>
+        <div className="flex flex-wrap items-center gap-[12px]">
+          {onBack ? (
+            <ParentButton variant="secondary" onClick={onBack} disabled={busy}>
+              Back
+            </ParentButton>
+          ) : null}
+          <ParentButton onClick={() => onSave(value, comment.trim())} disabled={busy || !value}>
+            {busy ? 'Saving…' : saveLabel}
           </ParentButton>
-        ) : null}
-        <ParentButton onClick={() => onSave(value, comment.trim())} disabled={busy || !value}>
-          {busy ? 'Saving…' : saveLabel}
-        </ParentButton>
+        </div>
       </div>
     </>
   );
@@ -295,72 +435,81 @@ const Questions = ({ evaluation, questions, onSent, onLeave }) => {
     }
   };
 
-  return (
-    <TabCard gap={18}>
-      <div className="flex flex-wrap items-center justify-between gap-[12px]">
-        <span className="font-sans text-[12px] font-bold tracking-[0.88px] text-[#575755] uppercase">
-          {evaluation.kindLabel} · {name} · Question {index + 1} of {questions.length}
-        </span>
-        <button type="button" className={LINK} onClick={onLeave}>
-          Save and finish later
-        </button>
-      </div>
-      <div
-        role="progressbar"
-        aria-valuemin={0}
-        aria-valuemax={questions.length}
-        aria-valuenow={index}
-        aria-label="Questions answered"
-        className="h-[7px] overflow-clip rounded-[4px] bg-[#ebf1ec]"
+  const footer = confirmDiscard ? (
+    <span className="flex flex-wrap items-center gap-[14px]">
+      <span className={TEXT}>Delete this evaluation and every answer in it?</span>
+      <button type="button" className={`${LINK} !text-[#902b20]`} onClick={discard} disabled={busy}>
+        Yes, discard it
+      </button>
+      <button type="button" className={LINK} onClick={() => setConfirmDiscard(false)}>
+        Keep it
+      </button>
+    </span>
+  ) : (
+    <span className="flex flex-wrap items-center gap-[8px] font-sans text-[12px] text-[#575755]">
+      Your answers save as you go
+      <span aria-hidden="true">·</span>
+      <button type="button" className={LINK} onClick={onLeave}>
+        Save and finish later
+      </button>
+      <span aria-hidden="true">·</span>
+      <button
+        type="button"
+        className={`${LINK} !text-[#902b20]`}
+        onClick={() => setConfirmDiscard(true)}
       >
-        <span
-          className="block h-[7px] rounded-[4px] bg-[#387440]"
-          style={{ width: `${(index / questions.length) * 100}%` }}
-        />
-      </div>
-      <AnswerForm
-        key={q.id}
-        question={q}
-        initial={answers[q.id]}
-        busy={busy}
-        saveLabel={last ? `Send to ${name}` : 'Next'}
-        onSave={save}
-        onBack={index > 0 ? () => setIndex(index - 1) : null}
-      />
-      <ErrorLine>{error}</ErrorLine>
-      {last ? (
-        <p className={TEXT}>
-          Once sent, your answers can’t be changed. {name} sees them first and decides what shows on
-          their profile.
-        </p>
-      ) : null}
-      <div className="border-t border-solid border-[#e7e7e7] pt-[14px]">
-        {confirmDiscard ? (
-          <span className="flex flex-wrap items-center gap-[14px]">
-            <span className={TEXT}>Delete this evaluation and every answer in it?</span>
-            <button
-              type="button"
-              className={`${LINK} !text-[#902b20]`}
-              onClick={discard}
-              disabled={busy}
-            >
-              Yes, discard it
-            </button>
-            <button type="button" className={LINK} onClick={() => setConfirmDiscard(false)}>
-              Keep it
-            </button>
+        Discard evaluation
+      </button>
+    </span>
+  );
+
+  return (
+    <>
+      <div className="flex flex-col gap-[3px]">
+        <div className="flex flex-wrap items-center gap-[12px]">
+          <h1 className={H1}>Evaluating {name}</h1>
+          <span className="rounded-full bg-[#ebf1ec] px-[10px] py-[4px] font-sans text-[12px] leading-[normal] font-semibold text-[#2a5730]">
+            Question {index + 1} of {questions.length}
           </span>
-        ) : (
-          <button
-            type="button"
-            className={`${LINK} !text-[#902b20]`}
-            onClick={() => setConfirmDiscard(true)}
-          >
-            Discard this evaluation
-          </button>
-        )}
+        </div>
+        <p className="m-0 font-sans text-[14px] leading-[22px] text-[#999]">
+          {evaluation.kindLabel} evaluation · your answers save automatically
+        </p>
       </div>
-    </TabCard>
+      <section className="flex flex-col gap-[18px] overflow-clip rounded-[24px] border border-solid border-[#e7e7e7] bg-white p-[24px] shadow-[0_5px_17px_rgba(28,42,33,0.03)]">
+        <div
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={questions.length}
+          aria-valuenow={index}
+          aria-label="Questions answered"
+          className="h-[6px] overflow-clip rounded-[3px] bg-[#ebf1ec]"
+        >
+          <span
+            className="block h-[6px] rounded-[3px] bg-[#387440]"
+            style={{ width: `${(index / questions.length) * 100}%` }}
+          />
+        </div>
+        <AnswerForm
+          key={q.id}
+          question={q}
+          initial={answers[q.id]}
+          busy={busy}
+          name={name}
+          saveLabel={last ? `Send to ${name}` : 'Next question'}
+          onSave={save}
+          onBack={index > 0 ? () => setIndex(index - 1) : null}
+          footer={footer}
+        />
+        <ErrorLine>{error}</ErrorLine>
+        {last ? (
+          <p className={TEXT}>
+            Once sent, your answers can’t be changed. {name} sees them first and decides what shows
+            on their profile.
+          </p>
+        ) : null}
+      </section>
+    </>
   );
 };
 
@@ -382,40 +531,81 @@ const Result = ({ evaluation, otherWards, onChanged, onLeave }) => {
       setBusy(false);
     }
   };
-  const stats = [
-    ['On their profile', c.published],
-    ['Waiting for their review', c.pending],
-    ['Being reviewed by GTH', c.underReview],
-    ['Removed', c.removed],
+  const rows = [
+    ...(evaluation.published || []).map((p) => ({
+      key: p.itemId,
+      icon: checkIcon,
+      title: p.short || p.question,
+      sub: 'Published',
+      pill: 'On profile',
+    })),
+    ...Array.from({ length: c.underReview || 0 }, (_, i) => ({
+      key: `review-${i}`,
+      icon: clockIcon,
+      title: 'Item under review',
+      sub: `Flagged by ${name} · with moderation`,
+      pill: 'Under review',
+    })),
   ];
+  const when = day(evaluation.reviewedAt || evaluation.submittedAt);
+  const heading =
+    c.published || c.underReview
+      ? `${c.published || 0} ${c.published === 1 ? 'item' : 'items'} published, ${c.underReview || 0} under review`
+      : `${evaluation.kindLabel} · ${evaluation.statusLabel}`;
   return (
     <>
-      <TabCard title={`${evaluation.kindLabel} · ${evaluation.statusLabel}`} gap={14}>
+      <section className="flex flex-col gap-[14px] rounded-[24px] border border-solid border-[#e7e7e7] bg-white p-[24px] shadow-[0_5px_17px_rgba(28,42,33,0.03)]">
+        <span className="self-start rounded-full bg-[#ebf1ec] px-[12px] py-[5px] font-sans text-[12px] leading-[normal] font-semibold text-[#2a5730]">
+          {evaluation.status === 'reviewed'
+            ? `${name} reviewed your evaluation · ${when}`
+            : `${evaluation.kindLabel} · sent ${when}`}
+        </span>
+        <h2 className="m-0 font-sans text-[24px] leading-[1.25] font-semibold tracking-[-0.2px] text-[#1c2a21]">
+          {heading}
+        </h2>
         <p className={TEXT}>
-          Sent {day(evaluation.submittedAt)}. {name} reviews each answer.
+          {name} reviews each answer. Accepted items show on their profile as “Parent evaluation”.
+          {c.underReview
+            ? ` ${c.underReview} ${c.underReview === 1 ? 'item is' : 'items are'} with our team because ${name} flagged ${c.underReview === 1 ? 'it' : 'them'}. We don’t share their reasons, to protect their privacy. You’ll hear the outcome.`
+            : ''}
           {evaluation.status === 'submitted' && evaluation.autoPublishScheduledFor
             ? ` Answers they haven’t reviewed by ${day(evaluation.autoPublishScheduledFor)} go on their profile.`
             : ''}
+          {c.pending ? ` ${c.pending} waiting for ${name}.` : ''}
+          {c.removed ? ` ${c.removed} removed.` : ''}
         </p>
-        <dl className="m-0 grid grid-cols-2 gap-[10px] sm:grid-cols-4">
-          {stats.map(([label, n]) => (
-            <div
-              key={label}
-              className="flex flex-col rounded-[14px] bg-[#f7f8f4] px-[14px] py-[10px]"
-            >
-              <dd className="m-0 font-sans text-[22px] leading-[28px] font-semibold text-[#1c2a21]">
-                {n || 0}
-              </dd>
-              <dt className="font-sans text-[12px] leading-[16px] text-[#575755]">{label}</dt>
-            </div>
-          ))}
-        </dl>
-      </TabCard>
+        {rows.length ? (
+          <ul className="m-0 flex list-none flex-col p-0">
+            {rows.map((r) => (
+              <li
+                key={r.key}
+                className="flex items-center gap-[14px] border-0 border-t border-solid border-[#e7e7e7] py-[14px]"
+              >
+                <span className="flex size-[36px] shrink-0 items-center justify-center rounded-full bg-[#ebf1ec]">
+                  <img src={r.icon} alt="" draggable="false" className="size-[18px]" />
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
+                  <span className="font-sans text-[14px] leading-[normal] font-semibold text-[#1c2a21]">
+                    {r.title}
+                  </span>
+                  <span className="font-sans text-[12px] leading-[normal] text-[#575755]">
+                    {r.sub}
+                  </span>
+                </span>
+                <span className="shrink-0 rounded-full border border-solid border-[#d6e2d7] bg-[#ebf1ec] px-[12px] py-[5px] font-sans text-[12px] font-semibold text-[#2a5730]">
+                  {r.pill}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </section>
       {(evaluation.revisions || []).map((r) => (
         <TabCard key={r.itemId} title="Please change this answer" gap={14}>
           {r.noteToParent ? <p className={TEXT}>Note from GTH: {r.noteToParent}</p> : null}
           <AnswerForm
             question={r.question}
+            name={name}
             initial={r.answer}
             busy={busy}
             saveLabel="Send the new answer"
@@ -500,6 +690,10 @@ const EvaluateLive = () => {
   }, [evId]);
   useEffect(() => load(), [load]);
 
+  const inQuestions =
+    Boolean(evId && one && !error) &&
+    one.evaluation.status === 'pending' &&
+    (one.questions || []).length > 0;
   let body;
   if (!evId) body = <Start onOpen={open} />;
   else if (error)
@@ -513,7 +707,7 @@ const EvaluateLive = () => {
         </div>
       </TabCard>
     );
-  else if (!one) body = <p className={TEXT}>Loading…</p>;
+  else if (!one) body = <WardTabLoading label="Loading the evaluation" />;
   else if (one.evaluation.status === 'pending' && (one.questions || []).length)
     body = (
       <Questions
@@ -536,7 +730,14 @@ const EvaluateLive = () => {
 
   return (
     <div className="mx-auto flex w-full max-w-[1329px] flex-col gap-[24px]">
-      <h1 className={H1}>Evaluate my child</h1>
+      {inQuestions ? null : (
+        <div className="flex flex-col gap-[3px]">
+          <h1 className={H1}>Evaluate my child</h1>
+          <p className="m-0 font-sans text-[16px] leading-[24px] tracking-[0.2px] text-[#999]">
+            Add a parent’s view to your ward’s profile. They review it before it shows.
+          </p>
+        </div>
+      )}
       {body}
     </div>
   );

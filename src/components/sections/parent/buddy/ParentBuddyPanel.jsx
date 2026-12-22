@@ -59,7 +59,8 @@ const ParentBuddyPanel = ({ phase, onPhase, onClose }) => {
   // lazy chat page loads (it hides only the old page), so it would hang over the "Opening Career Buddy…" screen. Unmount it instead.
   const [leaving, setLeaving] = useState(false);
   const thinking = PHASE_IDS.includes(phase) ? PHASES[phase] : null;
-  const stopVisible = ['working', 'writing', 'slow'].includes(phase);
+  // Figma PB-01 draws the pill in the thinking state too.
+  const stopVisible = ['thinking', 'working', 'writing', 'slow'].includes(phase);
 
   useEffect(() => {
     log('mount', { phase });
