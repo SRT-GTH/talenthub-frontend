@@ -69,3 +69,10 @@ Each item says where a user meets it and what needs designing. Tick it and add t
 - Talent pitch for under-18s: the user stories make the pitch 18+ only; no frame shows what a 16–17 year-old sees (hidden stage, or a notice with a date).
 - Game start notices in the Skills Lab: "Your ranked play of this game is used for this week" with the next date and Play practice (also used after starting a ranked game again), and the age-group notice (no Try again) when the game is not for the talent's age. Built in the existing result-card style (GameV2LiveGate.jsx).
 - Assessment retake cooldown and daily start / upload caps: not built (the backend does not enforce them); a frame is needed if the owner wants them.
+
+## Institution: states Figma shows that need a design decision (2026-12-22)
+
+- Student record for a student with no GTH profile yet: Figma only draws a linked student with a full profile.
+- CSV with errors: Figma edits the bad rows inside the dialog; the backend only accepts a corrected file. Design the "fix and re-upload" version.
+- Transfer and corrected-copy dialogs: Figma has no fields for the new school or the corrected name and date.
+- Class outcomes for a class under 5 students (privacy notice) and the board report with hidden figures.

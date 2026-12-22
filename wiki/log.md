@@ -1,3 +1,7 @@
+## [2026-12-22] verify | institution Figma comparison, 60 frames on the real account
+
+60 of 60 compared, 42 match, 18 differ (reasons in wiki/institution.md, new section). Fixed the student record avatar stacking and the lone Overview tab.
+
 ## [2026-12-20] feat | Roster levels and year groups (add-one form, tabs, filter)
 
 - Deleted the unused `useParentNotifications.js` (nothing imported it); kept the institution home Customise button (owner decisions).
