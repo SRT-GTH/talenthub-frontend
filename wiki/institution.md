@@ -207,3 +207,16 @@ Pages are backend-driven, so the comparison ran against a local stateful mock of
 - Differs (18): 11.2.1c mobile home (real sections, not sample cards); 11.2.2b add-one form (newer level / year-group / student-ID form from main); 11.2.2d CSV errors (Figma edits rows inline, built asks for a fixed file); 11.2.2f transfer (extra Moving-to / Note fields); 11.2.2i consent list, 11.2.2l empty roster, 11.2.3f all caught up, 11.3.3d-g (second / scheduled / failed / no messages) need test data the school does not have; 11.2.4f revoked shows the credential page, Figma the list with a toast; 11.2.4g and 11.2.4h dialogs are editable forms, Figma read-only summaries; 11.3.1a extra Details block; 11.3.2c flag dialog (only linked student is already flagged); 11.3.2d under-5 privacy notice instead of charts; 11.3.2e CSV only.
 - Level / year-group fields (add, upload, roster tabs) render correctly. The aggregate-only view was not re-checked here: the test school is in identifiable mode.
 - 11.2.2d, 11.2.2g, 11.2.2h, 11.2.3e, 11.2.4c, 11.2.4d are not reachable by URL; they were captured by scripted clicks (CSV upload with a slowed check, row selection, credential issue) and compared by eye, no diff %.
+
+## Step-1 fixes and mocked-data checks (2026-12-22) ✅ VERIFIED (commit `35546df7`)
+
+| Frame                  | Now                                                                                | Diff                                                         |
+| ---------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| 11.2.2d CSV errors     | editable cells + "Check again" (backend re-check, nothing saved until Add)         | 6.2% (matches layout; Figma shows 14 rows)                   |
+| 11.2.4f revoked        | real revoke → list + toast matches; `?state=revoked` shows detail page (decision)  | 4.9%                                                         |
+| 11.2.4g corrected copy | entry step, then Figma's read-only summary as review step                          | 7.6%                                                         |
+| 11.2.4h class issue    | entry step, then Figma's summary as review step                                    | 6.2%                                                         |
+| 11.3.1a who can apply  | Details first step; audience step as Figma                                         | 3.7%                                                         |
+| 11.3.2e download       | Board PDF (print view of live report) or CSV; alumni stories disabled, no endpoint | 13.8% (Figma period chips differ: backend has term/year/all) |
+
+Mocked (GET-only interception, real response shapes): 11.2.1c 11.9% (copy/data differ: ours has Customise, Head "Missing", no accreditation list), 11.2.2i 5.5%, 11.2.2l 3.7%, 11.2.3f 3.3%, 11.3.2c 7.4%, 11.3.2d 9.2% (no alumni stories, no GHS figure from backend), 11.3.3d 4.2%, 3e 3.1%, 3f 4.4%, 3g 2.1%. Pixel diffs for by-eye frames: 2g 6.4%, 2h 5.6%, 2.3e 4.3%, 2.4c 3.7%, 2.4d 5.9%. The shared 2-step reminder card (fixed bottom-left) is not drawn in Figma institution frames; left as is (shared by all portals).

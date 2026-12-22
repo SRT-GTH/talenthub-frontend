@@ -1,3 +1,8 @@
+## [2026-12-22] feat | institution: six differing frames brought toward Figma, ten data frames checked with mocked API
+
+- Commit `35546df7`. 11.2.2d: bad rows editable in the dialog ("Check again" re-runs the check on the edited cells, client side only). 11.2.4g/4h: review step (Was/Now table, summary) after the entry step. 11.3.1a: Details are a first step, Who can apply matches Figma. 11.3.2e: Board PDF (opens the board report print view) or CSV; Alumni stories row disabled with a reason (no endpoint). 11.2.4f: real revoke already lands on the list with the toast (verified); the `?state=revoked` URL shortcut still shows the detail page.
+- Mocked checks (Playwright route interception, GET only, all writes aborted): 11.2.1c, 2i, 2l, 2.3f, 3.2c, 3.2d, 3.3d-g. Aggregate-only view renders (no Figma frame).
+
 ## [2026-12-22] verify | institution Figma comparison, 60 frames on the real account
 
 60 of 60 compared, 42 match, 18 differ (reasons in wiki/institution.md, new section). Fixed the student record avatar stacking and the lone Overview tab.

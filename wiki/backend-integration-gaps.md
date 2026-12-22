@@ -623,3 +623,4 @@ Method: real sign-in, uploaded the four accreditation documents through the UI, 
 - POST /users/logout returns 401 on sign-out. 🔶 LIKELY
 - Recruiter messages: mute, report, block and delete conversation have no backend route; the app shows a success toast only. 🔗 EXTERNAL
 - Interview-stage card has no menu or drawer, so a scheduled candidate cannot be moved on until the time passes. ❓ NEEDS-CLARIFICATION
+- Institution: no PDF route for class outcomes (the board report print view is used), no alumni-stories endpoint, outcomes periods are term/year/all (Figma: This term/This year/Class of 2026/Custom). Inline CSV row fixes are client side; the backend only re-checks the rows sent. 🔗 EXTERNAL
