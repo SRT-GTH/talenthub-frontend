@@ -41,7 +41,7 @@ const DEVICE_ICONS = {
  * ⚠️ ASSUMPTION: "Disconnect" only logs (no dialog is drawn for it).
  * Live (signed-in parent, settings.live): the talent Settings endpoints, which act on whoever is signed in. The devices are GET /settings/overview
  * sessions (DELETE /settings/sessions/:id, POST /settings/sessions/revoke-others), the password is POST /settings/password, two-step is the shared
- * TwoStepSettingsRow (opens /security/2-step, any signed-in account) and the Google row is hidden (Google sign-in is not built), as on the talent page.
+ * TwoStepSettingsRow (opens /security/2-step, any signed-in account; drawn disabled with a reason when the platform doesn't offer it) and the Google row is drawn disabled with a reason (Google sign-in is not built).
  */
 const SecurityTab = ({ settings }) => {
   // ADR-15: a signed-in parent gets no sample phone number, Google account or devices.
@@ -139,7 +139,19 @@ const SecurityTab = ({ settings }) => {
           }
         />
         {live ? (
-          <TwoStepSettingsRow />
+          <>
+            <TwoStepSettingsRow showUnavailable />
+            <SettingRow
+              top={false}
+              title={signIn.google.title}
+              description="Not available yet. Signing in with Google isn’t built, so there is nothing to connect."
+              control={
+                <ParentButton variant="secondary" disabled>
+                  Connect
+                </ParentButton>
+              }
+            />
+          </>
         ) : (
           <>
             <SettingRow

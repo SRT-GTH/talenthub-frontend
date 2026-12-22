@@ -6,7 +6,7 @@
 
 export const SEARCH_COPY = {
   label: 'Search the parent dashboard',
-  placeholder: 'Search your wards, reviews, wallets, help…',
+  placeholder: 'Search opportunities, skills, communities…', // Figma's wording (PD-01 draws "clubs" where the others say "communities")
   wards: 'WARDS',
   pages: 'PAGES AND ACTIONS',
   empty: (q) => `Nothing matches “${q}”. Try a ward’s name or a word like “wallet” or “opt out”.`,

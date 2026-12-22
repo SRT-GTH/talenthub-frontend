@@ -77,6 +77,8 @@ const ParentHomePage = () => {
   return (
     <ParentFrame
       sidebar={sidebar}
+      // Figma draws the home with wards (PD-01 / 01d / 02 / 07) on a sage page; the other parent frames are cream.
+      pageBg={['busy', 'offline'].includes(state) ? '#e1eae2' : undefined}
       mainClassName={['busy', 'caught-up', 'offline'].includes(state) ? DASH_MAIN : undefined}
     >
       {state === 'busy' ? <ParentOverview live={me.live ? me.data : null} /> : null}

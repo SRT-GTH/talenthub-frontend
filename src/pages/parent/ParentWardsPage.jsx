@@ -4,7 +4,7 @@ import ParentFrame from '../../components/sections/parent/ParentFrame.jsx';
 import WardsAll from '../../components/sections/parent/wards/WardsAll.jsx';
 import ParentToast from '../../components/sections/parent/wards/dialogs/ParentToast.jsx';
 import { unlinkToast } from '../../components/sections/parent/wards/dialogs/data/dialogsData.js';
-import { WARDS } from '../../components/sections/parent/wards/data/wardsData.js';
+import { WARDS, WARD_LIST } from '../../components/sections/parent/wards/data/wardsData.js';
 import { loadParentMe, useParentMe } from '../../components/sections/parent/live/parentLive.js';
 import { wardView } from '../../components/sections/parent/live/parentLiveView.js';
 
@@ -16,6 +16,13 @@ import { wardView } from '../../components/sections/parent/live/parentLiveView.j
  * `state.unlinked` ({ firstName, pronoun }) for the toast; the list itself already comes without that ward. A link made
  * with a code lands here with `state.linked` ({ firstName }).
  */
+// PW-08c: Kwesi accepted, so his row is an active one (the same row the list draws for a linked ward).
+const ACCEPTED_LIST = WARD_LIST.map((w) =>
+  w.id === 'kwesi'
+    ? { ...w, status: 'active', listLine: '15 · JHS 3 · Accra · linked today', action: 'Open →' }
+    : w
+);
+
 const ParentWardsPage = () => {
   const [params] = useSearchParams();
   const { state: navState } = useLocation();
@@ -67,7 +74,9 @@ const ParentWardsPage = () => {
       ) : (
         <WardsAll
           hide={gone ? [gone.id] : []}
-          wards={demoState === 'empty' ? [] : undefined}
+          wards={demoState === 'empty' ? [] : accepted ? ACCEPTED_LIST : undefined}
+          expired={demoState === 'expired'}
+          showLegend={!(demoState === 'expired' || accepted || gone)}
           status={demoState === 'loading' || demoState === 'error' ? demoState : 'ready'}
           onRetry={() => navigate('/parent/wards', { replace: true })}
           onLink={() => navigate('/parent/link-ward')}

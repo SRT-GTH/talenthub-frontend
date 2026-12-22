@@ -28,6 +28,7 @@ const ParentFrame = ({
   messages,
   mainClassName,
   dimSidebar = false,
+  pageBg = '#f8f8f4',
   children,
 }) => {
   const [params, setParams] = useSearchParams();
@@ -91,6 +92,8 @@ const ParentFrame = ({
   };
   const openCareerDialog = () => setParam('modal', 'career-profile');
   const openSearch = () => setParam('panel', 'search');
+  // PN-01: while the bell panel is open the sidebar lights Notifications, as the frame does.
+  const navActive = panelOpen ? 'notifications' : active;
   const dimClass = dimSidebar ? 'pointer-events-none opacity-35' : '';
 
   const setRail = (value) => {
@@ -107,7 +110,10 @@ const ParentFrame = ({
   };
 
   return (
-    <div className="relative flex h-screen w-full flex-col overflow-hidden bg-[#f8f8f4] max-lg:h-dvh">
+    <div
+      className="relative flex h-screen w-full flex-col overflow-hidden max-lg:h-dvh"
+      style={{ backgroundColor: pageBg }}
+    >
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
         <div
           className="absolute inset-0 opacity-70"
@@ -147,7 +153,7 @@ const ParentFrame = ({
             (collapsed ? (
               <ParentRailCollapsed
                 state={sidebar}
-                active={active}
+                active={navActive}
                 onExpand={() => setRail('expanded')}
                 toggleClassName="max-lg:hidden"
                 className={`${dimClass} max-md:hidden`}
@@ -156,7 +162,7 @@ const ParentFrame = ({
               <>
                 <ParentSidebar
                   state={sidebar}
-                  active={active}
+                  active={navActive}
                   onCollapse={() => setRail('collapsed')}
                   career={career}
                   cardRef={cardRef}
@@ -166,7 +172,7 @@ const ParentFrame = ({
                 />
                 <ParentRailCollapsed
                   state={sidebar}
-                  active={active}
+                  active={navActive}
                   className={`${dimClass} hidden md:flex lg:hidden`}
                 />
               </>
@@ -186,7 +192,7 @@ const ParentFrame = ({
         </div>
         {sidebarSlot ? null : (
           <ParentMobileNav
-            active={active}
+            active={navActive}
             sidebar={sidebar}
             career={career}
             onSearch={openSearch}
