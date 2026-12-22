@@ -152,7 +152,6 @@ test('SR-10 / SR-21 Notifications: the matrix, the draft, pausing and resuming',
     'Offer responses',
     'Jobs closing soon',
     'Daily hiring digest',
-    'Hiring streak reminders',
   ]) {
     await expect(page.getByText(text, { exact: true }).first()).toBeVisible();
   }

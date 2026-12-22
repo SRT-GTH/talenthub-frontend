@@ -72,3 +72,7 @@ Test recruiter now has an org, 1 live job, 1 draft, 1 applicant (via the app's o
 - Community (🔶 LIKELY issue, partner area): "Join" on a club leaves /recruiter for /community/<club>; the club list looks like sample data. Left for the owner.
 - Template builder "Save template" with an empty form: not driven to a result (control not found by name in my script); wiki note only.
 - Still data-gated: bulk move, extend offer, hired, handoff.
+
+## Figma re-compare after the partner merge (2026-12-22)
+
+399 frames on the 10 recruiter canvases (344 comparable screens) all compared with the live code; all are 0.5-5.4 % apart after correcting wrong comparison routes. See wiki/log.md (2026-12-22) for the list of intentional differences. Mocked signed-in checks: bulk move ("Move 3 candidates to Screening?"), extend offer, hired column and handoff toast open; "Save template" with an empty form is disabled with the reason "Add a template name and job title to save". `✅ VERIFIED`.
