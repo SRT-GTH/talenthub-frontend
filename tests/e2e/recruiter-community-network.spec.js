@@ -302,9 +302,10 @@ test('RC-NW11 empty (new talent): Start your network, three ways in, four people
     'A few people to start with',
     'Network · 0',
     'Following · 0',
-    '0 of 4 done',
-    'Start with 3 people you already know. Classmates say yes most often.',
   ]);
+  // The recruiter frame has no right rail: the empty card runs the full width.
+  const body = norm(await page.locator('body').innerText());
+  expect(body).not.toContain('0 of 4 done');
   await page.getByRole('button', { name: /Join a club/ }).click();
   await expect(page).toHaveURL(/\/recruiter\/community$/);
   expect(errors).toEqual([]);
