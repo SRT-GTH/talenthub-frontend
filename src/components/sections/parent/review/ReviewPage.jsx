@@ -145,7 +145,7 @@ const ReviewPage = () => {
   return (
     <ParentFrame active="review" sidebar={empty ? 'caughtUp' : 'linked'}>
       <div
-        className={`mx-auto flex w-full flex-col gap-[24px] pt-[clamp(0px,0.7vw,12px)] ${
+        className={`mx-auto flex w-full flex-col gap-[24px] ${
           rv.rail ? 'max-w-[1506px]' : 'max-w-[1329px]'
         }`}
       >

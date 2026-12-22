@@ -121,7 +121,7 @@ const CrewTab = ({ ward, onReport }) => {
                       log('report a concern:', p.id);
                       onReport?.(p.id);
                     }}
-                    className="shrink-0 cursor-pointer rounded-[4px] border-0 bg-transparent p-0 font-sans text-[13px] leading-normal font-medium whitespace-nowrap text-[#787876] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
+                    className="shrink-0 cursor-pointer rounded-[4px] border-0 bg-transparent p-0 font-sans text-[13px] leading-normal font-medium whitespace-nowrap text-[#6b6b6b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
                   >
                     Report a concern
                   </button>

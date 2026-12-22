@@ -348,6 +348,9 @@ const ParentWelcomeSection = () => {
           position="top-center"
           offsetClassName="top-[26px]!"
           nonBlocking
+          compact
+          stacked
+          className="max-w-[650px]"
           title="Your ward registered on Ghana Talent Hub"
           body={wardBody}
           duration={8000}

@@ -114,7 +114,7 @@ const ParentLinkWardPage = () => {
             {PARENT_PAGE_TEXT.link.title}
           </h1>
           {step === 'search' && !me.live ? (
-            <p className="m-0 font-sans text-[16px] leading-[24px] tracking-[0.2px] text-[#999]">
+            <p className="m-0 font-sans text-[16px] leading-[24px] tracking-[0.2px] text-[#6b6b6b]">
               {PARENT_PAGE_TEXT.link.subtitle}
             </p>
           ) : null}

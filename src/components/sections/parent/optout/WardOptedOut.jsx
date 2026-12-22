@@ -49,7 +49,7 @@ const WardOptedOut = ({ ward, access, held = null, onRestore, onReport }) => {
   log('render', { ward: ward.id, reason: access?.reasonLabel, held, byOther });
 
   return (
-    <div className="mx-auto flex w-full max-w-[1329px] flex-col gap-[24px] pt-[clamp(0px,0.7vw,12px)]">
+    <div className="mx-auto flex w-full max-w-[1329px] flex-col gap-[24px]">
       <h1 className="m-0 font-sans text-[clamp(26px,1.97vw,34px)] leading-[1.2] font-semibold tracking-[-0.68px] text-[#1c2a21]">
         My wards
       </h1>

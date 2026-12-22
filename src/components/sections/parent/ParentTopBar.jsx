@@ -121,7 +121,7 @@ const ParentTopBar = ({
     return () => document.removeEventListener('keydown', onKey);
   }, [setParams]);
   return (
-    <header className="relative z-20 flex h-[87px] shrink-0 items-center justify-between gap-[16px] border-b border-solid border-[#e7e7e7] bg-white px-[clamp(16px,3.24vw,56px)] py-[12px] shadow-[0_1px_1px_rgba(27,36,44,0.12)]">
+    <header className="relative z-20 flex h-[88px] shrink-0 items-center justify-between gap-[16px] border-b border-solid border-[#e7e7e7] bg-white px-[clamp(16px,3.24vw,56px)] py-[12px] shadow-[0_1px_1px_rgba(27,36,44,0.12)]">
       <div className="flex min-w-0 items-center gap-[clamp(12px,1.97vw,34px)]">
         <img
           src={logo}
@@ -201,7 +201,7 @@ const ParentTopBar = ({
               className="flex h-[36px] cursor-pointer items-center gap-[7px] rounded-[99px] border-0 bg-[#f8fafc] py-[8px] pr-[10px] pl-[12px] max-md:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
             >
               <img src={globeIcon} alt="" className="size-[16px]" />
-              <span className="font-sans text-[13px] leading-[normal] font-semibold text-[#babab7]">
+              <span className="font-sans text-[13px] leading-[normal] font-semibold text-[#70706e]">
                 EN
               </span>
               <img src={chevronSmall} alt="" className="size-[14px]" />

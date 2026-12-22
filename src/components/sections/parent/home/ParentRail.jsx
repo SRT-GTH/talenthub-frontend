@@ -126,7 +126,7 @@ const ParentRail = ({
         </div>
         {READINESS.step ? (
           <div className="flex flex-col gap-[4px] rounded-[16px] border border-solid border-[#f7efdd] bg-[#faf4e8] p-[14px]">
-            <p className="m-0 font-sans text-[12px] leading-normal font-bold tracking-[1.2px] text-[#c8951a]">
+            <p className="m-0 font-sans text-[12px] leading-normal font-bold tracking-[1.2px] text-[#8a6100]">
               {READINESS.eyebrow}
             </p>
             <p className="m-0 font-sans text-[15px] leading-normal font-semibold text-[#1c2a21]">

@@ -17,7 +17,7 @@ const ParentNoWard = ({ name = '' }) => (
       <h1 className="m-0 font-sans text-[34px] leading-[1.2] font-semibold tracking-[-0.68px] text-[#1c2a21] max-sm:text-[28px]">
         {name ? `Welcome, ${name}` : 'Welcome'}
       </h1>
-      <p className="m-0 font-sans text-[16px] leading-[24px] tracking-[0.2px] text-[#999]">
+      <p className="m-0 font-sans text-[16px] leading-[24px] tracking-[0.2px] text-[#6b6b6b]">
         Link your child to see their progress and support them.
       </p>
     </div>

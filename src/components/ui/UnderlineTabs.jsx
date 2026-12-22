@@ -33,7 +33,7 @@ const UnderlineTabs = ({ tabs, activeId, label, className }) => (
         TAB_BASE,
         selected
           ? 'border-[#387440] font-semibold text-[#387440]'
-          : '!border-b-0 font-medium text-[#737373]'
+          : '!border-b-0 font-medium text-[#6b6b6b]'
       );
       const inner = (
         <>

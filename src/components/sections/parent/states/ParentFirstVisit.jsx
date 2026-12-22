@@ -66,7 +66,7 @@ const ParentFirstVisit = () => (
           New
         </span>
       </div>
-      <p className="m-0 font-sans text-[16px] leading-[24px] tracking-[0.2px] text-[#999]">
+      <p className="m-0 font-sans text-[16px] leading-[24px] tracking-[0.2px] text-[#6b6b6b]">
         Abena is set up and learning. Here’s how you can support her.
       </p>
     </div>
