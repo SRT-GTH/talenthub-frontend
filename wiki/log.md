@@ -1,3 +1,9 @@
+## [2026-12-22] fix | Parent Settings › Security crashed for a signed-in parent
+
+- **Cause:** the disabled Google row (`28f2d927`) read `signIn.google.title`, but a signed-in parent has `google: null` (ADR-15), so the page went blank. The demo suites have a sample Google account and missed it.
+- **Fix:** the row has its own title. New `tests/e2e/parent-settings-live.spec.js` opens all seven Settings tabs signed in, with mocked GET answers and writes blocked (7 pass; the Security test fails on the old code). `parent-settings.spec.js`: 18 pass.
+- **Seen on screen:** Google and 2-step rows are visible, disabled, each with its reason.
+
 ## [2026-12-22] fix | Recruiter portal re-compared with Figma after the partner merge
 
 - **Scope:** 379 source files changed since the last compare, including shared chrome (`ui/`, `shared/`, dashboard shell), so every frame counted as affected: 399 frames on the 10 recruiter canvases, of which 344 are 1728-wide screens that were compared one by one; the other 55 are components, section wrappers, old prospecting copies or frames that are part of a bigger frame (nothing to compare on their own). `✅ VERIFIED` (measured).

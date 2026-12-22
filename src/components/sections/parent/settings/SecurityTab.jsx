@@ -143,7 +143,7 @@ const SecurityTab = ({ settings }) => {
             <TwoStepSettingsRow showUnavailable />
             <SettingRow
               top={false}
-              title={signIn.google.title}
+              title="Sign in with Google"
               description="Not available yet. Signing in with Google isn’t built, so there is nothing to connect."
               control={
                 <ParentButton variant="secondary" disabled>
