@@ -624,3 +624,10 @@ Method: real sign-in, uploaded the four accreditation documents through the UI, 
 - Recruiter messages: mute, report, block and delete conversation have no backend route; the app shows a success toast only. 🔗 EXTERNAL
 - Interview-stage card has no menu or drawer, so a scheduled candidate cannot be moved on until the time passes. ❓ NEEDS-CLARIFICATION
 - Institution: no PDF route for class outcomes (the board report print view is used), no alumni-stories endpoint, outcomes periods are term/year/all (Figma: This term/This year/Class of 2026/Custom). Inline CSV row fixes are client side; the backend only re-checks the rows sent. 🔗 EXTERNAL
+
+## Parent invited sign-up: phone and ID (2026-12-22)
+
+- An invited parent's phone number is stored without a code: the invite sign-up call saves it unverified and nothing asks for an SMS code. Only the email is checked (matches the invite → verified, otherwise a login code goes to that email). 🔗 EXTERNAL
+- There is no ID check and no ID-image store: Flow B's Ghana Card step (`VITE_PARENT_ID_VERIFICATION`, off by default) uploads nothing, and the backend has no endpoint or private store for ID images. A real parent finishes sign-up without one. 🔗 EXTERNAL
+- Parent Settings › Security: the Google sign-in row and the two-step row are drawn disabled with a plain reason while Google sign-in is not built and the platform does not offer two-step (they used to be hidden). ❓ NEEDS-CLARIFICATION when each will exist.
+- Ward wallets (signed in): "not available yet", there is no wallet endpoint. 🔗 EXTERNAL
