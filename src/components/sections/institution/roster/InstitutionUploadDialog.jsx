@@ -136,33 +136,7 @@ const InstitutionUploadDialog = ({ stage, onStage, onClose }) => {
     [template]
   );
 
-  const check = async () => {
-    if (!file) {
-      setProblem('Choose a CSV or Excel file first.');
-      return;
-    }
-    if (missing.length) {
-      const names = missing
-        .map((k) => FIELDS.find((f) => f.key === k)?.label || k)
-        .join(', ')
-        .replace('Email, Phone', 'Email or Phone');
-      setProblem(
-        `We couldn’t find these columns in your file: ${names}. Match them above, or start from the template.`
-      );
-      return;
-    }
-    const list = rowsFromTable(table, mapping);
-    if (!list.length) {
-      setProblem('This file has no student rows under its header.');
-      return;
-    }
-    const max = rules?.maxRows ?? 10000;
-    if (list.length > max) {
-      setProblem(
-        `This file has ${formatRosterCount(list.length)} rows. Upload at most ${formatRosterCount(max)} students per file.`
-      );
-      return;
-    }
+  const runCheck = async (list) => {
     const mine = ++job.current;
     setProblem('');
     setRows(list);
@@ -198,6 +172,45 @@ const InstitutionUploadDialog = ({ stage, onStage, onClose }) => {
     setResult(r);
     setProgress(1);
     window.setTimeout(() => onStage(r.failing > FIX_LIMIT ? 'errors' : 'review'), 400);
+  };
+
+  const check = async () => {
+    if (!file) {
+      setProblem('Choose a CSV or Excel file first.');
+      return;
+    }
+    if (missing.length) {
+      const names = missing
+        .map((k) => FIELDS.find((f) => f.key === k)?.label || k)
+        .join(', ')
+        .replace('Email, Phone', 'Email or Phone');
+      setProblem(
+        `We couldn’t find these columns in your file: ${names}. Match them above, or start from the template.`
+      );
+      return;
+    }
+    const list = rowsFromTable(table, mapping);
+    if (!list.length) {
+      setProblem('This file has no student rows under its header.');
+      return;
+    }
+    const max = rules?.maxRows ?? 10000;
+    if (list.length > max) {
+      setProblem(
+        `This file has ${formatRosterCount(list.length)} rows. Upload at most ${formatRosterCount(max)} students per file.`
+      );
+      return;
+    }
+    await runCheck(list);
+  };
+
+  // "Fix these rows here": the edited cells replace the file's values, then the whole list is checked again (nothing is added yet).
+  const recheck = async (edits) => {
+    if (!rows || busy) return;
+    const list = rows.map((r) => (edits[r._row] ? { ...r, ...edits[r._row] } : r));
+    log('recheck with edits', Object.keys(edits).length);
+    setResult(null);
+    await runCheck(list);
   };
 
   const back = () => {
@@ -292,6 +305,8 @@ const InstitutionUploadDialog = ({ stage, onStage, onClose }) => {
       ) : stage === 'errors' && result ? (
         <InstitutionUploadErrors
           result={shown}
+          rows={rows}
+          onRecheck={recheck}
           onReupload={back}
           onCancel={onClose}
           onAdd={add}

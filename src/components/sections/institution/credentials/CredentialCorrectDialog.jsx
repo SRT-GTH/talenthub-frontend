@@ -24,6 +24,9 @@ const CredentialCorrectDialog = ({ credential, busy, error, onConfirm, onClose }
   const oldDate = dateText(credential.issuedOn);
   const [name, setName] = useState(credential.student);
   const [date, setDate] = useState(oldDate);
+  const [step, setStep] = useState('edit');
+  const newName = name.trim();
+  const newDate = date.trim();
   const rows = [
     name.trim() !== credential.student
       ? { id: 'name', a: 'Student name', b: credential.student, c: name.trim() }
@@ -46,23 +49,29 @@ const CredentialCorrectDialog = ({ credential, busy, error, onConfirm, onClose }
         onSubmit={(e) => {
           e.preventDefault();
           if (busy || !rows.length) return;
+          if (step === 'edit') {
+            setStep('review');
+            return;
+          }
           onConfirm({
             studentName: rows.some((r) => r.id === 'name') ? name.trim() : undefined,
             date: rows.some((r) => r.id === 'date') ? date.trim() : undefined,
           });
         }}
       >
-        <div className="grid grid-cols-1 gap-x-[16px] gap-y-[18px] sm:grid-cols-2">
-          <CredentialField label="Student name" required value={name} onChange={setName} />
-          <CredentialField
-            label="Date of award"
-            required
-            placeholder="DD / MM / YYYY"
-            value={date}
-            onChange={setDate}
-          />
-        </div>
-        {rows.length ? (
+        {step === 'edit' ? (
+          <div className="grid grid-cols-1 gap-x-[16px] gap-y-[18px] sm:grid-cols-2">
+            <CredentialField label="Student name" required value={name} onChange={setName} />
+            <CredentialField
+              label="Date of award"
+              required
+              placeholder="DD / MM / YYYY"
+              value={date}
+              onChange={setDate}
+            />
+          </div>
+        ) : null}
+        {step === 'review' && rows.length ? (
           <table className="w-full border-collapse text-left">
             <thead>
               <tr className="border-0 border-b border-solid border-[#e7e7e7]">
@@ -77,7 +86,17 @@ const CredentialCorrectDialog = ({ credential, busy, error, onConfirm, onClose }
               </tr>
             </thead>
             <tbody>
-              {rows.map((r) => (
+              {[
+                {
+                  id: 'name',
+                  a: 'Student name',
+                  b: credential.student,
+                  c: newName || credential.student,
+                },
+                ...(credential.title
+                  ? [{ id: 'title', a: 'Credential', b: credential.title, c: credential.title }]
+                  : []),
+              ].map((r) => (
                 <tr key={r.id} className="text-[14px] leading-[17px] text-[#1c2a21]">
                   <th scope="row" className="py-[11px] text-left font-medium">
                     {r.a}
@@ -95,13 +114,21 @@ const CredentialCorrectDialog = ({ credential, busy, error, onConfirm, onClose }
                   {credential.number.replace(/\s*\(v\d+\)$/, '')} (v{(credential.version ?? 1) + 1})
                 </td>
               </tr>
+              <tr className="text-[14px] leading-[17px] text-[#1c2a21]">
+                <th scope="row" className="py-[11px] text-left font-medium">
+                  Issued
+                </th>
+                <td className="py-[11px]">{credential.issuedLong}</td>
+                <td className="py-[11px] font-semibold">{newDate || credential.issuedLong}</td>
+              </tr>
             </tbody>
           </table>
-        ) : (
+        ) : null}
+        {step === 'edit' && !rows.length ? (
           <p className="m-0 text-[14px] leading-[20px] text-[#737373]">
-            Change the name or the date to see what the corrected copy shows.
+            Change the name or the date, then review what the corrected copy shows.
           </p>
-        )}
+        ) : null}
         <p className="m-0 flex items-start gap-[8px] text-[13px] leading-[16px] text-[#575755]">
           <CredentialsIconShield className="size-[16px] shrink-0 text-[#575755]" />
           {CORRECTION_NOTE}
@@ -112,8 +139,13 @@ const CredentialCorrectDialog = ({ credential, busy, error, onConfirm, onClose }
           </p>
         ) : null}
         <div className="flex flex-wrap justify-end gap-[12px] pt-[8px]">
-          <Button variant="tertiary-subtle" size="lg" className="!py-[14px]" onClick={onClose}>
-            Cancel
+          <Button
+            variant="tertiary-subtle"
+            size="lg"
+            className="!py-[14px]"
+            onClick={step === 'review' ? () => setStep('edit') : onClose}
+          >
+            {step === 'review' ? 'Back' : 'Cancel'}
           </Button>
           <Button
             type="submit"
@@ -122,7 +154,7 @@ const CredentialCorrectDialog = ({ credential, busy, error, onConfirm, onClose }
             disabled={busy || !rows.length}
             rightIcon={<RecordsIconArrowr className="size-[20px]" />}
           >
-            {busy ? 'Issuing…' : 'Issue corrected copy'}
+            {busy ? 'Issuing…' : step === 'edit' ? 'Review changes' : 'Issue corrected copy'}
           </Button>
         </div>
       </form>

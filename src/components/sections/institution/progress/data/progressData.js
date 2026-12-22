@@ -62,7 +62,7 @@ export const OUTCOMES_PAGE = {
 export const DOWNLOAD_COPY = {
   chip: 'Outcomes report',
   title: 'Download the class outcomes report',
-  body: 'A dated CSV for your board, PTA or GES district office. Under-18s count only with a guardian’s agreement and the download is logged with your name.',
+  body: 'A dated PDF for your board, PTA or GES district office, or a CSV for a spreadsheet. Groups under 5 stay hidden and every download is logged with your name.',
   options: [
     {
       id: 'readiness',
@@ -80,4 +80,5 @@ export const DOWNLOAD_COPY = {
   periodLabel: 'Period',
   cancel: 'Cancel',
   submit: 'Download CSV',
+  submitPdf: 'Download PDF',
 };

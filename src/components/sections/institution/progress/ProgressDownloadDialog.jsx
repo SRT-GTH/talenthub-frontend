@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { classNames } from '../../../../utils/classNames.js';
 import { debug } from '../../../../utils/debug.js';
 import { openApiFile } from '../../../../services/agency.api.js';
@@ -29,12 +29,21 @@ const ProgressDownloadDialog = ({ period: initial = 'year', canNames = false, on
     Object.fromEntries(D.options.map((o) => [o.id, o.on]))
   );
   const [period, setPeriod] = useState(initial);
+  const [format, setFormat] = useState('pdf');
+  const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const descId = useId();
   const options = D.options.filter((o) => o.id !== 'names' || canNames);
 
   const submit = async () => {
+    if (format === 'pdf') {
+      // The printable Board of Governors report is the PDF: it is built from the live figures and opens the browser's Save as PDF.
+      log('pdf via board report');
+      onClose();
+      navigate('/institution/report?print=1');
+      return;
+    }
     setBusy(true);
     setMessage('');
     log('submit', { picked, period });
@@ -100,6 +109,21 @@ const ProgressDownloadDialog = ({ period: initial = 'year', canNames = false, on
               </span>
             </span>
           </div>
+          <div className="flex items-center gap-[12px] rounded-[12px] border border-solid border-[#e7e7e7] px-[14px] py-[12px] opacity-60">
+            <span
+              aria-hidden="true"
+              className="flex size-[20px] shrink-0 rounded-[5px] border border-solid border-[#babab7] bg-white"
+            />
+            <span className="flex min-w-0 flex-col gap-[2px]">
+              <span className="font-sans text-[14px] leading-[17px] font-semibold text-[#1c2a21]">
+                Alumni stories
+              </span>
+              <span className="font-sans text-[12px] leading-[14px] text-[#575755]">
+                Only stories with written consent. None are collected on GTH yet, so there is
+                nothing to add.
+              </span>
+            </span>
+          </div>
           {options.map((o) => (
             <label
               key={o.id}
@@ -142,6 +166,35 @@ const ProgressDownloadDialog = ({ period: initial = 'year', canNames = false, on
           </Link>
         </p>
 
+        <div className="flex flex-wrap items-center gap-[10px]">
+          <span className="font-sans text-[13px] leading-[16px] text-[#575755]">Format</span>
+          <div
+            role="radiogroup"
+            aria-label="Format"
+            className="flex flex-wrap gap-[2px] rounded-[10px] bg-[#efefea] p-[3px]"
+          >
+            {[
+              { id: 'pdf', label: 'Board PDF' },
+              { id: 'csv', label: 'CSV for a spreadsheet' },
+            ].map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                role="radio"
+                aria-checked={f.id === format}
+                onClick={() => setFormat(f.id)}
+                className={classNames(
+                  'cursor-pointer rounded-[8px] border-0 px-[12px] py-[6px] font-sans text-[13px] leading-[16px] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#387440]',
+                  f.id === format
+                    ? 'bg-white font-semibold text-[#1c2a21] shadow-[0_1px_3px_rgba(0,0,0,0.12)]'
+                    : 'bg-transparent font-medium text-[#575755]'
+                )}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+        </div>
         <div className="flex flex-wrap items-center gap-[10px]">
           <span className="font-sans text-[13px] leading-[16px] text-[#575755]">
             {D.periodLabel}
@@ -202,7 +255,7 @@ const ProgressDownloadDialog = ({ period: initial = 'year', canNames = false, on
             rightIcon={<ProgressArrowrightIcon className="size-[20px]" />}
             onClick={submit}
           >
-            {busy ? 'Preparing…' : D.submit}
+            {busy ? 'Preparing…' : format === 'pdf' ? D.submitPdf : D.submit}
           </Button>
         </div>
       </div>
