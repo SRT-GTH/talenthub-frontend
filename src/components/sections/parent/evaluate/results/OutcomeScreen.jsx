@@ -14,9 +14,10 @@ const log = debug('OutcomeScreen');
  * `content.action` (optional, no frame): a primary button under the rows; the auto-published outcome has "Evaluate again" -> /parent/evaluate (⚠️ ASSUMPTION).
  * ⚠️ ASSUMPTION: Figma draws no trigger for the PE-05c modal; the "Under review" rows open it.
  */
-const Row = ({ row, last, onOpenReview }) => {
+const Row = ({ row, first, last, onOpenReview }) => {
   const review = row.kind === 'review';
   const border = last ? '' : 'border-0 border-b border-solid border-[#eeeee9]';
+  const pad = `${first ? 'pt-[15px]' : 'pt-[21px]'} ${last ? 'pb-[15px]' : 'pb-[21px]'}`;
   const inner = (
     <>
       <span className="flex size-[40px] shrink-0 items-center justify-center rounded-[12px] bg-[#eef4ef]">
@@ -45,14 +46,14 @@ const Row = ({ row, last, onOpenReview }) => {
             log('open moderation outcome', row.id);
             onOpenReview();
           }}
-          className="flex w-full cursor-pointer items-center gap-[14px] border-0 bg-transparent p-0 py-[21px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
+          className={`flex w-full cursor-pointer items-center gap-[14px] border-0 bg-transparent px-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440] ${pad}`}
         >
           {inner}
         </button>
       </li>
     );
   }
-  return <li className={`flex items-center gap-[14px] py-[21px] ${border}`}>{inner}</li>;
+  return <li className={`flex items-center gap-[14px] ${pad} ${border}`}>{inner}</li>;
 };
 
 const OutcomeScreen = ({ content, onOpenReview }) => {
@@ -81,6 +82,7 @@ const OutcomeScreen = ({ content, onOpenReview }) => {
             <Row
               key={r.id}
               row={r}
+              first={i === 0}
               last={i === content.rows.length - 1}
               onOpenReview={onOpenReview}
             />

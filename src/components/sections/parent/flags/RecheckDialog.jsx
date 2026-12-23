@@ -35,6 +35,7 @@ const RecheckDialog = ({ ward, flag, onApprove, onFlagAgain, onClose }) => {
       width={620}
       padding={32}
       gap={16}
+      lift={22}
       focusCard={false}
       className="items-stretch max-sm:!p-[20px]"
     >

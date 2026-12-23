@@ -11,7 +11,7 @@ const log = debug('SettingsLogoutDialog');
  * Props: onStay (close, Esc and the X too), onConfirm.
  */
 const LogoutDialog = ({ onStay, onConfirm }) => (
-  <DialogCard label={LOGOUT.title} onClose={onStay} width={480} gap={16}>
+  <DialogCard label={LOGOUT.title} onClose={onStay} width={480} gap={16} lift={17}>
     <div className="flex items-start justify-between gap-[16px]">
       <h2 className="m-0 text-[24px] leading-[29px] font-semibold text-[#1c2a21]">
         {LOGOUT.title}

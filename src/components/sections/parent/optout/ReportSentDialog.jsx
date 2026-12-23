@@ -8,7 +8,7 @@ import { OPT_OUT_COPY, REPORT_REFERENCE } from './data/optOutData.js';
 const log = debug('ReportSentDialog');
 
 /*
- * ReportSentDialog — PH-03b "Thank you, Emma. We’re on it." (Figma 10057:1806, modal 10057:1994): 500 wide, r24, p28, gap 16, scrim ink at 55 %. Spot · Sent 80 + close (36, green #f8f8f4), 24/600 title,
+ * ReportSentDialog — PH-03b "Thank you, Emma. We’re on it." (Figma 10057:1806, modal 10057:1994): 500 wide, r24, p28, gap 20, scrim ink at 55 %. Spot · Sent 80 + close (36, green #f8f8f4), 24/600 title,
  * 14 intro with the report number, the "While you wait" card (#ebf1ec, r24, p16: 13/600 title over a 12.5 line) and "Opt Abena out" (secondary) + "Done" (primary).
  * Props: ward (the ward the report is about: { firstName, possessive } — omit for "Someone else": the card and the Opt-out button are left out), onOptOut, onClose (Done / X / scrim / Esc).
  * reference (optional): the live case number from POST /support/concerns. ⚠️ ASSUMPTION: without it the report number is the drawn mock (GTH-S-4821); "While you wait" and "Opt <ward> out" only show for a linked ward (the frame draws the Abena report).
@@ -23,9 +23,9 @@ const ReportSentDialog = ({ ward, onOptOut, onClose, reference = REPORT_REFERENC
       label={title}
       onClose={onClose}
       width={500}
-      lift={66}
+      lift={58}
       padding={28}
-      gap={16}
+      gap={20}
       focusCard={false}
       className="items-stretch max-sm:!p-[20px]"
     >

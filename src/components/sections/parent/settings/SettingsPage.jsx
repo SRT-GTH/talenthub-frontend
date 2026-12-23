@@ -94,7 +94,7 @@ const SettingsPage = () => {
   return (
     <ParentFrame active="settings" sidebar="linked">
       <SettingsLayout
-        flushTop
+        flush
         settings={{ section: st.tab }}
         items={NAV}
         hrefFor={hrefFor}

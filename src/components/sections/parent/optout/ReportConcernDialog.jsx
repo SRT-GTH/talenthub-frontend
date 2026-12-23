@@ -11,7 +11,7 @@ import { OPT_OUT_COPY, REPORT_WORRIES } from './data/optOutData.js';
 const log = debug('ReportConcernDialog');
 
 /*
- * ReportConcernDialog — PH-03 "Report a safety concern" (Figma 10057:1591, modal 10057:1779): 580 wide, r24, p28, gap 16, scrim ink at 55 %. Spot · Privacy 80 + close (36, green #f8f8f4), 24/600 title, 14 intro,
+ * ReportConcernDialog — PH-03 "Report a safety concern" (Figma 10057:1591, modal 10057:1779): 580 wide, r24, p28, gap 20, scrim ink at 55 %. Spot · Privacy 80 + close (36, green #f8f8f4), 24/600 title, 14 intro,
  * "Who is it about?" (the linked wards + "Someone else"), "What’s worrying you?" (four chips), the required "Tell us more" note (helper "We may contact you on WhatsApp"), the red notice
  * ("If a child is in danger right now, call 112 (or 191 for the police) first." #f9ebea, r14, 12.5/600 #c0392b) and "Cancel" + "Send report".
  * Props: wards ([{ id, firstName }] the parent's linked wards), initial ({ who, worry, note }) — frame seeds for the URL, onClose, onSend({ who, worry, note }), busy (a live send is running), error (why the live send failed).
@@ -43,9 +43,9 @@ const ReportConcernDialog = ({ wards, initial, onClose, onSend, busy = false, er
       label={copy.title}
       onClose={onClose}
       width={580}
-      lift={60}
+      lift={45}
       padding={28}
-      gap={16}
+      gap={20}
       focusCard={false}
       className="items-stretch max-sm:!p-[20px]"
     >
@@ -57,7 +57,7 @@ const ReportConcernDialog = ({ wards, initial, onClose, onSend, busy = false, er
         <h2 className="m-0 text-[24px] leading-normal font-semibold text-[#1c2a21]">
           {copy.title}
         </h2>
-        <p className="m-0 text-[14px] leading-[1.45] text-[#575755]">{copy.intro}</p>
+        <p className="m-0 -mt-[4px] text-[14px] leading-[1.45] text-[#575755]">{copy.intro}</p>
 
         <span id={whoId} className="text-[13px] leading-normal font-semibold text-[#1c2a21]">
           {copy.who}

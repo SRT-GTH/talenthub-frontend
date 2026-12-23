@@ -157,7 +157,13 @@ const SecurityTab = ({ settings }) => {
             <SettingRow
               title={signIn.twoStep.title}
               titleId="sec-two-step"
-              chip={twoStep ? <StatusPill tone="on">{signIn.twoStep.chip}</StatusPill> : null}
+              chip={
+                twoStep ? (
+                  <StatusPill tone="on" className="!text-white playful:!text-[#1c2a21]">
+                    {signIn.twoStep.chip}
+                  </StatusPill>
+                ) : null
+              }
               description={signIn.twoStep.desc}
               control={
                 <SettingsToggle labelledBy="sec-two-step" checked={twoStep} onChange={setTwoStep} />

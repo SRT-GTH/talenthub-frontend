@@ -33,7 +33,7 @@ const AbenaJoinedNotice = ({ onClose }) => (
     width={640}
     padding={28}
     gap={16}
-    lift={60}
+    lift={66}
   >
     <div className="flex items-start justify-between">
       <img src={JOINED_NOTICE.spot} alt="" className="size-[80px]" />

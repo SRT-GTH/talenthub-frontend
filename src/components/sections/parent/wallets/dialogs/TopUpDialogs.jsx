@@ -35,7 +35,9 @@ const Title = ({ children }) => (
 );
 
 const Buttons = ({ children }) => (
-  <div className="flex w-full flex-wrap items-center justify-end gap-[12px]">{children}</div>
+  <div className="flex w-full flex-wrap items-center justify-end gap-[12px] pt-[11px] pb-[10px]">
+    {children}
+  </div>
 );
 
 const toAmount = (s) => (String(s).trim() === '' ? NaN : Number(String(s).replace(/,/g, '')));
@@ -72,7 +74,7 @@ export const TopUpDialog = ({ ward, balance, initial, onClose, onSend }) => {
       onClose={onClose}
       width={540}
       gap={16}
-      lift={36}
+      lift={26}
       focusCard={false}
       className="items-start"
     >
@@ -135,7 +137,7 @@ export const TopUpPhoneDialog = ({ amount, onClose, onDone }) => (
     onClose={onClose}
     width={500}
     gap={16}
-    lift={67}
+    lift={57}
     className="items-start"
   >
     <Top art={spotPhone} onClose={onClose} />
@@ -163,7 +165,7 @@ export const TopUpFailedDialog = ({ amount, onClose, onRetry }) => (
     onClose={onClose}
     width={500}
     gap={16}
-    lift={61}
+    lift={51}
     className="items-start"
   >
     <Top art={spotFailed} onClose={onClose} />

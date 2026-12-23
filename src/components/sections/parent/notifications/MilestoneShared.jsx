@@ -61,7 +61,7 @@ const MilestoneShared = () => {
           </div>
         </div>
 
-        <div className="flex items-center gap-[12px] rounded-[16px] bg-[#f8f8f4] p-[18px]">
+        <div className="-mt-[3px] flex items-center gap-[12px] rounded-[16px] bg-[#f8f8f4] p-[18px]">
           <img
             src={MILESTONE.photo}
             alt=""
@@ -76,14 +76,14 @@ const MilestoneShared = () => {
 
         <p
           id="reaction-label"
-          className="m-0 text-[13px] leading-[16px] font-semibold text-[#1c2a21]"
+          className="m-0 -mt-[4px] text-[13px] leading-[16px] font-semibold text-[#1c2a21]"
         >
           {MILESTONE.reactionsLabel}
         </p>
         <div
           role="radiogroup"
           aria-labelledby="reaction-label"
-          className="flex flex-wrap gap-[8px]"
+          className="-mt-[4px] flex flex-wrap gap-[8px]"
         >
           {MILESTONE.reactions.map((r) => {
             const selected = r.id === chosen.id;
@@ -131,7 +131,7 @@ const MilestoneShared = () => {
           />
         ) : null}
 
-        <div className="flex flex-wrap items-center gap-[12px] pt-[4px]">
+        <div className="flex flex-wrap items-center gap-[12px] pt-[9px] pb-[7px]">
           <ParentButton variant="secondary" to={MILESTONE.viewTo}>
             {MILESTONE.view}
           </ParentButton>

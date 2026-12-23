@@ -48,7 +48,7 @@ const FRAMES = [
     url: `${W}?toast=approved`,
     texts: [
       'Payment approved',
-      'Abena paid GHS 65 from her balances and 50 Cycles. She’s been told.',
+      'Abena paid GHS 85 from her balance and 50 Cycles. She’s been told.',
       'View receipt',
       'You approved GHS 90.00 · Python Basics',
       'GTH Academy · paid just now · Abena is enrolled',

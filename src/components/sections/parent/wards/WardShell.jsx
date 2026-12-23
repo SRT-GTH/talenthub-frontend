@@ -124,8 +124,11 @@ const WardShell = ({
           tabs={WARD_TABS.map((t) => ({
             id: t.id,
             label: t.label,
-            count: t.count ? ward.tabCounts?.[t.count] : undefined,
-            countTone: t.id === tab ? 'amber' : 'mint',
+            count:
+              t.count && (!t.countWhenActive || t.id === tab)
+                ? ward.tabCounts?.[t.count]
+                : undefined,
+            countTone: t.id === tab && !t.countWhenActive ? 'amber' : 'mint',
             to: t.routed ? { search: `?tab=${t.id}` } : undefined,
             onClick: () => log(t.routed ? 'tab:' : 'tab (no page designed yet):', t.id),
           }))}

@@ -22,7 +22,7 @@ import {
 const log = debug('WalletsOverview');
 
 /*
- * WalletsOverview — the body of /parent/wallets "Ward wallets" (Figma PWa-01 10034:151435 and its state variants PWa-03 / 04b / 07 / 08b): h1 34/600 over the 16 #999 line; left (945) the "Abena’s Starter wallet"
+ * WalletsOverview — the body of /parent/wallets "Ward wallets" (Figma PWa-01 10034:151435 and its state variants PWa-03 / 04b / 07 / 08b): h1 34/600 over the 16 #6b6b6b line; left (945) the "Abena’s Starter wallet"
  * card (white r24 p22 gap16, #e7e7e7 line: 44px photo + 20/600 title over the 13 #575755 summary, the request row, two history rows) and the Elliot card (44px photo, 18/600 title, 13 line);
  * right (360) the "Limits" card (p22 gap14: 18/600 title, a #f8f8f4 r14 panel of three 14px rows with #387440 600 values, "Change limits").
  * The request row (#faf4e8 r16 p16 gap14, 22px wallet icon, 15/600 over 13) is "Abena wants to pay GHS 90.00" with Decline + Approve while pending, then "You approved…" on mint (chip Approved),
@@ -64,7 +64,7 @@ const WalletsOverview = ({
         <h1 className="m-0 font-sans text-[clamp(26px,1.97vw,34px)] leading-[1.2] font-semibold tracking-[-0.68px] text-[#1c2a21]">
           {PAGE.title}
         </h1>
-        <p className="m-0 font-sans text-[16px] leading-[24px] tracking-[0.2px] text-[#999]">
+        <p className="m-0 font-sans text-[16px] leading-[24px] tracking-[0.2px] text-[#6b6b6b]">
           {PAGE.subtitle}
         </p>
       </div>
@@ -91,7 +91,7 @@ const WalletsOverview = ({
               {onTopUp ? (
                 <ParentButton
                   variant="secondary"
-                  className="ml-auto"
+                  className="ml-auto sm:-my-[6px]"
                   onClick={() => {
                     log('top up', { ward: wards.abena.id });
                     onTopUp();
@@ -126,7 +126,9 @@ const WalletsOverview = ({
               )}
             </div>
 
-            <ul className="m-0 flex list-none flex-col p-0">
+            <ul
+              className={`m-0 flex list-none flex-col p-0 ${r.status === 'pending' ? '' : '-mt-[8px]'}`}
+            >
               {HISTORY.map((h, i) => (
                 <TabRow
                   key={h.id}
@@ -144,7 +146,10 @@ const WalletsOverview = ({
           </section>
 
           {elliot.opened ? (
-            <section aria-label={`${wards.elliot.firstName}’s Starter wallet`} className={CARD}>
+            <section
+              aria-label={`${wards.elliot.firstName}’s Starter wallet`}
+              className={`${CARD} !py-[27px]`}
+            >
               <div className="flex items-center gap-[12px]">
                 <Photo src={elliotPhoto} />
                 <div className="flex min-w-0 flex-col gap-[2px]">
@@ -162,7 +167,7 @@ const WalletsOverview = ({
             <button
               type="button"
               onClick={onOpenElliot}
-              className={`flex w-full cursor-pointer items-center gap-[12px] text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440] ${CARD}`}
+              className={`flex w-full cursor-pointer items-center gap-[12px] text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440] ${CARD} !py-[27px]`}
             >
               <Photo src={elliotPhoto} />
               <span className="flex min-w-0 flex-col gap-[2px]">
@@ -187,7 +192,7 @@ const WalletsOverview = ({
           >
             {LIMITS_COPY.title}
           </h2>
-          <dl className="m-0 flex w-full flex-col gap-[10px] rounded-[14px] bg-[#f8f8f4] p-[14px]">
+          <dl className="m-0 flex w-full flex-col gap-[13px] rounded-[14px] bg-[#f8f8f4] p-[14px]">
             {[
               [LIMITS_COPY.askAbove, ghs(abena.limits.askAbove)],
               [LIMITS_COPY.monthly, ghs(abena.limits.monthly)],

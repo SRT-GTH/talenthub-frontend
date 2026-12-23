@@ -67,7 +67,7 @@ const AccountTab = ({ onRoles, settings }) => {
   return (
     <div className="flex w-full flex-col gap-[20px]" data-settings-section="account">
       <GroupCard title={ACCOUNT.personal.title} description={ACCOUNT.personal.desc} gap="gap-[4px]">
-        <div className="grid w-full grid-cols-2 gap-[20px] max-md:grid-cols-1">
+        <div className="grid w-full grid-cols-2 gap-x-[20px] gap-y-[16px] max-md:grid-cols-1">
           {ACCOUNT.fields.map((f) => {
             const locked = Boolean(live && LOCKED_HINT[f.id]);
             return (
@@ -77,6 +77,12 @@ const AccountTab = ({ onRoles, settings }) => {
                 label={f.label}
                 type={f.type ?? 'text'}
                 autoComplete={f.autoComplete}
+                // Figma draws the verified fields with the green line but the same grey shelf as the others (10046:1729).
+                boxClassName={
+                  f.verified && !errors[f.id]
+                    ? 'not-focus-within:!shadow-[0_2.5px_0_0_rgba(191,191,191,0.8)]'
+                    : undefined
+                }
                 verified={live ? f.verified && Boolean(values[f.id]) && !errors[f.id] : f.verified}
                 readOnly={locked}
                 error={errors[f.id] || undefined}
