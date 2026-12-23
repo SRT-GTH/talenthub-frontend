@@ -1,0 +1,937 @@
+{
+  "GET /admin/communities": {
+    "records": [
+      {
+        "id": "c0",
+        "name": "Kumasi Coders",
+        "about": "A place to share work and find people nearby.",
+        "topic": "Technology",
+        "joinPolicy": "public",
+        "ageRating": 18,
+        "regions": ["Ashanti"],
+        "rules": [
+          {
+            "id": "r1",
+            "title": "Be kind"
+          }
+        ],
+        "status": "proposed",
+        "submittedAt": "2026-12-23T13:45:01.102Z",
+        "founder": {
+          "name": "Kwame Mensah"
+        }
+      },
+      {
+        "id": "c1",
+        "name": "Young Farmers Volta",
+        "about": "A place to share work and find people nearby.",
+        "topic": "Technology",
+        "joinPolicy": "request",
+        "ageRating": 14,
+        "regions": ["Ashanti"],
+        "rules": [
+          {
+            "id": "r1",
+            "title": "Be kind"
+          }
+        ],
+        "status": "proposed",
+        "submittedAt": "2026-12-22T17:45:01.102Z",
+        "founder": {
+          "name": "Abena Osei"
+        }
+      },
+      {
+        "id": "c2",
+        "name": "Stage and Screen",
+        "about": "A place to share work and find people nearby.",
+        "topic": "Technology",
+        "joinPolicy": "invite",
+        "ageRating": 16,
+        "regions": ["Ashanti"],
+        "rules": [
+          {
+            "id": "r1",
+            "title": "Be kind"
+          }
+        ],
+        "status": "proposed",
+        "submittedAt": "2026-12-21T21:45:01.102Z",
+        "founder": {
+          "name": "Yaw Boateng"
+        }
+      }
+    ],
+    "total": 3,
+    "clubRequests": [
+      {
+        "term": "Photography",
+        "asked": 6,
+        "lastAt": "2026-12-23T01:45:01.102Z"
+      }
+    ]
+  },
+  "GET /admin/live-ops/snapshot": {
+    "timestamp": "2026-12-23T21:45:01.110Z",
+    "online": {
+      "now": 1284,
+      "sameTimeLastWeek": 1146,
+      "peakToday": {
+        "online": 1610,
+        "at": "2026-12-23T18:45:01.102Z"
+      },
+      "hourly": [
+        {
+          "online": 200
+        },
+        {
+          "online": 262
+        },
+        {
+          "online": 324
+        },
+        {
+          "online": 386
+        },
+        {
+          "online": 448
+        },
+        {
+          "online": 510
+        },
+        {
+          "online": 572
+        },
+        {
+          "online": 634
+        },
+        {
+          "online": 696
+        },
+        {
+          "online": 758
+        },
+        {
+          "online": 820
+        },
+        {
+          "online": 882
+        },
+        {
+          "online": 944
+        },
+        {
+          "online": 1006
+        },
+        {
+          "online": 1068
+        },
+        {
+          "online": 1130
+        },
+        {
+          "online": 1192
+        },
+        {
+          "online": 1254
+        }
+      ],
+      "byPlatform": {
+        "web": 612,
+        "android": 540,
+        "ios": 132
+      }
+    },
+    "activity": [
+      ["Skills Lab", 420],
+      ["Opportunities", 310],
+      ["Career Buddy", 204],
+      ["Community", 180],
+      ["Profile", 96]
+    ],
+    "regions": [
+      {
+        "name": "Greater Accra",
+        "count": 520,
+        "hidden": false
+      },
+      {
+        "name": "Ashanti",
+        "count": 310,
+        "hidden": false
+      },
+      {
+        "name": "Volta",
+        "count": 120,
+        "hidden": false
+      },
+      {
+        "name": "Northern",
+        "count": 86,
+        "hidden": false
+      },
+      {
+        "name": "Oti",
+        "count": 0,
+        "hidden": true
+      }
+    ],
+    "signups": {
+      "today": 412,
+      "usual": 180
+    },
+    "errors": {
+      "rate": 0.004,
+      "errors": 12,
+      "requests": 3020
+    },
+    "flags": {
+      "open": 6,
+      "high": 1,
+      "oldestAt": "2026-12-23T12:45:01.102Z",
+      "overdue": 1
+    },
+    "alerts": [
+      {
+        "key": "a1",
+        "title": "Sign-ups are 2.3× the usual level",
+        "kind": "Sign-up spike",
+        "severity": "high",
+        "body": "412 sign-ups today against a usual 180 by now."
+      }
+    ],
+    "response": [
+      {
+        "key": "api",
+        "label": "API",
+        "p95": 320,
+        "count": 3020
+      },
+      {
+        "key": "search",
+        "label": "Search",
+        "p95": 640,
+        "count": 410
+      }
+    ],
+    "today": {
+      "signups": 412,
+      "assessments": 980,
+      "flagsRaised": 14,
+      "alerts": 1
+    },
+    "trackingSince": "2026-12-22T15:45:01.102Z"
+  },
+  "GET /agency/me": {
+    "agency": {
+      "id": "6b24a03add70e20382d3d060",
+      "name": "National Youth Authority",
+      "short": "NYA",
+      "ministry": "Ministry of Youth Development",
+      "department": "Research & Data",
+      "status": "active"
+    },
+    "analyst": {
+      "id": "6b24a03bdd70e20382d3d062",
+      "name": "Efua Owusu",
+      "firstName": "Efua",
+      "shortName": "Efua O.",
+      "monogram": "EO",
+      "role": "Admin",
+      "title": "Director, Research & Data",
+      "email": "efua.owusu@example.com"
+    },
+    "mustChangePassword": false,
+    "mou": {
+      "status": "approved",
+      "reference": "MOU-NYA-2026-01",
+      "categories": ["Talent counts", "Skills", "Outcomes", "Programmes", "Regions", "Districts"],
+      "signedAt": "2026-12-18T02:53:46.142Z",
+      "expiresAt": "2027-12-18T02:53:46.141Z",
+      "review": null
+    },
+    "limits": {
+      "queriesPerMonth": 200,
+      "csvExportsPerMonth": 20,
+      "dataRequestsPerQuarter": 4
+    },
+    "usage": {
+      "queries": 86,
+      "csvExports": 7,
+      "dataRequests": 2,
+      "monthResetsAt": "2027-01-01T00:00:00.000Z"
+    },
+    "stats": {
+      "regions": 16
+    }
+  },
+  "GET /agency/data-requests": {
+    "items": [
+      {
+        "id": "dr-1043",
+        "status": "approved",
+        "title": "Volta readiness by district",
+        "category": "readiness",
+        "categoryLabel": "Readiness",
+        "regionsLabel": "Volta",
+        "createdAt": "2026-12-15T21:45:01.102Z",
+        "why": "Plan the 2027 training budget by district.",
+        "range": "Jan – Sep 2026",
+        "viewers": ["efua.owusu@example.com"],
+        "briefName": "brief.pdf",
+        "createdBy": "Efua Owusu",
+        "reviewDay": 4,
+        "daysLeft": 22,
+        "accessEndsAt": "2027-01-14T21:45:01.102Z",
+        "approvedAt": "2026-12-15T21:45:01.102Z",
+        "appealBy": null,
+        "appealOpen": false,
+        "rejectionReason": "",
+        "question": "",
+        "details": [],
+        "appeals": [],
+        "steps": [
+          {
+            "key": "pm",
+            "status": "approved",
+            "at": "2026-12-19T21:45:01.102Z",
+            "by": "Nana Addo",
+            "note": ""
+          },
+          {
+            "key": "dpo",
+            "status": "approved",
+            "at": "2026-12-20T21:45:01.102Z",
+            "note": ""
+          }
+        ]
+      },
+      {
+        "id": "dr-1042",
+        "status": "pending",
+        "title": "Youth in agribusiness outcomes",
+        "category": "outcomes",
+        "categoryLabel": "Outcomes",
+        "regionsLabel": "Volta",
+        "createdAt": "2026-12-10T21:45:01.102Z",
+        "why": "Plan the 2027 training budget by district.",
+        "range": "Jan – Sep 2026",
+        "viewers": ["efua.owusu@example.com"],
+        "briefName": "brief.pdf",
+        "createdBy": "Efua Owusu",
+        "reviewDay": 4,
+        "daysLeft": 0,
+        "accessEndsAt": null,
+        "approvedAt": "2026-12-15T21:45:01.102Z",
+        "appealBy": null,
+        "appealOpen": false,
+        "rejectionReason": "",
+        "question": "",
+        "details": [],
+        "appeals": [],
+        "steps": [
+          {
+            "key": "pm",
+            "status": "in-review",
+            "at": "2026-12-19T21:45:01.102Z",
+            "by": "Nana Addo",
+            "note": ""
+          },
+          {
+            "key": "dpo",
+            "status": "waiting",
+            "at": "2026-12-20T21:45:01.102Z",
+            "note": ""
+          }
+        ]
+      },
+      {
+        "id": "dr-1045",
+        "status": "needs-detail",
+        "title": "Skills supply, Northern Ghana",
+        "category": "skills",
+        "categoryLabel": "Skills",
+        "regionsLabel": "Volta",
+        "createdAt": "2026-12-05T21:45:01.102Z",
+        "why": "Plan the 2027 training budget by district.",
+        "range": "Jan – Sep 2026",
+        "viewers": ["efua.owusu@example.com"],
+        "briefName": "brief.pdf",
+        "createdBy": "Efua Owusu",
+        "reviewDay": 4,
+        "daysLeft": 0,
+        "accessEndsAt": null,
+        "approvedAt": "2026-12-15T21:45:01.102Z",
+        "appealBy": null,
+        "appealOpen": false,
+        "rejectionReason": "",
+        "question": "Which officers will hold the list?",
+        "details": [],
+        "appeals": [],
+        "steps": [
+          {
+            "key": "pm",
+            "status": "approved",
+            "at": "2026-12-19T21:45:01.102Z",
+            "by": "Nana Addo",
+            "note": ""
+          },
+          {
+            "key": "dpo",
+            "status": "needs-detail",
+            "at": "2026-12-20T21:45:01.102Z",
+            "note": ""
+          }
+        ]
+      },
+      {
+        "id": "dr-1046",
+        "status": "rejected",
+        "title": "Placement outcomes by school",
+        "category": "outcomes",
+        "categoryLabel": "Outcomes",
+        "regionsLabel": "Volta",
+        "createdAt": "2026-11-30T21:45:01.102Z",
+        "why": "Plan the 2027 training budget by district.",
+        "range": "Jan – Sep 2026",
+        "viewers": ["efua.owusu@example.com"],
+        "briefName": "brief.pdf",
+        "createdBy": "Efua Owusu",
+        "reviewDay": 4,
+        "daysLeft": 0,
+        "accessEndsAt": null,
+        "approvedAt": "2026-12-15T21:45:01.102Z",
+        "appealBy": "2027-01-01T21:45:01.102Z",
+        "appealOpen": false,
+        "rejectionReason": "Groups would be under 5 talents in most schools",
+        "question": "",
+        "details": [],
+        "appeals": [],
+        "steps": [
+          {
+            "key": "pm",
+            "status": "rejected",
+            "at": "2026-12-19T21:45:01.102Z",
+            "by": "Nana Addo",
+            "note": "Groups under 5"
+          },
+          {
+            "key": "dpo",
+            "status": "waiting",
+            "at": "2026-12-20T21:45:01.102Z",
+            "note": ""
+          }
+        ]
+      },
+      {
+        "id": "dr-1047",
+        "status": "ended",
+        "title": "Savannah skills baseline",
+        "category": "skills",
+        "categoryLabel": "Skills",
+        "regionsLabel": "Volta",
+        "createdAt": "2026-11-25T21:45:01.102Z",
+        "why": "Plan the 2027 training budget by district.",
+        "range": "Jan – Sep 2026",
+        "viewers": ["efua.owusu@example.com"],
+        "briefName": "brief.pdf",
+        "createdBy": "Efua Owusu",
+        "reviewDay": 4,
+        "daysLeft": 0,
+        "accessEndsAt": "2026-12-20T21:45:01.102Z",
+        "approvedAt": "2026-12-15T21:45:01.102Z",
+        "appealBy": null,
+        "appealOpen": false,
+        "rejectionReason": "",
+        "question": "",
+        "details": [],
+        "appeals": [],
+        "steps": [
+          {
+            "key": "pm",
+            "status": "approved",
+            "at": "2026-12-19T21:45:01.102Z",
+            "by": "Nana Addo",
+            "note": ""
+          },
+          {
+            "key": "dpo",
+            "status": "approved",
+            "at": "2026-12-20T21:45:01.102Z",
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "counts": {
+      "pending": 1,
+      "approved": 1,
+      "rejected": 1,
+      "needs-detail": 1,
+      "ended": 1,
+      "withdrawn": 0,
+      "all": 5
+    },
+    "scopes": {
+      "all": 5,
+      "active": 2,
+      "expired": 1
+    },
+    "ending": null
+  },
+  "GET /agency/trends": {
+    "range": "all",
+    "subtitle": "Quarter by quarter since launch in January 2025.",
+    "charts": [
+      {
+        "id": "total",
+        "title": "Total talents",
+        "kind": "line",
+        "aside": "Cumulative",
+        "headline": "219,428",
+        "delta": "since launch",
+        "yMax": 240000,
+        "yStep": 60000,
+        "events": [
+          {
+            "at": 2,
+            "label": "Skills Lab launched"
+          },
+          {
+            "at": 5,
+            "label": "Under-18 onboarding"
+          }
+        ],
+        "series": [
+          {
+            "label": "Nov ’24",
+            "value": 4200
+          },
+          {
+            "label": "Dec ’24",
+            "value": 4200
+          },
+          {
+            "label": "Jan ’25",
+            "value": 4200
+          },
+          {
+            "label": "Feb ’25",
+            "value": 21400
+          },
+          {
+            "label": "Mar ’25",
+            "value": 21400
+          },
+          {
+            "label": "Apr ’25",
+            "value": 21400
+          },
+          {
+            "label": "May ’25",
+            "value": 47600
+          },
+          {
+            "label": "Jun ’25",
+            "value": 47600
+          },
+          {
+            "label": "Jul ’25",
+            "value": 47600
+          },
+          {
+            "label": "Aug ’25",
+            "value": 87300
+          },
+          {
+            "label": "Sep ’25",
+            "value": 87300
+          },
+          {
+            "label": "Oct ’25",
+            "value": 87300
+          },
+          {
+            "label": "Nov ’25",
+            "value": 120800
+          },
+          {
+            "label": "Dec ’25",
+            "value": 120800
+          },
+          {
+            "label": "Jan ’26",
+            "value": 120800
+          },
+          {
+            "label": "Feb ’26",
+            "value": 150900
+          },
+          {
+            "label": "Mar ’26",
+            "value": 150900
+          },
+          {
+            "label": "Apr ’26",
+            "value": 150900
+          },
+          {
+            "label": "May ’26",
+            "value": 198500
+          },
+          {
+            "label": "Jun ’26",
+            "value": 198500
+          },
+          {
+            "label": "Jul ’26",
+            "value": 198500
+          },
+          {
+            "label": "Aug ’26",
+            "value": 219428
+          },
+          {
+            "label": "Sep ’26",
+            "value": 219428
+          },
+          {
+            "label": "Oct ’26",
+            "value": 219428
+          }
+        ]
+      },
+      {
+        "id": "signups",
+        "title": "New sign-ups",
+        "kind": "column",
+        "aside": "Per quarter",
+        "headline": "21,628",
+        "delta": "Q4 so far",
+        "yMax": 50000,
+        "yStep": 12500,
+        "current": true,
+        "series": [
+          {
+            "label": "Nov ’24",
+            "value": 8060
+          },
+          {
+            "label": "Dec ’24",
+            "value": 8060
+          },
+          {
+            "label": "Jan ’25",
+            "value": 8060
+          },
+          {
+            "label": "Feb ’25",
+            "value": 12780
+          },
+          {
+            "label": "Mar ’25",
+            "value": 12780
+          },
+          {
+            "label": "Apr ’25",
+            "value": 12780
+          },
+          {
+            "label": "May ’25",
+            "value": 22780
+          },
+          {
+            "label": "Jun ’25",
+            "value": 22780
+          },
+          {
+            "label": "Jul ’25",
+            "value": 22780
+          },
+          {
+            "label": "Aug ’25",
+            "value": 38060
+          },
+          {
+            "label": "Sep ’25",
+            "value": 38060
+          },
+          {
+            "label": "Oct ’25",
+            "value": 38060
+          },
+          {
+            "label": "Nov ’25",
+            "value": 33330
+          },
+          {
+            "label": "Dec ’25",
+            "value": 33330
+          },
+          {
+            "label": "Jan ’26",
+            "value": 33330
+          },
+          {
+            "label": "Feb ’26",
+            "value": 31110
+          },
+          {
+            "label": "Mar ’26",
+            "value": 31110
+          },
+          {
+            "label": "Apr ’26",
+            "value": 31110
+          },
+          {
+            "label": "May ’26",
+            "value": 45000
+          },
+          {
+            "label": "Jun ’26",
+            "value": 45000
+          },
+          {
+            "label": "Jul ’26",
+            "value": 45000
+          },
+          {
+            "label": "Aug ’26",
+            "value": 20830
+          },
+          {
+            "label": "Sep ’26",
+            "value": 20830
+          },
+          {
+            "label": "Oct ’26",
+            "value": 20830
+          }
+        ]
+      },
+      {
+        "id": "assessments",
+        "title": "Assessments completed",
+        "kind": "line",
+        "aside": "Per quarter",
+        "headline": "34,900",
+        "delta": "Q4 so far",
+        "yMax": 100000,
+        "yStep": 25000,
+        "events": [
+          {
+            "at": 2,
+            "label": "Skills Lab launched"
+          }
+        ],
+        "series": [
+          {
+            "label": "Nov ’24",
+            "value": 0
+          },
+          {
+            "label": "Dec ’24",
+            "value": 0
+          },
+          {
+            "label": "Jan ’25",
+            "value": 0
+          },
+          {
+            "label": "Feb ’25",
+            "value": 7500
+          },
+          {
+            "label": "Mar ’25",
+            "value": 7500
+          },
+          {
+            "label": "Apr ’25",
+            "value": 7500
+          },
+          {
+            "label": "May ’25",
+            "value": 18200
+          },
+          {
+            "label": "Jun ’25",
+            "value": 18200
+          },
+          {
+            "label": "Jul ’25",
+            "value": 18200
+          },
+          {
+            "label": "Aug ’25",
+            "value": 30500
+          },
+          {
+            "label": "Sep ’25",
+            "value": 30500
+          },
+          {
+            "label": "Oct ’25",
+            "value": 30500
+          },
+          {
+            "label": "Nov ’25",
+            "value": 51000
+          },
+          {
+            "label": "Dec ’25",
+            "value": 51000
+          },
+          {
+            "label": "Jan ’26",
+            "value": 51000
+          },
+          {
+            "label": "Feb ’26",
+            "value": 65800
+          },
+          {
+            "label": "Mar ’26",
+            "value": 65800
+          },
+          {
+            "label": "Apr ’26",
+            "value": 65800
+          },
+          {
+            "label": "May ’26",
+            "value": 88400
+          },
+          {
+            "label": "Jun ’26",
+            "value": 88400
+          },
+          {
+            "label": "Jul ’26",
+            "value": 88400
+          },
+          {
+            "label": "Aug ’26",
+            "value": 34900
+          },
+          {
+            "label": "Sep ’26",
+            "value": 34900
+          },
+          {
+            "label": "Oct ’26",
+            "value": 34900
+          }
+        ]
+      },
+      {
+        "id": "placements",
+        "title": "Placements",
+        "kind": "line",
+        "aside": "Per quarter",
+        "headline": "439",
+        "delta": "Q4 so far",
+        "yMax": 1400,
+        "yStep": 350,
+        "series": [
+          {
+            "label": "Nov ’24",
+            "value": 20
+          },
+          {
+            "label": "Dec ’24",
+            "value": 20
+          },
+          {
+            "label": "Jan ’25",
+            "value": 20
+          },
+          {
+            "label": "Feb ’25",
+            "value": 150
+          },
+          {
+            "label": "Mar ’25",
+            "value": 150
+          },
+          {
+            "label": "Apr ’25",
+            "value": 150
+          },
+          {
+            "label": "May ’25",
+            "value": 380
+          },
+          {
+            "label": "Jun ’25",
+            "value": 380
+          },
+          {
+            "label": "Jul ’25",
+            "value": 380
+          },
+          {
+            "label": "Aug ’25",
+            "value": 660
+          },
+          {
+            "label": "Sep ’25",
+            "value": 660
+          },
+          {
+            "label": "Oct ’25",
+            "value": 660
+          },
+          {
+            "label": "Nov ’25",
+            "value": 920
+          },
+          {
+            "label": "Dec ’25",
+            "value": 920
+          },
+          {
+            "label": "Jan ’26",
+            "value": 920
+          },
+          {
+            "label": "Feb ’26",
+            "value": 1040
+          },
+          {
+            "label": "Mar ’26",
+            "value": 1040
+          },
+          {
+            "label": "Apr ’26",
+            "value": 1040
+          },
+          {
+            "label": "May ’26",
+            "value": 1230
+          },
+          {
+            "label": "Jun ’26",
+            "value": 1230
+          },
+          {
+            "label": "Jul ’26",
+            "value": 1230
+          },
+          {
+            "label": "Aug ’26",
+            "value": 439
+          },
+          {
+            "label": "Sep ’26",
+            "value": 439
+          },
+          {
+            "label": "Oct ’26",
+            "value": 439
+          }
+        ]
+      }
+    ]
+  }
+}
