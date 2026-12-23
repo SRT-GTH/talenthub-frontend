@@ -21,9 +21,9 @@ const SectionOutline = ({
   return (
     <div
       className={classNames(
-        'relative border-solid',
+        'relative',
         selected
-          ? 'border-[2.5px] border-[#387440]'
+          ? 'border-[2.5px] border-solid border-[#387440]'
           : 'border-[1.5px] border-dashed border-[#1f5fa8]/70',
         className
       )}

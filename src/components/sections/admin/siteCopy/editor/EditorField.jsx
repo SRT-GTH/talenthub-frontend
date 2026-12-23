@@ -117,6 +117,7 @@ const EditorField = ({
           value={value}
           onChange={(v) => editor.setValue(field, v)}
           headline={field.kind === 'headline'}
+          long={field.max > 60}
           invalid={c.over}
           readOnly={readOnly}
           autoFocus={autoFocus}
