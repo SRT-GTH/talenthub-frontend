@@ -375,7 +375,7 @@ const FocusedOptOutModal = ({
             isSchedule ? 'gap-[6px]' : 'gap-[10px]',
           ].join(' ')}
         >
-          <h2 className="font-display text-[36px] font-normal leading-[1.3] text-[#111] max-sm:text-[28px]">
+          <h2 className="font-heading text-[32px] font-semibold leading-[1.3] text-[#1c2a21] max-sm:text-[26px]">
             {copy.title}
           </h2>
           <p

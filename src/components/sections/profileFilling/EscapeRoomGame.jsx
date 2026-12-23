@@ -115,9 +115,9 @@ const ChoiceBubble = ({ choice, onSelect }) => (
     // < lg: the bubbles stack as full-width answers in a bottom panel
     // (see the wrapper in EscapeRoomGame) — position vars are ignored there.
     style={{ '--cx': choice.position.left, '--cy': choice.position.top }}
-    className="group max-w-[260px] rounded-full bg-black/70 px-[16px] py-[8px] text-left shadow-lg backdrop-blur-none transition-all duration-150 hover:bg-white/60 hover:backdrop-blur-[5px] max-lg:min-h-12 max-lg:w-full max-lg:max-w-none max-lg:rounded-2xl max-lg:px-4 max-lg:py-3 lg:absolute lg:left-[var(--cx)] lg:top-[var(--cy)] lg:-translate-x-1/2 lg:-translate-y-1/2"
+    className="group max-w-[260px] rounded-full lg:max-w-none lg:px-[clamp(16px,1.39vw,24px)] lg:py-[clamp(8px,0.7vw,12px)] lg:whitespace-nowrap bg-black/70 px-[16px] py-[8px] text-left shadow-lg backdrop-blur-none transition-all duration-150 hover:bg-white/60 hover:backdrop-blur-[5px] max-lg:min-h-12 max-lg:w-full max-lg:max-w-none max-lg:rounded-2xl max-lg:px-4 max-lg:py-3 lg:absolute lg:left-[var(--cx)] lg:top-[var(--cy)] lg:-translate-x-1/2 lg:-translate-y-1/2"
   >
-    <span className="font-sans text-[14px] text-white transition-colors group-hover:text-[#142916] max-lg:text-[15px]">
+    <span className="font-sans text-white transition-colors group-hover:text-[#142916] max-lg:text-[15px] lg:text-[clamp(16px,1.39vw,24px)]">
       {choice.letter}. {choice.text}
     </span>
   </button>
@@ -198,14 +198,14 @@ const FocusedEscapeRoomGame = ({ open, onExit }) => {
         >
           <div className="absolute left-[24px] top-[24px] flex items-center gap-[8px] rounded-[10px] bg-black/60 px-[12px] py-[8px] max-lg:left-3 max-lg:top-3">
             <PersonalityGamesIcon className="size-[20px]" />
-            <span className="font-sans text-[14px] font-semibold text-white max-[420px]:sr-only">
+            <span className="font-sans text-[14px] font-semibold text-white max-[420px]:sr-only lg:text-[clamp(14px,1.16vw,20px)]">
               The Escape Room
             </span>
           </div>
 
           <div className="absolute left-1/2 top-[24px] flex -translate-x-1/2 items-center gap-[6px] rounded-full bg-black/70 px-[16px] py-[8px] text-white max-lg:left-3 max-lg:top-[64px] max-lg:translate-x-0">
             <ClockIcon className="size-[16px]" />
-            <span className="font-sans text-[14px] font-medium tabular-nums">
+            <span className="font-sans text-[14px] font-medium tabular-nums lg:text-[clamp(14px,1.27vw,22px)]">
               {formatTime(secondsLeft)}
             </span>
           </div>
@@ -224,7 +224,7 @@ const FocusedEscapeRoomGame = ({ open, onExit }) => {
             Save & Exit
           </Button>
 
-          <div className="absolute left-1/2 top-[16%] w-[min(90%,560px)] -translate-x-1/2 rounded-full bg-black/70 px-[20px] py-[10px] text-center font-sans text-[16px] text-white max-lg:top-[112px] max-lg:w-[calc(100%-24px)] max-lg:rounded-2xl">
+          <div className="absolute left-1/2 top-[16%] w-[min(90%,560px)] lg:w-auto lg:min-w-[560px] lg:text-[clamp(16px,1.39vw,24px)] -translate-x-1/2 rounded-full bg-black/70 px-[20px] py-[10px] text-center font-sans text-[16px] text-white max-lg:top-[112px] max-lg:w-[calc(100%-24px)] max-lg:rounded-2xl">
             {stage.narrator}
           </div>
 
@@ -236,7 +236,7 @@ const FocusedEscapeRoomGame = ({ open, onExit }) => {
             ))}
           </div>
 
-          <div className="absolute bottom-[24px] right-[24px] rounded-[10px] bg-black/60 px-[12px] py-[6px] font-sans text-[13px] text-white max-lg:bottom-auto max-lg:right-3 max-lg:top-[64px]">
+          <div className="absolute bottom-[24px] right-[24px] rounded-[10px] bg-black/60 px-[12px] py-[6px] font-sans text-[13px] text-white lg:text-[clamp(13px,1.04vw,18px)] max-lg:bottom-auto max-lg:right-3 max-lg:top-[64px]">
             {stage.label}
           </div>
         </div>

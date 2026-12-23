@@ -104,7 +104,7 @@ const CheckBadgeIcon = ({ className }) => (
  * Exact values from Figma (px, not approximated):
  *   Panel:      bg-white border-l border-[rgba(0,0,0,0.06)] px-[54px] py-[24px]
  *   Header:     gap-[9px] pt-[14px] pb-[20px]
- *   Title:      Instrument Serif ("font-display"), 32px, tracking -1px, #111
+ *   Title:      talent: Bricolage 600 29px #1c2a21; other titles: Instrument Serif 32px #111
  *   Subtitle:   SF Pro Rounded ("font-sans"), 16px, tracking 0.2px, leading 18px, #595959
  *   Row:        border-b border-[#e5e7eb], py-[40px] pr-[20px] (no pl — panel's own px-54 provides it)
  *   Row left:   gap-[20px] between icon and text stack
@@ -224,7 +224,13 @@ const TalentProfilePanel = ({
       aria-label={ariaLabel}
     >
       <div className="flex flex-col gap-[9px] pt-[14px] pb-[20px] max-lg:gap-1 max-lg:pb-3 max-lg:pt-2">
-        <h2 className="font-display not-italic text-[32px] tracking-[-1px] text-[#111] max-lg:text-[24px]">
+        <h2
+          className={
+            title === 'Talent Profile Panel'
+              ? 'font-heading font-semibold text-[29px] tracking-[-0.58px] text-[#1c2a21] max-lg:text-[24px]'
+              : 'font-display not-italic text-[32px] tracking-[-1px] text-[#111] max-lg:text-[24px]'
+          }
+        >
           {title}
         </h2>
         <p className="font-sans text-[16px] leading-[18px] tracking-[0.2px] text-[#595959] max-lg:text-[14px] max-lg:leading-5">
@@ -449,8 +455,10 @@ const TalentProfilePanel = ({
                       {isEditing && (
                         <button
                           type="button"
-                          onClick={() => log('branch', { addExperience: stage.id })}
-                          className="mb-6 flex items-center gap-2 font-sans text-[14px] text-[#0a0a0a] hover:text-brand-green"
+                          disabled
+                          title="Adding another experience here isn’t available yet. Tell Career Buddy about it in the chat."
+                          aria-label="Add Experience. Adding another experience here isn’t available yet. Tell Career Buddy about it in the chat."
+                          className="mb-6 flex items-center gap-2 font-sans text-[14px] text-[#0a0a0a] disabled:cursor-not-allowed disabled:opacity-60"
                         >
                           <PlusMinusIcon expanded={false} className="size-4" />
                           Add Experience

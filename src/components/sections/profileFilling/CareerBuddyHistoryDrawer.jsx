@@ -357,7 +357,7 @@ export const DeleteChatModal = ({ chat, onCancel, onConfirm }) => {
       scrim="rgba(0,0,0,0.35)"
       cardClassName="max-w-[460px] flex flex-col gap-[16px] rounded-[24px] border border-solid border-[#e7e7e7] bg-white p-[clamp(20px,1.62vw,28px)] shadow-[0_1px_2px_rgba(28,42,33,0.04),0_12px_32px_rgba(28,42,33,0.10)] playful:border-[1.5px] playful:border-[#1c2a21]/55 playful:shadow-[4px_4px_0_rgba(28,42,33,0.45),0_10px_24px_rgba(28,42,33,0.06)]"
     >
-      <span className="flex size-[46px items-center justify-center rounded-[14px] bg-[#fdecea] text-[#c0392b]">
+      <span className="flex size-[46px] shrink-0 items-center justify-center rounded-[14px] bg-[#fdecea] text-[#c0392b]">
         <BuddyIconTrash className="size-[22px]" />
       </span>
       <h2

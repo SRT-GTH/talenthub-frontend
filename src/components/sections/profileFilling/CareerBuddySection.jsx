@@ -575,8 +575,13 @@ const STAGE_QA_NODE_PREFIX = {
 // icon instead of the real 80px CareerBuddyAvatar).
 // Extracted 2026-08-10 to src/components/sections/profileFilling/CareerBuddyHero.jsx
 // so the recruiter flow can render the identical hero with its own copy.
-const FirstTimeHero = ({ hero, playful = false, sansHeading = false }) => (
-  <CareerBuddyHero hero={hero} playful={playful} sansHeading={sansHeading} />
+const FirstTimeHero = ({ hero, playful = false, sansHeading = false, brandHeading = false }) => (
+  <CareerBuddyHero
+    hero={hero}
+    playful={playful}
+    sansHeading={sansHeading}
+    brandHeading={brandHeading}
+  />
 );
 
 const ReturningHero = ({ name }) => (
@@ -3523,8 +3528,15 @@ const CareerBuddySection = ({ live: liveMode = false, recruiterLive = false }) =
             authorName={viewPersonaName}
             showXp={!liveMode /* Career Buddy never awards XP; the demo keeps the drawn "+50 XP" */}
             onClose={() => setMilestoneStageId(null)}
-            onShare={(payload) => log('milestone share acknowledged (no backend):', payload)}
-            onDecline={() => log('milestone share declined')}
+            onShare={(payload) => {
+              // No share endpoint yet: close like the Community version of this dialog does.
+              log('milestone share acknowledged (no backend):', payload);
+              setMilestoneStageId(null);
+            }}
+            onDecline={() => {
+              log('milestone share declined');
+              setMilestoneStageId(null);
+            }}
           />
 
           {/* Hero collapses away below lg while a full-pane voice overlay is up. */}
@@ -3536,7 +3548,9 @@ const CareerBuddySection = ({ live: liveMode = false, recruiterLive = false }) =
             }
           >
             {liveMode ? (
-              viewHeroMode === 'first-time' && <FirstTimeHero hero={L.hero} playful={playful} />
+              viewHeroMode === 'first-time' && (
+                <FirstTimeHero hero={L.hero} playful={playful} brandHeading={isTalent} />
+              )
             ) : (
               <>
                 {heroMode === 'first-time' && !demoFrame && (
@@ -3544,6 +3558,7 @@ const CareerBuddySection = ({ live: liveMode = false, recruiterLive = false }) =
                     hero={firstTimeHero}
                     playful={playful}
                     sansHeading={recruiterFrames}
+                    brandHeading={isTalent}
                   />
                 )}
                 {heroMode === 'returning' && !isTalent && <ReturningHero name={personaName} />}
@@ -3556,6 +3571,8 @@ const CareerBuddySection = ({ live: liveMode = false, recruiterLive = false }) =
               <ChatThread
                 messages={voiceTurns.decorate(L.enrichedMessages)}
                 {...voiceTurns.chatProps}
+                plainBotBubbles={!playful}
+                placeholder="Write a message…"
                 onSend={L.handleSend}
                 suggestedReplies={L.suggestedReplies}
                 disabled={L.busy}
@@ -3593,14 +3610,14 @@ const CareerBuddySection = ({ live: liveMode = false, recruiterLive = false }) =
                 )}
                 {...voiceTurns.chatProps}
                 wideBubbles={recruiterFrames}
-                plainBotBubbles={recruiterFrames}
+                plainBotBubbles={recruiterFrames || (isTalent && !playful)}
                 alignTop={Boolean(demoFrame?.voice) || (recruiterFrames && nodeId !== 'welcome')}
-                modeCardTitleFont={recruiterFrames ? 'heading' : 'display'}
+                modeCardTitleFont={isParent || recruiterLive ? 'display' : 'heading'}
                 uploadingFile={uploadingFile}
                 scrollToTop={threadAtTop}
                 scrollUpBy={threadScrollUp}
                 onCancelUpload={() => setUploadingFile(null)}
-                placeholder={isParent || recruiterFrames ? 'Write a message…' : undefined}
+                placeholder={recruiterLive ? undefined : 'Write a message…'}
                 onSend={onSendText}
                 suggestedReplies={
                   demoFrame

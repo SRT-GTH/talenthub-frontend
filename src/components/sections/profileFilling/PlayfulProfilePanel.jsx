@@ -501,9 +501,11 @@ const PlayfulProfilePanel = ({
             {isEditing && (
               <button
                 type="button"
-                onClick={() => log('branch', { addExperience: stage.id })}
+                disabled
+                title="Adding another experience here isn’t available yet. Tell Career Buddy about it in the chat."
+                aria-label="Add Experience. Adding another experience here isn’t available yet. Tell Career Buddy about it in the chat."
                 className={classNames(
-                  'flex items-center gap-2 self-start pr-2 font-sans text-[14px] text-[#1c2a21]',
+                  'flex items-center gap-2 self-start pr-2 font-sans text-[14px] text-[#1c2a21] disabled:cursor-not-allowed disabled:opacity-60',
                   RING_FOCUS
                 )}
               >

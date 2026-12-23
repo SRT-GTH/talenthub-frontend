@@ -162,6 +162,11 @@ const GameGrid = ({ search, onSearchChange, category, onCategoryChange, games, o
         size regardless of how many cards match a filter, with its own
         internal scroll (7 cards genuinely exceed 441px even unfiltered). */}
     <div className="grid h-[441px] grid-cols-2 content-start gap-[10px] overflow-y-auto no-scrollbar max-sm:h-auto max-sm:grid-cols-1 max-sm:overflow-visible">
+      {category !== 'All' && (
+        <p className="col-span-2 max-sm:col-span-1 font-sans text-[12px] font-bold uppercase tracking-[1.2px] text-[#babab7]">
+          Showing results for <span className="text-[#387440]">{`‘${category}’`}</span>
+        </p>
+      )}
       {games.map((game) => (
         <GameCard key={game.id} game={game} onSelect={onSelectGame} />
       ))}

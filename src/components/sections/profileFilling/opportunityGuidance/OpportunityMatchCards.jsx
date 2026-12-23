@@ -30,7 +30,7 @@ const OpportunityMatchCards = ({
       className="mt-[16px] flex min-w-0 max-w-full flex-col"
       // In a chat bubble that shrink-wraps its text, the scrolling row would otherwise collapse to the text's width:
       // give it the cards' own width, capped to what the bubble can hold (the row scrolls past that).
-      style={fitWidth ? { width: `min(${matches.length * 432 - 4}px, 660px, 78vw)` } : undefined}
+      style={fitWidth ? { width: `min(${matches.length * 308 - 4}px, 920px, 78vw)` } : undefined}
     >
       <div
         role="group"

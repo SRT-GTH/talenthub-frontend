@@ -81,3 +81,211 @@ export const OpportunityArrowRightIcon = (props) => (
     />
   </svg>
 );
+
+// Icons of the Buddy match card (design exports, colours switched to currentColor).
+export const MatchVerifiedIcon = (props) => (
+  <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true" {...props}>
+    <path
+      d="M6.5 1.52L7.75 2.44L9.27 2.33L9.75 3.79L11 4.66L10.51 6.12L11 7.58L9.75 8.45L9.27 9.91L7.75 9.8L6.5 11.48L5.26 10.56L3.74 10.67L3.25 9.21L2.01 8.34L2.5 6.88L2.01 5.42L3.25 3.74L3.74 2.27L5.26 2.38L6.5 1.52Z"
+      fill="currentColor"
+      fillOpacity="0.22"
+      stroke="currentColor"
+      strokeWidth="0.975"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M4.77 6.61L5.97 7.8L8.24 5.42"
+      stroke="currentColor"
+      strokeWidth="0.975"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+export const MatchPinIcon = (props) => (
+  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true" {...props}>
+    <path
+      d="M7 12.25C7 12.25 3.21 8.98 3.21 5.83C3.21 4.83 3.61 3.86 4.32 3.15C5.03 2.44 6 2.04 7 2.04C8.01 2.04 8.97 2.44 9.68 3.15C10.39 3.86 10.79 4.83 10.79 5.83C10.79 8.98 7 12.25 7 12.25Z"
+      fill="currentColor"
+      fillOpacity="0.22"
+      stroke="currentColor"
+      strokeWidth="1.05"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M8.46 5.83C8.46 6.64 7.81 7.29 7.01 7.29C6.2 7.29 5.55 6.64 5.55 5.83C5.55 5.03 6.2 4.38 7.01 4.38C7.81 4.38 8.46 5.03 8.46 5.83Z"
+      stroke="currentColor"
+      strokeWidth="1.05"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+export const MatchBriefcaseIcon = (props) => (
+  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true" {...props}>
+    <path
+      d="M1.75 5.54C1.75 4.74 2.4 4.08 3.21 4.08H10.79C11.6 4.08 12.25 4.74 12.25 5.54V7.29H1.75Z"
+      fill="currentColor"
+      fillOpacity="0.22"
+    />
+    <path
+      d="M3.21 4.08H10.79C11.6 4.08 12.25 4.74 12.25 5.54V10.21C12.25 11.01 11.6 11.67 10.79 11.67H3.21C2.4 11.67 1.75 11.01 1.75 10.21V5.54C1.75 4.74 2.4 4.08 3.21 4.08Z"
+      stroke="currentColor"
+      strokeWidth="1.05"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M5.25 4.08V3.21C5.25 2.72 5.64 2.33 6.13 2.33H7.88C8.36 2.33 8.75 2.72 8.75 3.21V4.08M1.75 7.29H12.25"
+      stroke="currentColor"
+      strokeWidth="1.05"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+export const MatchCashIcon = (props) => (
+  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true" {...props}>
+    <path
+      d="M8.63 7C8.63 7.9 7.9 8.63 7 8.63C6.1 8.63 5.37 7.9 5.37 7C5.37 6.1 6.1 5.37 7 5.37C7.9 5.37 8.63 6.1 8.63 7Z"
+      fill="currentColor"
+      fillOpacity="0.22"
+      stroke="currentColor"
+      strokeWidth="1.05"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M2.92 3.5H11.09C11.89 3.5 12.54 4.15 12.54 4.96V9.04C12.54 9.85 11.89 10.5 11.09 10.5H2.92C2.11 10.5 1.46 9.85 1.46 9.04V4.96C1.46 4.15 2.11 3.5 2.92 3.5Z"
+      stroke="currentColor"
+      strokeWidth="1.05"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M3.5 5.54V5.55M10.5 8.46V8.46"
+      stroke="currentColor"
+      strokeWidth="1.05"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+export const MatchCheckIcon = (props) => (
+  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true" {...props}>
+    <path
+      d="M2.5 6.25L4.6 8.35L9.5 3.5"
+      stroke="currentColor"
+      strokeWidth="0.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+export const MatchPlusIcon = (props) => (
+  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true" {...props}>
+    <path
+      d="M6 2.5V9.5M2.5 6H9.5"
+      stroke="currentColor"
+      strokeWidth="0.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+export const MatchArrowIcon = (props) => (
+  <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true" {...props}>
+    <path
+      d="M2.44 6.5H10.56M7.31 9.75L10.56 6.5L7.31 3.25"
+      stroke="currentColor"
+      strokeWidth="0.975"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+export const MatchEyeIcon = (props) => (
+  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true" {...props}>
+    <path
+      d="M8.75 7C8.75 7.97 7.97 8.75 7 8.75C6.03 8.75 5.25 7.97 5.25 7C5.25 6.03 6.03 5.25 7 5.25C7.97 5.25 8.75 6.03 8.75 7Z"
+      fill="currentColor"
+      fillOpacity="0.22"
+      stroke="currentColor"
+      strokeWidth="1.05"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M1.46 7C1.46 7 3.5 3.21 7 3.21C10.5 3.21 12.54 7 12.54 7C12.54 7 10.5 10.79 7 10.79C3.5 10.79 1.46 7 1.46 7Z"
+      stroke="currentColor"
+      strokeWidth="1.05"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+export const MatchClockIcon = (props) => (
+  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true" {...props}>
+    <path
+      d="M12.25 7C12.25 9.9 9.9 12.25 7 12.25C4.1 12.25 1.75 9.9 1.75 7C1.75 4.1 4.1 1.75 7 1.75C9.9 1.75 12.25 4.1 12.25 7Z"
+      fill="currentColor"
+      fillOpacity="0.22"
+      stroke="currentColor"
+      strokeWidth="1.05"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M7 4.08V7L9.04 8.17"
+      stroke="currentColor"
+      strokeWidth="1.05"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+export const MatchSparkleIcon = (props) => (
+  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true" {...props}>
+    <path
+      d="M7 1.75L8.05 4.78L11.08 5.83L8.05 6.88L7 9.92L5.95 6.88L2.91 5.83L5.95 4.78L7 1.75Z"
+      fill="currentColor"
+      fillOpacity="0.22"
+      stroke="currentColor"
+      strokeWidth="1.05"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M11.08 9.04L11.49 10.09L12.54 10.5L11.49 10.91L11.08 11.96L10.67 10.91L9.62 10.5L10.67 10.09Z"
+      stroke="currentColor"
+      strokeWidth="1.05"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+export const MatchBookmarkIcon = (props) => (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" {...props}>
+    <path
+      d="M4.34 2.33H11.67V13.67L8 11L4.34 13.67Z"
+      fill="currentColor"
+      fillOpacity="0.22"
+      stroke="currentColor"
+      strokeWidth="1.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
