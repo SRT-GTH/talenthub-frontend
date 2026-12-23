@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { classNames } from '../../../../utils/classNames.js';
-import { debug } from '../../../../utils/debug.js';
+import { UNAVAILABLE_CLASS, unavailableProps } from '../../../../utils/unavailable.js';
 import { JobBriefIcon, JobCashIcon, JobPinIcon } from '../../../shared/assets.jsx';
 import Button from '../../../ui/Button.jsx';
 import {
@@ -27,7 +27,7 @@ import {
 } from '../../talentJobs/jobDetailStyles.js';
 import { buildPreview } from '../data/programmesData.js';
 
-const log = debug('ProgrammePreviewBody');
+const PREVIEW_ONLY = 'This is how talents see the page. Only talents can use this.';
 
 /*
  * ProgrammePreviewBody — "Preview as a talent sees it" (Figma 11.5.2b 8597:394257 in the talent chrome; 11.5.2c 8597:394759 in the agency chrome): the posting detail of
@@ -60,11 +60,12 @@ const IconButton = ({ label, children }) => (
   <button
     type="button"
     aria-label={label}
-    onClick={() => log('preview only:', label)}
     className={classNames(
+      UNAVAILABLE_CLASS,
       'flex size-[42px] shrink-0 cursor-pointer items-center justify-center rounded-full border border-solid border-[rgba(28,42,33,0.2)] bg-white p-0 text-[#387440]',
       FOCUS_RING
     )}
+    {...unavailableProps(PREVIEW_ONLY)}
   >
     {children}
   </button>
@@ -201,13 +202,18 @@ const ProgrammePreviewBody = ({
                 <Button
                   variant="primary"
                   size="lg"
-                  onClick={() => log('preview only: apply')}
-                  aria-disabled="true"
+                  className={UNAVAILABLE_CLASS}
+                  {...unavailableProps(PREVIEW_ONLY)}
                 >
                   Apply with my GTH profile
                 </Button>
               )}
-              <Button variant="tertiary" size="lg" onClick={() => log('preview only: save')}>
+              <Button
+                variant="tertiary"
+                size="lg"
+                className={UNAVAILABLE_CLASS}
+                {...unavailableProps(PREVIEW_ONLY)}
+              >
                 Save for later
               </Button>
               <span className="min-w-0 flex-[0_1_auto] font-sans text-[13px] leading-[16px] text-[#737373]">
@@ -215,11 +221,12 @@ const ProgrammePreviewBody = ({
               </span>
               <button
                 type="button"
-                onClick={() => log('preview only: report')}
                 className={classNames(
                   'inline-flex cursor-pointer items-center gap-[5px] rounded-[8px] border-0 bg-transparent px-[10px] py-[6px] font-sans text-[12.5px] whitespace-nowrap leading-[15px] font-semibold text-[#737373]',
-                  FOCUS_RING
+                  FOCUS_RING,
+                  UNAVAILABLE_CLASS
                 )}
+                {...unavailableProps(PREVIEW_ONLY)}
               >
                 <JobDetailFlagIcon className="size-[13px]" />
                 Report programme
@@ -317,11 +324,12 @@ const ProgrammePreviewBody = ({
             </ul>
             <button
               type="button"
-              onClick={() => log('preview only: how match')}
               className={classNames(
                 'inline-flex w-fit cursor-pointer items-center gap-[6px] rounded-full border border-solid border-[rgba(28,42,33,0.12)] bg-white py-[6px] pr-[12px] pl-[10px] font-sans text-[12.5px] leading-[15px] font-bold text-[#1c2a21]',
-                FOCUS_RING
+                FOCUS_RING,
+                UNAVAILABLE_CLASS
               )}
+              {...unavailableProps(PREVIEW_ONLY)}
             >
               <JobDetailInfoIcon className="size-[14px]" />
               How is this worked out?

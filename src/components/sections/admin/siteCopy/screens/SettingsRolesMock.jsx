@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { debug } from '../../../../../utils/debug.js';
+import { unavailableProps } from '../../../../../utils/unavailable.js';
 import { GroupCard, SettingRow, SettingsToggle } from '../../../talentSettings/SettingsBUi.jsx';
 import FieldButton from '../fields/FieldButton.jsx';
 import { ChevronDownSmallIcon, ClockIcon } from '../fields/FieldsIcons.jsx';
@@ -27,11 +28,11 @@ const log = debug('SettingsRolesMock');
  * (a CSV of the matrix as shown) and "Save changes". Everything is local: the checkboxes toggle, the switches switch.
  * ⚠️ ASSUMPTION: "Save changes" stores nothing and only confirms ("Changes saved." — not drawn); the two session selects only log (their options are not drawn).
  */
-const SelectBox = ({ icon, label, onClick }) => (
+const SelectBox = ({ icon, label }) => (
   <button
     type="button"
-    onClick={onClick}
-    className="inline-flex min-h-[40px] cursor-pointer items-center gap-[8px] rounded-[12px] border border-solid border-[#1c2a21]/10 bg-white px-[14px] py-[10px] font-sans text-[15px] leading-[18px] font-semibold text-[#1c2a21] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
+    {...unavailableProps('This page is a sample: session limits can’t be changed here.')}
+    className="inline-flex min-h-[40px] cursor-not-allowed items-center gap-[8px] rounded-[12px] border border-solid border-[#1c2a21]/10 bg-white px-[14px] py-[10px] font-sans text-[15px] leading-[18px] font-semibold text-[#1c2a21] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
   >
     {icon}
     {label}
@@ -95,7 +96,6 @@ const SettingsRolesMock = ({ ctx }) => {
           <SelectBox
             icon={<ClockIcon className="size-[16px] text-[#595959]" />}
             label={SESSION_CARD.selects[0]}
-            onClick={() => log('select (options not drawn)', SESSION_CARD.selects[0])}
           />
           <span aria-hidden="true" className="font-sans text-[14px] font-medium text-[#595959]">
             ·
@@ -103,7 +103,6 @@ const SettingsRolesMock = ({ ctx }) => {
           <SelectBox
             icon={<ClockIcon className="size-[16px] text-[#595959]" />}
             label={SESSION_CARD.selects[1]}
-            onClick={() => log('select (options not drawn)', SESSION_CARD.selects[1])}
           />
         </div>
       </GroupCard>

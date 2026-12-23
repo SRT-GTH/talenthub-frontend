@@ -94,3 +94,32 @@ test.describe('agency screens on a phone', () => {
     expect(await overlappingTexts(page)).toEqual([]);
   });
 });
+
+test.describe('controls that cannot work say why', () => {
+  test('programme preview: every talent action is unavailable with its reason', async ({
+    page,
+  }) => {
+    await signInAs(page, 'government_institution', answers, 'Efua Owusu');
+    await page.goto('/agency/programmes/new?view=preview&programme=ysd-2026');
+    for (const name of [
+      'Apply with my GTH profile',
+      'Save for later',
+      'Report programme',
+      'How is this worked out?',
+    ]) {
+      const button = page.getByRole('button', { name });
+      await expect(button).toHaveAttribute('aria-disabled', 'true', { timeout: 20000 });
+      await expect(button).toHaveAttribute('title', /Only talents can use this/);
+    }
+  });
+
+  test('a failed PDF says why pictures cannot be downloaded', async ({ page }) => {
+    await signInAs(page, 'government_institution', answers, 'Efua Owusu');
+    await page.goto('/agency/briefing?modal=download&state=failed');
+    await expect(page.getByRole('button', { name: /^Download images/ })).toHaveAttribute(
+      'title',
+      /can’t be made yet/,
+      { timeout: 20000 }
+    );
+  });
+});

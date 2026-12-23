@@ -1,4 +1,5 @@
 import { classNames } from '../../../../utils/classNames.js';
+import { UNAVAILABLE_CLASS, unavailableProps } from '../../../../utils/unavailable.js';
 import Button from '../../../ui/Button.jsx';
 import { PRIMARY_BUTTON, TERTIARY_BUTTON } from './shareButtonClasses.js';
 import ShareDialogShell from './ShareDialogShell.jsx';
@@ -17,18 +18,18 @@ import { DOWNLOAD_ERROR_CODE } from './data/shareData.js';
 const FOCUS =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]';
 
-const AltRow = ({ icon, title, detail, onClick, disabled = false }) => {
+const AltRow = ({ icon, title, detail, onClick, reason }) => {
   const Icon = icon;
   return (
     <button
       type="button"
       onClick={onClick}
-      disabled={disabled}
       className={classNames(
         'flex w-full items-center gap-[12px] rounded-[12px] border border-solid border-[#e7e7e7] bg-white px-[14px] py-[12px] text-left',
-        disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:bg-[#f8f8f4]',
+        reason ? `opacity-50 ${UNAVAILABLE_CLASS}` : 'cursor-pointer hover:bg-[#f8f8f4]',
         FOCUS
       )}
+      {...unavailableProps(reason)}
     >
       <Icon className="size-[20px] shrink-0 text-[#387440]" />
       <span className="flex min-w-0 flex-col gap-[2px]">
@@ -99,7 +100,7 @@ const DownloadFailedDialog = ({
         icon={ShareIconImage}
         title="Download images"
         detail="PNG of each section, ready for slides"
-        disabled
+        reason="Pictures of each section can’t be made yet. Print the page instead."
       />
       <AltRow
         icon={ShareIconShare}

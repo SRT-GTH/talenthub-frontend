@@ -86,7 +86,12 @@ const AgencySettingsNav = ({ active }) => {
           item.disabled && 'cursor-not-allowed opacity-100'
         );
         return item.disabled ? (
-          <span key={item.id} aria-disabled="true" className={cls}>
+          <span
+            key={item.id}
+            aria-disabled="true"
+            title="Not built yet for agencies."
+            className={cls}
+          >
             {inner}
           </span>
         ) : (

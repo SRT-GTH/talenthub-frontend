@@ -1,3 +1,4 @@
+import { UNAVAILABLE_CLASS, unavailableProps } from '../../../../utils/unavailable.js';
 import AgencyButton from '../AgencyButton.jsx';
 import { MONTH_STATS as M } from './data/agencyHomeData.js';
 
@@ -26,7 +27,12 @@ const AgencyMonthCard = ({
       className={`flex min-w-0 flex-col gap-[24px] rounded-[16px] border-[1.5px] border-solid border-[#e5e5e5] bg-white px-[22px] py-[20px] shadow-[0_1px_2px_rgba(15,15,10,0.05)] ${className ?? ''}`}
     >
       <div className="flex justify-end">
-        <AgencyButton size="md" aria-label="Range: this month" aria-disabled="true">
+        <AgencyButton
+          size="md"
+          aria-label="Range: this month"
+          className={UNAVAILABLE_CLASS}
+          {...unavailableProps('These counts are kept for the current month only.')}
+        >
           {M.title}
         </AgencyButton>
       </div>

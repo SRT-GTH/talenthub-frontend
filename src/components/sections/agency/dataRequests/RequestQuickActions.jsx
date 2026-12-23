@@ -31,6 +31,7 @@ const RequestQuickActions = ({ actions, locked, onAction }) => (
           <button
             type="button"
             disabled={disabled}
+            title={disabled ? 'Works only while the request is approved.' : undefined}
             onClick={() => onAction(action.id)}
             className={classNames(
               'flex min-h-[88px] w-full items-center gap-[12px] rounded-[16px] border border-solid border-[#fefefe] px-[16px] py-[14px] text-left shadow-[0_1px_2px_rgba(15,15,10,0.05),0_6px_16px_-4px_rgba(15,15,10,0.07)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]',
