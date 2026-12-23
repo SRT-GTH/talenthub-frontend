@@ -24,9 +24,12 @@ const log = debug('TalentOnboardingLayout');
  * Mirrors InstitutionOnboardingLayout / ParentOnboardingLayout in structure.
  */
 // Talent sign-up and log-in dim the navbar behind their dialogs (Figma), so on these routes the content must not sit
-// inside an isolated stacking context: only the backdrop is isolated. Recruiter and the other auth pages are unchanged.
+// inside an isolated stacking context: only the backdrop is isolated. The recruiter sign-up dims it too (Figma 7374:*; its own
+// shell paints a white page over this backdrop). The other auth pages are unchanged.
 const isTalentPath = (pathname) =>
-  pathname === '/login' || pathname.startsWith('/onboarding/talent');
+  pathname === '/login' ||
+  pathname.startsWith('/onboarding/talent') ||
+  pathname.startsWith('/onboarding/recruiter');
 
 const PAGE_BG = 'bg-[linear-gradient(180deg,#fbf6ea_0%,#f4f6ec_100%)]';
 
