@@ -154,9 +154,9 @@ const RingHero = ({ copy, goOn, goProfile }) => (
         {copy.body}
       </p>
       <div className="mt-[clamp(2px,0.5vw,8px)] flex flex-wrap items-center gap-[12px]">
-        <Button variant="primary" size="md" onClick={goOn}>
+        <CtaButton size="md" onClick={goOn}>
           {copy.cta}
-        </Button>
+        </CtaButton>
         <Button variant="tertiary-subtle" size="lg" className="lg:py-[14px]!" onClick={goProfile}>
           {copy.secondaryCta}
         </Button>

@@ -220,7 +220,7 @@ const WardAccountSetupModal = ({
       >
         <div className="flex flex-col items-center px-[clamp(24px,4vw,48px)] py-[clamp(32px,5vw,48px)]">
           <div className="flex w-full flex-col items-center gap-[10px] text-center">
-            <h2 className="font-heading text-[25px] font-semibold leading-[30px] tracking-[-0.01em] text-[#111] max-sm:text-[22px] sm:whitespace-nowrap">
+            <h2 className="font-heading text-[25px] font-semibold leading-[30px] tracking-[-0.01em] text-[#111] max-sm:px-[24px] max-sm:text-[22px] sm:whitespace-nowrap">
               {WARD_SETUP_PASSWORD.titleBefore}
               <span className="text-brand-green">{WARD_SETUP_PASSWORD.titleAccent}</span>
               {WARD_SETUP_PASSWORD.titleAfter}
