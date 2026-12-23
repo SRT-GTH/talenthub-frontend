@@ -18,13 +18,13 @@ const log = debug('SupportDetail');
 /*
  * SupportDetail — /admin/support/:ref (Figma 7.7.1b "Query detail"; 7.7.1c / 7.7.1d draw the same page behind their dialogs) on live data
  * (GET /api/admin/support/:ref): title + sub · a 371 wide list card (search, Mine / All, the queue's requests) next to the conversation card
- * (monogram + title + "···" actions, the waited pill, the thread, the ACCOUNT card, the reply pill). Cards: white, 1.2px #00522b, r24.
+ * (monogram + title + "···" actions, the waited pill, the thread, the ACCOUNT card, the reply pill). Cards: white, 1.2px #00522b at 10%, r24.
  * Thread: the requester's messages on the left (grey), staff replies on the right (green), internal notes on the right in amber with
  * "Internal note", system lines centred. Internal notes are never shown to the requester (the server filters them out of their view).
  * Props: detail (the /:ref answer), list (queue rows), busy, onClaim, onReply, onNote, onEscalate, onStatus(status).
  */
 
-const CARD = 'rounded-[24px] border border-solid border-[#00522b] bg-white';
+const CARD = 'rounded-[24px] border border-solid border-[#00522b]/10 bg-white';
 
 const Row = ({ item }) => (
   <li>
@@ -33,7 +33,7 @@ const Row = ({ item }) => (
       aria-current={item.selected ? 'page' : undefined}
       className={classNames(
         'flex items-center gap-[12px] rounded-[12px] px-[10px] py-[12px] no-underline hover:bg-[#f8f8f4] focus-visible:outline-2 focus-visible:outline-[#387440]',
-        item.selected && 'border border-solid border-[#00522b] bg-white'
+        item.selected && 'border border-solid border-[#00522b]/10 bg-white'
       )}
     >
       <div className="flex min-w-0 flex-1 flex-col gap-[4px]">
@@ -99,7 +99,7 @@ const Entry = ({ e }) => {
 const AccountCard = ({ account, typeLabel }) => {
   if (!account) return null;
   return (
-    <div className="flex w-full max-w-[320px] flex-col gap-[8px] self-start rounded-[10px] border border-solid border-[#00522b] bg-linear-to-b from-[#f4f9f4] to-[#ebf1ec] px-[18px] pt-[18px] pb-[16px]">
+    <div className="flex w-full max-w-[320px] flex-col gap-[8px] self-start rounded-[10px] border border-solid border-[#00522b]/10 bg-linear-to-b from-[#f4f9f4] to-[#ebf1ec] px-[18px] pt-[18px] pb-[16px]">
       <span className="text-[12px] leading-[14px] font-medium text-[#387440]">ACCOUNT</span>
       <span className="text-[16px] leading-[19px] font-medium text-[#1c2a21]">{account.name}</span>
       <span className="text-[13px] leading-[18px] text-[#595959]">
@@ -256,7 +256,7 @@ const SupportDetail = ({ detail, list, busy, onClaim, onReply, onNote, onEscalat
             'flex min-h-[640px] min-w-0 flex-1 flex-col gap-[20px] px-[22px] py-[18px]'
           )}
         >
-          <header className="flex items-center gap-[14px] rounded-full border border-solid border-[#00522b] px-[12px] py-[8px]">
+          <header className="flex items-center gap-[14px] rounded-full border border-solid border-[#00522b]/10 px-[12px] py-[8px]">
             <span className="grid size-[53px] shrink-0 place-items-center rounded-full bg-[#387440] text-[20px] font-semibold text-white">
               {monogramOf(d.requester.name)}
             </span>
@@ -325,7 +325,7 @@ const SupportDetail = ({ detail, list, busy, onClaim, onReply, onNote, onEscalat
               type="button"
               onClick={onReply}
               disabled={busy}
-              className="mt-auto flex h-[60px] w-full cursor-pointer items-center justify-between rounded-full border border-solid border-[#00522b] bg-white pr-[12px] pl-[20px] text-left font-sans text-[14px] text-[#737373] disabled:opacity-50"
+              className="mt-auto flex h-[60px] w-full cursor-pointer items-center justify-between rounded-full border border-solid border-[#00522b]/10 bg-white pr-[12px] pl-[20px] text-left font-sans text-[14px] text-[#737373] disabled:opacity-50"
             >
               Reply to {d.requester.name.split(' ')[0]}…
               <span
