@@ -67,8 +67,8 @@ const ParentHomePage = () => {
         sidebarSlot={<ParentLoadingSidebar className="max-lg:hidden" />}
         mainClassName={DASH_MAIN}
       >
-        <ParentLoadingNote live={me.live} />
-        <ParentLoadingMain live={me.live} />
+        <ParentLoadingNote />
+        <ParentLoadingMain />
       </ParentFrame>
     );
   }

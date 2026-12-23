@@ -1,11 +1,12 @@
 import { classNames } from '../../../../utils/classNames.js';
+import { parentLoadingText } from './parentLoadingText.js';
 import spinner from '../../../../assets/parent/spinner.svg';
 
 /*
  * ParentHomeLoading — PD-05 "Parent home · Loading" (Figma 10047:147949): the skeleton while the wards load. `ParentLoadingSidebar` is "Sidebar · loading" (280 wide: a profile card with a 72 circle and
  * three bars, a 44 bar, seven 20 bars) and `ParentLoadingMain` the Hero (p36, r28: 160 / 520 / 620 bars and four 150 x 96 blocks) + Columns (left 912: Matches card with three 277 x 220 blocks and an
  * Applications card with three 864 x 64 rows; right 448: three cards with a 160 bar and a 404 block of 180 / 160 / 120) + the "Getting Abena and Elliot's updates…" note under the top bar.
- * Skeleton blocks shimmer (styles/parent.css, `.pd-skeleton`). Role="status" with the note as its label.
+ * Skeleton blocks shimmer (styles/parent.css, `.pd-skeleton`). Role="status" with the note as its label (parentLoadingText.js: a signed-in parent never reads the sample names).
  */
 const Sk = ({ className, style }) => (
   <span aria-hidden="true" className={classNames('pd-skeleton block', className)} style={style} />
@@ -49,14 +50,10 @@ const SideCard = ({ h }) => (
   </div>
 );
 
-// `live`: a signed-in parent never sees the sample ward names while their own wards load.
-const loadingText = (live) =>
-  live ? 'Getting your wards’ updates' : 'Getting Abena and Elliot’s updates';
-
-export const ParentLoadingMain = ({ live = false }) => (
+export const ParentLoadingMain = () => (
   <div
     role="status"
-    aria-label={loadingText(live)}
+    aria-label={parentLoadingText()}
     className="mx-auto flex w-full max-w-[1376px] flex-col gap-[16px]"
   >
     <div
@@ -101,13 +98,13 @@ export const ParentLoadingMain = ({ live = false }) => (
 );
 
 // The "Getting Abena and Elliot's updates…" pill under the top bar (Figma 10047:148025, left 904.5).
-export const ParentLoadingNote = ({ live = false }) => (
+export const ParentLoadingNote = () => (
   <div className="absolute top-[78px] left-[52.34%] z-30 flex items-center gap-[8px] rounded-[100px] border border-solid border-[rgba(28,42,33,0.1)] bg-white px-[14px] py-[10px] max-xl:left-1/2 max-xl:-translate-x-1/2">
     <span className="relative block size-[16px] shrink-0 motion-safe:animate-spin">
       <img src={spinner} alt="" className="absolute top-[2.42%] left-0 block w-full max-w-none" />
     </span>
     <span className="font-sans text-[13px] leading-[normal] font-semibold whitespace-nowrap text-[#1c2a21]">
-      {loadingText(live)}…
+      {parentLoadingText()}…
     </span>
   </div>
 );
