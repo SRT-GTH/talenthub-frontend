@@ -16,24 +16,24 @@ export async function registerInstitution(page) {
 
   // 1. Institution
   await page.goto('/onboarding/institution/your-institution');
-  await page.getByPlaceholder('e.g. Accra Technical College').fill(legalName);
-  await page.getByPlaceholder('e.g. ATC (if different)').fill(`ETC ${id}`);
-  await pickOption(page, 'Select institution type', 'University');
+  await page.getByPlaceholder('Enter the name of your institution').fill(legalName);
+  await page.getByPlaceholder('Enter your Institution').fill(`ETC ${id}`);
+  await pickOption(page, 'Select your institution', 'University');
   await pickOption(page, 'Select region');
   await pickOption(page, 'Select district');
-  await page.getByRole('button', { name: /save & continue/i }).click();
+  await page.getByRole('button', { name: /fill in your institutional details/i }).click();
   await page.getByRole('button', { name: /continue to contact details/i }).click();
   await page.waitForURL('**/onboarding/institution/contact');
 
   // 2. Contact + emailed code
-  await page.getByPlaceholder('e.g. Kwame Mensah').fill('Kwame Registrar');
-  await page.getByPlaceholder('e.g. Registrar').fill('Registrar');
+  await page.getByPlaceholder('Enter your full name').fill('Kwame Registrar');
+  await page.getByPlaceholder('Enter your role title').fill('Registrar');
   await page
     .locator('input[type="tel"]')
     .first()
     .pressSequentially(uniquePhone('24'), { delay: 40 });
-  await page.getByPlaceholder('e.g. kwame@atc.edu.gh').fill(email);
-  await page.getByPlaceholder('Min. 8 characters').fill('Inst@12345!');
+  await page.getByPlaceholder('you@example.com').fill(email);
+  await page.getByPlaceholder('Create a password').fill('Inst@12345!');
   await page.getByPlaceholder('Re-enter password').fill('Inst@12345!');
   await page.locator('form button[type="submit"]').last().click();
 
