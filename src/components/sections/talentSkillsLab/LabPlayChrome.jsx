@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { classNames } from '../../../utils/classNames.js';
 import { debug } from '../../../utils/debug.js';
 import Button from '../../ui/Button.jsx';
@@ -15,8 +17,62 @@ import {
   LabStarIcon,
 } from './LabPlayIcons.jsx';
 import { DOODLE_STAR_PATH, FOCUS_RING } from './labPlayStyles.js';
+import ModePickerModal from '../engagementV2/journey/ModePickerModal.jsx';
+import './engagementCanvas.css';
 
 const log = debug('LabPlayChrome');
+
+/* The same screens are also reached from the profile-building journey (its arcade, or `?from=engagement`). There the
+   design adds the nav's gold "Change input mode" and draws the Playful page white with inked cards (engagementCanvas.css). */
+const useEngagementCanvas = () => {
+  const { pathname, search } = useLocation();
+  return (
+    pathname.startsWith('/profile/filling') ||
+    new URLSearchParams(search).get('from') === 'engagement'
+  );
+};
+
+const InputModeButton = () => {
+  const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+  const pick = (id) => {
+    log('input mode picked', { id });
+    setOpen(false);
+    if (id === 'chat') navigate('/profile/filling/career-buddy');
+    else if (id === 'cv') navigate('/profile/filling/cv');
+  };
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          log('change input mode');
+          setOpen(true);
+        }}
+        aria-label="Change input mode"
+        className={classNames(
+          'inline-flex min-h-[44px] items-center justify-center gap-[8px] rounded-[10px] border-t border-r-2 border-b-2 border-l-2 border-solid border-t-[#c8951a] border-r-[#967014] border-b-[#967014] border-l-[#967014] bg-[#c8951a] px-[12px] font-sans text-[14px] leading-[24px] font-bold tracking-[0.1px] whitespace-nowrap text-[#fef1e7] shadow-[0_4px_0_#967014] hover:bg-[#b58617] md:px-[24px]',
+          FOCUS_RING
+        )}
+      >
+        <svg
+          viewBox="0 0 14 14"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+          className="size-[14px]"
+        >
+          <path d="M9.90307 11.375C11.3177 10.4344 12.25 8.82612 12.25 7C12.25 4.10051 9.89952 1.75 7 1.75C6.59902 1.75 6.20853 1.79495 5.83333 1.8801M11.9583 11.375H9.90307V9.33333M4.08333 2.63407C2.67635 3.57587 1.75 5.17975 1.75 7C1.75 9.89952 4.10051 12.25 7 12.25C7.40098 12.25 7.79147 12.205 8.16667 12.1199M2.04167 2.63407H4.08333V4.66667" />
+        </svg>
+        <span className="max-md:hidden">Change input mode</span>
+      </button>
+      {open ? <ModePickerModal onClose={() => setOpen(false)} onPick={pick} /> : null}
+    </>
+  );
+};
 
 /*
  * LabPlayChrome — the focused chrome shared by EVERY lab flow and every game (Figma "Talent - Skills Lab" SL-L05 …
@@ -75,6 +131,13 @@ export const LabTopBar = ({
   const me = userNameProp ? null : signedInName();
   const userName = userNameProp ?? me?.name ?? 'Kofi A.';
   const userInitials = userInitialsProp ?? me?.initials ?? 'KA';
+  const engagement = useEngagementCanvas();
+  useEffect(() => {
+    if (!engagement) return undefined;
+    log('engagement canvas');
+    document.documentElement.setAttribute('data-eng-canvas', '');
+    return () => document.documentElement.removeAttribute('data-eng-canvas');
+  }, [engagement]);
   return (
     <header
       className={classNames(
@@ -91,8 +154,7 @@ export const LabTopBar = ({
       />
       <div className="flex items-center gap-[clamp(10px,1.4vw,24px)]">
         <StyleSwitch />
-        {/* Figma keeps the (hidden) "Switch Modes" button's 162px slot between the style switch and Save & Exit. */}
-        <span aria-hidden="true" className="hidden w-[clamp(0px,9.4vw,162px)] lg:block" />
+        {engagement ? <InputModeButton /> : null}
         <button
           type="button"
           onClick={onSaveExit}
@@ -325,7 +387,7 @@ export const LabFooterBar = ({ hint, action }) => (
         rightIcon={
           action.icon === false ? undefined : <LabArrowRightIcon className="size-[20px]" />
         }
-        className="ml-auto"
+        className="ml-auto disabled:text-[#4a4a4a]!"
       >
         {action.label}
       </Button>
@@ -354,7 +416,10 @@ const LabPlayChrome = ({
 }) => {
   log('render', { title, hasProgress: Boolean(progress), hasFooter: Boolean(footer) });
   return (
-    <div className="flex min-h-screen min-h-dvh flex-col bg-[#f7f8f4] playful:bg-[linear-gradient(180deg,#fbf6ea_0%,#f4f6ec_100%)]">
+    <div
+      data-eng-page=""
+      className="flex min-h-screen min-h-dvh flex-col bg-[#f7f8f4] playful:bg-[linear-gradient(180deg,#fbf6ea_0%,#f4f6ec_100%)]"
+    >
       <LabTopBar
         userName={userName}
         userInitials={userInitials}

@@ -272,7 +272,7 @@ export const PhrasesBody = ({ ctx }) => {
                 chipBase,
                 'font-medium',
                 used
-                  ? 'border-[#e7e7e7] bg-[#f7f8f4] text-[#babab7]'
+                  ? 'border-dashed border-[#e7e7e7] bg-[#f8f8f4] text-[#6b6b6b]'
                   : classNames('bg-white text-[#1c2a21]', INK_CARD),
                 used || answered ? 'cursor-default' : 'cursor-pointer',
                 FOCUS_RING
@@ -286,6 +286,7 @@ export const PhrasesBody = ({ ctx }) => {
       <div className="flex flex-wrap items-center gap-[8px] rounded-[12px] bg-[#f7f8f4] py-[12px] pr-[16px] pl-[14px]">
         {guide.map((label, i) => (
           <span
+            data-eng-chip=""
             key={label}
             className={classNames(
               'inline-flex h-[32px] items-center gap-[6px] rounded-full border border-solid px-[14px] font-sans text-[13px] leading-[16px] font-semibold',

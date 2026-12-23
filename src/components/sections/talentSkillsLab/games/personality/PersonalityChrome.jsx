@@ -175,6 +175,7 @@ export const GameFooter = ({ info, link, secondary, action }) => (
           variant="primary"
           size="lg"
           disabled={action.disabled}
+          className="disabled:border-[#2a5730]! disabled:bg-[#387440]! disabled:opacity-40 disabled:drop-shadow-[0_4px_0_#224626]!"
           onClick={action.onClick}
           rightIcon={
             action.icon === false ? undefined : <PgArrowRightIcon className="size-[20px]" />
@@ -217,7 +218,10 @@ const GameShell = ({
     setParams(next, { replace: true });
   };
   return (
-    <div className="flex min-h-screen min-h-dvh flex-col bg-[#f7f8f4] playful:bg-[linear-gradient(180deg,#fbf6ea_0%,#f4f6ec_100%)]">
+    <div
+      data-eng-page=""
+      className="flex min-h-screen min-h-dvh flex-col bg-[#f7f8f4] playful:bg-[linear-gradient(180deg,#fbf6ea_0%,#f4f6ec_100%)]"
+    >
       <LabTopBar onSaveExit={exit} onHelp={openHelp} />
       <GameHeaderBar
         title={title}

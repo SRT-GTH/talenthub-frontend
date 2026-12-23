@@ -237,9 +237,11 @@ const SkillsLabGamesTab = () => {
     () =>
       ARCADE_GAMES.map((g) => {
         const row = mine?.get(g.id);
-        return row ? { ...g, status: row.status, passed: row.passed, xp: row.xp || g.xp } : g;
+        if (row) return { ...g, status: row.status, passed: row.passed, xp: row.xp || g.xp };
+        // Signed in, no record of this game: never show the sample's "Played · +50 XP".
+        return hub.live && g.status === 'played' ? { ...g, status: 'ready' } : g;
       }),
-    [mine]
+    [mine, hub.live]
   );
   const skillSubtitle = useMemo(() => {
     if (!hub.live || !mine) return GAMES_ARCADE.skillSection.subtitle;

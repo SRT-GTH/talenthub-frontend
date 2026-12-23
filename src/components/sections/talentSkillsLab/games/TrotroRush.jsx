@@ -132,6 +132,7 @@ const RouteMap = ({ plan }) => {
               cx={p.x}
               cy={p.y}
               r="10.6"
+              data-eng-stop={p.start || p.end ? undefined : ''}
               fill={p.start || p.end ? INK : WHITE}
               stroke={INK}
               strokeWidth="2.83"

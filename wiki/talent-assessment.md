@@ -81,3 +81,8 @@ Prototype links read over REST: MA-01 `7963:9352` links only Preview recruiter v
 - ✅ VERIFIED Skills Lab rows open the closest real lab (`to` in `assessmentData.js`, demo flag kept): React Speedrun → `/skills-lab/lab/javascript` (React has no lab, `lab: false`), Design Thinking Sprint → `/skills-lab/lab/ui-ux-design`, Leadership Chess → `/skills-lab/lab/strategic-thinking` (the lab played on a chess board). 🔶 LIKELY (no game or lab has these names; games v2 checked: Chess Tactics / Chess Match are strategy games but not "leadership").
 - ✅ VERIFIED Library React card "Remind me" turns into a disabled "Reminder set for 2 Nov" (same idea as the Skills Lab SL-T3 "Reminder set" toast). ⚠️ ASSUMPTION; backend gap: no reminder endpoint, nothing is stored.
 - ✅ VERIFIED Recruiter view "Message" → `/messages` (where a recruiter's message reaches the talent). ⚠️ ASSUMPTION.
+
+## Figma re-compare (2026-12-23)
+
+- ✅ VERIFIED by image: results per frame in `D:/talenthub-figma/talent-rc/skills/frames.json`; see the [log](log.md) entry of the same date.
+- ✅ VERIFIED: large Figma headings are drawn smaller than declared (40 → 34px, 44 → 37px, 32 → 29px) through per-character overrides.

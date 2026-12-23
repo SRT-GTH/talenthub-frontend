@@ -21,7 +21,7 @@ export const LabQuestionHead = ({ attempt }) => {
       <p className="m-0 font-sans text-[11px] leading-[13px] font-bold tracking-[1.2px] text-[#387440] uppercase max-lg:text-[12px]">
         {`CHALLENGE ${index + 1} · ${(question.eyebrowTopic ?? question.topic).toUpperCase()}`}
       </p>
-      <h2 className="m-0 -mb-[7px] font-sans text-[clamp(28px,2.3vw,40px)] leading-[1.2] font-semibold text-[#1c2a21] playful:font-heading">
+      <h2 className="m-0 font-sans text-[clamp(28px,1.97vw,34px)] leading-[1.2] font-semibold text-[#1c2a21] playful:font-heading">
         {question.title.map(([text, accent], i) => (
           <span key={i} className={accent ? 'text-[#387440]' : undefined}>
             {text}

@@ -1,0 +1,52 @@
+/* Lab and game screens reached from the profile-building journey. The journey's design draws their Playful look on a
+   white page with inked, lifted cards, and no tick or info mark inside the answer chips. */
+html[data-eng-canvas] [data-eng-chip] svg {
+  display: none;
+}
+
+html[data-eng-canvas][data-ui-style='playful'] [data-eng-page] {
+  background: #fffefc;
+}
+
+html[data-eng-canvas][data-ui-style='playful'] [data-eng-card] {
+  border: 1.5px solid rgba(28, 42, 33, 0.55);
+  box-shadow:
+    4px 4px 0 rgba(28, 42, 33, 0.45),
+    0 10px 24px rgba(28, 42, 33, 0.06);
+}
+
+/* The picked card in a game. */
+html[data-eng-canvas][data-ui-style='playful'] .eng-selected {
+  border: 1.5px solid #387440;
+  box-shadow:
+    4px 4px 0 rgba(56, 116, 64, 0.65),
+    0 10px 24px rgba(56, 116, 64, 0.15);
+}
+
+/* Some icons differ on this journey. */
+html[data-eng-canvas] [data-eng-hide] {
+  display: none;
+}
+
+html[data-eng-canvas] [data-eng-only] {
+  display: inline !important;
+}
+
+/* The "your pick" style stickers are drawn in the Focused look here too, without the inked edge. */
+html[data-eng-canvas]:not([data-ui-style='playful']) [data-eng-sticker] {
+  display: inline-block;
+  border-color: transparent;
+}
+
+html[data-eng-canvas]:not([data-ui-style='playful']) [data-eng-sticker='stack'] {
+  display: flex;
+}
+
+html[data-eng-canvas]:not([data-ui-style='playful']) [data-eng-sticker='stack'] > * {
+  border-color: transparent;
+}
+
+/* The route map's stops have no outline in the Focused look on this journey. */
+html[data-eng-canvas]:not([data-ui-style='playful']) [data-eng-stop] {
+  stroke: none;
+}

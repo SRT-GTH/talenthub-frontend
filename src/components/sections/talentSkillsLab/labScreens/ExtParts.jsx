@@ -30,7 +30,7 @@ export const ExtHead = ({ eyebrow, title, prompt }) => (
     <p className="m-0 font-sans text-[11px] leading-[13px] font-bold tracking-[1.2px] text-[#387440] uppercase max-lg:text-[12px]">
       {eyebrow}
     </p>
-    <h2 className="m-0 font-sans text-[clamp(28px,2.3vw,40px)] leading-[1.2] font-semibold text-[#1c2a21] playful:font-heading">
+    <h2 className="m-0 font-sans text-[clamp(28px,1.97vw,34px)] leading-[1.2] font-semibold text-[#1c2a21] playful:font-heading">
       {title.map(([text, accent], i) => (
         <span key={i} className={accent ? 'text-[#387440]' : undefined}>
           {text}
@@ -66,7 +66,10 @@ const LETTER_TONE = {
 };
 
 const OptionChip = ({ label, icon }) => (
-  <span className="inline-flex h-[32px] shrink-0 items-center gap-[6px] rounded-full border border-solid border-[#e1eae2] bg-white px-[14px] font-sans text-[13px] leading-[16px] font-semibold whitespace-nowrap text-[#595959] max-lg:text-[13px]">
+  <span
+    data-eng-chip=""
+    className="inline-flex h-[32px] shrink-0 items-center gap-[6px] rounded-full border border-solid border-[#e1eae2] bg-white px-[14px] font-sans text-[13px] leading-[16px] font-semibold whitespace-nowrap text-[#595959] max-lg:text-[13px]"
+  >
     {icon === 'info' ? (
       <LabInfoCircleIcon className="size-[14px] text-[#387440]" />
     ) : (
@@ -91,6 +94,7 @@ export const ExtOptionList = ({ options, states, locked, onSelect, label }) => (
           aria-checked={checked}
           aria-disabled={locked || undefined}
           data-tone={tone}
+          data-eng-card=""
           onClick={() => {
             if (locked) return;
             log('select option', i);

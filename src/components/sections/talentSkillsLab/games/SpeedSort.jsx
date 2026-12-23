@@ -62,7 +62,7 @@ const Basket = ({ basket, count, target, onSort, onTarget }) => {
       className={classNames(
         'relative flex min-w-0 cursor-pointer flex-col items-center gap-[7.5px] rounded-[20.7px] border border-solid px-[8px] py-[17px] font-sans sm:px-[19px]',
         active
-          ? 'border-[#387440] bg-[#ebf1ec] shadow-[0_4px_11px_rgba(56,116,64,0.08)] playful:border-[1.5px] playful:shadow-[0_6px_16px_rgba(56,116,64,0.16)]'
+          ? 'eng-selected border-[#387440] bg-[#ebf1ec] shadow-[0_4px_11px_rgba(56,116,64,0.08)] playful:border-[1.5px] playful:shadow-[0_6px_16px_rgba(56,116,64,0.16)]'
           : 'border-[rgba(28,42,33,0.12)] bg-white',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]'
       )}
@@ -86,6 +86,7 @@ const Basket = ({ basket, count, target, onSort, onTarget }) => {
         <span
           aria-hidden="true"
           data-sticker=""
+          data-eng-sticker=""
           data-count="DROP HERE"
           className="pointer-events-none absolute -top-[13px] right-[23px] hidden rotate-[4deg] rounded-full border-[1.41px] border-solid border-[#1c2a21] bg-[#ffd86b] px-[10.4px] py-[4.7px] font-sans text-[10.36px] leading-[12px] font-bold whitespace-nowrap text-[#1c2a21] after:content-[attr(data-count)] max-lg:text-[12px] playful:inline-block"
         />

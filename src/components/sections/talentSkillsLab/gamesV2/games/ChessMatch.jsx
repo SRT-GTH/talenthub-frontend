@@ -63,6 +63,7 @@ const ChessMatchBoard = ({ m }) => {
     <GameV2Shell
       name="Chess Match"
       subtitleLead={m.subtitleLead}
+      rankedNote="Ranked"
       progress={m.progress}
       footer={m.footer}
       timeUp={{ summary: m.timeUpSummary }}

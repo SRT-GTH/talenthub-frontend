@@ -89,6 +89,7 @@ export const KeyTile = ({ letter, selected, className }) => (
 export const PickSticker = ({ children, className }) => (
   <span
     data-sticker=""
+    data-eng-sticker=""
     className={classNames(
       'pointer-events-none absolute hidden -rotate-[6deg] rounded-full border-[1.5px] border-solid border-[#1c2a21] bg-[#ffd86b] px-[11px] py-[5px] font-sans text-[11px] leading-[13px] font-bold whitespace-nowrap text-[#1c2a21] max-lg:text-[12px] playful:inline-block',
       className
