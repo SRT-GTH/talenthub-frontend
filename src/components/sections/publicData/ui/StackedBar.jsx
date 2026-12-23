@@ -31,6 +31,9 @@ const TONES = {
   neutral: { bg: '#e4e4df', fg: '#1c2a21' },
 };
 
+/* A narrower segment has no room for its figure; the legend still gives it. */
+const MIN_LABEL_SHARE = 5;
+
 const StackedBar = ({
   segments,
   total,
@@ -67,7 +70,9 @@ const StackedBar = ({
                 flex: hidden ? '0 0 6px' : `${s.count} 1 0`,
               }}
             >
-              {showShare && height >= 20 && !hidden && shares[i] !== null ? `${shares[i]}%` : null}
+              {showShare && height >= 20 && !hidden && shares[i] >= MIN_LABEL_SHARE
+                ? `${shares[i]}%`
+                : null}
             </div>
           );
         })}
