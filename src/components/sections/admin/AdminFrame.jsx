@@ -6,7 +6,7 @@ import DashboardPageBackground from '../dashboard/DashboardPageBackground.jsx';
 import AgencyBuddyFab from '../agency/AgencyBuddyFab.jsx';
 import AdminSidebar from './AdminSidebar.jsx';
 import AdminTopBar from './AdminTopBar.jsx';
-import { activeNavId } from './adminNav.js';
+import { activeNavId, backdropFor } from './adminNav.js';
 import { useAdminSession } from './useAdminSession.js';
 import AdminChromeOverlays from './chrome/AdminChromeOverlays.jsx';
 import { useAdminCounts } from './chrome/useAdminCounts.js';
@@ -24,7 +24,7 @@ const log = debug('AdminFrame');
  * Props: data (useAdminState()), title (accessible name of the main landmark; every page renders its own single <h1>), active (nav id,
  * defaults from the pathname), children, className.
  * Children are laid out as a column with a 30px gap (16px on phones) under a 16px top padding; wrap content in ONE element for another layout.
- * The page behind is the shared dashboard background (grid + 3 blurred ellipses). Modals are mounted by the pages that draw them, keyed on data.modal.
+ * The page behind is the shared dashboard background: grid + 3 blurred ellipses, or the flat #f8f8f4 one (backdropFor in adminNav.js). Modals are mounted by the pages that draw them, keyed on data.modal.
  */
 
 const AdminFrame = ({ data, title = 'Admin', active, children, className }) => {
@@ -71,7 +71,7 @@ const AdminFrame = ({ data, title = 'Admin', active, children, className }) => {
       {...adminA11yAttrs(a11y)}
       className={classNames('relative min-h-dvh bg-white font-sans text-[#1c2a21]', className)}
     >
-      <DashboardPageBackground className="z-0" />
+      <DashboardPageBackground variant={backdropFor(pathname, session.role)} className="z-0" />
       <a
         href="#admin-main"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-[8px] focus:bg-white focus:px-[12px] focus:py-[8px]"

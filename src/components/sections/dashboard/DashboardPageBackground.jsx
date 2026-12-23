@@ -71,7 +71,33 @@ const PLAN_ELLIPSE_LAYERS = {
   backgroundSize: '56.19vw auto, 56.19vw auto, 56.19vw auto, 56.19vw auto',
 };
 
+/*
+ * `variant="plain"` — the list, record and settings frames of the admin and agency portals (Figma 8623:725, 8597:8): a flat
+ * #f8f8f4 page with the grid texture and no coloured glow.
+ */
 const DashboardPageBackground = ({ className, variant = 'default' }) => {
+  if (variant === 'plain') {
+    return (
+      <div
+        aria-hidden="true"
+        className={classNames(
+          'pointer-events-none absolute inset-0 overflow-hidden bg-[#f8f8f4]',
+          className
+        )}
+      >
+        <div
+          className="absolute inset-0 opacity-70 mix-blend-multiply"
+          style={{
+            backgroundImage: `url(${bgGrid})`,
+            backgroundAttachment: 'fixed',
+            backgroundRepeat: 'no-repeat',
+            backgroundPosition: 'center',
+            backgroundSize: 'cover',
+          }}
+        />
+      </div>
+    );
+  }
   const plan = variant === 'onboarding-plan';
   const onboarding = variant === 'onboarding' || plan;
   const recruiter = variant === 'recruiter' || onboarding;

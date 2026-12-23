@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { classNames } from '../../../utils/classNames.js';
 import { debug } from '../../../utils/debug.js';
 import gthLogo from '../../../assets/engagement/GTHLogo 1.svg';
@@ -44,6 +44,7 @@ const Badge = ({ count }) =>
 const countLabel = (n, word) => (n > 0 ? `, ${n} ${word}` : n === 0 ? `, none ${word}` : '');
 
 const AdminTopBar = ({ session, data, counts = {}, menuButtonRef, className }) => {
+  const { pathname } = useLocation();
   const searchRef = useRef(null);
   const { staff } = session;
   const badges = { notifications: counts.notifications, messages: counts.messages };
@@ -129,7 +130,11 @@ const AdminTopBar = ({ session, data, counts = {}, menuButtonRef, className }) =
         >
           <img src={gthLogo} alt="" className="block h-[66px] w-[71px] object-contain" />
         </Link>
-        <AdminSearch ref={searchRef} role={session.role} initial={data.q || ''} />
+        <AdminSearch
+          ref={searchRef}
+          role={session.role}
+          initial={pathname.startsWith('/admin/accounts') ? data.q || '' : ''}
+        />
         <div className="ml-auto flex items-center gap-[24px]">
           <div className="flex items-center gap-[8px]">
             <button
