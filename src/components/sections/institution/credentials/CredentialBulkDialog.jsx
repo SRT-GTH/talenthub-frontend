@@ -15,9 +15,9 @@ const TONES = {
 /*
  * CredentialBulkDialog — "Issue completion certificates to <year group>" (Figma 11.2.4h 8744:436854, modal 8744:437052, 820 wide): the year group, the three
  * stat tiles (in the year group / on GTH now / get it when they link), the certificate fields and the second-approver note, then "Issue <n> certificates →".
- * Props: options (GET /credentials/options), busy, onConfirm(payload), onClose.
+ * Props: options (GET /credentials/options), busy, error (a failed issue, shown above the buttons), onConfirm(payload), onClose.
  */
-const CredentialBulkDialog = ({ options, busy, onConfirm, onClose }) => {
+const CredentialBulkDialog = ({ options, busy, error, onConfirm, onClose }) => {
   const forms = options?.forms ?? [];
   const [f, setF] = useState(() => ({
     form: forms.find((x) => x.id === '3')?.id ?? forms[0]?.id ?? '',
@@ -155,6 +155,11 @@ const CredentialBulkDialog = ({ options, busy, onConfirm, onClose }) => {
             <CredentialsIconInfocircle className="size-[16px] shrink-0 text-[#575755]" />
             {BULK_NOTE(over)}
           </p>
+          {error ? (
+            <p role="alert" className="m-0 text-[14px] leading-[20px] text-[#902b20]">
+              {error}
+            </p>
+          ) : null}
           <div className="flex flex-wrap justify-end gap-[12px] pt-[8px]">
             <Button
               variant="tertiary-subtle"

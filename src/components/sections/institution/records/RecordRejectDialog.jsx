@@ -7,9 +7,9 @@ import { RecordsIconChevdown } from './recordsIcons.jsx';
 /*
  * RecordRejectDialog — "Reject this record?" (Figma 11.2.3d 8593:387851): the 528 card with a required Reason select and a "Note to <first name>"
  * input, then the red "Reject record" button and Cancel. mode="ask" reuses the card for "Ask for more information" (no reason, a required note).
- * Props: mode ('reject' | 'ask'), firstName, busy, onConfirm({ reason, note }), onCancel.
+ * Props: mode ('reject' | 'ask'), firstName, busy, error (a failed save), onConfirm({ reason, note }), onCancel.
  */
-const RecordRejectDialog = ({ mode = 'reject', firstName, busy, onConfirm, onCancel }) => {
+const RecordRejectDialog = ({ mode = 'reject', firstName, busy, error, onConfirm, onCancel }) => {
   const descId = useId();
   const reasonId = useId();
   const noteId = useId();
@@ -97,6 +97,11 @@ const RecordRejectDialog = ({ mode = 'reject', firstName, busy, onConfirm, onCan
             className={`${fieldClass} resize-y py-[14px] ${ask ? '' : 'min-h-[51px]'}`}
           />
         </div>
+        {error ? (
+          <p role="alert" className="m-0 text-[14px] leading-[20px] text-[#902b20]">
+            {error}
+          </p>
+        ) : null}
         <div className="flex flex-wrap justify-center gap-[8px]">
           <Button
             type="submit"
