@@ -90,7 +90,14 @@ const PlayfulHero = ({ hero }) => {
 };
 
 // `brandHeading` (talent): the eyebrow and the card label are Bricolage Grotesque 600.
-const CareerBuddyHero = ({ hero, playful = false, sansHeading = false, brandHeading = false }) => {
+// `lowered` (parent, Figma 7958:184000): the hero sits lower so the chat stack ends at the composer, like the recruiter's.
+const CareerBuddyHero = ({
+  hero,
+  playful = false,
+  sansHeading = false,
+  brandHeading = false,
+  lowered = false,
+}) => {
   log('render', { eyebrow: hero?.eyebrow, buddyCardSubtitle: hero?.buddyCardSubtitle, playful });
   // The mascot keeps its place on phones, just smaller (Figma 80px >= lg).
   const avatarSize = useIsDesktop() ? 80 : 40;
@@ -111,9 +118,11 @@ const CareerBuddyHero = ({ hero, playful = false, sansHeading = false, brandHead
       : 'font-display not-italic';
   return (
     <div
-      className={`flex flex-col items-center text-center px-10 ${sansHeading ? 'lg:pt-[clamp(56px,calc(100vh-9.89vw-635px),260px)]' : 'lg:pt-14'} pt-14 pb-6 gap-[14px] shrink-0 max-lg:min-h-0 max-lg:shrink max-lg:max-h-[30%] max-lg:overflow-y-auto max-lg:gap-1.5 max-lg:px-4 max-lg:pb-2 max-lg:pt-2`}
+      className={`flex flex-col items-center text-center px-10 ${sansHeading || lowered ? 'lg:pt-[clamp(56px,calc(100vh-9.89vw-635px),260px)]' : 'lg:pt-14'} pt-14 pb-6 gap-[14px] shrink-0 max-lg:min-h-0 max-lg:shrink max-lg:max-h-[30%] max-lg:overflow-y-auto max-lg:gap-1.5 max-lg:px-4 max-lg:pb-2 max-lg:pt-2`}
     >
-      <h1 className="text-[32px] tracking-[0.1px] text-[#404040] max-w-[782px] max-lg:text-[18px] max-lg:leading-snug">
+      <h1
+        className={`text-[32px] tracking-[0.1px] text-[#404040] max-w-[782px] max-lg:text-[18px] max-lg:leading-snug ${lowered ? 'lg:leading-[42px]' : ''}`}
+      >
         <span className={eyebrowClass}>{hero.eyebrow}</span>
         <span
           className={`font-sans font-medium ${sansHeading ? 'leading-[42px]' : 'leading-[1.3]'} max-lg:leading-snug`}

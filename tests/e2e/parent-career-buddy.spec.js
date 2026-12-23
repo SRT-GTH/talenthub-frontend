@@ -47,7 +47,7 @@ test('A2 welcome (with the "Welcome Back" toast) shows the Figma copy', async ({
   await expectTexts(page, [
     ...WELCOME,
     'Welcome Back',
-    "Hi there! 👋 Welcome to Ghana Talent AI. I'm TALI, your AI mentor.",
+    "Hi there! Welcome to Ghana Talent AI. I'm TALI, your AI mentor.",
     'We noticed that you already initialized your wards account. What do you want to do?',
   ]);
   await expect(page.getByPlaceholder('Write a message…')).toBeVisible();

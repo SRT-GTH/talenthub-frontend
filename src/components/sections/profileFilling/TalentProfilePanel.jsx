@@ -163,6 +163,8 @@ const TalentProfilePanel = ({
   subtitle = 'Every section you confirm brings the right job one step closer',
   ariaLabel = 'Talent profile panel',
   tabs,
+  // Parent (Figma 7958:184084): 127px rows with a 36px button, level tabs and a green "100%".
+  compactRows = false,
   activeTabId,
   onSelectTab,
 }) => {
@@ -265,7 +267,7 @@ const TalentProfilePanel = ({
                     'font-sans text-[14px] text-center transition-all duration-300 ease-in',
                     isActive
                       ? 'rounded-[10px] border border-[#e5e5e5] bg-white px-[24px] py-[14px] text-brand-green'
-                      : 'rounded-pill px-[24px] py-[12px] text-[#595959]'
+                      : 'rounded-pill px-[24px] py-[14px] text-[#595959]'
                   )}
                 >
                   {tab.label}
@@ -276,7 +278,7 @@ const TalentProfilePanel = ({
         </div>
       )}
 
-      <div className="flex flex-col">
+      <div className={classNames('flex flex-col', compactRows && 'lg:-mt-[25px]')}>
         {stages.map((stage, index) => {
           const isExpanded = expandedId === stage.id;
           const isEditing = editingId === stage.id;
@@ -313,7 +315,10 @@ const TalentProfilePanel = ({
                   e.preventDefault();
                   onToggleExpand?.(stage.id);
                 }}
-                className="w-full flex items-center justify-between gap-[20px] py-[40px] pr-[20px] text-left cursor-pointer max-lg:gap-3 max-lg:py-3 max-lg:pr-0"
+                className={classNames(
+                  'w-full flex items-center justify-between gap-[20px] py-[40px] pr-[20px] text-left cursor-pointer max-lg:gap-3 max-lg:py-3 max-lg:pr-0',
+                  compactRows && 'lg:pt-[37px] lg:pb-[37px]'
+                )}
                 aria-expanded={isExpanded}
               >
                 <span className="flex items-center gap-[20px] min-w-0 max-lg:gap-3">
@@ -323,7 +328,12 @@ const TalentProfilePanel = ({
                     <span className="size-10 shrink-0" aria-hidden="true" />
                   )}
                   <span className="flex flex-col gap-[6px] min-w-0">
-                    <span className="font-sans font-medium text-[20px] text-[#111] truncate max-lg:text-[16px] max-sm:overflow-visible max-sm:whitespace-normal">
+                    <span
+                      className={classNames(
+                        'font-sans font-medium text-[20px] text-[#111] truncate max-lg:text-[16px] max-sm:overflow-visible max-sm:whitespace-normal',
+                        compactRows && 'lg:leading-[26px]'
+                      )}
+                    >
                       {stage.panelLabel}
                     </span>
                     <span className="font-sans text-[14px] text-[#595959]">
@@ -331,7 +341,15 @@ const TalentProfilePanel = ({
                       {showInProgressLabel ? (
                         <span className="font-medium text-[#c8951a]">In Progress</span>
                       ) : stage.completionPct > 0 ? (
-                        `${stage.completionPct}%`
+                        <span
+                          className={
+                            compactRows && stage.completionPct === 100
+                              ? 'font-medium text-brand-green'
+                              : undefined
+                          }
+                        >
+                          {stage.completionPct}%
+                        </span>
                       ) : (
                         'Not Started'
                       )}
@@ -345,7 +363,10 @@ const TalentProfilePanel = ({
                   aria-label={
                     isExpanded ? `Collapse ${stage.panelLabel}` : `Expand ${stage.panelLabel}`
                   }
-                  className="bg-white border border-[#e5e7eb] max-lg:size-11"
+                  className={classNames(
+                    'bg-white border border-[#e5e7eb] max-lg:size-11',
+                    compactRows && 'lg:!size-9 lg:!p-0'
+                  )}
                   onClick={(e) => {
                     // Row itself already toggles on click — stop this from
                     // bubbling up and firing the same toggle a second time.
@@ -590,12 +611,20 @@ const TalentProfilePanel = ({
                             field.kind === 'photo' ? (
                               // Figma 7958:187028: a 56px photo, "Profile Photo" and a green tick line.
                               <div key={field.label} className="flex items-center gap-[11px]">
-                                <span
-                                  aria-hidden="true"
-                                  className="flex size-[56px] shrink-0 items-center justify-center rounded-full bg-[#ebf1ec]"
-                                >
-                                  <PanelPersonIcon className="size-[32px] text-brand-green" />
-                                </span>
+                                {field.photo ? (
+                                  <img
+                                    src={field.photo}
+                                    alt=""
+                                    className="size-[56px] shrink-0 rounded-full object-cover"
+                                  />
+                                ) : (
+                                  <span
+                                    aria-hidden="true"
+                                    className="flex size-[56px] shrink-0 items-center justify-center rounded-full bg-[#ebf1ec]"
+                                  >
+                                    <PanelPersonIcon className="size-[32px] text-brand-green" />
+                                  </span>
+                                )}
                                 <span className="flex flex-col gap-[4px]">
                                   <span className="font-sans font-medium text-[16px] leading-[19px] text-[#1c2a21]">
                                     {field.label}

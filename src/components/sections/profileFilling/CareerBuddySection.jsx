@@ -24,6 +24,7 @@ import GameStoreModal from './GameStoreModal.jsx';
 import EscapeRoomGame from './EscapeRoomGame.jsx';
 import JobPostFormModal from './JobPostFormModal.jsx';
 import ConfirmJobPostModal from './ConfirmJobPostModal.jsx';
+import WardReadyToast from './WardReadyToast.jsx';
 import WardAccountSetupModal from './WardAccountSetupModal.jsx';
 import CareerBuddyAvatar from '../../shared/CareerBuddyAvatar.jsx';
 import useScopedRoundedFont from '../../../hooks/useScopedRoundedFont.js';
@@ -110,6 +111,7 @@ import {
   PARENT_NAME,
   CAREER_BUDDY_WELCOME_TOAST,
   seedParentJump,
+  PARENT_SETUP_CHIPS,
 } from './parentBuddyScript.js';
 import { WARD_SETUP_SUCCESS_TOAST } from './wardAccountSetupData.js';
 import {
@@ -580,12 +582,19 @@ const STAGE_QA_NODE_PREFIX = {
 // icon instead of the real 80px CareerBuddyAvatar).
 // Extracted 2026-08-10 to src/components/sections/profileFilling/CareerBuddyHero.jsx
 // so the recruiter flow can render the identical hero with its own copy.
-const FirstTimeHero = ({ hero, playful = false, sansHeading = false, brandHeading = false }) => (
+const FirstTimeHero = ({
+  hero,
+  playful = false,
+  sansHeading = false,
+  brandHeading = false,
+  lowered = false,
+}) => (
   <CareerBuddyHero
     hero={hero}
     playful={playful}
     sansHeading={sansHeading}
     brandHeading={brandHeading}
+    lowered={lowered}
   />
 );
 
@@ -695,6 +704,10 @@ const CareerBuddySection = ({ live: liveMode = false, recruiterLive = false }) =
   const recruiterFrames = isRecruiter && !recruiterLive;
   // Figma draws these screens in SF Pro Rounded: the bundled face (styles/parent.css) while they are mounted.
   useScopedRoundedFont('data-recruiter-ui', recruiterFrames);
+  useScopedRoundedFont('data-parent-ui', isParent);
+  // The parent frames (Figma 7958:183942 …) draw the same shell as the scripted recruiter ones: 616px panel, muted trail, grouped chips.
+  const framedShell = recruiterFrames || isParent;
+  const setupChips = isParent ? PARENT_SETUP_CHIPS : RECRUITER_SETUP_CHIPS;
   // Playful appearance is talent-only; `playful` also needs the stored choice to be Playful.
   const { uiStyle, vibeChosen } = useUiStyle();
   const isTalent = !isRecruiter && !isParent;
@@ -703,6 +716,9 @@ const CareerBuddySection = ({ live: liveMode = false, recruiterLive = false }) =
   const demoHint = searchParams.get('cb') || 'welcome';
 
   const [nodeId, setNodeId] = useState('welcome');
+  // The welcome step: its first chips sit under the bubble, the rest above the composer.
+  const onSetupNode =
+    framedShell && (nodeId === 'welcome' || (isParent && nodeId === 'welcome-uninitiated'));
   const [messages, setMessages] = useState(() => CAREER_BUDDY_NODES.welcome.seedMessages());
   const [stages, setStages] = useState(CAREER_BUDDY_STAGES);
   const [trailStageIndex, setTrailStageIndex] = useState(0);
@@ -2973,8 +2989,8 @@ const CareerBuddySection = ({ live: liveMode = false, recruiterLive = false }) =
             stages={trailStages}
             currentStageIndex={trailStageIndex}
             completionPct={isRecruiter && !recruiterFrames ? 16 : 0}
-            trailLook={recruiterFrames ? 'muted-checks' : undefined}
-            progressWidthClass={recruiterFrames ? 'w-[360px]' : undefined}
+            trailLook={recruiterFrames ? 'muted-checks' : isParent ? 'grey-checks' : undefined}
+            progressWidthClass={framedShell ? 'w-[360px]' : undefined}
             stageStatuses={recruiterFrames ? recruiterTrailStatuses : undefined}
             interactive={false}
             className="w-full h-full"
@@ -3030,10 +3046,16 @@ const CareerBuddySection = ({ live: liveMode = false, recruiterLive = false }) =
         </div>
       </div>
 
-      {viewToast && recruiterFrames && viewToast.variant === 'welcome' ? (
-        <WelcomeBackToast key={viewToast.id} name={RECRUITER_WELCOME_NAME} onClose={dismissToast} />
+      {viewToast && framedShell && viewToast.variant === 'welcome' ? (
+        <WelcomeBackToast
+          key={viewToast.id}
+          name={isParent ? PARENT_NAME : RECRUITER_WELCOME_NAME}
+          onClose={dismissToast}
+        />
       ) : null}
-      {viewToast && !(recruiterFrames && viewToast.variant === 'welcome') && (
+      {viewToast && isParent && String(viewToast.id ?? '').startsWith('parent-ward-success') ? (
+        <WardReadyToast key={viewToast.id} onClose={dismissToast} />
+      ) : viewToast && !(framedShell && viewToast.variant === 'welcome') ? (
         <Toast
           key={viewToast.id}
           compact={viewToast.variant !== 'welcome'}
@@ -3048,7 +3070,7 @@ const CareerBuddySection = ({ live: liveMode = false, recruiterLive = false }) =
           duration={viewToast.variant === 'welcome' ? 5000 : 4000}
           onDismiss={dismissToast}
         />
-      )}
+      ) : null}
 
       {/* z-0 is load-bearing, not decorative: `relative` alone does NOT
           establish a stacking context (only position + an explicit
@@ -3563,7 +3585,8 @@ const CareerBuddySection = ({ live: liveMode = false, recruiterLive = false }) =
                     hero={firstTimeHero}
                     playful={playful}
                     sansHeading={recruiterFrames}
-                    brandHeading={isTalent}
+                    brandHeading={isTalent || isParent}
+                    lowered={isParent}
                   />
                 )}
                 {heroMode === 'returning' && !isTalent && <ReturningHero name={personaName} />}
@@ -3615,8 +3638,8 @@ const CareerBuddySection = ({ live: liveMode = false, recruiterLive = false }) =
                       : enrichedMessages
                 )}
                 {...voiceTurns.chatProps}
-                wideBubbles={recruiterFrames}
-                plainBotBubbles={recruiterFrames || (isTalent && !playful)}
+                wideBubbles={framedShell}
+                plainBotBubbles={framedShell || (isTalent && !playful)}
                 alignTop={Boolean(demoFrame?.voice) || (recruiterFrames && nodeId !== 'welcome')}
                 modeCardTitleFont={isParent || recruiterLive ? 'display' : 'heading'}
                 uploadingFile={uploadingFile}
@@ -3628,17 +3651,13 @@ const CareerBuddySection = ({ live: liveMode = false, recruiterLive = false }) =
                 suggestedReplies={
                   demoFrame
                     ? opportunityDemoChips(demoFrame.opportunity)
-                    : recruiterFrames && nodeId === 'welcome'
-                      ? activeSuggestedReplies.filter(
-                          (reply) => !RECRUITER_SETUP_CHIPS.includes(reply)
-                        )
+                    : onSetupNode
+                      ? activeSuggestedReplies.filter((reply) => !setupChips.includes(reply))
                       : activeSuggestedReplies
                 }
                 inlineSuggestedReplies={
-                  recruiterFrames && nodeId === 'welcome'
-                    ? activeSuggestedReplies.filter((reply) =>
-                        RECRUITER_SETUP_CHIPS.includes(reply)
-                      )
+                  onSetupNode
+                    ? activeSuggestedReplies.filter((reply) => setupChips.includes(reply))
                     : undefined
                 }
                 inertReasons={isTalent ? INERT_REASONS : undefined}
@@ -3770,7 +3789,7 @@ const CareerBuddySection = ({ live: liveMode = false, recruiterLive = false }) =
           />
         ) : (
           <TalentProfilePanel
-            className={`w-[clamp(300px,26vw,500px)] shrink-0 border-l border-border-default max-lg:min-h-0 max-lg:w-full max-lg:flex-1 max-lg:border-l-0 max-lg:px-4 ${
+            className={`${isParent ? 'w-[clamp(300px,35.6vw,616px)]' : 'w-[clamp(300px,26vw,500px)]'} shrink-0 border-l border-border-default max-lg:min-h-0 max-lg:w-full max-lg:flex-1 max-lg:border-l-0 max-lg:px-4 ${
               mobilePane === 'chat' ? 'max-lg:hidden' : ''
             }`}
             stages={liveMode ? L.panelStages : panelStages}
@@ -3789,6 +3808,7 @@ const CareerBuddySection = ({ live: liveMode = false, recruiterLive = false }) =
             tabs={isParent ? PARENT_PANEL_TABS : undefined}
             activeTabId={isParent ? parentProfileTab : undefined}
             onSelectTab={isParent ? selectParentProfileTab : undefined}
+            compactRows={isParent}
           />
         )}
       </main>

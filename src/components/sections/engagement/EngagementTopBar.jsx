@@ -174,7 +174,9 @@ const EngagementTopBar = ({
   trailLook = 'default',
   className,
 }) => {
-  const mutedChecks = trailLook === 'muted-checks';
+  // 'grey-checks' (parent, Figma 7958:183957): the same trail with #6b6b6b labels beside the grey checks.
+  const greyChecks = trailLook === 'grey-checks';
+  const mutedChecks = trailLook === 'muted-checks' || greyChecks;
   // Index of the last done or current stage (green arrowheads stop there).
   const lastReachedIndex = stages.reduce(
     (last, stage, i) =>
@@ -311,6 +313,7 @@ const EngagementTopBar = ({
                       : isCurrent
                         ? 'font-semibold text-brand-green'
                         : 'font-medium text-neutral-dark',
+                    greyChecks && isFuture && 'text-[#6b6b6b]',
                     'playful:capitalize',
                     // Figma 7873:50496: the stage right after the current one is Semibold in every frame
                     index === currentStageIndex + 1 && 'playful:font-semibold'
