@@ -220,3 +220,32 @@ Pages are backend-driven, so the comparison ran against a local stateful mock of
 | 11.3.2e download       | Board PDF (print view of live report) or CSV; alumni stories disabled, no endpoint | 13.8% (Figma period chips differ: backend has term/year/all) |
 
 Mocked (GET-only interception, real response shapes): 11.2.1c 11.9% (copy/data differ: ours has Customise, Head "Missing", no accreditation list), 11.2.2i 5.5%, 11.2.2l 3.7%, 11.2.3f 3.3%, 11.3.2c 7.4%, 11.3.2d 9.2% (no alumni stories, no GHS figure from backend), 11.3.3d 4.2%, 3e 3.1%, 3f 4.4%, 3g 2.1%. Pixel diffs for by-eye frames: 2g 6.4%, 2h 5.6%, 2.3e 4.3%, 2.4c 3.7%, 2.4d 5.9%. The shared 2-step reminder card (fixed bottom-left) is not drawn in Figma institution frames; left as is (shared by all portals).
+
+## Bulk onboarding against Figma, and the approval rule (2026-12-23) ✅ VERIFIED (by eye, mocked data)
+
+The older sign-up (`/onboarding/institution/*`) was compared with its 42 Figma frames (file `SCXc457vwiq6o7d9g4jVbh`, canvas `2876:61587`) at 1728 x 1117 and checked at 390 wide. Verdict and note per frame: `D:/talenthub-figma/institution-bulk/frames.json`.
+
+**Steps:** guidelines → your-institution → contact (emailed code) → activate → template-guide → template → "I have my file ready".
+
+**The upload waits for accreditation. This is a rule, not a bug.**
+
+1. `/onboarding/institution/upload` only redirects to `/institution/students?modal=upload` (`InstitutionUploadPage.jsx`): the class list is uploaded in the portal dialog.
+2. `InstitutionGate` (`InstitutionSessionContext.jsx`) sends an institution that is not approved to `/institution/accreditation` (status `none`) or `/institution/accreditation/status`.
+3. The backend enforces the same: `POST /institution/students/import` asks for `approved: true` (`institutionRoster.service.js:233`) and answers 403 `NOT_ACCREDITED` (`institutionAccess.mixin.js:112-114`), unless the setting `verification.institution_accreditation_required` is off.
+4. `InstitutionGateNotice` now says "Uploading your class list opens once your institution is approved" and links "Back to the template". The gate passes the full path with its query (`gatedFrom`).
+
+**Kept different from Figma on purpose**
+
+- Email only: no "SMS verification" label, one Email badge in the code dialog, only the email under "You're Verified". There is no SMS provider (`VITE_SMS_OTP_ENABLED`).
+- The code lasts 15 minutes with 5 tries (backend), not 10 minutes and 3.
+- The green note on Activate mentions accreditation instead of "no review required"; the third agreement box stays.
+- Confirm and Report describe what the backend does: invites, not temporary passwords; emails, not SMS; minors without a parent email are skipped; no 5 second cancel; no "finished" email.
+- "Read full document" is unavailable with its reason: the full legal text is not published.
+
+**Not reachable from the live app:** `/validate`, `/confirm` and `/report` need a file checked by `validateUpload()`, which only the unused `UploadSection.jsx` calls. Without it they redirect to the upload. They were restyled and are covered by mocked tests, but no user gets to them today. ❓ NEEDS-CLARIFICATION: remove them, or bring the page flow back?
+
+**Undecided design, not built:** tutorials `2968:28084`, failure screen `3069:27237`.
+
+**Open copy (Figma text, left as drawn):** Privacy points 1 to 5 repeat the Terms text; Data processing says a school never sees individual student data, but the portal can show an identifiable roster; "Identity captured" says the details are saved and encrypted, but until activation they are only in this browser tab.
+
+**Tests (every `/api` call mocked):** `institution-dialogs.spec.js` (29) and `institution-bulk-mocked.spec.js` (14), data in `helpers/institutionMock.js`. `institution-bulk.spec.js` (live, creates real records) is out of date: it expects `/onboarding/institution/upload` and "Run pre-flight check" right after registering.

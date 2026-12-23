@@ -1,3 +1,13 @@
+## [2026-12-23] fix | Institution bulk onboarding against Figma, approval rule, mocked tests
+
+- ✅ VERIFIED by eye: 42 institution frames beside their Figma export: 6 fixed to match, 36 differ on purpose with a reason each. 3 undecided-design frames only reported. Verdicts: `D:/talenthub-figma/institution-bulk/frames.json`; summary in `institution.md`.
+- **Fixed:** stepper, headings, photo panel, dialogs, template sheet, validate, confirm and report layout; grey buttons until a step is valid; code dialog rebuilt (15 minute timer, tries left, a refused code must be changed first); district no longer lost when returning to step 1.
+- **"I have my file ready" → accreditation is intended** (the backend refuses the import before approval). The accreditation page now says the class list upload is what waits and links back to the template.
+- **Failed saves show inside the dialog:** bulk certificates (was hidden behind it), reject a record and ask for more (closed and lost the typed text).
+- **Shared:** `Captions` got an opt-in `step` variant; `OnboardingPanel` unchanged.
+- **New mocked specs:** `institution-dialogs` (29) and `institution-bulk-mocked` (14). `helpers/institution.js` selectors follow the new placeholders; the live specs that use it were not run.
+- Backend gaps added: older bulk endpoint has no approval check, no "finished" email, no SMS codes, no published legal text.
+
 ## [2026-12-23] fix | Parent portal: last Figma re-check
 
 - ✅ VERIFIED by eye: 82 parent frames put beside their Figma export (69 "real-fix" plus 13 never re-viewed): 9 match, 52 fixed, 19 differ and are kept, 2 open. Verdict and note per frame: `final_status` / `final_note` in `D:/talenthub-figma/parent-rc/frames.json`.

@@ -579,6 +579,13 @@ Method: real sign-in, uploaded the four accreditation documents through the UI, 
 - **One 500** on `POST /institution/accreditation/documents` when two uploads were started back to back (could not repeat it one at a time).
 - **Programme audience** (`POST /institution/programmes/audience`) is called 3x per load of the form (front-end debounce); backend fine.
 
+## Institution bulk upload (2026-12-23) ✅ VERIFIED (read-only in `srt-backend`)
+
+- [ ] **The older bulk endpoint skips the accreditation rule.** `POST /users/upload-bulk-csv-with-grouping` (`mixins/auth/bulkOperations.mixin.js:506`) does not check that the institution is approved, while `POST /institution/students/import` does (`institutionRoster.service.js:233`). An unapproved school could create student accounts through the older one.
+- [ ] **No "upload finished" email.** The bulk job stores its result and an audit event only (`bulkOperations.mixin.js` ~1095-1130); Figma promises an email. The report page now says it is not emailed.
+- [ ] **No SMS codes** for the institution contact step; Figma verifies phone and email.
+- [ ] **Full legal documents** (terms, privacy, data processing) are not published anywhere the app can open.
+
 ## Agency real-backend pass (2026-12-19)
 
 - ✅ VERIFIED: every GET the portal makes returns 200 for a real agency admin; shapes match what the code reads (demand, demand/trends, demand/success, trends, outcomes, report, regions, compare, districts, filters, queries, data-requests, mou, settings, analysts, api-keys, audit). The old ASSUMPTION about demand / success / trends shapes is settled.
