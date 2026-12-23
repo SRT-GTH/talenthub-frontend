@@ -10,6 +10,9 @@ const log = debug('InstitutionGateNotice');
  * Settings are open; the gate used to send the person there without a word. Now it passes the page they asked for (router state `gatedFrom`) and the
  * accreditation pages show this banner on top, worded for the institution's own state: no documents yet, under review, more information needed,
  * not approved. It disappears on the next navigation (router state is not kept) and never shows for an approved institution.
+ * Someone who came to upload a class list (`/institution/students?modal=upload`, where "I have my file ready" of the onboarding template step
+ * leads) is told that the upload is what waits, and gets a way back to the template. The backend refuses the import before approval
+ * (403 NOT_ACCREDITED), so the gate is a rule, not a bug.
  * Not drawn in Figma; built from the Callout banner the portal already uses.
  */
 const PAGE = {
@@ -23,7 +26,15 @@ const PAGE = {
   'public-page': 'The institution page',
 };
 
-const gatePageLabel = (path) => PAGE[String(path || '').split('/')[2]] ?? 'That page';
+const TEMPLATE_STEP = '/onboarding/institution/template';
+const LINK = 'font-sans text-[14px] font-semibold text-[#387440]';
+
+const isUpload = (from) => /^\/institution\/students\/?\?(.*&)?modal=upload(&|$)/.test(from);
+
+const gatePageLabel = (from) =>
+  isUpload(from)
+    ? 'Uploading your class list'
+    : (PAGE[String(from || '').split(/[/?#]/)[2]] ?? 'That page');
 
 const BODY = {
   none: {
@@ -63,10 +74,19 @@ const InstitutionGateNotice = () => {
       tone="warning"
       title={body.title}
       action={
-        body.to ? (
-          <Link to={body.to} className="font-sans text-[14px] font-semibold text-[#387440]">
-            {body.cta}
-          </Link>
+        body.to || isUpload(from) ? (
+          <span className="flex flex-wrap items-center gap-x-5 gap-y-1">
+            {body.to && (
+              <Link to={body.to} className={LINK}>
+                {body.cta}
+              </Link>
+            )}
+            {isUpload(from) && (
+              <Link to={TEMPLATE_STEP} className={LINK}>
+                Back to the template
+              </Link>
+            )}
+          </span>
         ) : null
       }
     >
