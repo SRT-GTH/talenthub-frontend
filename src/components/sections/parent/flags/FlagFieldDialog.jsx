@@ -52,6 +52,7 @@ const FlagFieldDialog = ({ ward, mode = 'field', label, current, initial, onClos
       width={again ? 560 : 600}
       padding={again ? 28 : 32}
       gap={16}
+      lift={20}
       focusCard={false}
       className="items-stretch max-sm:!p-[20px]"
     >

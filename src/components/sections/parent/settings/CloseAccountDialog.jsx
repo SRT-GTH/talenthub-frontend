@@ -28,6 +28,7 @@ const CloseAccountDialog = ({ value, onChange, onKeep, onConfirm, error }) => {
       onClose={onKeep}
       width={560}
       gap={16}
+      lift={52}
       focusCard={false}
       className="max-h-[calc(100dvh-32px)] overflow-y-auto"
     >
