@@ -91,6 +91,7 @@ A home / sign-up / MoU / welcome (G1) · B national data, regions, compare, outc
 | 11.4.2p · Outcomes · Programme outcomes                                | `8605:402633` | 1728×1798 | `/agency/outcomes`                                                                             | B   | ✅ 5.9%  |
 | 11.4.2q · Outcomes · Case study                                        | `8605:403158` | 1728×2126 | `/agency/outcomes/stories/ama-k`                                                               | B   | ✅ 10.4% |
 | 11.4.2r · How we count · Methodology                                   | `8605:403593` | 1728×2307 | `/agency/methodology`                                                                          | B   | ✅ 3.9%  |
+| 11.4.2s · Agency · Districts · All (list)                              | `9394:19326`  | 1728×1683 | `/agency/districts`                                                                            | B   | ✅       |
 | 11.4.3a · Data requests · List                                         | `8597:8`      | 1728×1229 | `/agency/data-requests`                                                                        | D   | ✅ 3.2%  |
 | 11.4.3b · Data requests · New request                                  | `8597:536`    | 1728×1229 | `/agency/data-requests/new`                                                                    | D   | ✅ 6.8%  |
 | 11.4.3c · Data request · Pending                                       | `8597:1322`   | 1728×1264 | `/agency/data-requests/dr-1042?state=pending`                                                  | D   | ✅ 4.5%  |
@@ -208,3 +209,11 @@ Follow-up (2026-10-25, package B): `more=<key>~<value>,…` carries the drawer's
 - ✅ VERIFIED: signed in as a real agency admin on the local backend; all 28 agency routes load at 1440 and 375 with only 2xx API calls and no console errors. The Demand, Trends and Success views draw the real responses (skills such as SQL 12, 41 applications, suppressed <5 hired). Saved queries, API keys, districts CSV export and welcome-seen work.
 - Fixed: national filter row overflow at 1440 (AgencyFilterRow idle nowrap now from 2xl), long suppressed hero text, stale mock headers (agencySettingsData, demandData, trendModel), removed the unused agencyCoreData.js. ASSUMPTION comments about what Figma does not draw stay.
 - Open: see backend-integration-gaps.md, section "Agency real-backend pass".
+
+## Figma re-check after the merge of main (2026-12-23)
+
+- All agency frames viewed beside their export; verdicts in `D:/talenthub-figma/aap/frames.json`. Frame `9394:19326` (Districts, all) was missing from the table above and matches.
+- **Fixed:** This month card, rejected MoU hero colour, district breadcrumb, 24-month trend labels, More filters drawer, View by menu, share dialog, applicants board, icons; flat cream background on data request lists, saved queries and settings (`PLAIN_PAGES` in `AgencyFrame.jsx`).
+- **Phone:** a data request row squeezed its title under the chips; trend chart labels printed over each other (`TrendChart` now drops a line or leaves a label out).
+- **Reasons added** to controls that cannot work: "This month", "Download images", the actions of the programme preview, locked request quick actions, Accessibility and Appearance in Settings.
+- Kept: see the earlier passes. New owner note: the demand map legend says "Talents per region", as drawn, though the map shows demand.

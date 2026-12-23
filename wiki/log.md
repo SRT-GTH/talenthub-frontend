@@ -1,3 +1,12 @@
+## [2026-12-23] fix | Agency, admin and public screens re-checked against Figma after the merge
+
+- ✅ VERIFIED by eye: 415 frames listed (108 public, 192 admin, 115 agency); 8 have no route (superseded v1 pages and design boards), the other 407 were put beside their export. Verdicts: `D:/talenthub-figma/aap/frames.json`; summaries in `public-data.md`, `admin.md`, `agency.md`.
+- **The merge had broken:** the admin communities page (crash) and the drawn Site copy editor states.
+- **Fixed most widely:** bundled font on public and admin, page backgrounds, live figures in share / download / print, phone and tablet overlaps, reasons on controls that cannot work.
+- **Parent home loading note:** a signed-in parent opening `/parent?state=loading` could read the sample names "Abena and Elliot". The names now live in `parentLoadingText.js` behind sample mode, and `session-sample.test.mjs` checks that rule.
+- **Shared, opt-in:** `DashboardPageBackground` `variant="plain"`, `BarRow` `valueWidth="wide"`. **Shared for all:** `TrendChart` label spacing, `StackedBar` shows shares from 5 %.
+- **New mocked specs:** `public-data-live` (7), `admin-agency-figma` (8). Nothing was run against a real backend.
+
 ## [2026-12-23] fix | Institution bulk onboarding against Figma, approval rule, mocked tests
 
 - ✅ VERIFIED by eye: 42 institution frames beside their Figma export: 6 fixed to match, 36 differ on purpose with a reason each. 3 undecided-design frames only reported. Verdicts: `D:/talenthub-figma/institution-bulk/frames.json`; summary in `institution.md`.

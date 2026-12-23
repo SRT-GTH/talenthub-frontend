@@ -171,3 +171,12 @@ Follow-up (2026-10-24): tablet KPI strip now wraps 2 + 1 at 296 px tiles as fram
 ## Build queue pass (2026-11-30, "misc" slice)
 
 - **Search results** `/data/search?q=` (`PublicSearchPage`): regions, partner cards, opportunity table, "No results" card; Enter in the top-bar search and the 404 search go here (an exact region name still opens the region). **Contact** `/data/contact`; footer Contact opens it. Footer **Accessibility** and **Privacy** open `/accessibility` and `/privacy`. **500 retry**: "Try again" checks the service (`publicOverview`), says "Trying again…", and shows a calm "still not working" line if it fails (`/data/error?state=retry-failed` previews it). ⚠️ ASSUMPTION: none of these are drawn.
+
+## Figma re-check after the merge of main (2026-12-23)
+
+- All public frames viewed beside their export; verdicts in `D:/talenthub-figma/aap/frames.json`. The portal now uses the bundled rounded font.
+- **A real visitor no longer sees sample figures** in Share, "This view" download or print (`share/livePrintData.js`). `/data/report` holds sample figures, so a real visitor is sent to `/data/overview?modal=download`.
+- **Visibly unavailable with the reason:** Full snapshot, Regional pack, digest Subscribe and Undo, Download images, filters and PDF while offline.
+- **Fixed at 768:** the "Talent profile" bars pushed their values out of the card.
+- **Still static sample data shown to real visitors:** partner directory, opportunity directory, showcase, the 500 error reference, maintenance times, freshness tooltip times. Owner decision.
+- Tests: `tests/e2e/public-data-live.spec.js` (mocked, 7).

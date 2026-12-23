@@ -27,7 +27,7 @@ Query keys shared by every screen (`adminState.js`): `role=`, `rail=collapsed`, 
 - DPO persona monogram reads "SU" (name Kwabena Ofori) — kept.
 - Role-home quick-action labels are drawn "Run A Report", "Removed Content", "Audit Log" — kept; the second pagination button reads "1" in some role frames, we draw "2".
 - Home row "…" menu (Open · Add a note · Reassign · Escalate) is a hidden frame in Figma: built as a small menu, only "Open" navigates. ⚠️ ASSUMPTION.
-- Fonts: Figma is SF Pro Rounded; the app stack falls back to Nunito on machines without it (all text is a little wider there; not a defect).
+- Fonts: Figma is SF Pro Rounded. Since 2026-12-23 `AdminApp` turns on the bundled face (`useScopedRoundedFont`), so machines without it no longer fall back to Nunito.
 
 ## Frame checklist (⬜ not built · ✅ built and compared · — not a screen)
 
@@ -199,3 +199,17 @@ With a real staff session and no `?role=` override, the Site copy and Product na
 - 🔶 LIKELY: Staff accounts, Audit log, Platform config content is correct but unchecked against real data until a 2-step-enrolled staff account exists.
 - ASSUMPTION markers settled: "no real auth" (real staff session), "no backend Content Editor role" (content_editor exists), account detail "frontend only" (real GET /admin/accounts). Markers about things Figma does not draw were kept.
 - Owner decisions unchanged: work-queue checkboxes stay as drawn; Fields demo needs nothing; Ask Buddy is the staff Career Buddy for the backend dev.
+
+## Figma re-check after the merge of main (2026-12-23)
+
+Every admin frame was put beside its export and looked at. Verdict and note per frame: `D:/talenthub-figma/aap/frames.json`.
+
+- **Undone or broken by the merge, fixed:** `/admin/moderation/communities` crashed; the drawn Site copy editor states (`?f=2a…2n`) showed the live landing text instead of the drawn fields (`resolveSection(…, { drawn })`).
+- **Page background:** list, record and settings pages are flat #f8f8f4 with the grid; homes, flag detail, merge, reports, live ops, comms and support detail are white with glows. `backdropFor()` in `adminNav.js` decides; `DashboardPageBackground` got the opt-in `variant="plain"`.
+- **Live ops:** no sideways scroll, thousands separators, wider bar values (`BarRow` `valueWidth="wide"`, opt-in).
+- **Support:** 10 % green borders, Reply and Escalate dialogs rebuilt to the drawing.
+- **Site copy:** dashed preview outlines, growing text box for long fields, rename confirm keeps the short name.
+- **Platform health "Download PDF"** is drawn again and visibly unavailable: the reporting service cannot make a PDF.
+- **Kept on purpose:** no backend queue for accreditation (Settings › Organisations), MoU, DPO data requests or appeals under Verification; no external export, test send, scheduling or template history; dialogs carry the fields the backend takes.
+- ❓ NEEDS-CLARIFICATION: phone Site copy frames `11023:111619`, `11023:111677`, `11023:111720` draw a read-only checking view; ours is the full editor made responsive.
+- Tests: `tests/e2e/admin-agency-figma.spec.js` (mocked, `helpers/staffMock.js`).
