@@ -3,7 +3,8 @@ import { useLocation } from 'react-router-dom';
 import { debug } from '../../../../utils/debug.js';
 import DashboardMobileTabBar from '../../dashboard/DashboardMobileTabBar.jsx';
 import useParentChrome from '../live/useParentChrome.js';
-import { NAV_MAIN, NAV_SECONDARY, careerHome } from '../data/parentCoreData.js';
+import { NAV_MAIN, NAV_SECONDARY } from '../data/parentCoreData.js';
+import { useParentCareer } from '../switch/useParentCareer.js';
 import { PARENT_NAV_ICONS } from './parentNavIcons.js';
 import searchIcon from '../../../../assets/parent/search-0-1.svg';
 
@@ -30,6 +31,9 @@ const ParentMobileNav = ({
   onBuildCareer,
 }) => {
   const chrome = useParentChrome(sidebar);
+  const space = useParentCareer();
+  if (chrome.live) career = space.career;
+  const careerTo = space.careerLink.to;
   const { pathname } = useLocation();
   const badges = chrome.sidebar.badges;
 
@@ -39,7 +43,7 @@ const ParentMobileNav = ({
       label: it.label,
       tabLabel: TAB_LABELS[it.id],
       icon: PARENT_NAV_ICONS[it.id],
-      to: it.id === 'career' ? careerHome(chrome.live) : it.to,
+      to: it.id === 'career' ? careerTo : it.to,
       active: it.id === active,
       badge: badges[it.id],
     });
@@ -54,7 +58,7 @@ const ParentMobileNav = ({
       moreActive: [...moreItems, ...secondaryNavItems].some((it) => it.active),
       pathname,
     };
-  }, [active, badges, chrome.live, pathname]);
+  }, [active, badges, careerTo, pathname]);
 
   const sheet = {
     profile: {
@@ -86,7 +90,10 @@ const ParentMobileNav = ({
             id: 'career',
             icon: PARENT_NAV_ICONS.career,
             label: 'Switch to My career',
-            to: careerHome(chrome.live),
+            onSelect: () => {
+              log('More › Switch to My career');
+              space.goCareer();
+            },
           },
     ],
     footer: null,

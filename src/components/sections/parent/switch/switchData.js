@@ -9,6 +9,13 @@ export const SWITCH_MENU = {
   note: 'Each space keeps its own data. Your wards never see your career profile, and recruiters don’t see your wards.',
 };
 
+// Signed-in account: the lines the drawn menu fills with sample values (Abena and Elliot, "Discoverable · 5 of 9"), with what is true.
+export const LIVE_SWITCH = {
+  careerLine: 'Your talent profile and matches',
+  parentLine: (role) => role || 'Your wards',
+  busy: 'Switching…',
+};
+
 // PD-04 — the sidebar switch card while there is no career profile yet.
 export const NO_CAREER = {
   pill: 'Parent view',
@@ -26,6 +33,9 @@ export const CAREER_DIALOG = {
     'Parent view stays exactly as it is',
     'Switch spaces any time from your profile card',
   ],
+  // Signed in: a career profile cannot be added to a parent account yet (see CareerProfileDialog).
+  unavailable:
+    'Not available yet: adding a career profile to a parent account is not built on our side yet, so nothing was created. Your parent account is unchanged. We will switch this on when it is ready.',
   later: 'Not now',
   start: 'Start with Career Buddy',
 };

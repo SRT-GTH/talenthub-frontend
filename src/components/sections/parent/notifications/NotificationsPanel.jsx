@@ -6,6 +6,7 @@ import { useParentLiveMode } from '../live/parentLive.js';
 import { PANEL } from './data/notificationsData.js';
 import { toParentRow } from './parentNotificationsLive.js';
 import { SPACES_PANEL } from '../switch/switchData.js';
+import { useParentCareer } from '../switch/useParentCareer.js';
 import iconUserSolo from '../../../../assets/parent/notif-user.svg';
 import iconSpacesUsers from '../../../../assets/parent/spaces-users.svg';
 import iconSpacesUser from '../../../../assets/parent/spaces-user.svg';
@@ -18,12 +19,14 @@ const log = debug('NotificationsPanel');
  * Figma places it at x 1098..1558 of the 1728 frame, 78px under the top of the page: `right` is that 170px as a clamp so it stays under the bell on narrower screens.
  * Props: onClose, both (PN-02, `?spaces=both`: a parent who is also a talent — filter chips All · 7 / Parent · 5 / My career · 2, a space chip on each row and the two My career rows on top).
  * A11y: non-modal dialog; focus moves to the panel on open and returns to the bell on close; Esc and a click outside close it (a click on the bell is left to the bell's own toggle).
+ * Live, an account that also holds a talent role: the My career notifications belong to the career space (a parent session cannot read them), so the panel ends with one "My career" row that switches there; no sample career rows.
  * Live (signed-in parent, not a frame URL): the rows are the real feed (GET /api/notifications, the same hook and mapping as the Notifications page, newest 6), with the page's "No notifications yet" text when it is empty; "Mark all read" calls the feed. The sample rows below are for the signed-out demo only.
  * ⚠️ ASSUMPTION: "Mark all read" only logs (demo) (no read state is drawn); each row opens the screen listed in notificationsData.js and closes the panel.
  */
 const NotificationsPanel = ({ onClose, both: bothProp = false }) => {
   const live = useParentLiveMode();
   const feed = useNotificationFeed({ enabled: live });
+  const space = useParentCareer();
   // Live shows one feed (no space filter chips, no sample career rows).
   const both = bothProp && !live;
   const [filter, setFilter] = useState('all');
@@ -174,6 +177,33 @@ const NotificationsPanel = ({ onClose, both: bothProp = false }) => {
           </li>
         ))}
       </ul>
+      {live && space.career === 'talent' ? (
+        <button
+          type="button"
+          disabled={space.switching}
+          onClick={() => {
+            log('open My career notifications (switch)');
+            onClose();
+            space.goCareer();
+          }}
+          className="flex w-full cursor-pointer items-center gap-[14px] border-0 border-t border-solid border-[#eeeee9] bg-transparent py-[14px] text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#387440] disabled:cursor-wait disabled:opacity-60"
+        >
+          <span className="flex size-[40px] shrink-0 items-center justify-center rounded-[12px] bg-[#eef4ef]">
+            <img src={iconSpacesUser} alt="" className="size-[20px]" />
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col gap-[3px]">
+            <span className="text-[15px] leading-[18px] font-semibold text-[#1c2a21]">
+              Your My career notifications
+            </span>
+            <span className="text-[13px] leading-[16px] text-[#575755]">
+              They are in your career space. Switch to see them.
+            </span>
+          </span>
+          <span className="inline-flex h-[32px] shrink-0 items-center rounded-full border border-solid border-[#c1d4c4] bg-[#ebf1ec] px-[14px] text-[13px] leading-[16px] font-semibold text-[#387440]">
+            {SPACES_PANEL.chips.career}
+          </span>
+        </button>
+      ) : null}
     </div>
   );
 };

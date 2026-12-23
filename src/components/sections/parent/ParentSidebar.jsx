@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
 import { classNames } from '../../../utils/classNames.js';
 import { debug } from '../../../utils/debug.js';
-import { NAV_MAIN, NAV_SECONDARY, careerHome } from './data/parentCoreData.js';
+import { NAV_MAIN, NAV_SECONDARY } from './data/parentCoreData.js';
+import { useParentCareer } from './switch/useParentCareer.js';
 import { NO_CAREER } from './switch/switchData.js';
 import useParentChrome from './live/useParentChrome.js';
 import { PARENT_NAV_ICONS as ICONS } from './chrome/parentNavIcons.js';
@@ -40,6 +41,7 @@ const Badge = ({ count, gradient }) => (
 const NavItem = ({ item, active, badge }) => (
   <Link
     to={item.to}
+    onClick={item.onClick}
     aria-current={active ? 'page' : undefined}
     className={classNames(
       'flex items-center gap-[11px] rounded-[10px] px-[12px] py-[10px] no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]',
@@ -107,7 +109,9 @@ const ParentSidebar = ({
   const chrome = useParentChrome(state);
   const s = chrome.sidebar;
   const PARENT = chrome.parent;
-  if (chrome.live && !chrome.loading) career = PARENT.hasCareerProfile ? 'talent' : 'none';
+  const space = useParentCareer();
+  const { careerLink, switching } = space;
+  if (chrome.live && !chrome.loading) career = space.career;
   const noteTo = chrome.live
     ? s.noteTo || '/parent'
     : state === 'none'
@@ -239,7 +243,7 @@ const ParentSidebar = ({
             {NAV_SECONDARY.map((it) => (
               <NavItem
                 key={it.id}
-                item={it.id === 'career' ? { ...it, to: careerHome(chrome.live) } : it}
+                item={it.id === 'career' ? { ...it, ...careerLink } : it}
                 active={it.id === active}
               />
             ))}
@@ -270,7 +274,8 @@ const ParentSidebar = ({
             </button>
           ) : (
             <Link
-              to={careerHome(chrome.live)}
+              {...careerLink}
+              aria-busy={switching || undefined}
               className="flex h-[36px] items-center justify-center gap-[6px] rounded-[14px] border-2 border-solid border-[rgba(28,42,33,0.3)] bg-white px-[12px] font-sans text-[13px] leading-[24px] font-bold tracking-[0.1px] whitespace-nowrap text-[#1c2a21] no-underline shadow-[0_4px_0_rgba(17,17,17,0.25)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
             >
               Switch to My career

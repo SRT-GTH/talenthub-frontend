@@ -11,7 +11,7 @@ import {
 import { Divider, MenuItem } from '../../talentSettings/ProfileMenu.jsx';
 import { LogoutIcon, VerifyBadgeIcon } from '../../recruiterSettings/security/SettingsIcons.jsx';
 import useParentChrome from '../live/useParentChrome.js';
-import { careerHome } from '../data/parentCoreData.js';
+import { useParentCareer } from '../switch/useParentCareer.js';
 
 const log = debug('ParentProfileMenu');
 
@@ -28,6 +28,7 @@ const log = debug('ParentProfileMenu');
 const ParentProfileMenu = ({ onClose, onLanguage, onA11y, career = 'talent', onBuildCareer }) => {
   const navigate = useNavigate();
   const chrome = useParentChrome();
+  const space = useParentCareer();
   const rootRef = useRef(null);
   const [hot, setHot] = useState('settings');
   const p = chrome.parent;
@@ -167,7 +168,11 @@ const ParentProfileMenu = ({ onClose, onLanguage, onA11y, career = 'talent', onB
             ? item('career', {
                 icon: <ProfileMenuUserIcon className="size-[20px]" />,
                 label: 'Switch to My career',
-                onActivate: () => go('career', careerHome(chrome.live)),
+                onActivate: () => {
+                  log('switch to My career');
+                  onClose();
+                  space.goCareer();
+                },
               })
             : item('career', {
                 icon: <ProfileMenuUserIcon className="size-[20px]" />,

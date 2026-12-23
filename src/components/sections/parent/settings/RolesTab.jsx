@@ -47,11 +47,13 @@ const RoleOption = ({ option, selected, onSelect }) => (
 /*
  * RolesTab — PS-02 "Settings · Your roles (parent and talent)" (Figma 10046:2250): where to land after sign-in (four radio cards), "Keep your spaces separate" (four switches) and "Wards linked to you"
  * (a summary row with Manage → My wards). Local state only; there is no Save in this frame (choices apply at once).
+ * Signed in: the backend has no setting for either block (no "open on sign-in" or "keep spaces separate" field; wiki/backend-integration-gaps.md), so the cards stay visible and a note says the choices are not saved
+ * (they last until you leave this page) instead of pretending.
  * Props: onManage.
  */
 const RolesTab = ({ onManage }) => {
   // The drawn wards in demo frames, the parent's own linked wards otherwise (ADR-15).
-  const { ROLES } = useParentSettingsData();
+  const { ROLES, live } = useParentSettingsData();
   const [open, setOpen] = useState(ROLES.open.options[0].id);
   const [flags, setFlags] = useState(() =>
     Object.fromEntries(ROLES.separate.rows.map((r) => [r.id, r.on]))
@@ -59,6 +61,16 @@ const RolesTab = ({ onManage }) => {
 
   return (
     <div className="flex w-full flex-col gap-[20px]" data-settings-section="roles">
+      {live ? (
+        <p
+          role="note"
+          className="m-0 rounded-[12px] bg-[#fff7e0] px-[14px] py-[10px] text-[13px] leading-[17px] text-[#1c2a21]"
+        >
+          These choices are not saved yet. Ghana Talent Hub has no setting for them on our side, so
+          they only last until you leave this page. After you sign in you open the space you were
+          last in; switch spaces from your profile card any time.
+        </p>
+      ) : null}
       <GroupCard title={ROLES.open.title} description={ROLES.open.desc} gap="gap-[4px]">
         <div
           role="radiogroup"
