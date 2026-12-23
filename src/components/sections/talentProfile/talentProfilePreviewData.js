@@ -34,6 +34,7 @@ const DEMO_PREVIEW_HERO = {
       { key: 'message', label: 'Message Kofi', tone: 'primary' },
     ],
     stats: [
+      { value: '128', label: 'in their crew' },
       { value: '5', label: 'verified skills' },
       { value: '24', label: 'endorsements' },
       { value: '~1 day', label: 'usually replies' },
@@ -46,6 +47,7 @@ const DEMO_PREVIEW_HERO = {
       { key: 'join', label: 'Join GTH to message Kofi', tone: 'primary' },
     ],
     stats: [
+      { value: '128', label: 'in their crew' },
       { value: '5', label: 'verified skills' },
       { value: '24', label: 'endorsements' },
       { value: 'Oct 2026', label: 'last active' },

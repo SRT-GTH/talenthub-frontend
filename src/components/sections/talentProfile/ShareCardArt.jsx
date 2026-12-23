@@ -237,7 +237,9 @@ const ShareCardArt = ({ look = 'forest', size = 'story', show, text, status = 'i
               >
                 {CARD_PROFILE.link}
               </span>
-              <Qr size={56} logo={11} className="absolute rounded-[2px]" />
+              <span className="absolute top-[16px] left-[282px]">
+                <Qr size={56} logo={11} className="rounded-[2px]" />
+              </span>
             </>
           )}
           <FadeOverlay status={status} />

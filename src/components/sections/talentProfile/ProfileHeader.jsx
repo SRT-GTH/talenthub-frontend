@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import {
   PHOTO_TYPES,
   photoFileProblem,
@@ -162,24 +162,40 @@ const PitchHiddenTag = () => (
   </span>
 );
 
-const Stat = ({ value, label, streak }) => (
-  <div className="flex flex-col items-end">
-    <div className="flex items-center gap-[10px]">
-      {streak ? <StreakMark className="size-[26px] shrink-0" /> : null}
+// `to` makes the whole stat a link (the crew count), with its label in green.
+const Stat = ({ value, label, streak, to }) => {
+  const Wrap = to ? Link : 'div';
+  return (
+    <Wrap
+      to={to}
+      className={classNames(
+        'flex flex-col items-end',
+        to &&
+          'rounded-[6px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]'
+      )}
+    >
+      <div className="flex items-center gap-[10px]">
+        {streak ? <StreakMark className="size-[26px] shrink-0" /> : null}
+        <span
+          className={classNames(
+            'text-[clamp(20px,1.33vw,23px)] leading-[1.25] font-semibold text-[#1c2a21]',
+            streak ? 'font-heading' : DISPLAY
+          )}
+        >
+          {value}
+        </span>
+      </div>
       <span
         className={classNames(
-          'text-[clamp(20px,1.33vw,23px)] leading-[1.25] font-semibold text-[#1c2a21]',
-          streak ? 'font-heading' : DISPLAY
+          'text-[11px] max-lg:text-[12px] leading-[normal] font-medium whitespace-nowrap',
+          to ? 'text-[#387440]' : 'text-[#737373]'
         )}
       >
-        {value}
+        {label}
       </span>
-    </div>
-    <span className="text-[11px] max-lg:text-[12px] leading-[normal] font-medium whitespace-nowrap text-[#737373]">
-      {label}
-    </span>
-  </div>
-);
+    </Wrap>
+  );
+};
 
 /*
  * ProfileHeader — the hero shared by P-01..P-06 (Figma Focused 8110:368113 / Playful 7570:370):

@@ -208,7 +208,12 @@ const TalentProfilePage = () => {
               />
               <ProfileTabBar key={`t-${data.version}`} profile={page} />
               {profile.edit === 'about' ? (
-                <ProfileEditAbout profile={profile} live={data.live} onSaved={data.refresh} />
+                <ProfileOverviewTab
+                  profile={page}
+                  editor={
+                    <ProfileEditAbout profile={profile} live={data.live} onSaved={data.refresh} />
+                  }
+                />
               ) : (
                 <Body key={`b-${data.version}`} profile={page} />
               )}

@@ -401,7 +401,12 @@ const ProfilePitchAccessibility = () => {
             </p>
             <p className="text-[12px] leading-[14px] text-[#463409]">{p.notice.body}</p>
           </div>
-          <Button variant="tertiary" size="sm" onClick={() => log('review captions (no backend)')}>
+          <Button
+            variant="tertiary"
+            size="sm"
+            aria-disabled="true"
+            title="Editing captions isn’t available yet"
+          >
             {p.notice.action}
           </Button>
         </div>

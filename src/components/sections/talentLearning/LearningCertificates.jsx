@@ -85,7 +85,13 @@ const LearningCertificates = ({ learning }) => {
                 ) : null}
               </CertCard>
               <div className="flex flex-wrap items-center gap-[8px]">
-                <Button variant="primary" size="sm" onClick={() => log('share', c.id)}>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  disabled={Boolean(c.enrolmentId)}
+                  title={c.enrolmentId ? 'Sharing certificates is coming soon' : undefined}
+                  onClick={() => log('share', c.id)}
+                >
                   {CERTIFICATES.share}
                 </Button>
                 {/* Live: the API's "signed" certificateUrl points back at the authenticated JSON endpoint

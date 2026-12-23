@@ -13,6 +13,7 @@ const log = debug('talentProfile.api');
  *   GET /engagement/skills/verifications/me  skill verification rows (Verified / Endorsed / Self-added)
  *   GET /activity/me?verb=view&period=7d     who viewed me this week
  *   GET /engagement/assessments/results/me   Big Five / RIASEC results (How I work)
+ *   GET /circle/summary                      how many people are in my crew (hero stat)
  */
 
 const unwrap = (res) => (res?.data?.data !== undefined ? res.data.data : res?.data);
@@ -34,7 +35,7 @@ const storedUser = () => {
 };
 
 export const fetchTalentProfile = async () => {
-  const [profileRes, journey, verifs, views, results] = await Promise.all([
+  const [profileRes, journey, verifs, views, results, circle] = await Promise.all([
     settle('profile', async () => unwrap(await api.get('/profiles/me'))),
     settle('journey', async () => unwrap(await api.get('/profiles/journey'))),
     settle('verifications', async () =>
@@ -44,6 +45,7 @@ export const fetchTalentProfile = async () => {
       unwrap(await api.get('/activity/me', { params: { verb: 'view', period: '7d' } }))
     ),
     settle('assessments', async () => unwrap(await api.get('/engagement/assessments/results/me'))),
+    settle('circle', async () => unwrap(await api.get('/circle/summary'))),
   ]);
   const profile = profileRes?.profile || profileRes || null;
   if (!profile) {
@@ -57,6 +59,7 @@ export const fetchTalentProfile = async () => {
     journey: journey || null,
     verifications: verifs?.rows || [],
     views: views || null,
+    circle: circle || null,
     assessments: results?.rows || [],
   };
   log('loaded', {

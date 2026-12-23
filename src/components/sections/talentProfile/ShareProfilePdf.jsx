@@ -4,6 +4,7 @@ import { debug } from '../../../utils/debug.js';
 import Button from '../../ui/Button.jsx';
 import {
   ProfileGhanaFlagIcon,
+  ShareCardLockIcon,
   ShareArrowheadDownSmallIcon,
   SharePhoneFieldDotIcon,
 } from '../../shared/assets.jsx';
@@ -116,7 +117,9 @@ const ShareProfilePdf = ({ profile }) => {
                 aria-hidden="true"
                 className={classNames(
                   'size-[20px] shrink-0 rounded-full border-solid bg-white',
-                  selected ? 'border border-brand-green' : 'border-[1.5px] border-[#bfbfbf]'
+                  selected
+                    ? 'border border-brand-green playful:border-[6px]'
+                    : 'border-[1.5px] border-[#bfbfbf]'
                 )}
               />
             </button>
@@ -203,6 +206,12 @@ const ShareProfilePdf = ({ profile }) => {
           </div>
         </div>
       </div>
+
+      {/* Playful only: the frame spells out what never goes into a download. */}
+      <p className="m-0 hidden w-full items-center gap-[10px] rounded-[12px] bg-[#faf4e8] px-[14px] py-[12px] text-[13px] font-medium text-[#463409] playful:flex">
+        <ShareCardLockIcon className="size-[14px] shrink-0" />
+        {SHARE_PDF.privacyNote}
+      </p>
 
       <div className="flex min-h-[71px] w-full items-center gap-[10px] max-sm:flex-wrap max-sm:justify-end">
         <p className="m-0 min-w-0 flex-1 text-[12px] text-[#737373] max-sm:basis-full">

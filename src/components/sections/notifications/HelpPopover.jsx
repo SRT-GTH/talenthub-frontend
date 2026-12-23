@@ -258,7 +258,7 @@ const HelpPopover = ({ home, anchorRef }) => {
             icon={iconWhatsapp}
             className="flex-1"
             // Inert on purpose: no GTH WhatsApp number exists in the codebase to build a wa.me link from.
-            onClick={() => log('whatsapp: no support number configured')}
+            unavailable="WhatsApp support isn’t available yet"
           >
             {HELP_COPY.whatsapp}
           </NotifButton>

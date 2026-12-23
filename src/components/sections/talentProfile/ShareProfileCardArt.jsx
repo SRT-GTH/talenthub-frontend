@@ -1,5 +1,8 @@
 import { classNames } from '../../../utils/classNames.js';
 import {
+  ProfileDoodleSparkleLargeIcon,
+  ProfileDoodleSparkleMediumIcon,
+  ProfileDoodleSparkleSmallIcon,
   ProfileGhanaFlagIcon,
   ShareCardCheckIcon,
   ShareChipCheckIcon,
@@ -26,10 +29,49 @@ const TEXT = {
 
 const SOFT_SHADOW = 'shadow-[0_2px_8px_rgba(28,42,33,0.04),0_1px_2px_rgba(28,42,33,0.04)]';
 
+/* Playful-only art on the story and post cards (Figma `doodle/*`): a ring running off the top corner, a squiggle and
+   three sparkles. The squiggle and sparkles swap colours on the dark Midnight card. */
+const SPARKLES = [
+  ProfileDoodleSparkleLargeIcon,
+  ProfileDoodleSparkleSmallIcon,
+  ProfileDoodleSparkleMediumIcon,
+];
+const PlayfulArt = ({ spots, squiggle, dark }) => (
+  <span aria-hidden="true" className="pointer-events-none hidden playful:block">
+    <span className="absolute top-[-90px] left-[120px] size-[260px] rounded-full border-2 border-dashed border-[#84cc16]" />
+    <svg
+      viewBox="0 0 96 6"
+      className="absolute h-[6px] w-[96px]"
+      style={{ left: squiggle[0], top: squiggle[1] }}
+      fill="none"
+    >
+      <path
+        d="M0 3q8-6 16 0t16 0 16 0 16 0 16 0 16 0"
+        stroke={dark ? '#84cc16' : '#ffd86b'}
+        strokeWidth="3"
+      />
+    </svg>
+    {spots.map(([left, top, size], i) => {
+      const Sparkle = SPARKLES[i];
+      return (
+        <span
+          key={`${left}-${top}`}
+          className="absolute flex"
+          style={{ left, top, width: size, height: size, color: dark ? '#ffd86b' : '#ffffff' }}
+        >
+          <Sparkle className="size-full [&_path]:fill-current" />
+        </span>
+      );
+    })}
+  </span>
+);
+
 const Sticker = ({ className, small = false }) => (
   <span
     className={classNames(
       'absolute flex items-center rounded-full bg-brand-green-light font-bold whitespace-nowrap text-[#1f4d26]',
+      'playful:border-[1.2px] playful:border-solid playful:border-[#1c2a21] playful:bg-[#ffd86b] playful:text-[#1c2a21] playful:shadow-[2px_2px_0_#1c2a21] playful:rotate-[5deg]',
+      small && 'playful:border playful:bg-white',
       small ? 'px-[7px] py-[3px] text-[8px]' : 'px-[10px] py-[5px] text-[12px]',
       className
     )}
@@ -71,6 +113,15 @@ const StoryCard = ({ style, show, text }) => (
     )}
     style={{ backgroundColor: CARD_STYLE_TOKENS[style].bg }}
   >
+    <PlayfulArt
+      spots={[
+        [250, 140, 16],
+        [34, 60, 12],
+        [240, 420, 14],
+      ]}
+      squiggle={[150, 118]}
+      dark={style === 'midnight'}
+    />
     {show.open ? <Sticker className="top-[23px] left-[20.9px]" /> : null}
     <AvatarBadge
       outer={110}
@@ -139,6 +190,15 @@ const PostCard = ({ style, show, text }) => (
     )}
     style={{ backgroundColor: CARD_STYLE_TOKENS[style].bg }}
   >
+    <PlayfulArt
+      spots={[
+        [300, 30, 16],
+        [250, 300, 12],
+        [20, 300, 14],
+      ]}
+      squiggle={[160, 36]}
+      dark={style === 'midnight'}
+    />
     {show.open ? <Sticker className="top-[19px] left-[198.9px]" /> : null}
     <AvatarBadge
       outer={90.2}

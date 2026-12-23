@@ -213,7 +213,10 @@ const ShareProfileCard = ({ profile }) => {
           >
             <ShareStreakFlameIcon className="size-[18px] shrink-0" />
             <span className="text-[13px] leading-[normal] font-semibold whitespace-nowrap">
-              {SHARE_CARD.saved.xp}
+              <span className="playful:hidden">{SHARE_CARD.saved.xp}</span>
+              <span className="hidden playful:inline">
+                {SHARE_CARD.saved.xp.replace('pts', 'XP')}
+              </span>
             </span>
           </ShareToast>
         ) : null

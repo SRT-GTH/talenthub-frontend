@@ -433,6 +433,15 @@ export const buildProfileData = (raw) => {
       ].filter(Boolean),
       actions: { preview: 'Preview as recruiter', share: 'Share profile' },
       stats: [
+        ...(typeof raw?.circle?.inCircle === 'number'
+          ? [
+              {
+                value: String(raw.circle.inCircle),
+                label: 'in your crew',
+                to: '/community?view=circle',
+              },
+            ]
+          : []),
         { value: String(views?.uniqueViewers ?? 0), label: 'views this week' },
         {
           value: String(verifiedSkillCount),

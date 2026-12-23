@@ -83,6 +83,7 @@ export const checkSlug = (slug) => {
 
 /* ---------------------------------------------------------------- SH-05 */
 export const SHARE_PDF = {
+  privacyNote: 'Pay hope, goals, streak and who viewed you are never added to downloads.',
   title: 'Download your profile',
   subtitle: 'Pick a format. Your phone and email only go on the file, never on your public link.',
   formats: [

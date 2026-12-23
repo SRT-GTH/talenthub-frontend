@@ -449,8 +449,7 @@ const BrowseTab = ({ jobs, saved, toggle }) => {
         <span className="font-sans text-[14px] leading-[normal] font-semibold text-[#1c2a21]">
           {filtered ? `${rows.length} of ${BROWSE_COPY.count}` : BROWSE_COPY.count}
         </span>
-        <label className="flex cursor-pointer items-center gap-[8px] font-sans text-[12.5px] text-[#595959]">
-          {BROWSE_COPY.onlyMine}
+        <label className="flex cursor-pointer items-center gap-[8px] rounded-full bg-[#ebf1ec] px-[8px] py-[6px] font-sans text-[13px] leading-[16px] font-semibold text-[#2d5d33]">
           <button
             type="button"
             role="switch"
@@ -458,17 +457,18 @@ const BrowseTab = ({ jobs, saved, toggle }) => {
             aria-label={BROWSE_COPY.onlyMine}
             onClick={() => setMine((m) => !m)}
             className={classNames(
-              'relative h-[20px] w-[36px] cursor-pointer rounded-full border-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]',
-              mine ? 'bg-[#387440]' : 'bg-[#c9c9c4]'
+              'relative order-first h-[20px] w-[34px] cursor-pointer rounded-full border border-solid border-[#1c2a21] transition-colors playful:border-[1.2px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]',
+              mine ? 'bg-[#387440]' : 'bg-[#e1eae2]'
             )}
           >
             <span
               className={classNames(
-                'absolute top-[2px] size-[16px] rounded-full bg-white transition-all',
-                mine ? 'left-[18px]' : 'left-[2px]'
+                'absolute top-[2px] size-[14px] rounded-full border border-solid border-[#1c2a21] bg-white transition-all',
+                mine ? 'left-[17px]' : 'left-[2px]'
               )}
             />
           </button>
+          {BROWSE_COPY.onlyMine}
         </label>
       </div>
       {!rows.length ? (
@@ -494,30 +494,38 @@ const BrowseTab = ({ jobs, saved, toggle }) => {
         </p>
       ) : jobs.view === 'cards' ? (
         <div className="grid grid-cols-1 gap-[20px] md:grid-cols-2 xl:grid-cols-3">
-          {rows.map((r) => {
-            const full = byId(r.id);
+          {rows.map((r, i) => {
             const [company, ...rest] = r.meta.split(' · ');
-            const job = full ?? {
+            const job = byId(r.id) ?? {
               id: r.id,
-              company: { name: company, confidential: false, logo: null },
+              company: {
+                name: company,
+                sector: r.sector,
+                logo: r.logo,
+                initials: r.initials,
+                confidential: false,
+              },
+              signal: '',
+              isNew: r.isNew,
               title: r.title,
-              location: rest.slice(0, 2).join(' · '),
-              type: rest[2] ?? '',
-              pay: BROWSE_COPY.unmatched,
-              match: 0,
-              why: [],
-              posted: r.age,
+              location: rest.length > 1 ? rest.slice(0, -1).join(' · ') : (rest[0] ?? ''),
+              type: rest.length > 1 ? rest[rest.length - 1] : '',
+              pay: r.pay,
+              match: r.match,
+              why: r.why ?? [],
+              nudge: r.nudge,
+              tip: r.tip,
+              posted: r.age === 'Today' ? 'Posted Today' : r.age ? `Posted ${r.age} ago` : '',
             };
-            return r.match || full ? (
+            return (
               <MatchCard
                 key={r.id}
                 job={job}
+                featured={i === 0}
                 saved={saved.has(r.id)}
                 onSave={() => toggle(r.id)}
                 onOpen={open}
               />
-            ) : (
-              <UnmatchedCard key={r.id} row={r} company={company} meta={rest} onOpen={open} />
             );
           })}
         </div>
@@ -536,27 +544,6 @@ const BrowseTab = ({ jobs, saved, toggle }) => {
     </>
   );
 };
-
-const UnmatchedCard = ({ row, company, meta, onOpen }) => (
-  <article className="flex min-w-0 flex-col gap-[14px] rounded-[22px] border border-solid border-[#e1eae2] bg-white p-[18px]">
-    <span className="font-sans text-[13.5px] leading-[normal] font-semibold text-[#1c2a21]">
-      {company}
-    </span>
-    <h3 className="m-0 font-sans text-[23px] leading-[1.2] font-semibold text-[#1c2a21] playful:font-heading max-sm:text-[21px]">
-      {row.title}
-    </h3>
-    <span className="font-sans text-[12px] leading-[16px] text-[#737373]">{meta.join(' · ')}</span>
-    <span className="w-fit rounded-full border border-solid border-[rgba(28,42,33,0.15)] bg-[#f8f8f4] px-[12px] py-[4px] font-sans text-[12px] text-[#737373]">
-      {BROWSE_COPY.unmatched}
-    </span>
-    <div className="mt-auto flex items-center justify-between">
-      <span className="font-sans text-[12px] text-[#737373]">{row.age}</span>
-      <NotifButton size="sm" tone="secondary" onClick={() => onOpen(row)}>
-        View opportunity
-      </NotifButton>
-    </div>
-  </article>
-);
 
 const SubFilters = ({ items, value, onChange }) => (
   <div className="flex flex-wrap items-center gap-[8px]">
@@ -610,6 +597,7 @@ const SavedTab = ({ jobs, toggle }) => {
               key={s.id}
               job={byId(s.id)}
               saved
+              status={s.status}
               onSave={() => remove(s.id)}
               onOpen={open}
             />

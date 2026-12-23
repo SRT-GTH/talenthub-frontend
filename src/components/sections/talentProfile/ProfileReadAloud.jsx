@@ -208,9 +208,10 @@ const ProfileReadAloud = ({ profile }) => {
         <button
           type="button"
           aria-label="Next section"
-          onClick={() => log('next section clicked (no backend)')}
+          aria-disabled="true"
+          title="Only the About section can be read aloud for now"
           className={classNames(
-            'flex size-[16px] shrink-0 cursor-pointer items-center justify-center bg-transparent p-0',
+            'flex size-[16px] shrink-0 cursor-not-allowed items-center justify-center bg-transparent p-0',
             FOCUS
           )}
         >

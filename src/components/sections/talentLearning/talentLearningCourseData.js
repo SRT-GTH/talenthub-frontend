@@ -236,8 +236,8 @@ export const QUIZ = {
     body: 'No penalty and no limit. Rewatch the bits below and try again. Your streak still counts for today.',
     review: [
       { id: 'q1', title: 'Q1 · PARTITION BY', ok: true },
-      { id: 'q2', title: 'Q2 · RANK vs ROW_NUMBER', ok: false, rewatch: 'Rewatch ' },
-      { id: 'q3', title: 'Q3 · Ties in RANK()', ok: false, rewatch: 'Rewatch ' },
+      { id: 'q2', title: 'Q2 · RANK vs ROW_NUMBER', ok: false, rewatch: 'Rewatch 06:12' },
+      { id: 'q3', title: 'Q3 · Ties in RANK()', ok: false, rewatch: 'Rewatch 09:40' },
     ],
     rewatch: 'Rewatch the lesson',
     again: 'Try again',
