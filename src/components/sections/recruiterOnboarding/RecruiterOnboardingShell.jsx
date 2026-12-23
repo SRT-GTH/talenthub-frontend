@@ -81,7 +81,7 @@ const RecruiterOnboardingShell = ({
         </div>
       )}
       <div className="relative flex flex-1 min-h-0 overflow-clip">
-        <DashboardPageBackground variant="onboarding" />
+        <DashboardPageBackground variant={routeKey === 'plan' ? 'onboarding-plan' : 'onboarding'} />
         <div className="relative flex flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden no-scrollbar max-md:scroll-pb-28 max-lg:relative max-lg:z-10">
           <div
             className={classNames(

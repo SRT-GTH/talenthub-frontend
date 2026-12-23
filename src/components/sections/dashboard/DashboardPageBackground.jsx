@@ -62,8 +62,18 @@ const ONBOARDING_ELLIPSE_LAYERS = {
   backgroundSize: '56.19vw auto, 56.19vw auto',
 };
 
+/*
+ * `variant="onboarding-plan"` (Figma 7374:6764 / 7012 / 7258): the onboarding background plus a second red-tinted glow on the LEFT
+ * (Ellipse 4, x -278) and the gold glow on the right (Ellipse 3, x 1307), as the plan frames draw them.
+ */
+const PLAN_ELLIPSE_LAYERS = {
+  backgroundPosition: '-17.94vw -24.9vw, -27.66vw 20.72vw, 70.83vw 20.72vw, 64.06vw 20.72vw',
+  backgroundSize: '56.19vw auto, 56.19vw auto, 56.19vw auto, 56.19vw auto',
+};
+
 const DashboardPageBackground = ({ className, variant = 'default' }) => {
-  const onboarding = variant === 'onboarding';
+  const plan = variant === 'onboarding-plan';
+  const onboarding = variant === 'onboarding' || plan;
   const recruiter = variant === 'recruiter' || onboarding;
   return (
     <div
@@ -98,26 +108,40 @@ const DashboardPageBackground = ({ className, variant = 'default' }) => {
           // 2026-09-18 after the ellipses render fine on some assets (the
           // grid PNG's own plain path has no special characters) but silently
           // vanish here.
-          backgroundImage: onboarding
-            ? `url("${bgEllipse2}"), url("${bgEllipse1}")`
-            : recruiter
-              ? RECRUITER_ELLIPSE_LAYERS.backgroundImage(bgEllipse2, bgEllipse3, bgEllipse1)
-              : `url("${bgEllipse2}"), url("${bgEllipse3}"), url("${bgEllipse1}")`,
-          backgroundAttachment: onboarding ? 'fixed, fixed' : 'fixed, fixed, fixed',
-          backgroundRepeat: onboarding ? 'no-repeat, no-repeat' : 'no-repeat, no-repeat, no-repeat',
+          backgroundImage: plan
+            ? `url("${bgEllipse2}"), url("${bgEllipse1}"), url("${bgEllipse1}"), url("${bgEllipse3}")`
+            : onboarding
+              ? `url("${bgEllipse2}"), url("${bgEllipse1}")`
+              : recruiter
+                ? RECRUITER_ELLIPSE_LAYERS.backgroundImage(bgEllipse2, bgEllipse3, bgEllipse1)
+                : `url("${bgEllipse2}"), url("${bgEllipse3}"), url("${bgEllipse1}")`,
+          backgroundAttachment: plan
+            ? 'fixed, fixed, fixed, fixed'
+            : onboarding
+              ? 'fixed, fixed'
+              : 'fixed, fixed, fixed',
+          backgroundRepeat: plan
+            ? 'no-repeat, no-repeat, no-repeat, no-repeat'
+            : onboarding
+              ? 'no-repeat, no-repeat'
+              : 'no-repeat, no-repeat, no-repeat',
           // left/top offsets as vw/vh lengths (not %) = the original absolute
           // `left/top` percentages, but resolved against the viewport instead
           // of whichever element happens to render this.
-          backgroundPosition: onboarding
-            ? ONBOARDING_ELLIPSE_LAYERS.backgroundPosition
-            : recruiter
-              ? RECRUITER_ELLIPSE_LAYERS.backgroundPosition
-              : '-10.53vw -23.28vh, 39.12vw -11.37vh, 82.41vw 54.61vh',
-          backgroundSize: onboarding
-            ? ONBOARDING_ELLIPSE_LAYERS.backgroundSize
-            : recruiter
-              ? RECRUITER_ELLIPSE_LAYERS.backgroundSize
-              : '33.04vw auto, 27.37vw auto, 33.04vw auto',
+          backgroundPosition: plan
+            ? PLAN_ELLIPSE_LAYERS.backgroundPosition
+            : onboarding
+              ? ONBOARDING_ELLIPSE_LAYERS.backgroundPosition
+              : recruiter
+                ? RECRUITER_ELLIPSE_LAYERS.backgroundPosition
+                : '-10.53vw -23.28vh, 39.12vw -11.37vh, 82.41vw 54.61vh',
+          backgroundSize: plan
+            ? PLAN_ELLIPSE_LAYERS.backgroundSize
+            : onboarding
+              ? ONBOARDING_ELLIPSE_LAYERS.backgroundSize
+              : recruiter
+                ? RECRUITER_ELLIPSE_LAYERS.backgroundSize
+                : '33.04vw auto, 27.37vw auto, 33.04vw auto',
         }}
       />
       {recruiter && (
