@@ -1,3 +1,4 @@
+import { UNAVAILABLE_CLASS, unavailableProps } from '../../../../utils/unavailable.js';
 import { useState } from 'react';
 import { debug } from '../../../../utils/debug.js';
 import { GroupCard, SettingRow } from '../../talentSettings/SettingsBUi.jsx';
@@ -115,7 +116,10 @@ const AccountTab = ({ onRoles, settings }) => {
           control={
             <ParentButton
               variant="secondary"
-              onClick={() => log('change photo (no screen drawn, no endpoint)')}
+              className={UNAVAILABLE_CLASS}
+              {...unavailableProps(
+                'Changing your photo is not available yet: there is no photo upload for parents.'
+              )}
             >
               {ACCOUNT.type.photoCta}
             </ParentButton>

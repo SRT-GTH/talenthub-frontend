@@ -45,14 +45,14 @@ const Row = ({ row, last, onOpenReview }) => {
             log('open moderation outcome', row.id);
             onOpenReview();
           }}
-          className="flex w-full cursor-pointer items-center gap-[14px] border-0 bg-transparent p-0 py-[14px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
+          className="flex w-full cursor-pointer items-center gap-[14px] border-0 bg-transparent p-0 py-[21px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
         >
           {inner}
         </button>
       </li>
     );
   }
-  return <li className={`flex items-center gap-[14px] py-[14px] ${border}`}>{inner}</li>;
+  return <li className={`flex items-center gap-[14px] py-[21px] ${border}`}>{inner}</li>;
 };
 
 const OutcomeScreen = ({ content, onOpenReview }) => {

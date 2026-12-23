@@ -645,3 +645,12 @@ Method: real sign-in, uploaded the four accreditation documents through the UI, 
   - Content or design missing: related help articles, WhatsApp support number, assessment rows with no detail, phone country codes other than +233.
   - Sample screens only (the signed-in screen already does it or does not show it): change avatar, "View role" on a sample request card, Explore "See all" (Popular) and sort.
 - **Games list** (Skills Lab): an empty catalogue leaves "Loading your games…" on screen for good. 🔶 LIKELY
+
+## Parent buttons marked unavailable (2026-12-23)
+
+Each keeps its look, is `aria-disabled` and says why on hover (`src/utils/unavailable.js`); none was hidden.
+
+- Ward page › Evaluations › "Invite a teacher": no teacher-invite service. 🔗 EXTERNAL
+- Settings › Account › "Change photo": no photo upload for parents. 🔗 EXTERNAL
+- Link a ward › no match › "Invite by SMS": no invite service (live only while a handler is passed). 🔗 EXTERNAL
+- Help article › Related links with no article: "This guide is not written yet." ❓ NEEDS-CLARIFICATION (content, not backend).

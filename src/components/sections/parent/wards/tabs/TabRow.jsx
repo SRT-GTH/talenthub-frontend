@@ -24,11 +24,20 @@ const SIZES = {
   },
 };
 
-const TabRow = ({ icon, photo, title, sub, last = false, size = 'compact', children }) => {
+const TabRow = ({
+  icon,
+  photo,
+  title,
+  sub,
+  last = false,
+  size = 'compact',
+  className = '',
+  children,
+}) => {
   const s = SIZES[size] ?? SIZES.compact;
   return (
     <li
-      className={`flex min-w-0 items-center ${s.li} ${photo ? 'gap-x-[16px]' : 'gap-x-[14px]'} ${last ? '' : `border-0 border-b border-solid ${s.line}`}`}
+      className={`flex min-w-0 items-center ${className} ${s.li} ${photo ? 'gap-x-[16px]' : 'gap-x-[14px]'} ${last ? '' : `border-0 border-b border-solid ${s.line}`}`}
     >
       {photo ? (
         <img

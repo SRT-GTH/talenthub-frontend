@@ -111,6 +111,13 @@
 - **Facts settled:** the parent tutorial shows a video view (4 chapters, "Got It") that leads into a 4-step stepper (Back / Next / Done), so both Figma designs are built (step 1 reads "Your ward is already live", not "Pick your role"). Flow B skips the Ghana Card ID check, not contact verification: the backend sets the invited parent verified only when the email matches the invite, else at first login by a code to that email, and nothing in it requires an ID check, so a real parent can finish sign-up without one (the phone number is stored without a code in that call path).
 - **Not done:** nothing committed (held until Gubli decides); real write flows and the test account were not used for pixel comparison; hover and focus states, and widths other than 1728 / 1440, were not compared; the bell badge count was not reproduced with the mocks.
 
+## [2026-12-23] fix | Parent portal: every frame viewed next to Figma (182 pairs), real differences fixed
+
+- All parent frames were re-captured on HEAD 12d6fcb5 and every Figma/ours pair was looked at on contact sheets (sign-up 54, home / wards / review 59, evaluate / wallets / settings / buddy 69). Verdicts per frame: `D:\talenthub-figma\parent-rc\frames.json`. 45 match, 137 differ: 69 real-fix frames found, 34 product decisions, 32 Figma quirks, 2 backend or data.
+- Fixed here: ward-page tab count chip amber when active; 12 px extra top room removed on Settings, Help article and Wallets; Evaluate and Wallet row pitch 83 px; top-up amount "50.00"; parent login subtitle 482 px wide; Security heading breaks "Create a / strong password"; OTP empty boxes show "-"; Data Processing consent accent green.
+- Buttons that did nothing are now visible and marked unavailable with a reason: Invite a teacher, Change photo, Invite by SMS, Help related links without an article (see backend-integration-gaps.md).
+- Not fixed, listed for Gubli: Career Buddy hero font, panel width and stepper (shared profileFilling files), Flow A page vertical rhythm (24 px header gaps vs about 12 / 20 / 18 in Figma), wallet / Evaluate dialog height, bell panel row height, the welcome left-panel tint, talent home buttons (TC-01 / 02, talent side).
+
 ## [2026-12-22] fix | Parent portal: owner decisions applied
 
 - Home with wards uses the sage page background (`#e1eae2`, Figma PD-01 / 01d / 02 / 07); the My wards "Statuses" legend card shows only on PW-01 (hidden on PW-08b / 08c / 15b); the top-bar search placeholder reads Figma's "Search opportunities, skills, communities…"; the sidebar lights Notifications while the bell panel is open (PN-01).

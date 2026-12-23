@@ -1,3 +1,4 @@
+import { UNAVAILABLE_CLASS, unavailableProps } from '../../../../../utils/unavailable.js';
 import { useNavigate } from 'react-router-dom';
 import { debug } from '../../../../../utils/debug.js';
 import ParentButton from '../../ParentButton.jsx';
@@ -47,7 +48,13 @@ const EvaluationsTab = ({ ward }) => {
           >
             {d.add.primary}
           </ParentButton>
-          <ParentButton variant="secondary" onClick={() => log('invite a teacher', ward.id)}>
+          <ParentButton
+            variant="secondary"
+            className={UNAVAILABLE_CLASS}
+            {...unavailableProps(
+              'Inviting a teacher is not available yet: there is no teacher-invite service.'
+            )}
+          >
             {d.add.secondary}
           </ParentButton>
         </div>

@@ -42,7 +42,11 @@ const toAmount = (s) => (String(s).trim() === '' ? NaN : Number(String(s).replac
 const notNumber = (s) => String(s).trim() !== '' && Number.isNaN(toAmount(s));
 
 export const TopUpDialog = ({ ward, balance, initial, onClose, onSend }) => {
-  const [amount, setAmount] = useState(String(initial.amount));
+  const [amount, setAmount] = useState(
+    Number.isFinite(Number(initial.amount))
+      ? Number(initial.amount).toFixed(2)
+      : String(initial.amount)
+  );
   const [note, setNote] = useState(initial.note);
   const [tried, setTried] = useState(Boolean(initial.check));
   const amountRef = useRef(null);
