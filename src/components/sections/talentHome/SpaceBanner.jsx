@@ -29,7 +29,12 @@ const SpaceBanner = ({ switcher }) => {
   return (
     <div
       role="status"
-      className="pointer-events-none fixed top-[98px] left-1/2 lg:left-[calc(50%+151px)] z-40 flex w-max min-w-[min(543px,calc(100vw-24px))] max-w-[calc(100vw-24px)] -translate-x-1/2 max-lg:top-[88px]"
+      className={
+        live
+          ? // A real account: in the page flow above the content, so it never covers the card under it.
+            'relative z-10 mx-auto mt-[12px] flex w-max max-w-full'
+          : 'pointer-events-none fixed top-[98px] left-1/2 lg:left-[calc(50%+151px)] z-40 flex w-max min-w-[min(543px,calc(100vw-24px))] max-w-[calc(100vw-24px)] -translate-x-1/2 max-lg:top-[88px]'
+      }
     >
       <div className="pointer-events-auto flex w-full items-center gap-[12px] rounded-[16px] bg-[#1c2a21] px-[16px] py-[12px] font-sans shadow-[0_8px_24px_rgba(28,42,33,0.2)]">
         <svg

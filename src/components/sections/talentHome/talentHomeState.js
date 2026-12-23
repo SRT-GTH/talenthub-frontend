@@ -179,6 +179,8 @@ export const useTalentHomeState = ({ enabled = true } = {}) => {
   const [live, setLive] = useState(() => (demoState ? null : (peekTalentHome()?.data ?? null)));
   // Bumped by retry() after a failed load (the error state's "Try again") to re-run the loader.
   const [attempt, setAttempt] = useState(0);
+  // Why a load failed ('PROFILE_MISSING' = the account has no talent profile yet); null otherwise.
+  const [loadError, setLoadError] = useState(null);
   useEffect(() => {
     if (demoState) return undefined;
     let alive = true;
@@ -220,6 +222,7 @@ export const useTalentHomeState = ({ enabled = true } = {}) => {
           clearTalentHomeCache();
           navigate('/login', { replace: true });
         } else if (!hadCache) {
+          setLoadError(err?.code || null);
           setLive(false);
         }
         // Otherwise keep showing the cached copy; only the refresh failed.
@@ -348,10 +351,12 @@ export const useTalentHomeState = ({ enabled = true } = {}) => {
       readAll,
       rail,
       update,
+      loadError,
       // Re-run the /home loader after a failure: back to the loading skeleton, then data or the error state again.
       retry: () => {
         log('retry load');
         setLive(null);
+        setLoadError(null);
         setAttempt((n) => n + 1);
       },
     };
@@ -360,6 +365,7 @@ export const useTalentHomeState = ({ enabled = true } = {}) => {
     setParams,
     asEmma,
     live,
+    loadError,
     demoState,
     assessment,
     stateKey,

@@ -74,7 +74,11 @@ const DATA = {
  * Opens `path` signed in as `as` ('parent' | 'talent') with `roles` (an ENTITIES key). `switchTo` answers the PUT: { token } good,
  * { status, code } refused, { abort: true } unreachable. Returns what the page did: the PUT bodies and the errors.
  */
-const open = async (page, path, { as = 'parent', roles = 'both', switchTo = {} } = {}) => {
+const open = async (
+  page,
+  path,
+  { as = 'parent', roles = 'both', switchTo = {}, homeFail = null } = {}
+) => {
   const seen = { puts: [], errors: [] };
   page.on('pageerror', (e) => {
     seen.errors.push(String(e));
@@ -128,6 +132,14 @@ const open = async (page, path, { as = 'parent', roles = 'both', switchTo = {} }
         return route.fulfill({
           json: { success: true, entities: ENTITIES[roles](as), totalEntities: 2 },
         });
+      // The talent home's own reads: a role added without a profile answers 404 PROFILE_NOT_FOUND; `down` is a real outage.
+      if (homeFail && (p === '/profiles/journey' || p === '/profiles/me'))
+        return homeFail === 'missing'
+          ? route.fulfill({
+              status: 404,
+              json: { success: false, type: 'PROFILE_NOT_FOUND', message: 'Profile not found' },
+            })
+          : route.fulfill({ status: 500, json: { success: false, message: 'boom' } });
       return route.fulfill({ json: { success: true, data: DATA[p] ?? {} } });
     }
   );
@@ -356,4 +368,67 @@ test('signed out with ?demo=1, the Emma sample still switches by link (no networ
     .click();
   await page.waitForURL('**/home?as=emma**');
   expect(puts).toEqual([]);
+});
+
+test('talent role without a talent profile: its own state, a working way back, a visible unavailable start', async ({
+  page,
+}) => {
+  const seen = await open(page, '/home', {
+    as: 'talent',
+    homeFail: 'missing',
+    switchTo: { token: NEW_PARENT_TOKEN, type: 'parent' },
+  });
+  await expect(page.getByText('Your career profile isn’t set up yet')).toBeVisible();
+  // Not the outage message, and no Try again that could never work.
+  await expect(page.getByText('We couldn’t load your home')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Try again' })).toHaveCount(0);
+  // The start control stays visible, says why it cannot work, and does nothing.
+  const start = page.getByRole('button', { name: 'Set up my career profile' });
+  await expect(start).toBeVisible();
+  await expect(start).toHaveAttribute('aria-disabled', 'true');
+  await start.click({ force: true });
+  expect(seen.puts).toEqual([]);
+  await page.getByRole('button', { name: 'Back to Parent view' }).first().click();
+  await page.waitForURL('**/parent**');
+  expect(seen.puts).toEqual([{ entityId: 'pe1' }]);
+  expect(seen.errors).toEqual([]);
+});
+
+test('talent home outage (500): the existing message and Try again stay', async ({ page }) => {
+  await open(page, '/home', { as: 'talent', roles: 'talentOnly', homeFail: 'down' });
+  await expect(page.getByText('We couldn’t load your home')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
+  await expect(page.getByText('Your career profile isn’t set up yet')).toHaveCount(0);
+});
+
+test('talent role without a profile, single role: no way back is offered, the reason still shows', async ({
+  page,
+}) => {
+  await open(page, '/home', { as: 'talent', roles: 'talentOnly', homeFail: 'missing' });
+  await expect(page.getByText('Your career profile isn’t set up yet')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Back to Parent view' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Set up my career profile' })).toHaveAttribute(
+    'aria-disabled',
+    'true'
+  );
+});
+
+test('the "You’re in My career" banner sits above the home content at 1440 and covers none of it', async ({
+  page,
+}) => {
+  await open(page, '/parent', { switchTo: { token: NEW_TALENT_TOKEN, type: 'talent' } });
+  await page
+    .getByRole('link', { name: /Switch to My career/ })
+    .first()
+    .click();
+  await page.waitForURL('**/home**');
+  const banner = page.getByRole('status').filter({ hasText: 'You’re in My career' });
+  await expect(banner).toBeVisible();
+  const b = await banner.boundingBox();
+  const content = page.locator('main, [role="main"]').first();
+  await expect(content).toBeVisible();
+  const heading = page.getByRole('heading').first();
+  const h = await heading.boundingBox();
+  // No overlap: the first heading starts below the banner's bottom edge.
+  expect(h.y).toBeGreaterThanOrEqual(b.y + b.height - 1);
 });

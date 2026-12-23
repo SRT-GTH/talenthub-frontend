@@ -10,6 +10,47 @@ import {
   SkelCard,
 } from './TalentHomeStates.jsx';
 import { CtaButton } from './coreUi.jsx';
+import { useSpaces } from '../../../services/spaces.api.js';
+import { UNAVAILABLE_CLASS, unavailableProps } from '../../../utils/unavailable.js';
+
+// Why "Set up my career profile" cannot work today (checked in the backend, 2026-12-23): one profile per user (unique `user`), and the
+// profile endpoint is the same one the sign-up uses; adding a role creates no profile and no screen can create the second one.
+export const PROFILE_SETUP_UNAVAILABLE =
+  'Setting up a career profile from an existing account is not available yet.';
+
+// The account holds the talent role but has no talent profile (404 PROFILE_NOT_FOUND). Not an outage: Try again would never work.
+const ProfileMissing = () => {
+  const spaces = useSpaces({ live: true });
+  return (
+    <CardError
+      title="Your career profile isn’t set up yet"
+      body="This account has the career role, but no career profile has been created for it yet, so there is nothing to show here. Your progress and your other space are safe."
+    >
+      <div className="flex flex-wrap items-center gap-[12px]">
+        {spaces.hasParent ? (
+          <CtaButton
+            size="sm"
+            onClick={() => {
+              log('back to parent view');
+              spaces.switchTo('parent');
+            }}
+          >
+            {spaces.switching ? 'Switching…' : 'Back to Parent view'}
+          </CtaButton>
+        ) : null}
+        <CtaButton
+          size="sm"
+          variant="secondary"
+          className={UNAVAILABLE_CLASS}
+          {...unavailableProps(PROFILE_SETUP_UNAVAILABLE)}
+        >
+          Set up my career profile
+        </CtaButton>
+      </div>
+      <p className="m-0 text-[13px] leading-[18px] text-[#595959]">{PROFILE_SETUP_UNAVAILABLE}</p>
+    </CardError>
+  );
+};
 
 const log = debug('TalentHomeLoading');
 
@@ -27,6 +68,8 @@ const TalentHomeLoading = ({ home }) => {
   useEffect(() => {
     log('mount', { kind });
   }, [kind]);
+
+  if (kind === 'error' && home?.loadError === 'PROFILE_MISSING') return <ProfileMissing />;
 
   if (kind === 'error') {
     const retry = () => {
