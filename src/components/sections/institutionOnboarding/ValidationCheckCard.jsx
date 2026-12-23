@@ -45,7 +45,7 @@ const log = debug('ValidationCheckCard');
 // ── Variant config ────────────────────────────────────────────────────────────
 const VARIANT = {
   passed: {
-    container: 'bg-[#ebf1ec] border-[#c1d4c4]',
+    container: 'bg-[#ebf1ec]/50 border-[#c1d4c4]',
     circle: 'bg-[#387440]',
     titleCls: 'text-[#2a5730]',
     bodyCls: 'text-[#70706e]',
@@ -55,7 +55,7 @@ const VARIANT = {
     reasonColor: '#70706e',
   },
   failed: {
-    container: 'bg-[#f9ebea] border-[#ebc2bd]',
+    container: 'bg-[#f9ebea]/50 border-[#ebc2bd]',
     circle: 'bg-[#c0392b]',
     titleCls: 'text-[#c0392b]',
     bodyCls: 'text-[#c0392b]',
@@ -65,7 +65,7 @@ const VARIANT = {
     reasonColor: '#c0392b',
   },
   warning: {
-    container: 'bg-[#fef3c7] border-[#eedeb8]',
+    container: 'bg-[#faf4e8] border-[#eedeb8]',
     circle: 'bg-[#a07715]',
     titleCls: 'text-[#a07715]',
     bodyCls: 'text-[#a07715]',
@@ -138,7 +138,7 @@ const ChevronIcon = ({ isOpen }) => (
   >
     <path
       d="M2 4.5L6 8L10 4.5"
-      stroke="#babab7"
+      stroke="#6b6b6b"
       strokeWidth="1.3"
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -167,17 +167,17 @@ const InfoIcon = () => (
  */
 const TableHeader = () => (
   <div
-    className="grid w-full px-[16px] py-[8px] max-md:hidden"
+    className="grid w-full bg-[#f8f8f4] px-[16px] py-[7px] max-md:hidden"
     style={{
-      gridTemplateColumns: '60px 1fr 110px 1fr',
+      gridTemplateColumns: '60px 1fr 0.8fr 1fr',
       borderBottom: '1px solid rgba(0,0,0,0.08)',
     }}
   >
     {['Row', 'Name', 'DOB', 'Reason'].map((col) => (
       <span
         key={col}
-        className="font-sans font-bold text-[#70706e]"
-        style={{ fontSize: 'var(--fs-10)', lineHeight: '11.93px', letterSpacing: '0.5px' }}
+        className="font-sans font-bold uppercase text-[#70706e]"
+        style={{ fontSize: 'var(--fs-11)', lineHeight: '11.93px', letterSpacing: '0.5px' }}
       >
         {col}
       </span>
@@ -197,7 +197,7 @@ const TableRow = ({ row, name, dob, reason, reasonColor }) => {
     <div
       className="grid w-full px-[16px] items-center max-md:flex max-md:h-auto! max-md:flex-wrap max-md:gap-x-3 max-md:gap-y-0.5 max-md:px-3 max-md:py-1.5"
       style={{
-        gridTemplateColumns: '60px 1fr 110px 1fr',
+        gridTemplateColumns: '60px 1fr 0.8fr 1fr',
         height: '34px',
         backgroundColor: hovered ? 'rgba(235,241,236,0.5)' : 'transparent',
         transition: 'background-color 80ms ease',
@@ -208,7 +208,7 @@ const TableRow = ({ row, name, dob, reason, reasonColor }) => {
     >
       <span
         className="font-sans font-normal text-[#70706e] max-md:min-w-8"
-        style={{ fontSize: 'var(--fs-11)', lineHeight: '13px' }}
+        style={{ fontSize: '12px', lineHeight: '13px' }}
       >
         {row}
       </span>
@@ -220,7 +220,7 @@ const TableRow = ({ row, name, dob, reason, reasonColor }) => {
       </span>
       <span
         className="font-sans font-normal text-[#70706e]"
-        style={{ fontSize: 'var(--fs-11)', lineHeight: '13px' }}
+        style={{ fontSize: '12px', lineHeight: '13px' }}
       >
         {dob}
       </span>
@@ -241,8 +241,8 @@ const TableRow = ({ row, name, dob, reason, reasonColor }) => {
 const MoreRowsRow = ({ count }) => (
   <div className="flex items-center px-[16px]" style={{ height: '33px' }}>
     <span
-      className="font-sans font-normal text-[#babab7]"
-      style={{ fontSize: 'var(--fs-11)', lineHeight: '13px' }}
+      className="font-sans font-normal text-[#6b6b6b]"
+      style={{ fontSize: '12px', lineHeight: '13px' }}
     >
       + {count} more rows in download file
     </span>
@@ -258,14 +258,14 @@ const HowToFixRow = ({ text }) => (
     className="flex items-center gap-[8px] w-full px-[16px] max-md:h-auto! max-md:items-start max-md:px-3 max-md:py-2"
     style={{
       height: '34px',
-      backgroundColor: '#fefcf5',
+      backgroundColor: 'rgba(28,42,33,0.03)',
       borderTop: '1px solid rgba(0,0,0,0.08)',
     }}
   >
     <InfoIcon />
     <p
       className="font-sans text-[#111111] truncate max-md:whitespace-normal"
-      style={{ fontSize: 'var(--fs-10)', lineHeight: '12px' }}
+      style={{ fontSize: 'var(--fs-11)', lineHeight: '14px' }}
     >
       <span className="font-bold">How to fix: </span>
       <span className="font-normal">{text}</span>
@@ -390,14 +390,14 @@ const ValidationCheckCard = ({
               style={{
                 backgroundColor: cfg.badgeBg,
                 color: cfg.badgeText,
-                fontSize: 'var(--fs-10)',
+                fontSize: 'var(--fs-11)',
                 lineHeight: '18px',
                 padding: '0 8px',
                 height: '18px',
                 whiteSpace: 'nowrap',
               }}
             >
-              {rows.length} rows
+              {rows.length} {rows.length === 1 ? 'row' : 'rows'}
             </span>
             {/* Chevron — rotates 180° when expanded */}
             <ChevronIcon isOpen={isExpanded} />
@@ -407,7 +407,7 @@ const ValidationCheckCard = ({
 
       {/* ── Expanded table ── */}
       {isExpanded && hasRows && (
-        <div style={{ borderTop: `1px solid ${cfg.tableBorder}` }}>
+        <div className="bg-white" style={{ borderTop: `1px solid ${cfg.tableBorder}` }}>
           <TableHeader />
           {previewRows.map((r, i) => (
             <TableRow

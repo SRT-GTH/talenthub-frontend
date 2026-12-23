@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
-import Captions from '../../ui/Captions.jsx';
+import { Navigate, useNavigate } from 'react-router-dom';
+import Button from '../../ui/Button.jsx';
 import StickyActionBar from '../../ui/form/StickyActionBar.jsx';
-import WavyDivider from '../../shared/WavyDivider.jsx';
 import ValidationCheckCard from './ValidationCheckCard.jsx';
-import { ArrowRightIcon, ArrowLeftIcon } from '../../shared/assets.jsx';
+import { ArrowRightIcon } from '../../shared/assets.jsx';
+import { BackButton, CTA_CLASS, StepHead } from './onboardingParts.jsx';
 import { debug } from '../../../utils/debug.js';
 import { getBulkState, downloadFailedRows } from '../../../services/institutionBulk.js';
 
@@ -111,7 +111,7 @@ const DownloadIconWhite = () => (
  * Text group (Frame 368, 404px, VERTICAL gap=2):
  *   Line 1: "Download the error file to see all 26 rows with failure reasons"
  *            fs=14 fw=600 #922b21
- *   Line 2: 'Each row has a "Failure_Reason" column added. Fix and re-upload as a new batch.'
+ *   Line 2 (Figma): 'Each row has a "Failure_Reason" column added. Fix and re-upload as a new batch.'
  *            fs=12 fw=400 #c0392b
  *
  * Button (Frame 9 instance, h=36 r=10):
@@ -145,40 +145,25 @@ const DownloadBanner = ({ failedRows }) => {
           className="font-sans font-normal truncate max-md:whitespace-normal"
           style={{ fontSize: '12px', lineHeight: '18px', color: '#c0392b' }}
         >
-          Each row has a &ldquo;Failure_Reason&rdquo; column added. Fix and re-upload as a new
-          batch.
+          Each row has a &ldquo;Problems&rdquo; column added. Fix and re-upload as a new batch.
         </p>
       </div>
 
       {/* Download .csv button
           h=36 r=10 fill #c0392b stroke #902b20@2px pad L18 R18 gap=8 */}
-      <button
-        type="button"
-        className={[
-          'flex items-center justify-center gap-[8px] shrink-0 max-md:h-9! max-md:w-full max-md:text-[13px]!',
-          'font-sans font-bold text-white',
-          'rounded-[10px]',
-          'transition-opacity duration-100 hover:opacity-85',
-          'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#902b20]',
-        ].join(' ')}
-        style={{
-          height: '36px',
-          padding: '12px 18px',
-          backgroundColor: '#c0392b',
-          border: '2px solid #902b20',
-          fontSize: '12px',
-          lineHeight: '14.32px',
-          whiteSpace: 'nowrap',
-        }}
+      <Button
+        variant="danger"
+        size="sm"
+        leftIcon={<DownloadIconWhite />}
+        className="shrink-0 py-[5px]! text-[12px]! max-md:w-full max-md:text-[13px]!"
         onClick={() => {
           log('download csv clicked');
           downloadFailedRows();
         }}
         data-testid="download-failed-rows"
       >
-        <DownloadIconWhite />
         Download .csv
-      </button>
+      </Button>
     </div>
   );
 };
@@ -203,7 +188,7 @@ const StatCard = ({ value, label, valueColor, labelColor = '#2a5730' }) => {
       {/* Label */}
       <span
         className="font-sans font-medium self-start pl-[9px] max-md:self-center max-md:pl-0"
-        style={{ fontSize: 'var(--fs-10)', lineHeight: '16px', color: labelColor }}
+        style={{ fontSize: '12px', lineHeight: '16px', letterSpacing: '0.2px', color: labelColor }}
       >
         {label}
       </span>
@@ -226,22 +211,23 @@ const StatCard = ({ value, label, valueColor, labelColor = '#2a5730' }) => {
 // ── Tab button ────────────────────────────────────────────────────────────────
 /*
  * Figma 3028:67679 "Toggle buttons":
- *   Active:   fill=#ebf1ec stroke=#c1d4c4 r=10, text #387440 fs=12 fw=600
- *   Inactive: fill=#ffffff stroke=#cccccc r=10, text #70706e fs=12 fw=600
+ *   Active:   fill=#e1eae2 r=14, text #165d3a fs=12 fw=700
+ *   Inactive: fill=#ffffff r=14 with a grey shelf, text #1c2a21 fs=12 fw=700
  *   Height: 32px, padding: px-[16px]
  */
 const TabButton = ({ active, onClick, children }) => (
   <button
     type="button"
+    role="tab"
     onClick={onClick}
     className={[
-      'relative flex items-center justify-center h-[32px] px-[16px] rounded-[10px] border',
+      'relative flex items-center justify-center h-[32px] px-[18px] rounded-[14px] border',
       "max-md:before:absolute max-md:before:-inset-x-1 max-md:before:-inset-y-1.5 max-md:before:content-['']",
-      'font-sans font-semibold whitespace-nowrap transition-colors duration-100',
+      'font-sans font-bold whitespace-nowrap transition-colors duration-100',
       'focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-green',
       active
-        ? 'bg-[#ebf1ec] border-[#c1d4c4] text-[#387440]'
-        : 'bg-white border-[#cccccc] text-[#70706e]',
+        ? 'bg-[#e1eae2] border-[#c1d4c4] text-[#165d3a] shadow-[0_1px_2px_rgba(28,42,33,0.12)]'
+        : 'bg-white border-black/20 text-[#1c2a21] shadow-[0_3px_0_rgba(17,17,17,0.25)]',
     ].join(' ')}
     style={{ fontSize: '12px', lineHeight: '14.3px' }}
     aria-selected={active}
@@ -249,6 +235,8 @@ const TabButton = ({ active, onClick, children }) => (
     {children}
   </button>
 );
+
+const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 // ── Main component ────────────────────────────────────────────────────────────
 
@@ -316,7 +304,7 @@ const ValidateSection = () => {
       : [
           { value: validRows, label: 'Valid Rows', valueColor: '#387440', labelColor: '#2a5730' },
           { value: failedRows, label: 'Failed Rows', valueColor: '#c0392b', labelColor: '#2a5730' },
-          { value: minors, label: 'Minors', valueColor: '#c8951a', labelColor: '#2a5730' },
+          { value: minors, label: 'Minors', valueColor: '#8a6100', labelColor: '#2a5730' },
           { value: adults, label: 'Adults', valueColor: '#595959', labelColor: '#2a5730' },
         ];
   log('visibleStats', { tab: activeTab, labels: visibleStats.map((s) => s.label) });
@@ -330,57 +318,32 @@ const ValidateSection = () => {
   }
 
   return (
-    <div className="flex flex-1 flex-col items-center py-[88px] px-6 max-md:px-4 max-md:py-4">
+    <div className="flex flex-1 flex-col items-center py-16 px-6 max-md:px-4 max-md:py-4">
       {/* ── Content column: max-w=897px centred ── */}
       <div className="w-full max-w-[897px] flex flex-col gap-[40px] max-md:gap-3">
         {/* ── Upper block: header + stats + tabs + checks ── gap=16 between each */}
         <div className="flex flex-col gap-[16px] max-md:gap-3">
           {/* ── Header block ── */}
-          <div className="flex flex-col items-center gap-[8px] max-md:items-start">
-            {/* Caption badge — Figma 3028:67078 */}
-            <Captions
-              items={[{ index: '06', label: 'Validate File' }]}
-              currentIndex={0}
-              className="max-md:px-2.5 max-md:py-0.5"
-            />
-
-            {/* Headline — Figma 3028:67087 / 3028:67657
-                Instrument Serif fs=64 lh=70 ls=-0.64px CENTER
-                "26 issues found." → italic #387440 */}
-            <h1
-              className="text-center font-heading font-semibold text-black max-md:text-left max-md:text-[24px]! max-md:leading-tight!"
-              style={{
-                fontSize: 'clamp(2rem, 4.4vw, 4rem)',
-                lineHeight: 1.094,
-                letterSpacing: '-0.64px',
-              }}
-            >
-              File scanned{' '}
-              <span className="text-brand-green">
-                {failedRows
-                  ? `${failedRows} row${failedRows > 1 ? 's' : ''} with issues.`
-                  : 'No issues found.'}
-              </span>
-            </h1>
-
-            {/* Subtitle — Figma 3028:67089 / 3028:67659 verbatim
-                SF Pro Rounded 400 fs=16 lh=24 ls=0.2 #737373 CENTER max-w=536px */}
-            <p
-              className="font-sans font-normal text-center text-[#737373] max-md:text-left max-md:text-[14px]! max-md:leading-5!"
-              style={{
-                fontSize: 'clamp(0.875rem, 1vw, 1rem)',
-                lineHeight: '24px',
-                letterSpacing: '0.2px',
-                maxWidth: '536px',
-              }}
-            >
-              {validRows} rows are valid and ready to submit. The {failedRows} rows below have
-              problems they&apos;ll be skipped but you can download and fix them separately.
-            </p>
-
-            {/* WavyDivider — Figma 3028:67660 "Line 1" (200×0) */}
-            <WavyDivider />
-          </div>
+          <StepHead
+            index="06"
+            label="Validate File"
+            titleClassName="max-w-[653px]"
+            ledeClassName="max-w-[536px]"
+            title={
+              <>
+                File scanned{' '}
+                <span className="text-brand-green">
+                  {failedRows
+                    ? `${failedRows} row${failedRows > 1 ? 's' : ''} with issues.`
+                    : 'No issues found.'}
+                </span>
+              </>
+            }
+          >
+            {count(validRows, 'row is', 'rows are')} valid and ready to submit.
+            {failedRows > 0 &&
+              ` The ${count(failedRows, 'row below has a problem and will', 'rows below have problems and will')} be skipped, but you can download and fix ${failedRows > 1 ? 'them' : 'it'} separately.`}
+          </StepHead>
 
           {/* ── Stat cards — Figma 3028:67091 / 3028:67661 "File summary"
                HORIZONTAL gap=38, 897×98
@@ -417,6 +380,15 @@ const ValidateSection = () => {
             {/* Download banner — only on "failed rows" tab
                 Figma 3034:71143, 897×63 */}
             {activeTab === 'failed' && failedRows > 0 && <DownloadBanner failedRows={failedRows} />}
+
+            {activeTab === 'failed' && failedChecks.length > 0 && (
+              <div className="flex items-center gap-1 px-2.5 max-md:px-0">
+                <span className="font-sans text-[11px] font-bold uppercase leading-[13px] tracking-[0.7px] text-[#70706e] max-lg:text-[12px]">
+                  Errors by type
+                </span>
+                <span className="h-px flex-1 bg-[rgba(28,42,33,0.07)]" />
+              </div>
+            )}
 
             {/* Check card list — Figma 3028:67114 "Checks view" VERTICAL gap=16 */}
             <div
@@ -455,60 +427,23 @@ const ValidateSection = () => {
         <div className="flex items-center gap-[19px] w-full max-md:contents">
           {/* Re-Upload File — Figma 3028:67166
                218×56, fill=#ffffff, stroke=#111111(2px), r=14 */}
-          <button
-            type="button"
-            onClick={handleReUpload}
-            className={[
-              'flex items-center justify-center gap-[8px]',
-              'h-[56px] w-[218px] shrink-0',
-              'rounded-[14px] border-2 border-[#111111] bg-white',
-              'font-sans font-bold text-[16px] leading-6 text-[#111111]',
-              // Phones: secondary action becomes a small centred text link above the pinned CTA.
-              "relative max-md:h-auto max-md:w-auto max-md:self-center max-md:gap-1 max-md:rounded-none max-md:border-0 max-md:bg-transparent max-md:text-[13px] max-md:font-semibold max-md:leading-5 max-md:text-brand-green max-md:underline max-md:underline-offset-2 max-md:before:absolute max-md:before:-inset-x-3 max-md:before:-inset-y-3 max-md:before:content-['']",
-              'transition-opacity duration-100 hover:opacity-80',
-              'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]',
-            ].join(' ')}
-          >
-            <ArrowLeftIcon className="size-[20px] shrink-0 max-md:size-4" />
-            Re-Upload File
-          </button>
+          <BackButton onClick={handleReUpload}>Re-Upload File</BackButton>
 
           {/* Proceed With N Valid Rows — Figma 3028:67175 / 3028:67745
                flex-1, fill=#387440, stroke=#2a5730(2px), r=14 */}
           <StickyActionBar bleed={16}>
-            <button
+            <Button
               type="button"
               onClick={handleProceed}
               disabled={!validRows}
+              title={validRows ? undefined : 'Fix at least one row and upload the file again.'}
               data-testid="proceed-valid-rows"
-              className={[
-                'flex flex-1 items-center justify-center gap-[8px] max-md:w-full max-md:flex-none',
-                'h-[56px]',
-                'rounded-[14px] border-2 border-[#2a5730] bg-[#387440]',
-                'font-sans font-bold text-[16px] leading-6 text-white',
-                'transition-opacity duration-100 hover:opacity-90',
-                'disabled:cursor-not-allowed disabled:opacity-50',
-                'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2a5730]',
-              ].join(' ')}
+              rightIcon={<ArrowRightIcon />}
+              className={`md:flex-1 ${CTA_CLASS}`}
             >
-              Proceed With {validRows} Valid Rows
-              <ArrowRightIcon />
-            </button>
+              Proceed With {count(validRows, 'Valid Row', 'Valid Rows')}
+            </Button>
           </StickyActionBar>
-        </div>
-
-        {/* ── Footer link — consistent with other onboarding steps ── */}
-        <div className="flex items-center justify-center gap-2 text-[14px] leading-6 max-md:text-[13px] max-md:leading-5">
-          <span className="text-content-helper" style={{ letterSpacing: '0.2px' }}>
-            Already Have an account?
-          </span>
-          <Link
-            to="/login"
-            className="font-semibold text-brand-green underline-offset-2 hover:underline relative max-md:before:absolute max-md:before:-inset-x-1 max-md:before:-inset-y-2.5 max-md:before:content-['']"
-            style={{ letterSpacing: '0.1px' }}
-          >
-            Log in Instead
-          </Link>
         </div>
       </div>
     </div>

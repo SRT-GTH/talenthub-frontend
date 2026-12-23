@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
-import Captions from '../../ui/Captions.jsx';
+import { Navigate, useNavigate } from 'react-router-dom';
+import Button from '../../ui/Button.jsx';
 import StickyActionBar from '../../ui/form/StickyActionBar.jsx';
-import Loader from '../../ui/Loader.jsx';
+import listIcon from '../../../assets/institution/onboarding/bulk-report-list-icon.svg';
+import crossIcon from '../../../assets/institution/onboarding/bulk-report-x-icon.svg';
 import reportLoaderIcon from '../../../assets/institution/report-loader.svg';
-import WavyDivider from '../../shared/WavyDivider.jsx';
-import { ArrowRightIcon, ArrowLeftIcon } from '../../shared/assets.jsx';
+import { ArrowRightIcon, LoadingSpinner } from '../../shared/assets.jsx';
+import { BackButton, CTA_CLASS, StepHead } from './onboardingParts.jsx';
 import { debug } from '../../../utils/debug.js';
 import ApiErrorNote from '../../shared/ApiErrorNote.jsx';
 import { getApiErrorMessage } from '../../../services/apiErrors.js';
@@ -68,37 +69,6 @@ const log = debug('ReportSection');
 // (bounding box + stroke/fill from Figma — no raw path data copied)
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** 13×13 download arrow icon — used in download buttons */
-const DownloadArrowIcon = ({ color }) => (
-  <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true">
-    <path
-      d="M6.5 1.5v6.5M6.5 8l-2-2M6.5 8l2-2"
-      stroke={color}
-      strokeWidth="1.4"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    <path d="M2 11h9" stroke={color} strokeWidth="1.4" strokeLinecap="round" />
-  </svg>
-);
-
-/** 14×14 users icon — used in report check card header (stroke #70706e) */
-const CheckCardUsersIcon = () => (
-  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-    {/* Primary person */}
-    <circle cx="5.5" cy="4" r="2.2" stroke="#70706e" strokeWidth="1.1" />
-    <path
-      d="M1 13c0-2.5 2-4.5 4.5-4.5s4.5 2 4.5 4.5"
-      stroke="#70706e"
-      strokeWidth="1.1"
-      strokeLinecap="round"
-    />
-    {/* Secondary person (right) */}
-    <circle cx="10.5" cy="4.5" r="1.7" stroke="#70706e" strokeWidth="1.0" />
-    <path d="M9 13c.3-2 1.8-3.2 3-3.2" stroke="#70706e" strokeWidth="1.0" strokeLinecap="round" />
-  </svg>
-);
-
 /** 12×7 chevron — used in report check card expand/collapse */
 const ChevronIcon = ({ expanded }) => (
   <svg
@@ -115,7 +85,7 @@ const ChevronIcon = ({ expanded }) => (
   >
     <path
       d="M1 1l5 5 5-5"
-      stroke="#babab7"
+      stroke="#6b6b6b"
       strokeWidth="1.3"
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -235,7 +205,7 @@ const ReportStatCard = ({
       {/* Outer label below inner box */}
       <span
         className="font-sans font-medium self-start pl-[9px] max-md:self-center max-md:pl-0"
-        style={{ fontSize: 'var(--fs-10)', lineHeight: '16px', color: labelColor }}
+        style={{ fontSize: '12px', lineHeight: '16px', letterSpacing: '0.2px', color: labelColor }}
       >
         {label}
       </span>
@@ -259,7 +229,7 @@ const ReportStatCard = ({
         <span
           className="font-sans text-center max-md:hidden"
           style={{
-            fontSize: 'var(--fs-10)',
+            fontSize: '12px',
             lineHeight: '16px',
             color: subColor,
             paddingLeft: '4px',
@@ -281,7 +251,7 @@ const ProcessingLog = ({ entries }) => (
   <div className="flex flex-col gap-[10px] w-full">
     {/* "Processing log" label — fs=11 fw=700 ls=0.6 #70706e */}
     <span
-      className="font-sans font-bold"
+      className="font-sans font-bold uppercase"
       style={{
         fontSize: 'var(--fs-11)',
         lineHeight: '13px',
@@ -336,6 +306,8 @@ const ProcessingLog = ({ entries }) => (
 // InfoBanner — informative blue banner below processing log
 // Figma: 3052:74476 (890×46 #eaeffb, border #bfcef2@1, r=10)
 // ─────────────────────────────────────────────────────────────────────────────
+// Figma says "We'll email you when it's complete". The backend sends no such email
+// (mixins/auth/bulkOperations.mixin.js only stores the result), and the report is kept in this tab.
 const InfoBanner = () => (
   <div
     className="flex items-center max-md:h-auto! max-md:items-start max-md:py-2.5"
@@ -355,8 +327,8 @@ const InfoBanner = () => (
       className="font-sans max-md:text-[13px]! max-md:leading-[18px]!"
       style={{ fontSize: '12px', lineHeight: '18px', color: '#244a9f' }}
     >
-      Safe to close this tab processing continues in the background. We&apos;ll email you when
-      it&apos;s complete.
+      Processing continues in the background even if you leave. Keep this tab open to see the
+      report: it is not emailed to you.
     </span>
   </div>
 );
@@ -365,29 +337,16 @@ const InfoBanner = () => (
 // DownloadButton — compact download action button
 // Figma: 3065:7371 Frame 386 (two buttons, h=40, r=10)
 // ─────────────────────────────────────────────────────────────────────────────
-const DownloadButton = ({ label, iconColor, borderColor, onClick, testId }) => (
-  <button
-    type="button"
+const DownloadButton = ({ label, onClick, testId }) => (
+  <Button
+    variant="tertiary"
+    size="sm"
     onClick={onClick}
     data-testid={testId}
-    className="relative flex items-center gap-[8px] font-sans font-bold max-md:h-9! max-md:w-full max-md:justify-center max-md:text-[13px]! max-md:before:absolute max-md:before:inset-x-0 max-md:before:-inset-y-1 max-md:before:content-['']"
-    style={{
-      height: '40px',
-      backgroundColor: '#ffffff',
-      border: `1px solid ${borderColor}`,
-      borderRadius: '10px',
-      paddingLeft: '14px',
-      paddingRight: '14px',
-      fontSize: '13px',
-      lineHeight: '15.86px',
-      color: iconColor,
-      cursor: 'pointer',
-      whiteSpace: 'nowrap',
-    }}
+    className="rounded-[14px]! px-6! py-[6px]! text-[13px]! max-md:w-full"
   >
-    <DownloadArrowIcon color={iconColor} />
     {label}
-  </button>
+  </Button>
 );
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -431,7 +390,12 @@ const ReportCheckCard = ({ card }) => {
       >
         {/* Left: icon + title */}
         <div className="flex items-center gap-[10px] flex-1 min-w-0">
-          <CheckCardUsersIcon />
+          <img
+            src={isCreated ? listIcon : crossIcon}
+            alt=""
+            aria-hidden="true"
+            className="size-[14px]"
+          />
           <span
             className="font-sans font-semibold truncate max-md:whitespace-normal"
             style={{ fontSize: '14px', lineHeight: '16.7px', color: '#111111' }}
@@ -446,8 +410,8 @@ const ReportCheckCard = ({ card }) => {
           <span
             className="font-sans font-bold"
             style={{
-              backgroundColor: isCreated ? '#000000' : '#f9ebea',
-              color: isCreated ? '#ffffff' : '#c0392b',
+              backgroundColor: isCreated ? '#ecebe6' : '#f9ebea',
+              color: isCreated ? '#58554e' : '#c0392b',
               borderRadius: '100px',
               paddingLeft: '8px',
               paddingRight: '8px',
@@ -458,7 +422,7 @@ const ReportCheckCard = ({ card }) => {
               whiteSpace: 'nowrap',
             }}
           >
-            {card.badgeCount} rows
+            {card.badgeCount} {card.badgeCount === 1 ? 'row' : 'rows'}
           </span>
           <ChevronIcon expanded={isExpanded} />
         </div>
@@ -471,13 +435,13 @@ const ReportCheckCard = ({ card }) => {
           <div
             className="grid font-sans font-bold max-md:hidden"
             style={{
-              gridTemplateColumns: '48px 1fr 90px 1fr 90px',
+              gridTemplateColumns: '52px 1.2fr 0.6fr 1fr 100px',
               padding: '6px 16px',
-              fontSize: 'var(--fs-10)',
+              fontSize: 'var(--fs-11)',
               lineHeight: '13px',
-              letterSpacing: '0.3px',
+              letterSpacing: '0.5px',
               color: '#70706e',
-              backgroundColor: '#ffffff',
+              backgroundColor: '#f8f8f4',
               borderBottom: '1px solid rgba(0,0,0,0.06)',
             }}
           >
@@ -485,7 +449,7 @@ const ReportCheckCard = ({ card }) => {
             <span>NAME</span>
             <span>{isCreated ? 'TYPE' : 'DOB'}</span>
             <span>{isCreated ? 'LEVEL' : 'REASON'}</span>
-            <span style={{ textAlign: 'right' }}>STATUS</span>
+            <span>STATUS</span>
           </div>
 
           {/* Data rows */}
@@ -511,7 +475,7 @@ const ReportTableRow = ({ row, isCreated, isAlt }) => {
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       style={{
-        gridTemplateColumns: '48px 1fr 90px 1fr 90px',
+        gridTemplateColumns: '52px 1.2fr 0.6fr 1fr 100px',
         padding: '0 16px',
         minHeight: '34px',
         backgroundColor: hovered
@@ -524,21 +488,19 @@ const ReportTableRow = ({ row, isCreated, isAlt }) => {
       }}
     >
       {/* Row number */}
-      <span style={{ fontSize: 'var(--fs-11)', color: '#70706e' }}>{row.row}</span>
+      <span style={{ fontSize: '12px', color: '#70706e' }}>{row.row}</span>
 
       {/* Name */}
       <span style={{ fontSize: '12px', fontWeight: 600, color: '#111111' }}>{row.name}</span>
 
       {/* col3 — type (created) or dob (failed) */}
-      <span style={{ fontSize: 'var(--fs-10)', color: '#70706e' }}>{row.col3}</span>
+      <span style={{ fontSize: '12px', color: '#70706e' }}>{row.col3}</span>
 
       {/* col4 — level (created) or reason (failed) */}
-      <span style={{ fontSize: 'var(--fs-10)', color: isCreated ? '#70706e' : '#c0392b' }}>
-        {row.col4}
-      </span>
+      <span style={{ fontSize: '12px', color: isCreated ? '#70706e' : '#c0392b' }}>{row.col4}</span>
 
       {/* Status pill */}
-      <div className="max-md:ml-auto" style={{ display: 'flex', justifyContent: 'flex-end' }}>
+      <div className="max-md:ml-auto" style={{ display: 'flex' }}>
         <span
           className="font-sans font-semibold"
           style={{
@@ -549,8 +511,8 @@ const ReportTableRow = ({ row, isCreated, isAlt }) => {
             paddingRight: '8px',
             paddingTop: '3px',
             paddingBottom: '3px',
-            fontSize: 'var(--fs-10)',
-            lineHeight: '12px',
+            fontSize: 'var(--fs-11)',
+            lineHeight: '13px',
           }}
         >
           {isCreated ? '✓ Created' : 'Skipped'}
@@ -576,10 +538,10 @@ const ReportTableFooter = ({ card }) => {
       <span
         className="font-sans max-md:py-2 max-md:text-[12px]!"
         style={{
-          fontSize: isInfo ? '10px' : '11px',
+          fontSize: 'var(--fs-11)',
           fontWeight: isInfo ? 600 : 400,
           lineHeight: isInfo ? '16.5px' : '13px',
-          color: isInfo ? '#70706e' : '#babab7',
+          color: isInfo ? '#70706e' : '#6b6b6b',
         }}
       >
         {card.footerText}
@@ -768,64 +730,37 @@ const ReportSection = () => {
 
   // ── Shared header elements ─────────────────────────────────────────────────
   const isLoading = phase === 'loading';
+  const liveCount = status?.successful ?? 0;
 
   return (
-    <div className="flex flex-col items-center py-[88px] px-6 w-full max-md:px-4 max-md:py-4">
-      <div className="w-full max-w-[897px] flex flex-col gap-[40px] max-md:gap-3">
+    <div className="flex flex-col items-center py-16 px-6 w-full max-md:px-4 max-md:py-4">
+      <div className="w-full max-w-[897px] flex flex-col gap-4 max-md:gap-3">
         {/* ─────────── HEADER BLOCK (shared by both phases) ─────────── */}
-        <div className="flex flex-col items-center gap-[16px] max-md:items-start max-md:gap-2">
-          {/* Caption badge */}
-          <Captions
-            items={[
-              {
-                index: '08',
-                label: isLoading ? 'Processing Report' : 'Upload Complete',
-              },
-            ]}
-            currentIndex={0}
-            className="max-md:px-2.5 max-md:py-0.5"
-          />
-
-          {/* Headline — loading: "Creating accounts.." / report: "821 students are live" */}
-          <h1
-            className="font-heading font-semibold text-center max-md:text-left max-md:text-[24px]! max-md:leading-tight!"
-            style={{
-              fontSize: 'clamp(2.5rem, 4.4vw, 4rem)',
-              lineHeight: '70px',
-              letterSpacing: '-0.64px',
-              color: '#000000',
-            }}
-          >
-            {isLoading ? (
+        <StepHead
+          index="08"
+          label={isLoading ? 'Processing Report' : 'Upload Complete'}
+          titleClassName="max-w-[897px]"
+          title={
+            isLoading ? (
               <>
                 Creating <span className="text-brand-green">accounts..</span>
               </>
             ) : (
               <>
-                {status?.successful ?? 0} students are{' '}
+                {liveCount} {liveCount === 1 ? 'student is' : 'students are'}{' '}
                 <span className="text-brand-green">live</span>
               </>
-            )}
-          </h1>
-
-          {/* Subtitle */}
-          <p
-            className="font-sans text-center max-md:text-left max-md:text-[14px]! max-md:leading-5!"
-            style={{
-              fontSize: 'clamp(0.9rem, 1.2vw, 1rem)',
-              lineHeight: '24px',
-              letterSpacing: '0.2px',
-              color: '#737373',
-              maxWidth: '536px',
-            }}
-          >
-            {isLoading
-              ? 'Your student data is being processed. Watch the counters below \nthey update live as accounts are created.'
-              : "Your batch processed successfully. Here's the full breakdown  and a download link for the ones who need fixing."}
-          </p>
-
-          <WavyDivider />
-        </div>
+            )
+          }
+        >
+          {isLoading
+            ? 'Your student data is being processed. Watch the counters below: they update live as accounts are created.'
+            : `Your batch was processed. Here's the full breakdown${
+                notCreated.length
+                  ? ` and a download link for the ${notCreated.length} row${notCreated.length === 1 ? ' that needs' : 's that need'} fixing`
+                  : ''
+              }.`}
+        </StepHead>
 
         {/* Concentric rings — decorative visual motif (both phases) */}
         <div className="flex justify-center max-md:h-10 max-md:items-center">
@@ -885,19 +820,17 @@ const ReportSection = () => {
             <div className="flex flex-col gap-[16px] w-full max-md:gap-2">
               {/* Download button row */}
               <div className="flex gap-[10px] max-md:flex-col max-md:gap-2">
-                <DownloadButton
-                  label={`Download ${notCreated.length} failed rows`}
-                  onClick={() => downloadFailedRows(status?.rejected ?? [])}
-                  testId="download-failed"
-                  iconColor="#c0392b"
-                  borderColor="#f9ebea"
-                />
+                {notCreated.length > 0 && (
+                  <DownloadButton
+                    label={`Download ${notCreated.length} failed row${notCreated.length === 1 ? '' : 's'}`}
+                    onClick={() => downloadFailedRows(status?.rejected ?? [])}
+                    testId="download-failed"
+                  />
+                )}
                 <DownloadButton
                   label="Download full report"
                   onClick={() => downloadFullReport(status)}
                   testId="download-report"
-                  iconColor="#387440"
-                  borderColor="#ebf1ec"
                 />
               </div>
 
@@ -910,146 +843,46 @@ const ReportSection = () => {
         )}
 
         {/* ─────────── CTA ROW ─────────── */}
-        {isLoading ? (
-          /* Loading phase CTA — gap=19 */
-          <div className="flex gap-[19px] w-full max-md:contents">
-            {/* Back button — 128×56, white, #111111@2, r=14 */}
-            <button
-              type="button"
-              onClick={handleBack}
-              className="flex items-center justify-center gap-[8px] font-sans font-bold relative max-md:h-auto! max-md:w-auto! max-md:self-center max-md:gap-1 max-md:rounded-none! max-md:border-0! max-md:bg-transparent! max-md:text-[13px]! max-md:font-semibold max-md:leading-5! max-md:text-brand-green! max-md:underline max-md:underline-offset-2 max-md:before:absolute max-md:before:-inset-x-3 max-md:before:-inset-y-3 max-md:before:content-['']"
-              style={{
-                width: '128px',
-                height: '56px',
-                backgroundColor: '#ffffff',
-                border: '2px solid #111111',
-                borderRadius: '14px',
-                fontSize: '16px',
-                lineHeight: '24px',
-                letterSpacing: '0.1px',
-                color: '#575755',
-                cursor: 'pointer',
-                flexShrink: 0,
-              }}
-            >
-              <ArrowLeftIcon className="max-md:size-4" />
-              Back
-            </button>
-
-            {/* "View Upload Report" — flex-1, disabled → gray / active → green */}
-            <StickyActionBar bleed={16}>
-              <button
-                type="button"
-                onClick={isReportReady ? handleViewReport : undefined}
-                disabled={!isReportReady}
-                className="flex items-center justify-center gap-[8px] font-sans font-bold max-md:flex-none! max-md:w-full max-md:h-11! max-md:rounded-[10px]!"
-                style={{
-                  flex: 1,
-                  height: '56px',
-                  backgroundColor: isReportReady ? '#387440' : '#bfbfbf',
-                  border: `2px solid ${isReportReady ? '#2a5730' : '#cccccc'}`,
-                  borderRadius: '14px',
-                  fontSize: '16px',
-                  lineHeight: '24px',
-                  letterSpacing: '0.1px',
-                  color: '#ffffff',
-                  cursor: isReportReady ? 'pointer' : 'not-allowed',
-                  transition: 'background-color 0.3s ease, border-color 0.3s ease',
-                }}
-              >
-                View Upload Report
-                <ArrowRightIcon />
-              </button>
-            </StickyActionBar>
-          </div>
-        ) : (
-          /* Report phase CTA — gap=20 */
-          <div className="flex gap-[20px] w-full max-md:contents">
-            {/* Upload another batch — 220×56, white, r=14 */}
-            <button
-              type="button"
-              onClick={handleUploadAnother}
-              className="flex items-center justify-center gap-[8px] font-sans font-bold relative max-md:h-auto! max-md:w-auto! max-md:self-center max-md:gap-1 max-md:rounded-none! max-md:border-0! max-md:bg-transparent! max-md:text-[13px]! max-md:font-semibold max-md:leading-5! max-md:text-brand-green! max-md:underline max-md:underline-offset-2 max-md:before:absolute max-md:before:-inset-x-3 max-md:before:-inset-y-3 max-md:before:content-['']"
-              style={{
-                width: '220px',
-                height: '56px',
-                backgroundColor: '#ffffff',
-                border: '2px solid #111111',
-                borderRadius: '14px',
-                fontSize: '16px',
-                lineHeight: '24px',
-                letterSpacing: '0.1px',
-                color: '#575755',
-                cursor: 'pointer',
-                flexShrink: 0,
-              }}
-            >
-              <ArrowLeftIcon className="max-md:size-4" />
-              Upload another batch
-            </button>
-
-            {/* Go to Institution Dashboard — flex-1, green */}
-            <StickyActionBar bleed={16}>
-              <button
-                type="button"
-                onClick={handleDashboard}
-                disabled={isDashboardLoading}
-                className="flex items-center justify-center gap-[8px] font-sans font-bold max-md:flex-none! max-md:w-full max-md:h-11! max-md:rounded-[10px]!"
-                style={{
-                  flex: 1,
-                  height: '56px',
-                  backgroundColor: isDashboardLoading ? '#2d5d33' : '#387440',
-                  border: `2px solid ${isDashboardLoading ? '#224626' : '#2a5730'}`,
-                  borderRadius: '14px',
-                  fontSize: '16px',
-                  lineHeight: '24px',
-                  letterSpacing: '0.1px',
-                  color: '#ffffff',
-                  cursor: isDashboardLoading ? 'not-allowed' : 'pointer',
-                  transition: 'background-color 0.2s ease',
-                }}
-              >
-                {isDashboardLoading ? (
-                  <>
-                    <Loader size="sm" label="Loading Institution Dashboard" />
-                    Loading Institution Dashboard
-                  </>
-                ) : (
-                  <>
-                    Go to Institution Dashboard
-                    <ArrowRightIcon />
-                  </>
-                )}
-              </button>
-            </StickyActionBar>
-          </div>
-        )}
-
-        {/* Footer link — "Already Have an account? Log in Instead" */}
-        <div className="flex items-center justify-center gap-[4px]">
-          <span
-            className="font-sans max-md:text-[13px]!"
-            style={{
-              fontSize: '14px',
-              lineHeight: '20px',
-              color: '#737373',
-              letterSpacing: '0.2px',
-            }}
-          >
-            Already Have an account?
-          </span>
-          <Link
-            to="/login"
-            className="font-sans font-semibold underline relative max-md:text-[13px]! max-md:before:absolute max-md:before:-inset-x-1 max-md:before:-inset-y-2.5 max-md:before:content-['']"
-            style={{
-              fontSize: '14px',
-              lineHeight: '24px',
-              color: '#387440',
-              letterSpacing: '0.1px',
-            }}
-          >
-            Log in Instead
-          </Link>
+        <div className="flex w-full items-center gap-5 md:mt-6 max-md:contents">
+          {isLoading ? (
+            <>
+              <BackButton onClick={handleBack}>Back</BackButton>
+              <StickyActionBar bleed={16}>
+                <Button
+                  type="button"
+                  onClick={handleViewReport}
+                  disabled={!isReportReady}
+                  title={
+                    isReportReady ? undefined : 'The report opens once every row is processed.'
+                  }
+                  rightIcon={<ArrowRightIcon />}
+                  className={`md:flex-1 ${CTA_CLASS}`}
+                >
+                  View Upload Report
+                </Button>
+              </StickyActionBar>
+            </>
+          ) : (
+            <>
+              <BackButton onClick={handleUploadAnother}>Upload another batch</BackButton>
+              <StickyActionBar bleed={16}>
+                <Button
+                  type="button"
+                  onClick={handleDashboard}
+                  disabled={isDashboardLoading}
+                  state={isDashboardLoading ? 'active' : undefined}
+                  aria-busy={isDashboardLoading || undefined}
+                  leftIcon={isDashboardLoading ? <LoadingSpinner stroke="#FEF1E7" /> : undefined}
+                  rightIcon={<ArrowRightIcon />}
+                  className={`md:flex-1 ${CTA_CLASS}`}
+                >
+                  {isDashboardLoading
+                    ? 'Loading Institution Dashboard'
+                    : 'Go to Institution Dashboard'}
+                </Button>
+              </StickyActionBar>
+            </>
+          )}
         </div>
       </div>
     </div>
