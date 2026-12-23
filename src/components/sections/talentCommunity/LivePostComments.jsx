@@ -4,7 +4,8 @@ import { debug } from '../../../utils/debug.js';
 import Button from '../../ui/Button.jsx';
 import CommunityMeAvatar from './CommunityMeAvatar.jsx';
 import { Comment } from './PostComments.jsx';
-import { INPUT, LINK_BTN } from './postCommentStyles.js';
+import { INPUT, LINK_BTN, inputShadow } from './postCommentStyles.js';
+import { useCommunityVariant } from './communityVariant.js';
 import { CommunityPostChevronSmallGlyph } from './CommunityPostIcons.jsx';
 
 const log = debug('LivePostComments');
@@ -21,6 +22,7 @@ const log = debug('LivePostComments');
 const SHOWN_REPLIES = 2;
 
 const LivePostComments = ({ comments, canWrite, onComment }) => {
+  const { isRecruiter } = useCommunityVariant();
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -82,7 +84,7 @@ const LivePostComments = ({ comments, canWrite, onComment }) => {
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && post()}
-            className={classNames(INPUT, 'h-[51px]')}
+            className={classNames(INPUT, inputShadow(isRecruiter), 'h-[51px]')}
           />
           <Button variant="primary" size="sm" onClick={post} disabled={!draft.trim() || busy}>
             Post
@@ -137,7 +139,11 @@ const LivePostComments = ({ comments, canWrite, onComment }) => {
                   value={replyText[c.id] ?? ''}
                   onChange={(e) => setReplyText((r) => ({ ...r, [c.id]: e.target.value }))}
                   onKeyDown={(e) => e.key === 'Enter' && reply(c.id)}
-                  className={classNames(INPUT, 'h-[51px] font-normal leading-[20px]')}
+                  className={classNames(
+                    INPUT,
+                    inputShadow(isRecruiter),
+                    'h-[51px] font-normal leading-[20px]'
+                  )}
                 />
               </div>
             ) : null}

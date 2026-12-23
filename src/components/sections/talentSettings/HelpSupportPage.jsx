@@ -24,8 +24,10 @@ import HelpContactView from './HelpContactView.jsx';
 import HelpConcernView from './HelpConcernView.jsx';
 import HelpRequestView from './HelpRequestView.jsx';
 import HelpRequestsList from './HelpRequests.jsx';
+import { showSample } from '../../../utils/sampleMode.js';
 import { useMyRequests } from './useMyRequests.js';
 import {
+  HS_REQUESTS,
   HP_DEFAULT_QUERY,
   HS_CONTACTS as HS_CONTACTS_TALENT,
   HS_COPY as HS_COPY_TALENT,
@@ -106,9 +108,23 @@ const HelpSupportPage = ({ settings, data, requests, ContactView }) => {
 };
 
 /* The Help centre itself (HS-01), split out so the live requests hook only runs here. */
+/* The drawn request, for the sample page only: a signed-in talent sees their own cases. */
+const sampleRequests = () => ({
+  loading: false,
+  error: null,
+  rows: HS_REQUESTS.map((r) => ({
+    ref: `#${r.id}`,
+    subject: r.title,
+    status: 'resolved',
+    statusLabel: r.status,
+    updatedAt: Date.now() - 2 * 24 * 60 * 60 * 1000,
+  })),
+});
+
 const HelpCentre = ({ settings, help, q, openFaq, setOpenFaq, data, ownRequests }) => {
-  const live = useMyRequests({ enabled: !ownRequests });
-  const requests = ownRequests ?? live;
+  const live = useMyRequests({ enabled: !ownRequests && !(!data && showSample()) });
+  const sample = !data && !ownRequests && showSample();
+  const requests = sample ? sampleRequests() : (ownRequests ?? live);
   const HS_COPY = data?.copy ?? HS_COPY_TALENT;
   const HS_SEARCH_PLACEHOLDER = data?.searchPlaceholder ?? HS_SEARCH_PLACEHOLDER_TALENT;
   const HS_TOPICS = data?.topics ?? HS_TOPICS_TALENT;
@@ -347,7 +363,9 @@ const HelpCentre = ({ settings, help, q, openFaq, setOpenFaq, data, ownRequests 
                 onOpen={(ref) =>
                   data
                     ? log('request row (no request view drawn)', ref)
-                    : settings.update({ help: 'request', ref, q: null })
+                    : settings.update(
+                        sample ? { help: 'sent', q: null } : { help: 'request', ref, q: null }
+                      )
                 }
               />
             </section>

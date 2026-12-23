@@ -341,7 +341,8 @@ const SettingsAccountDemo = ({ settings }) => {
         <Button variant="tertiary" size="lg" onClick={cancel}>
           {ACCOUNT_ACTIONS.cancel}
         </Button>
-        <Button variant="primary" size="sm" onClick={save}>
+        {/* The inline message under the email field says why saving is off. */}
+        <Button variant="primary" size="sm" disabled={emailInvalid} onClick={save}>
           {ACCOUNT_ACTIONS.save}
         </Button>
       </div>

@@ -144,14 +144,14 @@ export const Notice = ({ tone, bold, text, soft, className }) => {
   return (
     <p
       className={classNames(
-        'm-0 flex items-start gap-[10px] rounded-[12px] px-[16px] py-[12px] font-sans text-[13px] leading-[19px] tracking-[0.2px]',
+        'm-0 flex w-fit max-w-full items-start gap-[10px] rounded-[12px] px-[16px] py-[12px] font-sans text-[13px] leading-[19px] tracking-[0.2px]',
         NOTICE_TONES[tone],
-        soft && 'bg-[rgba(250,244,232,0.8)]',
+        soft && 'w-full bg-[rgba(250,244,232,0.8)]',
         className
       )}
     >
       <Glyph className={classNames('mt-px size-[18px]', iconColour)} />
-      <span className="min-w-0">
+      <span className="min-w-0 max-w-[800px]">
         {bold ? <span className="font-semibold">{bold}</span> : null}
         {text}
       </span>

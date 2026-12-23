@@ -142,7 +142,7 @@ const ArtBand = ({ id, onClose, closeRef }) => {
         {/* slot 3 (small green) */}
         <Bubble
           id={slots[2]}
-          className="rounded-[15px] rounded-bl-[6px] border-[1.2px] border-[#1c2a21] bg-[#387440] font-bold text-white shadow-[2px_2px_0_#1c2a21]"
+          className="rounded-[15px] rounded-bl-[6px] border border-[rgba(28,42,33,0.12)] bg-[#387440] font-bold text-white shadow-[0_1px_2px_rgba(28,42,33,0.1)] playful:border-[1.2px] playful:border-[#1c2a21] playful:shadow-[2px_2px_0_#1c2a21]"
           style={{
             left: cq(406),
             top: cq(138),
@@ -156,7 +156,7 @@ const ArtBand = ({ id, onClose, closeRef }) => {
         {/* slot 4 (small white) */}
         <Bubble
           id={slots[3]}
-          className="rounded-[15px] rounded-bl-[6px] border-[1.2px] border-[#1c2a21] bg-white font-bold text-[#1c2a21] shadow-[2px_2px_0_#1c2a21]"
+          className="rounded-[15px] rounded-bl-[6px] border border-[rgba(28,42,33,0.12)] bg-white font-bold text-[#1c2a21] shadow-[0_1px_2px_rgba(28,42,33,0.1)] playful:border-[1.2px] playful:border-[#1c2a21] playful:shadow-[2px_2px_0_#1c2a21]"
           style={{
             left: cq(112),
             top: cq(153),
@@ -208,7 +208,7 @@ const LanguageComingSoonModal = ({ language, onClose, onNotify, onHelp }) => {
       <div
         aria-hidden="true"
         onMouseDown={onClose}
-        className="absolute inset-0 bg-[rgba(28,42,33,0.32)] backdrop-blur-[2px]"
+        className="absolute inset-0 bg-[rgba(28,42,33,0.45)]"
       />
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-y-auto p-[12px]">
         <div

@@ -234,8 +234,17 @@ const SettingsData = ({ settings }) => {
               : copy.yourData.download.description
           }
           control={
-            <Button variant="tertiary" size="lg" disabled={busy} onClick={onDownload}>
-              {live ? 'Download' : copy.yourData.download.cta}
+            <Button
+              variant="tertiary"
+              size="lg"
+              disabled={busy || (!live && state === 'download')}
+              onClick={onDownload}
+            >
+              {live
+                ? 'Download'
+                : state === 'download'
+                  ? 'Requested · check your email'
+                  : copy.yourData.download.cta}
             </Button>
           }
         />

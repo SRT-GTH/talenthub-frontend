@@ -50,7 +50,7 @@ const LanguageMenu = ({ onClose, onPick, onSuggest }) => {
       aria-labelledby="messages-lang-title"
       tabIndex={-1}
       style={{ top: pos.top, right: pos.right }}
-      className="fixed z-50 w-[280px] max-w-[calc(100vw-24px)] overflow-hidden rounded-[24px] border border-[rgba(28,42,33,0.1)] bg-[#fffefc] shadow-[0_1px_2px_rgba(28,42,33,0.04),0_4px_16px_rgba(28,42,33,0.06)] outline-none"
+      className="fixed z-50 w-[280px] max-w-[calc(100vw-24px)] overflow-hidden rounded-[24px] border border-[rgba(28,42,33,0.1)] bg-[#fffefc] shadow-[0_1px_2px_rgba(28,42,33,0.04),0_4px_16px_rgba(28,42,33,0.06)] outline-none focus-visible:!outline-none"
     >
       <div className="relative flex flex-col gap-[4px] overflow-hidden bg-[#ebf1ec] px-[20px] pt-[18px] pb-[14px]">
         <div className="flex items-center gap-[10px]">

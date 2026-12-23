@@ -61,9 +61,8 @@ const CircleDialogShell = ({
         aria-labelledby={titleId}
         tabIndex={-1}
         className={classNames(
-          'relative m-auto flex w-full flex-col rounded-[24px] p-[24px] outline-none',
-          // Recruiter Figma draws no ring round the whole card (RC-NW02); its controls keep their own focus ring.
-          isRecruiter && 'focus-visible:!outline-none',
+          // No ring round the whole card (none is drawn); its controls keep their own focus ring.
+          'relative m-auto flex w-full flex-col rounded-[24px] p-[24px] outline-none focus-visible:!outline-none',
           CARD_CHROME
         )}
         style={{ maxWidth: width, gap }}

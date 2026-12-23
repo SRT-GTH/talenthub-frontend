@@ -12,7 +12,7 @@ import { useCircleVariantData } from './useCircleVariantData.js';
  * post text 14/21, like (214) + comments (41). Props: item (FEED_RESPONSE.items[2]), liked, likes, onLike().
  */
 const CircleFeedPost = ({ item, liked, likes, onLike }) => {
-  const { copy: COPY, people } = useCircleVariantData();
+  const { copy: COPY, people, isRecruiter } = useCircleVariantData();
   const person = people[item.personId];
   return (
     <article
@@ -31,7 +31,7 @@ const CircleFeedPost = ({ item, liked, likes, onLike }) => {
             <CircleMentorChip />
             {item.following && (
               <span className="inline-flex h-[22px] items-center rounded-full bg-[#f8f8f4] px-[10px] font-sans text-[12px] font-semibold leading-[14px] text-[#595959] playful:border playful:border-solid playful:border-[rgba(28,42,33,0.35)]">
-                {COPY.following}
+                {isRecruiter ? COPY.following : 'Learning from'}
               </span>
             )}
           </div>

@@ -742,7 +742,8 @@ const CirclePage = () => {
               renderCard(
                 item,
                 i,
-                liveOn ? [discoverBlock.topPickId] : ['abena-owusu', 'kwame-boateng']
+                // The talent frame stickers one card; the recruiter demo keeps its two.
+                isRecruiter ? ['abena-owusu', 'kwame-boateng'] : [discoverBlock.topPickId]
               )
             )}
           </CircleCardGrid>
