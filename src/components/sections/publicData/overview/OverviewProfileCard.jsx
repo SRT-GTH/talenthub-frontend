@@ -34,6 +34,8 @@ const OverviewProfileCard = ({ capabilities, gender, count }) => {
             valueText={capabilityValueText(c.count, count)}
             ratio={(shares[i] ?? 0) / max}
             layout="inline"
+            // Two cards share the row on a small tablet: the drawn 190px label column would push the values out of the card.
+            className="md:max-lg:grid-cols-[104px_minmax(0,1fr)_36px]"
           />
         ))}
       </BarList>
