@@ -18,6 +18,10 @@ import { UNAVAILABLE_CLASS, unavailableProps } from '../../../utils/unavailable.
 export const PROFILE_SETUP_UNAVAILABLE =
   'Setting up a career profile from an existing account is not available yet.';
 
+// The shared Button's own `disabled` look. It is applied as classes because the control stays focusable (aria-disabled, not disabled).
+const DISABLED_LOOK =
+  '!border-[#cccccc] !bg-[#bfbfbf] !drop-shadow-[0_4px_0_rgba(191,191,191,0.8)] max-lg:!drop-shadow-[0_2px_0_rgba(191,191,191,0.8)]';
+
 // The account holds the talent role but has no talent profile (404 PROFILE_NOT_FOUND). Not an outage: Try again would never work.
 const ProfileMissing = () => {
   const spaces = useSpaces({ live: true });
@@ -41,7 +45,7 @@ const ProfileMissing = () => {
         <CtaButton
           size="sm"
           variant="secondary"
-          className={UNAVAILABLE_CLASS}
+          className={classNames(UNAVAILABLE_CLASS, DISABLED_LOOK)}
           {...unavailableProps(PROFILE_SETUP_UNAVAILABLE)}
         >
           Set up my career profile
