@@ -10,6 +10,7 @@ import {
   signInPathFor,
   talentOnlyRefusal,
 } from '../../utils/protectedRoutes.js';
+import RecruitersOnlyNotice from './RecruitersOnlyNotice.jsx';
 import { allowsSignedOutSample, isSampleMode, syncDemoSession } from '../../utils/sampleMode.js';
 
 const log = debug('SignInGate');
@@ -126,6 +127,9 @@ const SignInGate = ({ children }) => {
       if (portalAccountMismatch(pathname, type)) {
         const home = logoHomePath();
         log('signed in to another account type -> own home', { pathname, home });
+        // D07: a talent on a recruiter page is told why first (5 second countdown), then moved.
+        if (type === 'talent' && pathname.startsWith('/recruiter'))
+          return <RecruitersOnlyNotice home={home} />;
         return <Navigate to={home} replace />;
       }
     }
