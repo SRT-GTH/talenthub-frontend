@@ -59,7 +59,7 @@ const ShareSheet = ({ url, title, card, onApp, onClose }) => (
                 FOCUS
               )}
             >
-              <span className="flex size-[50px] items-center justify-center rounded-[16px] bg-[#f2f2ee] text-[#1c2a21]">
+              <span className="flex size-[50px] items-center justify-center rounded-[16px] bg-[#f2f2ee] text-[#387440]">
                 <Icon className="size-[22px]" />
               </span>
               <span className="font-sans text-[12px] leading-[14px] font-medium text-[#1c2a21]">

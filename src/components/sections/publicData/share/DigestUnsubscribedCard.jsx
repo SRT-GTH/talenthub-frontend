@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { debug } from '../../../../utils/debug.js';
+import { showSample } from '../../../../utils/sampleMode.js';
+import { unavailableProps } from '../../../../utils/unavailable.js';
 import Button from '../../../ui/Button.jsx';
 import { PRIMARY_BUTTON, TERTIARY_BUTTON } from './shareButtonClasses.js';
 import { ShareIconBigcheck } from './shareIcons.jsx';
@@ -18,16 +20,21 @@ const log = debug('DigestUnsubscribedCard');
  * No sign-in is needed (the link in the email carries a token — ⚠️ mocked: the address is the sample one from shareData.js, never put in the URL).
  * ⚠️ ASSUMPTION: Undo re-subscribes through the mocked request and lands on the digest "Check your inbox" confirmation (the address must be
  *   re-confirmed), as Figma draws no state for it.
- * Props: email (defaults to the sample address).
+ * Props: email (the sample address in sample mode; "This address" when unknown). Undo is unavailable for a real visitor.
  */
 
-const DigestUnsubscribedCard = ({ email = UNSUBSCRIBED_SAMPLE_EMAIL }) => {
+/* No service sends or stores the digest list, so there is nothing to put back. */
+const UNDO_UNAVAILABLE = 'The monthly digest is not being sent yet, so there is nothing to undo.';
+
+const DigestUnsubscribedCard = ({ email }) => {
+  const sample = showSample();
+  const address = email ?? (sample ? UNSUBSCRIBED_SAMPLE_EMAIL : null);
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
 
   const undo = async () => {
     setBusy(true);
-    await subscribeToDigest({ email });
+    await subscribeToDigest({ email: address });
     log('resubscribed (mock)');
     navigate('/data/overview?modal=digest&state=success');
   };
@@ -47,8 +54,8 @@ const DigestUnsubscribedCard = ({ email = UNSUBSCRIBED_SAMPLE_EMAIL }) => {
         You’ve been unsubscribed
       </h1>
       <p className="m-0 max-w-[480px] font-sans text-[15px] leading-[22px] text-[#595959]">
-        {email} won’t receive the GTH monthly digest any more. No sign-in was needed and we’ve
-        deleted your preferences.
+        {address ?? 'This address'} won’t receive the GTH monthly digest any more. No sign-in was
+        needed and we’ve deleted your preferences.
       </p>
       <div className="flex flex-wrap items-center justify-center gap-[12px] pt-[8px]">
         <Button
@@ -58,6 +65,7 @@ const DigestUnsubscribedCard = ({ email = UNSUBSCRIBED_SAMPLE_EMAIL }) => {
           disabled={busy}
           onClick={undo}
           className={TERTIARY_BUTTON}
+          {...unavailableProps(sample ? null : UNDO_UNAVAILABLE)}
         >
           Undo · resubscribe
         </Button>

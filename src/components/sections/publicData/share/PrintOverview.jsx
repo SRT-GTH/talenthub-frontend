@@ -1,6 +1,7 @@
 import ghanaMap from '../../../../assets/public-data/share/report-ghana-map-labelled.svg';
 import { classNames } from '../../../../utils/classNames.js';
 import { formatCount } from '../publicDataFormat.js';
+import GhanaMap from '../map/GhanaMap.jsx';
 import PrintBarRow from './PrintBarRow.jsx';
 import PrintHeader from './PrintHeader.jsx';
 import { PRINT_OVERVIEW } from './data/shareData.js';
@@ -11,23 +12,24 @@ import { PRINT_OVERVIEW } from './data/shareData.js';
  * "Who the talents are" stack · footnote. Colours step in greyscale-safe values and every bar carries its number so a black-and-white print
  * still reads. Rendered by PrintHost (?print=1 on screen, window.print() for real). The top "browser line" of Figma (date · address · 1/3)
  * simulates the browser's own print header, so it shows on screen only.
- * Props: none (SAMPLE data from shareData.js; the overview page's own numbers are not read ⚠️ mock).
+ * Props: data (livePrintData.js overviewPrintData; default = the Figma sample, drawn only in sample mode), note (the cover note typed in the
+ * download dialog, printed under the title).
  */
 
-const D = PRINT_OVERVIEW;
-
-const PrintOverview = () => (
+const PrintOverview = ({ data: D = PRINT_OVERVIEW, note }) => (
   <article
     data-print-sheet=""
     aria-label={D.title}
     className="relative h-[1123px] w-[794px] overflow-hidden bg-white font-sans text-[#1c2a21]"
   >
-    <p
-      aria-hidden="true"
-      className="absolute top-[8px] left-[24px] m-0 font-sans text-[9px] leading-[11px] whitespace-pre text-[#595959] print:hidden"
-    >
-      {D.browserLine.join('                         ')}
-    </p>
+    {D.browserLine ? (
+      <p
+        aria-hidden="true"
+        className="absolute top-[8px] left-[24px] m-0 font-sans text-[9px] leading-[11px] whitespace-pre text-[#595959] print:hidden"
+      >
+        {D.browserLine.join('                         ')}
+      </p>
+    ) : null}
     <PrintHeader
       title={D.headerTitle}
       pageLabel={D.pageLabel}
@@ -35,6 +37,7 @@ const PrintOverview = () => (
     />
     <div className="absolute top-[104px] left-[40px] flex w-[714px] flex-col gap-[16px]">
       <h1 className="m-0 font-sans text-[24px] leading-[29px] font-semibold">{D.title}</h1>
+      {note ? <p className="m-0 font-sans text-[14px] leading-[18px] break-words">{note}</p> : null}
       <div className="flex gap-[10px]">
         {D.kpis.map((kpi) => (
           <div
@@ -59,13 +62,22 @@ const PrintOverview = () => (
         ))}
       </div>
       <div className="flex gap-[20px]">
-        <img
-          src={ghanaMap}
-          alt="Map of Ghana's 16 regions shaded by talents per region"
-          width="260"
-          height="380"
-          className="h-[380px] w-[260px] shrink-0"
-        />
+        {D.regions ? (
+          <div inert className="w-[260px] shrink-0">
+            <GhanaMap
+              regions={D.regions}
+              ariaLabel="Map of Ghana's 16 regions shaded by talents per region"
+            />
+          </div>
+        ) : (
+          <img
+            src={ghanaMap}
+            alt="Map of Ghana's 16 regions shaded by talents per region"
+            width="260"
+            height="380"
+            className="h-[380px] w-[260px] shrink-0"
+          />
+        )}
         <div className="flex w-[434px] flex-col gap-[10px]">
           <h2 className="m-0 font-sans text-[15px] leading-[18px] font-semibold">{D.mapTitle}</h2>
           <div className="flex flex-col gap-[16px]">
@@ -107,7 +119,7 @@ const PrintOverview = () => (
             className="flex h-[22px] items-center justify-center font-sans text-[10px] leading-[12px] font-bold"
             style={{ width: seg.width, backgroundColor: seg.bg, color: seg.fg }}
           >
-            {seg.label} {seg.pct}%
+            {seg.width >= 100 ? `${seg.label} ${seg.pct}%` : null}
           </div>
         ))}
       </div>

@@ -1,13 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useMediaQuery } from '../../../../hooks/useMediaQuery.js';
+import { publicOverview } from '../../../../services/publicData.api.js';
 import { debug } from '../../../../utils/debug.js';
+import { showSample } from '../../../../utils/sampleMode.js';
 import { regionById } from '../regionsList.js';
 import ShareChooseDialog from './ShareChooseDialog.jsx';
 import ShareFallbackDialog from './ShareFallbackDialog.jsx';
 import ShareMainDialog from './ShareMainDialog.jsx';
 import SharePreviewSpec from './SharePreviewSpec.jsx';
 import ShareSheet from './ShareSheet.jsx';
-import { SHARE_CARD } from './data/shareData.js';
+import { shareCardFor } from './livePrintData.js';
+import { SHARE_CARD, SHARE_DEFAULT_MESSAGE } from './data/shareData.js';
 import {
   buildChannelUrl,
   buildShareUrl,
@@ -52,10 +55,33 @@ const ShareDialog = ({ data, scope, onClose, onCopied }) => {
   const [nativeTried, setNativeTried] = useState(false);
 
   const label = scope?.filtersLabel ?? filtersLabel(filters);
-  const url = buildShareUrl({ scopeId, filters, path: scope?.sharePath });
+  const sample = showSample();
+  const url = buildShareUrl({ scopeId, filters, path: scope?.sharePath, live: !sample });
+
+  // The card and the choices show the live count of what is being shared (sample figures only in sample mode).
+  const wantsView = scopeId === 'view' && hasFilters;
+  const figuresKey = JSON.stringify(wantsView || step === 'choose' ? filters : {});
+  const [figures, setFigures] = useState({ key: null, overview: null });
+  useEffect(() => {
+    if (sample) return undefined;
+    let live = true;
+    publicOverview(JSON.parse(figuresKey))
+      .then((overview) => live && setFigures({ key: figuresKey, overview }))
+      .catch((error) => log.warn('figures failed', error?.response?.status || error?.message));
+    return () => {
+      live = false;
+    };
+  }, [sample, figuresKey]);
+  const overview = figures.key === figuresKey ? figures.overview : null;
   const pageTitle = scope?.title ?? SHARE_CARD.title;
 
   const card = useMemo(() => {
+    if (!sample) {
+      const cardLabel = wantsView ? label : '';
+      return overview
+        ? shareCardFor(overview, { label: cardLabel })
+        : { title: cardLabel || SHARE_CARD.title, headline: '', sub: 'Live, anonymised data' };
+    }
     if (scopeId === 'view' && hasFilters) {
       return {
         title: label,
@@ -64,7 +90,7 @@ const ShareDialog = ({ data, scope, onClose, onCopied }) => {
       };
     }
     return {};
-  }, [scopeId, hasFilters, label, filters]);
+  }, [sample, overview, wantsView, scopeId, hasFilters, label, filters]);
 
   useEffect(() => {
     log('mount', { scopeId, step, hasFilters, isPhone, fallback });
@@ -138,14 +164,16 @@ const ShareDialog = ({ data, scope, onClose, onCopied }) => {
       {
         id: 'view',
         title: 'This view, with your filters',
-        detail: `${label} · ${talentsLabel(filters)}`,
-        extra: scopePathLabel('view', filters),
+        detail: sample
+          ? `${label} · ${talentsLabel(filters)}`
+          : [label, overview && shareCardFor(overview).headline].filter(Boolean).join(' · '),
+        extra: scopePathLabel('view', filters, !sample),
       },
       {
         id: 'national',
         title: 'The whole national snapshot',
         detail: 'All 16 regions, no filters',
-        extra: scopePathLabel('national', filters),
+        extra: scopePathLabel('national', filters, !sample),
       },
       ...(regionName
         ? [
@@ -153,7 +181,7 @@ const ShareDialog = ({ data, scope, onClose, onCopied }) => {
               id: 'region',
               title: `The ${regionName} region page`,
               detail: 'Regional deep dive',
-              extra: scopePathLabel('region', filters),
+              extra: scopePathLabel('region', filters, !sample),
             },
           ]
         : []),
@@ -174,6 +202,7 @@ const ShareDialog = ({ data, scope, onClose, onCopied }) => {
       url={url}
       summary={filtersSummary(scopeId === 'view' ? filters : {})}
       card={card}
+      defaultMessage={sample ? SHARE_DEFAULT_MESSAGE : ''}
       onCopy={copy}
       onChannel={channel}
       onClose={onClose}
