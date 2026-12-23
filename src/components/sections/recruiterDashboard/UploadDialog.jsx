@@ -301,7 +301,7 @@ const UploadDialog = ({
             variant="primary"
             size="sm"
             className="!py-[11px] !text-[14px] !leading-[22px] !font-medium disabled:!border-transparent disabled:!bg-transparent disabled:!text-[#a8aaa5] disabled:!opacity-100 disabled:!drop-shadow-none"
-            disabled={live ? !file || busy : !uploading}
+            disabled={live ? !file || busy : true}
             onClick={live ? send : onDone}
           >
             <span className="inline-flex items-center gap-2">
