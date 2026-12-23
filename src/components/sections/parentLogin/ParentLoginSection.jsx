@@ -391,9 +391,10 @@ const ParentLoginSection = () => {
               type="submit"
               variant="primary"
               size="lg"
-              className={`w-full justify-center disabled:!text-[#4a4a4a] ${COMPACT_PRIMARY_BUTTON}`}
+              className={`w-full justify-center not-aria-busy:disabled:!text-[#4a4a4a] ${COMPACT_PRIMARY_BUTTON}`}
               disabled={!isValid || isSubmitting}
               state={isSubmitting ? 'active' : undefined}
+              aria-busy={isSubmitting || undefined}
               leftIcon={isSubmitting ? <LoadingSpinner stroke="#FEF1E7" /> : undefined}
               rightIcon={<ArrowRightIcon />}
             >

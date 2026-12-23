@@ -19,7 +19,7 @@ const EMPTY_SIDEBAR = {
 /*
  * useParentChrome(stateKey) — what the sidebar, the collapsed rail and the top bar show.
  * Demo: the mock persona and SIDEBAR_STATES[stateKey] (the frame's state, as before); the Ward wallets count goes once Abena's
- * request is answered or expired (Figma PWa-03 / 04b / 07 draw the row without it).
+ * request is answered or expired (Figma PWa-03 / 07 draw the row without it; PWa-04b still shows 1).
  * Live: the signed-in parent and their real counts (stateKey is ignored); dashes while the first load runs.
  */
 const useParentChrome = (stateKey = 'linked') => {

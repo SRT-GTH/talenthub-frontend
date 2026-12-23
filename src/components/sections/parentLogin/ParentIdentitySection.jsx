@@ -360,7 +360,7 @@ const ParentIdentitySection = () => {
                 aria-busy={isSubmitting || undefined}
                 leftIcon={isSubmitting ? <LoadingSpinner stroke="#FEF1E7" /> : undefined}
                 rightIcon={<ArrowRightIcon />}
-                className="mt-2 w-full justify-center disabled:!text-[#4a4a4a] md:mt-[50px]"
+                className="mt-2 w-full justify-center not-aria-busy:disabled:!text-[#4a4a4a] md:mt-[50px]"
               >
                 Fill In Your Details
               </Button>
@@ -372,7 +372,7 @@ const ParentIdentitySection = () => {
             Already have an account?{' '}
             <Link
               to="/onboarding/parent-login"
-              className="font-semibold underline relative max-md:before:absolute max-md:before:-inset-x-1 max-md:before:-inset-y-2.5 max-md:before:content-['']"
+              className="font-semibold underline-offset-2 hover:underline focus-visible:underline relative max-md:before:absolute max-md:before:-inset-x-1 max-md:before:-inset-y-2.5 max-md:before:content-['']"
               style={{ color: '#387440' }}
             >
               Log in Instead

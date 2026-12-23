@@ -241,7 +241,7 @@ const ParentVerificationSection = () => {
           Already Have an account?{' '}
           <Link
             to="/onboarding/parent-login"
-            className="font-semibold underline relative max-md:before:absolute max-md:before:-inset-x-1 max-md:before:-inset-y-2.5 max-md:before:content-['']"
+            className="font-semibold underline-offset-2 hover:underline focus-visible:underline relative max-md:before:absolute max-md:before:-inset-x-1 max-md:before:-inset-y-2.5 max-md:before:content-['']"
             style={{ color: '#387440' }}
           >
             Log in Instead
