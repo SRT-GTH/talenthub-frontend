@@ -323,7 +323,7 @@ const ParentLoginSection = () => {
 
         {/* Subtitle — Figma 2884:64948, SF Pro Rounded 16px #737373 */}
         <p
-          className="font-sans font-normal text-center text-[16px] leading-6 max-md:self-stretch max-md:text-left max-md:text-[14px] max-md:leading-5"
+          className="font-sans font-normal text-center text-[16px] leading-6 md:max-w-[482px] max-md:self-stretch max-md:text-left max-md:text-[14px] max-md:leading-5"
           style={{ color: '#737373', letterSpacing: '0.2px' }}
         >
           Log in to review Kofi&apos;s profile, manage their access, or update your settings. New

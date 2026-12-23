@@ -339,7 +339,8 @@ const ParentSecuritySection = () => {
               color: '#1c2a21',
             }}
           >
-            Create a strong <span style={{ color: '#c8951a' }}>password</span>
+            Create a strong{'\u00A0'}
+            <span style={{ color: '#c8951a' }}>password</span>
           </h1>
 
           {/* Subtitle — Figma 2938:32754 */}

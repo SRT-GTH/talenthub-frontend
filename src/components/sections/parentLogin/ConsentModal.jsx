@@ -17,6 +17,7 @@ const log = debug('ConsentModal');
  *   badge        {string}     pill label (default "Summary")
  *   title        {string}     leading (serif) title text
  *   titleAccent  {string}     italic amber accent appended to the title
+ *   accentColor  {string}     colour of that accent (default amber; Data Processing is green in Figma 2951:80262)
  *   intro        {{title,subtitle}}  green intro banner
  *   footnote     {string}     grey footer note
  *   children     {ReactNode}  scrollable body (list items + notices)
@@ -140,6 +141,7 @@ const ConsentModal = ({
   badge = 'Summary',
   title,
   titleAccent,
+  accentColor = '#c8951a',
   intro,
   footnote,
   children,
@@ -205,7 +207,7 @@ const ConsentModal = ({
             className="mt-[10px] font-heading font-semibold max-sm:mt-1.5 max-sm:text-[20px]! max-sm:leading-6!"
             style={{ fontSize: 24, letterSpacing: '-0.02em', lineHeight: '28px', color: '#111' }}
           >
-            {title} {titleAccent && <span style={{ color: '#c8951a' }}>{titleAccent}</span>}
+            {title} {titleAccent && <span style={{ color: accentColor }}>{titleAccent}</span>}
           </h2>
         </div>
 

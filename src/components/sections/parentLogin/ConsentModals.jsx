@@ -162,6 +162,7 @@ export const DataProcessingModal = ({ onClose, onAccept }) => {
     <ConsentModal
       title="Data Processing"
       titleAccent="Consent"
+      accentColor="#387440"
       intro={{
         title: 'What you are explicitly consenting to',
         subtitle:

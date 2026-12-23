@@ -469,6 +469,7 @@ const OtpModal = ({ phone, email, expiresInSeconds = 600, onClose, onVerified })
           className={`mb-5 flex justify-center max-sm:mb-3 ${hasError ? '[&_input]:text-[#922b21]!' : ''}`}
         >
           <VerificationCode
+            emptyPlaceholder="-"
             length={OTP_LENGTH}
             value={otp}
             onChange={(code) => {
