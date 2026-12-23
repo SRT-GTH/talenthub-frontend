@@ -13,6 +13,10 @@
 - Arcade Focused rendered and checked by eye; no pixel diff for arcade (no export mapped).
 - Discovery: mixed-style text runs carry their real font sizes in `styleOverrideTable`; use the effective (majority-run) size.
 
+## Figma re-compare (2026-12-22)
+
+✅ VERIFIED: the stages below are built; all 310 comparable frames were compared by image (both looks). Verdicts and per-frame notes: `D:/talenthub-figma/talent-rc/engagement/frames.json`. Summary and open items: `wiki/log.md`, same date. The URLs that were actually used are in that file.
+
 ## Scope (inventory, `tests/engagement/frames.json`)
 
 12 refreshed sections, **155 screens, each drawn in Playful and Focused** (310 frames, 0 unpaired). Ignored as old: "Engagement side- iteration 1" (`3132:10451`), "avatar creation (designs)" (`3294:2958`).

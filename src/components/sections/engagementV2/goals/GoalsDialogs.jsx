@@ -448,7 +448,7 @@ export const GoalFormDialog = ({
             <button
               type="button"
               onClick={onDelete}
-              className={`mr-auto inline-flex min-h-[24px] cursor-pointer items-center gap-[6px] border-0 bg-transparent p-0 font-sans text-[14px] font-semibold leading-[17px] text-[#902b20] ${FOCUS_RING}`}
+              className={`mr-auto inline-flex min-h-[24px] cursor-pointer items-center gap-[6px] border-0 bg-transparent p-0 font-sans text-[14px] font-semibold leading-[17px] text-[#902b20] underline ${FOCUS_RING}`}
             >
               <span className="grid size-4 text-[#387440]">
                 <Icons.TrashIcon className="size-full" />

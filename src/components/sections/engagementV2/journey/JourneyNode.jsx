@@ -74,7 +74,7 @@ const JourneyNode = ({ node, sub, emphasis = false, pill, onEnter, onLeave }) =>
   const circleClass = isMilestone
     ? status === 'unlocked'
       ? 'rounded-[32px] border-[4px] border-[#c8951a] bg-[#faf4e8]'
-      : 'rounded-[32px] border-[3px] border-[#c8951a] bg-white/90'
+      : 'rounded-[32px] border-[3px] border-dashed border-[#c8951a] bg-white/90'
     : status === 'done'
       ? 'rounded-full border-[4px] border-white bg-[#387440]'
       : current

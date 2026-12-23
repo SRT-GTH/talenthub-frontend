@@ -179,7 +179,7 @@ const SkillsListScreen = ({
                   type="button"
                   onClick={onAllLabs}
                   className={classNames(
-                    'min-h-[24px] cursor-pointer border-0 bg-transparent p-0 font-sans text-[14px] font-semibold leading-[17px] text-[#387440]',
+                    'min-h-[24px] cursor-pointer border-0 bg-transparent p-0 font-sans text-[14px] font-semibold leading-[17px] text-[#387440] underline',
                     SOFT_FOCUS
                   )}
                 >
@@ -230,7 +230,7 @@ const SkillsListScreen = ({
               type="button"
               onClick={onAdd}
               className={classNames(
-                'flex min-h-[60px] cursor-pointer items-center justify-center gap-[8px] rounded-[20px] border border-solid border-[#387440] bg-[#ebf1ec] p-[20px] font-sans text-[15px] font-semibold leading-[18px] text-[#387440] playful:border-[1.5px]',
+                'flex min-h-[60px] cursor-pointer items-center justify-center gap-[8px] rounded-[20px] border border-dashed border-[#387440] bg-[#ebf1ec] p-[20px] font-sans text-[15px] font-semibold leading-[18px] text-[#387440] playful:border-[1.5px]',
                 SOFT_FOCUS
               )}
             >
@@ -253,6 +253,8 @@ const SkillsListScreen = ({
                 size="lg"
                 className="w-full !py-[12px]"
                 onClick={onAskColleague}
+                disabled={!onAskColleague}
+                title={onAskColleague ? undefined : 'Asking a colleague is not available yet'}
               >
                 Ask a colleague
               </Button>

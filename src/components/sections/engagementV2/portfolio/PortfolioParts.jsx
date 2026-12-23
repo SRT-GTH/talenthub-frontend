@@ -119,7 +119,7 @@ export const PortfolioHero = ({ sticker }) => (
             <span className="text-[#387440]">don’t just tell.</span>
           </h1>
           <span className="absolute top-[24px] left-[calc(100%-17px)] max-lg:hidden">
-            <Sticker rotate={-4} className="!flex">
+            <Sticker rotate={-4} className="playful:!flex">
               {sticker}
             </Sticker>
             <Star
@@ -251,7 +251,7 @@ const ProjectLink = ({ link }) => {
     </>
   );
   const cls =
-    'inline-flex items-center gap-[5px] font-sans text-[13px] leading-[16px] font-semibold text-[#387440]';
+    'inline-flex items-center gap-[5px] font-sans text-[13px] leading-[16px] font-semibold text-[#387440] underline';
   if (!link.url) return <span className={cls}>{body}</span>;
   const href = /^https?:\/\//i.test(link.url) ? link.url : `https://${link.url}`;
   return (
@@ -259,7 +259,7 @@ const ProjectLink = ({ link }) => {
       href={href}
       target="_blank"
       rel="noreferrer noopener"
-      className={classNames(cls, 'min-h-[24px] no-underline', FOCUS)}
+      className={classNames(cls, 'min-h-[24px]', FOCUS)}
     >
       {body}
     </a>
@@ -284,7 +284,7 @@ export const ProjectCard = ({
       className={classNames(
         'relative flex items-start gap-[16px] rounded-[20px] bg-white py-[20px] pr-[20px] pl-[18px] max-sm:gap-[12px]',
         example
-          ? 'border border-solid border-[#c1d4c4] shadow-[0_2px_8px_rgba(18,38,20,0.02)] playful:shadow-[0_4px_12px_rgba(18,38,20,0.04)]'
+          ? 'border border-dashed border-[#c1d4c4] shadow-[0_2px_8px_rgba(18,38,20,0.02)] playful:shadow-[0_4px_12px_rgba(18,38,20,0.04)]'
           : CARD
       )}
     >
@@ -406,8 +406,8 @@ export const EmptyState = ({ onAdd, onPasteLink, onSkip }) => (
       'relative flex flex-col items-center gap-[16px] rounded-[24px] border border-solid border-[#e7e7e7] bg-white px-[clamp(16px,2.8vw,48px)] pt-[44px] pb-[36px] shadow-[0_5px_17px_rgba(18,38,20,0.03)] playful:shadow-[0_8px_24px_rgba(18,38,20,0.06)] max-sm:pt-[28px] lg:-mr-[clamp(0px,1.97vw,34px)]'
     )}
   >
-    <Star color="text-[#ffd86b]" className="top-[40px] left-[340px] size-[24px] max-xl:hidden" />
-    <Star color="text-[#387440]" className="top-[60px] left-[700px] size-[14px] max-xl:hidden" />
+    <Star color="text-[#ffd86b]" className="top-[40px] left-[340px] size-[24px] max-xl:!hidden" />
+    <Star color="text-[#387440]" className="top-[60px] left-[700px] size-[14px] max-xl:!hidden" />
     <div className="flex h-[80px] items-center" aria-hidden="true">
       <span className={SIDE_TILE}>
         <PortfolioImageIcon className="size-[28px] text-[#387440] playful:size-[32px]" />
@@ -451,7 +451,7 @@ export const EmptyState = ({ onAdd, onPasteLink, onSkip }) => (
       type="button"
       onClick={onSkip}
       className={classNames(
-        'min-h-[24px] cursor-pointer border-0 bg-transparent p-0 font-sans text-[14px] leading-[17px] font-semibold text-[#595959]',
+        'min-h-[24px] cursor-pointer border-0 bg-transparent p-0 font-sans text-[14px] leading-[17px] font-semibold text-[#595959] underline',
         FOCUS
       )}
     >
@@ -486,7 +486,7 @@ export const AddAnotherProject = ({ onClick }) => (
     type="button"
     onClick={onClick}
     className={classNames(
-      'flex min-h-[60px] w-full cursor-pointer items-center justify-center gap-[8px] rounded-[20px] border border-solid border-[#387440] bg-[#ebf1ec] p-[20px] font-sans text-[15px] leading-[18px] font-semibold text-[#387440] playful:border-[1.5px]',
+      'flex min-h-[60px] w-full cursor-pointer items-center justify-center gap-[8px] rounded-[20px] border border-dashed border-[#387440] bg-[#ebf1ec] p-[20px] font-sans text-[15px] leading-[18px] font-semibold text-[#387440] playful:border-[1.5px]',
       FOCUS
     )}
   >

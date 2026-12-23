@@ -80,16 +80,16 @@ const PersonalityOverview = ({ onBack, onOpen }) => {
 
           <div className="flex flex-1 flex-col gap-[24px] px-[clamp(16px,3.1vw,54px)] pb-[24px] pt-[23px]">
             <div className="flex items-center gap-[8px]">
-              <span className="font-sans text-[10px] leading-[16px] font-bold tracking-[0.2px] whitespace-nowrap text-[#888888] max-lg:text-[12px]">
+              <span className="font-sans text-[11px] leading-[14px] font-bold tracking-[0.2px] whitespace-nowrap uppercase text-[#6b6b6b] max-lg:text-[12px]">
                 What this stage covers
               </span>
               <span aria-hidden="true" className="h-[2px] flex-1 bg-[rgba(28,42,33,0.07)]" />
             </div>
-            <div className="flex flex-col gap-[8px]">
+            <div className="flex w-full max-w-[1224px] flex-col gap-[8px]">
               {OVERVIEW.covers.map((c, i) => (
                 <div
                   key={c.title}
-                  className="flex items-start gap-[13px] rounded-[12px] border border-solid border-[#e8e8e4] bg-white p-[20px_16px] shadow-[0_1px_2px_rgba(28,42,33,0.04),0_2px_8px_rgba(28,42,33,0.04)]"
+                  className="flex items-start gap-[13px] rounded-[12px] border border-solid border-[#e8e8e4] bg-white p-[20px_16px] shadow-[0_1px_2px_rgba(28,42,33,0.04),0_2px_8px_rgba(28,42,33,0.04)] playful:border-[1.5px] playful:border-[rgba(28,42,33,0.55)] playful:shadow-[4px_4px_0_rgba(28,42,33,0.45),0_10px_24px_rgba(28,42,33,0.06)]"
                 >
                   <span className="flex size-[26px] shrink-0 items-center justify-center rounded-full border border-solid border-[rgba(28,42,33,0.1)] bg-[#387440] font-mono text-[11px] leading-[14px] font-medium text-white playful:border-[rgba(28,42,33,0.35)] max-lg:text-[12px]">
                     {i + 1}
@@ -121,12 +121,13 @@ const PersonalityOverview = ({ onBack, onOpen }) => {
                   log('go back');
                   onBack?.();
                 }}
-                className="!border-[rgba(28,42,33,0.1)] !px-[34px] !py-[14px] playful:!border-[rgba(28,42,33,0.3)]"
+                className="!border-[rgba(28,42,33,0.1)] !px-[34px] !py-[14px] !text-[14px] playful:!border-[rgba(28,42,33,0.3)]"
               >
                 Go back
               </Button>
               <Button
                 size="md"
+                className="!text-[14px]"
                 rightIcon={<ArrowRightIcon />}
                 onClick={() => {
                   log('open personality');

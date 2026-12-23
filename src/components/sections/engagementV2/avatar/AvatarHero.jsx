@@ -211,8 +211,9 @@ const AvatarHero = ({ meta, loading = false }) => {
           <button
             type="button"
             aria-label="Edit name"
-            onClick={() => log('edit name (not drawn in Figma: inert)')}
-            className="inline-grid min-h-[24px] min-w-[24px] cursor-pointer place-items-center border-0 bg-transparent p-0 text-[#387440]"
+            disabled
+            title="Editing your name here is not available yet"
+            className="inline-grid min-h-[24px] min-w-[24px] cursor-not-allowed place-items-center border-0 bg-transparent p-0 text-[#387440]"
           >
             <EditNameIcon className="size-[16px]" />
           </button>

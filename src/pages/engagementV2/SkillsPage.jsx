@@ -266,7 +266,7 @@ const SkillsPage = () => {
             log('open edit dialog', skill.id);
             setEditingId(skill.id);
           }}
-          onAskColleague={() => log('ask a colleague (not drawn in Figma)')}
+          onAskColleague={null}
         />
       ) : (
         <SkillsEmptyScreen onAdd={openAdd} onImport={() => navigate('/profile/filling/cv')} />

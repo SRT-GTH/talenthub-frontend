@@ -50,7 +50,7 @@ const ProgressCard = ({ model }) => {
     <div
       className={classNames(
         'flex w-full max-w-[538px] items-center gap-[20px] rounded-[20px] border border-[rgba(28,42,33,0.1)] bg-white pb-[20px] pl-[20px] pr-[24px] pt-[20px]',
-        'shadow-[0_1px_2px_rgba(28,42,33,0.04),0_2px_8px_rgba(28,42,33,0.04)] playful:border-[1.5px] playful:border-[rgba(28,42,33,0.55)] max-sm:gap-[12px] max-sm:p-[14px]'
+        'shadow-[0_1px_2px_rgba(28,42,33,0.04),0_2px_8px_rgba(28,42,33,0.04)] playful:border-[1.5px] playful:border-[rgba(28,42,33,0.55)] playful:shadow-[4px_4px_0_rgba(28,42,33,.45),0_10px_24px_rgba(28,42,33,.06)] max-sm:gap-[12px] max-sm:p-[14px]'
       )}
     >
       <Ring pct={pct} gold={allDone} />

@@ -113,7 +113,7 @@ const PersonalityResult = ({ onRetake, onSave, view = null, showNote = true }) =
           {showNote ? (
             <section className={`${CARD} flex flex-col gap-[14px] p-[clamp(18px,1.62vw,28px)]`}>
               <div className="flex flex-col gap-[8px]">
-                <div className="flex items-baseline justify-between gap-2">
+                <div className="flex items-baseline gap-2">
                   <label
                     htmlFor={noteId}
                     className="font-sans text-[14px] leading-[24px] font-medium tracking-[0.2px] text-[#1c2a21]"
@@ -133,7 +133,7 @@ const PersonalityResult = ({ onRetake, onSave, view = null, showNote = true }) =
                     log('note change', e.target.value.length);
                     setNote(e.target.value);
                   }}
-                  className="h-[112px] w-full resize-none rounded-[10px] border border-solid border-[#cccccc] bg-white p-[14px_16px_13px_20px] font-sans text-[14px] leading-[20px] tracking-[0.2px] text-[#1c2a21] shadow-[0_1px_2px_rgba(28,42,33,0.04),0_2px_8px_rgba(28,42,33,0.04)] placeholder:text-[#595959] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green"
+                  className="h-[112px] w-full resize-none rounded-[10px] border border-solid border-[#cccccc] bg-white p-[14px_16px_13px_20px] font-sans text-[14px] leading-[20px] tracking-[0.2px] text-[#1c2a21] shadow-[0_1px_2px_rgba(28,42,33,0.04),0_2px_8px_rgba(28,42,33,0.04)] placeholder:text-[#595959] playful:shadow-[4px_4px_0_rgba(28,42,33,0.45),0_10px_24px_rgba(28,42,33,0.06)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green"
                 />
               </div>
               <p className="m-0 font-sans text-[12px] leading-[14px] font-medium text-[#595959]">

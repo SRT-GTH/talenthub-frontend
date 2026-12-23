@@ -107,7 +107,7 @@ export const WorkHero = ({ sticker }) => (
             <span className="text-[#387440]">actually been.</span>
           </h1>
           <span className="absolute top-[24px] left-[calc(100%-50px)] max-lg:hidden">
-            <Sticker rotate={-4} className="!flex">
+            <Sticker rotate={-4} className="playful:!flex">
               {sticker}
             </Sticker>
             <Star color="text-[#c8951a]" className="top-[-44px] left-[161px] size-[24px]" />
@@ -229,7 +229,8 @@ export const RoleCard = ({ role, example = false, onEdit, dragProps, onMove, isF
       {...(dragProps || {})}
       className={classNames(
         'relative flex items-start gap-[16px] rounded-[20px] bg-white py-[20px] pr-[20px] pl-[18px] max-sm:gap-[12px]',
-        CARD
+        CARD,
+        example && '!border-dashed'
       )}
       aria-label={role.title}
     >
@@ -256,7 +257,7 @@ export const RoleCard = ({ role, example = false, onEdit, dragProps, onMove, isF
           <WorkDragIcon className="size-[18px]" />
         </button>
       )}
-      <TypeTile role={role} filled={showCurrentSticker || example} />
+      <TypeTile role={role} filled={showCurrentSticker} />
       <div className="flex min-w-0 flex-1 flex-col gap-[6px]">
         <div className="flex flex-wrap items-center gap-[10px]">
           <h3 className="m-0 font-sans text-[18px] leading-[21px] font-semibold text-[#1c2a21]">
@@ -367,7 +368,7 @@ export const EmptyState = ({ onAdd, onImport, onSkip }) => (
     <button
       type="button"
       onClick={onSkip}
-      className="min-h-[24px] cursor-pointer border-0 bg-transparent p-0 font-sans text-[14px] leading-[17px] font-semibold text-[#595959] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green"
+      className="min-h-[24px] cursor-pointer border-0 bg-transparent p-0 font-sans text-[14px] leading-[17px] font-semibold text-[#595959] underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green"
     >
       No work experience yet? Skip this stage
     </button>

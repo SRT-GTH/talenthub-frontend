@@ -90,7 +90,7 @@ const ModePickerModal = ({ onClose, onPick }) => {
     <JourneyDialogShell
       labelId="mode-picker-title"
       onClose={onClose}
-      className="max-w-[1129px] rounded-[24px] border-[3px] border-[#c1d4c4] bg-white px-[clamp(16px,5.1vw,88px)] pb-[clamp(20px,4.9vw,84px)] pt-[clamp(24px,4.6vw,80px)] shadow-[0_5px_11px_-2px_rgba(27,36,44,0.06),0_2px_2px_-1px_rgba(27,35,44,0.04)] playful:border-[3px] playful:shadow-[0_8px_16px_rgba(27,36,44,0.06),0_2px_2px_rgba(27,35,44,0.04)]"
+      className="max-w-[1129px] outline-none rounded-[24px] border-[3px] border-[#c1d4c4] bg-white px-[clamp(16px,5.1vw,88px)] pb-[clamp(20px,4.9vw,84px)] pt-[clamp(24px,4.6vw,80px)] shadow-[0_5px_11px_-2px_rgba(27,36,44,0.06),0_2px_2px_-1px_rgba(27,35,44,0.04)] playful:border-[3px] playful:shadow-[0_8px_16px_rgba(27,36,44,0.06),0_2px_2px_rgba(27,35,44,0.04)]"
       closeClass="right-[37px] top-[28px] size-[28px] bg-[#ebf1ec] max-sm:right-[12px] max-sm:top-[12px]"
     >
       <div className="mx-auto flex max-w-[951px] flex-col gap-[20px] font-sans">

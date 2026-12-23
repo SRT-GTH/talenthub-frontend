@@ -78,7 +78,7 @@ const PersonalityArcadePage = () => {
           g.id === 'makola-haggle' ? update({ modal: 'details', game: g.id }) : play(g.id)
         }
         onFeatured={() => update({ modal: 'details', game: 'makola-haggle' })}
-        onSuggest={() => log('suggest a game (not drawn)')}
+        onSuggest={null}
       />
       <PageFooter
         note={HUB.footer.note}

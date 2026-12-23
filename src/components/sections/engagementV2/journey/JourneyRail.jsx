@@ -29,7 +29,7 @@ import { stageIconFor } from './stageIcons.js';
 const log = debug('JourneyRail');
 
 const CARD =
-  'flex flex-col rounded-[24px] border border-[rgba(28,42,33,0.1)] bg-white p-[24px] shadow-[0_1px_2px_rgba(28,42,33,0.04),0_2px_8px_rgba(28,42,33,0.04)] playful:border-[1.5px] playful:border-[rgba(28,42,33,0.55)] max-sm:p-[16px]';
+  'flex flex-col rounded-[24px] border border-[rgba(28,42,33,0.1)] bg-white p-[24px] shadow-[0_1px_2px_rgba(28,42,33,0.04),0_2px_8px_rgba(28,42,33,0.04)] playful:border-[1.5px] playful:border-[rgba(28,42,33,0.55)] playful:shadow-[4px_4px_0_rgba(28,42,33,.45),0_10px_24px_rgba(28,42,33,.06)] max-sm:p-[16px]';
 
 const UpNext = ({ model }) => {
   const navigate = useNavigate();
@@ -314,7 +314,7 @@ const Reassurance = ({ hoverFrame }) => {
           log('finish later -> dashboard');
           navigate('/home');
         }}
-        className="min-h-[24px] w-fit cursor-pointer border-0 bg-transparent p-0 text-left font-sans text-[14px] font-semibold leading-[17px] text-[#1c2a21]"
+        className="min-h-[24px] w-fit cursor-pointer border-0 bg-transparent p-0 text-left font-sans text-[14px] font-semibold leading-[17px] text-[#1c2a21] underline"
       >
         {COPY.finishLater}
       </button>

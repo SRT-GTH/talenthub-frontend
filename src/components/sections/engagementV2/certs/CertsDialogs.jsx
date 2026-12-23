@@ -407,7 +407,7 @@ export const CertFormDialog = ({ mode, cert, onClose, onSave, onDelete, live = f
         ) : null
       ) : (
         <>
-          <div className="flex flex-wrap items-center gap-[16px] rounded-[16px] border border-solid border-[#387440] bg-[#ebf1ec] p-[18px] playful:border-[1.5px]">
+          <div className="flex flex-wrap items-center gap-[16px] rounded-[16px] border border-dashed border-[#387440] bg-[#ebf1ec] p-[18px] playful:border-[1.5px]">
             <span
               className={classNames(
                 'inline-flex size-[56px] shrink-0 items-center justify-center rounded-[16px] bg-white text-[#387440]',
@@ -603,7 +603,7 @@ export const CertFormDialog = ({ mode, cert, onClose, onSave, onDelete, live = f
           <button
             type="button"
             onClick={onDelete}
-            className="inline-flex min-h-[24px] cursor-pointer items-center gap-[6px] border-0 bg-transparent p-0 font-sans text-[14px] leading-[17px] font-semibold text-[#902b20] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green"
+            className="inline-flex min-h-[24px] cursor-pointer items-center gap-[6px] border-0 bg-transparent p-0 font-sans text-[14px] leading-[17px] font-semibold text-[#902b20] underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green"
           >
             <CertsDeleteIcon className="size-[16px] text-[#387440]" />
             Delete this certificate

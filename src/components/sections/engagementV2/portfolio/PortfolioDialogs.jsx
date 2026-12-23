@@ -394,7 +394,7 @@ export const ProjectDialog = ({
             </Button>
           </div>
         ) : (
-          <div className="flex items-center gap-[16px] rounded-[16px] border border-solid border-[#387440] bg-[#ebf1ec] p-[18px] playful:border-[1.5px] max-sm:flex-wrap">
+          <div className="flex items-center gap-[16px] rounded-[16px] border border-dashed border-[#387440] bg-[#ebf1ec] p-[18px] playful:border-[1.5px] max-sm:flex-wrap">
             <span
               className={classNames(
                 'flex size-[56px] shrink-0 items-center justify-center rounded-[16px] bg-white text-[#387440]',
@@ -598,7 +598,7 @@ export const ProjectDialog = ({
               type="button"
               onClick={() => onDelete(project.id)}
               className={classNames(
-                'mr-auto inline-flex min-h-[24px] cursor-pointer items-center gap-[6px] border-0 bg-transparent p-0 font-sans text-[14px] leading-[17px] font-semibold text-[#902b20]',
+                'mr-auto inline-flex min-h-[24px] cursor-pointer items-center gap-[6px] border-0 bg-transparent p-0 font-sans text-[14px] leading-[17px] font-semibold underline text-[#902b20]',
                 FOCUS
               )}
             >

@@ -58,7 +58,7 @@ export const GoalCard = ({
   return (
     <article
       {...(example ? {} : dragProps)}
-      className={`relative flex items-start gap-4 py-5 pr-5 pl-[18px] ${CARD} rounded-[20px]`}
+      className={`relative flex items-start gap-4 py-5 pr-5 pl-[18px] ${CARD} rounded-[20px]${example ? ' !border-dashed' : ''}`}
       data-testid={example ? 'goal-example' : 'goal-card'}
     >
       {example ? null : (
@@ -105,7 +105,7 @@ export const GoalCard = ({
             <span
               className={`rounded-full px-[10px] py-[4px] font-sans text-[11px] font-semibold leading-[13px] max-lg:text-[12px] ${
                 primary
-                  ? 'border border-solid border-[rgba(28,42,33,0.12)] bg-[#387440] text-[#1c2a21] playful:border-[#1c2a21]'
+                  ? 'border border-solid border-[rgba(28,42,33,0.12)] bg-[#387440] text-white playful:border-[#1c2a21]'
                   : `bg-[#ebf1ec] text-[#387440] ${CHIP_LINE}`
               }`}
             >
@@ -186,7 +186,7 @@ export const GoalsEmpty = ({ onAdd, onSkip, minor = false }) => (
       <button
         type="button"
         onClick={onSkip}
-        className={`min-h-[24px] cursor-pointer border-0 bg-transparent p-0 font-sans text-[14px] font-semibold leading-[17px] text-[#595959] ${FOCUS_RING}`}
+        className={`min-h-[24px] cursor-pointer border-0 bg-transparent p-0 font-sans text-[14px] font-semibold leading-[17px] text-[#595959] underline ${FOCUS_RING}`}
       >
         Not sure yet? Skip this stage
       </button>
@@ -261,7 +261,7 @@ export const GoalsList = ({ goals, onEdit, onAdd, onReorder, onMoveBy, minor = f
       <button
         type="button"
         onClick={onAdd}
-        className={`flex min-h-[60px] w-full cursor-pointer items-center justify-center gap-2 rounded-[20px] border border-solid border-[#387440] bg-[#ebf1ec] p-5 font-sans text-[15px] font-semibold leading-[18px] text-[#387440] playful:border-[1.5px] ${FOCUS_RING}`}
+        className={`flex min-h-[60px] w-full cursor-pointer items-center justify-center gap-2 rounded-[20px] border border-dashed border-[#387440] bg-[#ebf1ec] p-5 font-sans text-[15px] font-semibold leading-[18px] text-[#387440] playful:border-[1.5px] ${FOCUS_RING}`}
       >
         <Icons.PlusIcon className="size-[18px]" />
         Add another goal

@@ -15,6 +15,7 @@ import {
   StarIcon,
   TrendUpIcon,
   TrophyIcon,
+  TrophyMedalIcon,
   UsersIcon,
 } from './JourneyIcons.jsx';
 import JourneyDialogShell from './JourneyDialogShell.jsx';
@@ -79,7 +80,7 @@ const MilestoneModal = ({ n, copy, onClose, onShare, onPrimary }) => {
             n === 1 ? (
               <GthEyeIcon className="h-[48px] w-[50px] text-white" />
             ) : (
-              <DiamondIcon className="size-[50px] text-white" />
+              <TrophyMedalIcon className="size-[50px] text-white" />
             ),
         };
   return (

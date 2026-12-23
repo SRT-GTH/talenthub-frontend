@@ -264,8 +264,8 @@ export const PitchCloseIcon = ({ className = '' }) => (
 );
 
 /* Sparkle used for the Playful "genz:doodle star" (same four-point shape as the repo's DoodleStar icons). */
-export const PitchDoodleStarIcon = ({ className = '' }) => (
-  <svg viewBox="0 0 22 22" fill="none" aria-hidden="true" className={className}>
+export const PitchDoodleStarIcon = ({ className = '', style }) => (
+  <svg viewBox="0 0 22 22" fill="none" aria-hidden="true" className={className} style={style}>
     <path
       d="M11 0C12.1 7.7 14.3 9.9 22 11C14.3 12.1 12.1 14.3 11 22C9.9 14.3 7.7 12.1 0 11C7.7 9.9 9.9 7.7 11 0Z"
       fill="currentColor"

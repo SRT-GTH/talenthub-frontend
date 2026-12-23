@@ -465,7 +465,7 @@ export const RoleDialog = ({
               <button
                 type="button"
                 onClick={() => setAddingTool(true)}
-                className="inline-flex min-h-[30px] cursor-pointer items-center gap-[5px] rounded-full border border-solid border-[#e7e7e7] bg-transparent py-[6px] pr-[12px] pl-[10px] font-sans text-[13px] leading-[16px] font-medium text-[#1c2a21] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green"
+                className="inline-flex min-h-[30px] cursor-pointer items-center gap-[5px] rounded-full border border-dashed border-[#e7e7e7] bg-transparent py-[6px] pr-[12px] pl-[10px] font-sans text-[13px] leading-[16px] font-medium text-[#1c2a21] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green"
               >
                 <WorkPlusDuoIcon className="size-[13px] text-[#387440]" />
                 Add tool
@@ -512,7 +512,7 @@ export const RoleDialog = ({
             <button
               type="button"
               onClick={() => onDelete(role.id)}
-              className="mr-auto inline-flex min-h-[24px] cursor-pointer items-center gap-[6px] border-0 bg-transparent p-0 font-sans text-[14px] leading-[17px] font-semibold text-[#902b20] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green"
+              className="mr-auto inline-flex min-h-[24px] cursor-pointer items-center gap-[6px] border-0 bg-transparent p-0 font-sans text-[14px] leading-[17px] font-semibold text-[#902b20] underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green"
             >
               <WorkTrashIcon className="size-[16px] text-[#387440]" />
               Delete this role

@@ -163,19 +163,19 @@ const JourneyMapCanvas = ({ model, hoverId, onHover, toast, onToast }) => {
             src={journeyMap}
             alt=""
             aria-hidden="true"
-            className="absolute inset-0 size-full object-cover [filter:brightness(1.08)_contrast(0.955)_saturate(0.45)]"
+            className="absolute inset-0 size-full object-cover [filter:brightness(1.08)_contrast(0.955)_saturate(0.45)] playful:[filter:none]"
           />
           <div
             aria-hidden="true"
             className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.42)_0%,rgba(255,255,255,0.22)_60%,rgba(255,255,255,0.12)_85%,rgba(255,255,255,0)_100%)]"
           />
-          <div aria-hidden="true" className="absolute inset-0 bg-[#f7f8f4]/[0.28]" />
+          <div aria-hidden="true" className="absolute inset-0 bg-[#f7f8f4]/[0.28] playful:hidden" />
 
           {REGION_LINES.map((y) => (
             <span
               key={y}
               aria-hidden="true"
-              className="absolute left-[24px] h-0 w-[1064px] border-t-[1.5px] border-white/[.85]"
+              className="absolute left-[24px] h-0 w-[1064px] border-t-[1.5px] border-dashed border-white/[.85]"
               style={{ top: y }}
             />
           ))}
@@ -212,7 +212,7 @@ const JourneyMapCanvas = ({ model, hoverId, onHover, toast, onToast }) => {
             />
             <path
               d={ROAD_START + travelled}
-              stroke="#387440"
+              stroke={model.next ? '#387440' : '#c8951a'}
               strokeWidth="6"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -276,7 +276,7 @@ const JourneyMapCanvas = ({ model, hoverId, onHover, toast, onToast }) => {
                   log('toast: view card (no destination drawn)');
                   onToast?.();
                 }}
-                className="ml-auto cursor-pointer whitespace-nowrap border-0 bg-transparent p-0 font-sans text-[14px] font-semibold leading-[17px] text-[#ffd86b]"
+                className="ml-auto cursor-pointer whitespace-nowrap border-0 bg-transparent p-0 font-sans text-[14px] font-semibold leading-[17px] text-[#ffd86b] underline"
               >
                 View card
               </button>
