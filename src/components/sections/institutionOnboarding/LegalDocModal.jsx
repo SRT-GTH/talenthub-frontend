@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import Button from '../../ui/Button.jsx';
 import ClampText from '../../ui/ClampText.jsx';
 import { CloseIcon } from '../../shared/assets.jsx';
+import { UNAVAILABLE_CLASS, unavailableProps } from '../../../utils/unavailable.js';
 import { debug } from '../../../utils/debug.js';
 import useDialogFocus from './useDialogFocus.js';
 
@@ -53,6 +54,7 @@ const TC_CONTENT = {
       heading: 'Parental notifications for minors are mandatory', // 2977:85552
       // 2977:85553
       body: 'For every student under 18 in your upload, GTH automatically sends an opt-out notification to the parent contact you provide. This cannot be turned off. You are responsible for supplying accurate parent contact data.',
+      accent: 'green',
     },
     {
       num: 4,
@@ -102,6 +104,7 @@ const PP_CONTENT = {
       heading: 'How long we keep it', // 2992:19870
       // 2992:19871
       body: 'For every student under 18 in your upload, GTH automatically sends an opt-out notification to the parent contact you provide. This cannot be turned off. You are responsible for supplying accurate parent contact data.',
+      accent: 'green',
     },
     {
       num: 4,
@@ -129,7 +132,6 @@ const PP_CONTENT = {
   },
   // 2992:19896
   summaryText: "Summary of 6 key points. This covers your institution's data — not student data.",
-  showReadFull: true,
 };
 
 // Data Consent & Use Policy  (2992:20197 – 2992:20267)
@@ -181,7 +183,6 @@ const DP_CONTENT = {
   },
   // 2992:20262
   summaryText: 'Summary of 5 key points. This covers what happens to the student data you upload.',
-  showReadFull: true,
 };
 
 const CONTENT_MAP = {
@@ -601,29 +602,14 @@ const LegalDocModal = ({ variant, onClose, onAccept }) => {
             >
               {content.summaryText}
             </p>
-            {content.showReadFull && (
-              <a
-                href="#"
-                onClick={(e) => {
-                  e.preventDefault();
-                  log('read full document clicked');
-                }}
-                className="relative shrink-0 inline-flex items-center gap-1 font-sans font-semibold text-brand-green hover:opacity-80 transition-opacity max-md:before:absolute max-md:before:-inset-x-2 max-md:before:-inset-y-3 max-md:before:content-['']"
-                style={{ fontSize: '12px', whiteSpace: 'nowrap' }}
-              >
-                Read full document
-                {/* small right-arrow icon */}
-                <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
-                  <path
-                    d="M2 5h6M5.5 2.5L8 5l-2.5 2.5"
-                    stroke="currentColor"
-                    strokeWidth="1.3"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </a>
-            )}
+            {/* Figma opens the whole document from here. None is published yet, so it says so. */}
+            <button
+              type="button"
+              className={`relative inline-flex h-[34px] shrink-0 items-center whitespace-nowrap rounded-[10px] border border-black/20 bg-white px-6 max-md:px-3 font-sans text-[12px] font-bold text-black shadow-[0_3px_0_rgba(17,17,17,0.25)] max-md:before:absolute max-md:before:-inset-x-2 max-md:before:-inset-y-2 max-md:before:content-[''] ${UNAVAILABLE_CLASS}`}
+              {...unavailableProps('The full legal text is not published yet.')}
+            >
+              Read full document
+            </button>
           </div>
 
           {/* Accept CTA */}

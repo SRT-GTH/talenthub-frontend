@@ -53,14 +53,14 @@ const CheckIcon = () => (
 const DataRow = ({ label, value, leftIcon }) => (
   <div className="flex items-center justify-between py-3 max-sm:py-2 border-b border-[#e6e6e6] last:border-b-0">
     <span
-      className="font-sans text-[12px] max-sm:text-[13px] lg:text-[14px] flex items-center leading-5 text-neutral-darker"
+      className="font-sans text-[12px] max-sm:text-[13px] flex items-center leading-5 text-neutral-darker"
       style={{ letterSpacing: '0.1px' }}
     >
       <span>{leftIcon && <span className="inline-flex mr-2 size-4">{leftIcon}</span>}</span>
       {label}
     </span>
     <span
-      className="font-sans  text-[12px] max-sm:text-[13px] lg:text-[14px] font-semibold leading-5 text-brand-green text-right max-w-[56%] truncate"
+      className="font-sans text-[12px] max-sm:text-[13px] font-semibold leading-5 text-brand-green text-right max-w-[56%] truncate"
       style={{ letterSpacing: '0.1px' }}
       title={value}
     >
@@ -112,7 +112,7 @@ const IdentityCapturedModal = ({ data, onClose }) => {
     >
       {/* Card */}
       <div
-        className="relative w-full max-w-[440px] rounded-3xl bg-white p-10 shadow-xl max-sm:p-4 max-sm:max-h-[92dvh] max-sm:overflow-y-auto max-sm:overscroll-contain max-sm:rounded-b-none max-sm:pb-[max(1rem,env(safe-area-inset-bottom))]"
+        className="relative w-full max-w-[440px] rounded-3xl border-[3px] border-[#c1d4c4] bg-white p-9 shadow-xl max-sm:p-4 max-sm:max-h-[92dvh] max-sm:overflow-y-auto max-sm:overscroll-contain max-sm:rounded-b-none max-sm:pb-[max(1rem,env(safe-area-inset-bottom))]"
         /* Prevent backdrop click from closing when clicking inside the card */
         onClick={(e) => e.stopPropagation()}
       >
@@ -132,15 +132,16 @@ const IdentityCapturedModal = ({ data, onClose }) => {
         {/* Header */}
         <div className="mb-6 flex flex-col items-center gap-4 max-sm:mb-3 max-sm:gap-2">
           {/* Icon box — 62×62, brand-green-light bg, rounded-2xl */}
-          <div className="flex size-[62px] shrink-0 items-center justify-center rounded-2xl bg-brand-green-light max-sm:size-10 max-sm:rounded-xl">
+          <div className="flex size-[62px] shrink-0 items-center justify-center rounded-2xl bg-[#e1eae2] max-sm:size-10 max-sm:rounded-xl">
             <CheckIcon />
           </div>
 
           <div className="flex flex-col items-center gap-1">
             <Captions
+              variant="step"
+              labelClassName=""
               className="w-fit max-sm:px-2.5 max-sm:py-0.5"
-              labelClassName="text-[#999999]"
-              items={[{ label: 'Institution Setup' }]}
+              items={[{ label: 'Institutional Setup' }]}
             />
 
             {/* Title */}
@@ -168,7 +169,7 @@ const IdentityCapturedModal = ({ data, onClose }) => {
         </div>
 
         {/* Data table — 5 rows */}
-        <div className="mb-4 rounded-[16px] bg-[#EBF1EC]/30 border border-brand-green-light-hover p-4 max-sm:mb-3 max-sm:rounded-xl max-sm:px-3 max-sm:py-1">
+        <div className="mb-4 rounded-[16px] bg-[#EBF1EC]/30 border border-[#c1d4c4] p-4 max-sm:mb-3 max-sm:rounded-xl max-sm:px-3 max-sm:py-1">
           <DataRow
             leftIcon={<PersonIcon className="text-brand-green" />}
             label="Institution Name"
@@ -213,7 +214,7 @@ const IdentityCapturedModal = ({ data, onClose }) => {
 
         <div className="flex items-center justify-center mt-3.5 max-sm:mt-2.5 gap-1">
           <ShieldIcon className="text-brand-green" />
-          <span className="text-[10px] max-lg:text-[12px] text-neutral-dark-hover ">
+          <span className="text-[12px] text-[#6b6b6b]">
             Data encrypted at rest · Ghana Data Protection Act compliant
           </span>
         </div>

@@ -1,13 +1,10 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { passwordError } from '../recruiterOnboarding/profile/profileValidation.js';
 import Button from '../../ui/Button.jsx';
 import StickyActionBar from '../../ui/form/StickyActionBar.jsx';
-import WavyDivider from '../../shared/WavyDivider.jsx';
-import Captions from '../../ui/Captions.jsx';
 import TextInput from '../../ui/form/TextInput.jsx';
 import PhoneInput from '../../ui/form/PhoneInput.jsx';
 import PasswordInput from '../../ui/form/PasswordInput.jsx';
@@ -17,9 +14,10 @@ import {
   UserIcon,
   BriefcaseIcon,
   MailIcon,
-  DiamondIcon,
+  ShareAlertDiamondIcon,
 } from '../../shared/assets.jsx';
 import ContactVerificationModal from './ContactVerificationModal.jsx';
+import { CTA_CLASS, LoginInstead, StepHead } from './onboardingParts.jsx';
 import { debug } from '../../../utils/debug.js';
 import ApiErrorNote from '../../shared/ApiErrorNote.jsx';
 import { getApiErrorMessage } from '../../../services/apiErrors.js';
@@ -96,7 +94,7 @@ const ContactInfoSection = () => {
     control,
     handleSubmit,
     watch,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, isValid },
   } = useForm({
     resolver: zodResolver(schema),
     // Pre-fill from the draft (never the password: it is not stored).
@@ -149,39 +147,26 @@ const ContactInfoSection = () => {
 
   return (
     /* flex-1 fills the space beside InstitutionRightPanel */
-    <div className="flex flex-1 items-start justify-center px-6 py-12 md:py-20 max-md:px-4 max-md:py-4">
-      <div className="flex w-full max-w-[762px] flex-col items-center gap-6 max-md:gap-3">
-        {/* Step badge — "02 · Contact Details" */}
-        <Captions
-          items={[{ index: '02', label: 'Contact Details' }]}
-          currentIndex={0}
-          className="max-md:self-start max-md:px-2.5 max-md:py-0.5"
-        />
-
-        {/* Headline — Instrument Serif, clamp 2rem→4rem */}
-        <h1
-          className="font-heading font-semibold max-w-[554px] text-center text-black max-md:self-start max-md:text-left max-md:text-[24px]! max-md:leading-tight!"
-          style={{
-            fontSize: 'clamp(2rem, 4.4vw, 4rem)',
-            lineHeight: 1.094,
-            letterSpacing: '-0.64px',
-          }}
+    <div className="flex flex-1 items-start justify-center px-6 py-12 md:py-16 max-md:px-4 max-md:py-4">
+      <div className="flex w-full max-w-[698px] flex-col items-center gap-[18px] max-md:gap-3">
+        <StepHead
+          index="02"
+          label="Contact"
+          title={
+            <>
+              Who&apos;s the primary <span className="text-brand-green">contact?</span>
+            </>
+          }
         >
-          Who&apos;s the primary <span className="text-brand-green">contact?</span>
-        </h1>
-
-        <p className="m-0 max-w-[554px] text-center font-sans text-[16px] leading-6 text-[#737373] max-md:self-start max-md:text-left">
           This person manages the account, receives credentials, is GTH&apos;s contact, and uploads
           students.
-        </p>
-
-        <WavyDivider />
+        </StepHead>
 
         {/* ── Form ── */}
         <form
           onSubmit={handleSubmit(onSubmit, onError)}
           noValidate
-          className="flex w-full flex-col gap-4 max-md:gap-3"
+          className="flex w-full flex-col gap-2 max-md:gap-3"
         >
           {/* Row 1: Full Name + Role / Title */}
           <div className="grid grid-cols-1 gap-4 max-md:gap-3 sm:grid-cols-2">
@@ -189,16 +174,16 @@ const ContactInfoSection = () => {
               leftIcon={<UserIcon />}
               label="Full Name"
               required
-              placeholder="e.g. Kwame Mensah"
+              placeholder="Enter your full name"
               error={errors.fullName?.message}
               autoComplete="name"
               {...register('fullName')}
             />
             <TextInput
               leftIcon={<BriefcaseIcon />}
-              label="Role /Title"
+              label="Role / Title"
               required
-              placeholder="e.g. Registrar"
+              placeholder="Enter your role title"
               error={errors.roleTitle?.message}
               autoComplete="organization-title"
               {...register('roleTitle')}
@@ -207,6 +192,7 @@ const ContactInfoSection = () => {
 
           {/* Row 2: Phone Number + Email Address */}
           <div className="grid grid-cols-1 gap-4 max-md:gap-3 sm:grid-cols-2">
+            {/* No "SMS verification" label (Figma has one): the code goes to the email, SMS is off. */}
             <Controller
               name="phoneNumber"
               control={control}
@@ -216,7 +202,6 @@ const ContactInfoSection = () => {
                   <PhoneInput
                     label="Phone Number"
                     required
-                    labelTrailing="SMS verification"
                     placeholder="24 000 0000"
                     value={field.value}
                     onChange={field.onChange}
@@ -233,13 +218,13 @@ const ContactInfoSection = () => {
               required
               labelTrailing="Email verification"
               type="email"
-              placeholder="e.g. kwame@atc.edu.gh"
+              placeholder="you@example.com"
               /* Show the diamond-icon helper text only when no error is present.
                  When error is set, Field's default AlertIcon + danger colour take over. */
               helperText={
-                emailError ? undefined : "We'll send a one-time verification code to this address."
+                emailError ? undefined : 'Important: your verification code will be sent here'
               }
-              helperIcon={emailError ? undefined : <DiamondIcon className="text-brand-green" />}
+              helperIcon={emailError ? undefined : <ShareAlertDiamondIcon />}
               helperIconClassName={emailError ? undefined : 'text-brand-green'}
               helperTextClassName={emailError ? undefined : 'text-brand-green'}
               error={emailError}
@@ -254,7 +239,7 @@ const ContactInfoSection = () => {
             <PasswordInput
               label="Password"
               required
-              placeholder="Min. 8 characters"
+              placeholder="Create a password"
               error={errors.password?.message}
               autoComplete="new-password"
               {...register('password')}
@@ -276,29 +261,18 @@ const ContactInfoSection = () => {
               type="submit"
               variant="primary"
               size="lg"
-              disabled={isSubmitting}
+              disabled={!isValid || isSubmitting}
+              state={isSubmitting ? 'active' : undefined}
               leftIcon={isSubmitting ? <LoadingSpinner stroke="#FEF1E7" /> : undefined}
-              rightIcon={!isSubmitting ? <ArrowRightIcon /> : undefined}
-              className="mt-2 w-full max-md:mt-0"
+              rightIcon={<ArrowRightIcon />}
+              className={`mt-[clamp(24px,10vh,112px)] max-md:mt-0 ${CTA_CLASS}`}
               aria-busy={isSubmitting}
             >
-              {isSubmitting ? 'Saving…' : 'Save & Continue'}
+              Fill In Your Contact Details
             </Button>
           </StickyActionBar>
 
-          {/* Already-have-account link */}
-          <div className="flex items-center justify-center gap-2 text-[14px] leading-6 max-md:text-[13px] max-md:leading-5">
-            <span className="text-content-helper" style={{ letterSpacing: '0.2px' }}>
-              Already Have an account?
-            </span>
-            <Link
-              to="/login"
-              className="font-semibold text-brand-green underline-offset-2 hover:underline relative max-md:before:absolute max-md:before:-inset-x-1 max-md:before:-inset-y-2.5 max-md:before:content-['']"
-              style={{ letterSpacing: '0.1px' }}
-            >
-              Log in Instead
-            </Link>
-          </div>
+          <LoginInstead />
         </form>
         <ApiErrorNote message={apiError} />
       </div>

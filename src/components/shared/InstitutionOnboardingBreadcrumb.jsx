@@ -8,18 +8,9 @@ const log = debug('InstitutionOnboardingBreadcrumb');
  * InstitutionOnboardingBreadcrumb — horizontal progress bar for the
  * institution bulk-onboarding wizard.
  *
- * Figma node: 2968:24850. 48px tall, bg-white with a 1px bottom hairline.
- *
- * Left section — 8 step pills with:
- *   • 16×16 check-circle icon (active = brand-green #387440, pending = #babab7)
- *   • 14px step label (capitalize, tracking 0.14px / 0.01em)
- *   • 24px-wide chevron separator between steps
- *
- * Right section — compact progress readout:
- *   • "COMPLETE" label  — 12px, #bfbfbf, uppercase, tracking 0.5px
- *   • Percentage text   — 14px, semibold, brand-green (#387440)
- *   • ProgressBar md (6px track, brand-green fill on brand-green-light)
- *     capped at w-[72px]
+ * Figma node: 2968:24850. 59px tall, white, 1px bottom hairline: 14px check discs (green when done or current),
+ * 14px labels, filled arrowheads, and a 245px "COMPLETE" readout with a 6px bar. The percentage is the real
+ * share of steps reached (Figma draws the same 78% on every frame).
  *
  * Props:
  *   currentStep      {number}  0-based index of the active step. Default 0.
@@ -40,31 +31,32 @@ const INSTITUTION_STEPS = [
 
 // ── inline icons ──────────────────────────────────────────────────────────
 
-/* 16×16 check-circle. stroke colour is inherited via `currentColor`. */
-const CheckCircleIcon = ({ className }) => (
-  <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" className={className}>
-    <circle cx="8" cy="8" r="7" stroke="currentColor" strokeWidth="1.5" />
+/* 14px filled disc with a white tick (Figma 2968:24850). Disc colour comes from `currentColor`. */
+const CheckDiscIcon = ({ className }) => (
+  <svg viewBox="0 0 14 14" fill="none" aria-hidden="true" className={className}>
+    <circle cx="7" cy="7" r="7" fill="currentColor" />
     <path
-      d="M5 8.3l2 2L11 5.5"
-      stroke="currentColor"
-      strokeWidth="1.5"
+      d="M4 7.2l2.1 2.1L10 5.2"
+      stroke="#fff"
+      strokeWidth="1.4"
       strokeLinecap="round"
       strokeLinejoin="round"
     />
   </svg>
 );
 
-/* 4×6 right-pointing chevron inside a 24px-wide container (Figma separator). */
-const StepSeparator = () => (
-  <span aria-hidden="true" className="inline-flex w-6 shrink-0 items-center justify-center">
-    <svg viewBox="0 0 4 6" fill="none" className="text-[#babab7]" style={{ width: 4, height: 6 }}>
-      <path
-        d="M1 1l2 2-2 2"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+/* Filled arrowhead between two steps: green once the step before it is done. */
+const StepSeparator = ({ passed }) => (
+  <span
+    aria-hidden="true"
+    className="inline-flex shrink-0 items-center justify-center px-3 xl:px-[17px]"
+  >
+    <svg
+      viewBox="0 0 6 8"
+      className={passed ? 'text-brand-green' : 'text-[#999]'}
+      style={{ width: 6, height: 8 }}
+    >
+      <path d="M1 1.2v5.6L5 4z" fill="currentColor" stroke="currentColor" strokeLinejoin="round" />
     </svg>
   </span>
 );
@@ -85,7 +77,7 @@ const InstitutionOnboardingBreadcrumb = ({ currentStep = 0, completionPercent })
   return (
     <nav
       aria-label="Institution onboarding steps"
-      className="flex h-12 items-center gap-0 bg-white px-6 max-md:h-auto max-md:px-0 max-md:py-0"
+      className="flex h-[59px] items-center gap-0 bg-white px-6 xl:px-[54px] max-md:h-auto max-md:px-0 max-md:py-0"
       style={{ borderBottom: '1px solid #e7e7e7' }}
     >
       {/* ── Phones: one slim row "Step 3 of 8 · Contact  38%" with a 3px progress line (<= 36px) ── */}
@@ -135,16 +127,16 @@ const InstitutionOnboardingBreadcrumb = ({ currentStep = 0, completionPercent })
           return (
             <li key={step} className="inline-flex shrink-0 items-center">
               {/* Separator (before every step except the first) */}
-              {index > 0 && <StepSeparator />}
+              {index > 0 && <StepSeparator passed={index <= currentStep} />}
 
               {/* Step pill — icon + label */}
               <span
-                className="inline-flex items-center gap-1.5"
+                className="inline-flex items-center gap-1.5 xl:gap-3"
                 aria-current={isActive ? 'step' : undefined}
               >
-                <CheckCircleIcon
+                <CheckDiscIcon
                   className={[
-                    'size-4 shrink-0',
+                    'size-3.5 shrink-0',
                     isActive || isDone ? 'text-brand-green' : 'text-[#babab7]',
                   ].join(' ')}
                 />
@@ -152,8 +144,8 @@ const InstitutionOnboardingBreadcrumb = ({ currentStep = 0, completionPercent })
                   className="font-sans text-[14px] capitalize"
                   style={{
                     letterSpacing: '0.14px' /* 0.01em at 14px — Figma token */,
-                    fontWeight: isActive ? 600 : 500,
-                    color: isActive ? '#387440' : '#babab7',
+                    fontWeight: isActive ? 600 : 400,
+                    color: isActive ? '#387440' : '#6b6b6b',
                     lineHeight: '20px',
                   }}
                 >
@@ -174,18 +166,18 @@ const InstitutionOnboardingBreadcrumb = ({ currentStep = 0, completionPercent })
            which did not match the Figma spec. ── */}
       <div
         className="ml-4 flex shrink-0 flex-col gap-[4px] max-md:hidden"
-        style={{ width: 'clamp(120px, 14vw, 180px)' }}
+        style={{ width: 'clamp(120px, 14.2vw, 245px)' }}
         aria-label={`${pct}% complete`}
       >
         {/* Row 1 — "COMPLETE" left, percentage right */}
         <div className="flex items-center justify-between">
           {/* 3010:40727 — "COMPLETE" label */}
           <span
-            className="hidden font-sans text-[12px] uppercase sm:block"
+            className="hidden font-sans text-[14px] uppercase sm:block"
             style={{
               letterSpacing: '0.5px',
-              color: '#bfbfbf',
-              lineHeight: '16px',
+              color: '#6b6b6b',
+              lineHeight: '20px',
             }}
           >
             COMPLETE
@@ -193,7 +185,7 @@ const InstitutionOnboardingBreadcrumb = ({ currentStep = 0, completionPercent })
           {/* 3010:40729 — percentage value */}
           <span
             className="font-sans text-[14px] font-semibold"
-            style={{ color: '#387440', lineHeight: '24px' }}
+            style={{ color: '#387440', lineHeight: '20px' }}
           >
             {pct}%
           </span>

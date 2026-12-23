@@ -1,19 +1,20 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Button from '../../ui/Button.jsx';
+import Captions from '../../ui/Captions.jsx';
 import VerificationCode from '../../ui/form/VerificationCode.jsx';
 import {
   ArrowRightIcon,
-  MessageBubbleIcon,
+  LoadingSpinner,
   ClockIcon,
   ShieldCheckIcon,
   SuccessCheckIcon,
-  UserIcon,
-  BriefcaseIcon,
   PhoneIcon,
   MailIcon,
   CloseIcon,
 } from '../../shared/assets.jsx';
+import codeIcon from '../../../assets/institution/onboarding/bulk-code-icon.svg';
+import { CTA_CLASS } from './onboardingParts.jsx';
 import { classNames } from '../../../utils/classNames.js';
 import { debug } from '../../../utils/debug.js';
 import useDialogFocus from './useDialogFocus.js';
@@ -21,34 +22,22 @@ import { verifyContactCode, sendContactCode } from '../../../services/institutio
 import { getApiErrorCode, getApiErrorMessage } from '../../../services/apiErrors.js';
 import { splitFullName } from '../../../services/onboardingMappers.js';
 
+const CODE_SECONDS = 15 * 60;
+
 // SMS codes need an SMS provider; until then only the email is verified.
 const SMS_ENABLED = import.meta.env.VITE_SMS_OTP_ENABLED === 'true';
 
 const log = debug('ContactVerificationModal');
 
 /*
- * ContactVerificationModal — dual-channel OTP verification modal for the
- * institution contact step (step 2 of 8).
+ * ContactVerificationModal: the emailed 6-digit code of the institution contact step, then "You're verified".
+ * Figma: 2999:27562 (empty), 2999:28440 (wrong code), 2999:29408 (filled), 2999:30375 (verified).
  *
- * Stage machine:
- *   'otp'     → shows 6-box OTP entry, SMS/Email tab switcher, countdown.
- *   'success' → shows verified confirmation + data summary + Continue CTA.
+ * Figma verifies phone and email together. The backend emails one code and has no SMS provider yet, so only the
+ * email channel shows until VITE_SMS_OTP_ENABLED is on (then an SMS / Email switch appears above the boxes).
+ * Codes live 15 minutes, 5 tries each, one resend a minute (backend mixins/auth/contactVerification.mixin.js).
  *
- * OTP flow:
- *   1. Opens on the SMS tab with a 10-minute countdown.
- *   2. User enters 6-digit code → clicks "Verify Phone Number".
- *   3. Marks sms verified, auto-switches to email tab.
- *   4. User enters email OTP → clicks "Verify Email & Complete".
- *   5. Both verified → stage = 'success'.
- *
- * Mock verification: any complete 6-digit entry is accepted as valid.
- * Real API call can replace handleVerify() in a future sprint.
- *
- * Props:
- *   data    {object}  Submitted form values from ContactInfoSection:
- *                     fullName, roleTitle, phoneNumber, email, password,
- *                     confirmPassword.
- *   onClose {function} Called on backdrop/ESC dismiss.
+ * Props: data (the contact form values), onClose (X, backdrop, Escape and "Change contact details").
  */
 
 // ── helpers ───────────────────────────────────────────────────────────────
@@ -78,7 +67,7 @@ const maskEmail = (email) => {
 
 const DataRow = ({ label, value, icon }) => (
   <div className="flex items-center justify-between py-3 max-sm:py-2 border-b border-[#e6e6e6] last:border-b-0">
-    <span className="inline-flex items-center gap-2 font-sans text-[12px] max-sm:text-[13px] lg:text-[14px] leading-5 text-neutral-darker">
+    <span className="inline-flex items-center gap-2 font-sans text-[12px] max-sm:text-[13px] leading-5 text-neutral-darker">
       {icon && (
         <span className="inline-flex size-4 text-neutral-darker" aria-hidden="true">
           {icon}
@@ -87,7 +76,7 @@ const DataRow = ({ label, value, icon }) => (
       {label}
     </span>
     <span
-      className="font-sans text-[12px] max-sm:text-[13px] lg:text-[14px] font-semibold leading-5 text-brand-green text-right max-w-[56%] truncate"
+      className="font-sans text-[12px] max-sm:text-[13px] font-semibold leading-5 text-brand-green text-right max-w-[56%] truncate"
       title={value}
     >
       {value || <span className="font-normal text-[#babab7] italic">—</span>}
@@ -108,9 +97,11 @@ const ContactVerificationModal = ({ data, onClose }) => {
   const [activeTab, setActiveTab] = useState(SMS_ENABLED ? 'sms' : 'email'); // 'sms' | 'email'
   const [verified, setVerified] = useState({ sms: !SMS_ENABLED, email: false });
   const [error, setError] = useState('');
+  const [isRejected, setIsRejected] = useState(false); // this exact code was refused
   const [isVerifying, setIsVerifying] = useState(false);
   const [code, setCode] = useState('');
-  const [timeLeft, setTimeLeft] = useState(600); // 10 min
+  const [timeLeft, setTimeLeft] = useState(CODE_SECONDS);
+  const [attemptsLeft, setAttemptsLeft] = useState(null); // known after a wrong code
   const [resendLeft, setResendLeft] = useState(59); // 59s resend delay
 
   log('render', { stage, activeTab, verified, codeLength: code.length, timeLeft, resendLeft });
@@ -171,6 +162,8 @@ const ContactVerificationModal = ({ data, onClose }) => {
         const apiCode = getApiErrorCode(err);
         log.error('verify failed:', apiCode);
         setError(getApiErrorMessage(err));
+        setIsRejected(apiCode === 'OTP_INVALID');
+        setAttemptsLeft(err?.response?.data?.data?.attemptsRemaining ?? null);
         setIsVerifying(false);
         return;
       }
@@ -201,7 +194,8 @@ const ContactVerificationModal = ({ data, onClose }) => {
     setError('');
     try {
       await sendContactCode({ email: data?.email, firstName: splitFullName(data?.fullName).first });
-      setTimeLeft(900);
+      setTimeLeft(CODE_SECONDS);
+      setAttemptsLeft(null);
     } catch (err) {
       setError(getApiErrorMessage(err));
     }
@@ -219,7 +213,7 @@ const ContactVerificationModal = ({ data, onClose }) => {
   const isCodeComplete = code.length === 6;
   const isExpired = timeLeft <= 0;
 
-  const verifyButtonLabel = activeTab === 'sms' ? 'Verify Phone Number' : 'Verify Email & Complete';
+  const verifyButtonLabel = activeTab === 'sms' ? 'Verify Phone Number' : 'Verify Email & Continue';
 
   // ─────────────────────────────────────────────────────────────────────
   // OTP STAGE
@@ -236,7 +230,7 @@ const ContactVerificationModal = ({ data, onClose }) => {
         onClick={handleBackdropClick}
       >
         <div
-          className="relative w-full max-w-[540px] rounded-3xl bg-white p-8 md:p-10 shadow-xl max-sm:p-4 max-sm:max-h-[92dvh] max-sm:overflow-y-auto max-sm:overscroll-contain max-sm:rounded-b-none max-sm:pb-[max(1rem,env(safe-area-inset-bottom))]"
+          className="relative w-full max-w-[460px] rounded-3xl border-[3px] border-[#c1d4c4] bg-white p-9 shadow-xl max-sm:p-4 max-sm:max-h-[92dvh] max-sm:overflow-y-auto max-sm:overscroll-contain max-sm:rounded-b-none max-sm:pb-[max(1rem,env(safe-area-inset-bottom))]"
           onClick={(e) => e.stopPropagation()}
         >
           {/* ── Close button (✕) — absolutely positioned top-right ── */}
@@ -253,16 +247,24 @@ const ContactVerificationModal = ({ data, onClose }) => {
           </button>
 
           {/* ── Header ── */}
-          <div className="mb-6 flex flex-col items-center gap-4 text-center max-sm:mb-3 max-sm:gap-2">
-            <div className="flex size-[64px] shrink-0 items-center justify-center rounded-2xl bg-brand-green-light max-sm:size-10 max-sm:rounded-xl">
-              <MessageBubbleIcon />
+          <div className="mb-6 flex flex-col items-center gap-3 text-center max-sm:mb-3 max-sm:gap-2">
+            <div className="flex size-[64px] shrink-0 items-center justify-center rounded-[10px] bg-brand-green-light max-sm:size-10">
+              <img src={codeIcon} alt="" aria-hidden="true" className="size-7 max-sm:size-5" />
             </div>
+            {!SMS_ENABLED && (
+              <span className="inline-flex h-6 items-center gap-1 rounded-[4px] bg-brand-green-light px-3 font-sans text-[12px] font-medium text-brand-green">
+                <span className="inline-flex size-3 [&>svg]:size-full" aria-hidden="true">
+                  <MailIcon />
+                </span>
+                Email
+              </span>
+            )}
             <div className="flex flex-col gap-1">
               <h2
                 id="contact-verify-title"
                 className="font-heading font-semibold text-black"
                 style={{
-                  fontSize: 'clamp(1.375rem, 2.2vw, 1.875rem)',
+                  fontSize: 'clamp(1.375rem, 2.2vw, 1.75rem)',
                   lineHeight: 1.2,
                   letterSpacing: '-0.24px',
                 }}
@@ -273,64 +275,79 @@ const ContactVerificationModal = ({ data, onClose }) => {
                 className="font-sans text-[14px] leading-5 text-[#737373] max-sm:text-[13px]"
                 style={{ letterSpacing: '0.1px' }}
               >
-                Enter the 6-digit code sent to{' '}
-                <span className="font-semibold text-content-primary">{currentTarget}</span>
+                We sent a 6-digit code to confirm your contact details.
+                <span className="block text-[12px] font-semibold text-[#2a5730]">
+                  {currentTarget}
+                </span>
               </p>
+              <button
+                type="button"
+                onClick={() => onClose?.()}
+                className="relative self-center font-sans text-[12px] font-medium leading-5 text-brand-green underline underline-offset-2 before:absolute before:-inset-x-2 before:-inset-y-1 before:content-['']"
+              >
+                Change contact details
+              </button>
             </div>
           </div>
 
           {/* ── Tab switcher ── */}
-          <div className="mb-5 max-sm:mb-3 flex rounded-xl bg-[#f5f5f5] p-1 gap-1">
-            {(SMS_ENABLED ? ['sms', 'email'] : ['email']).map((tab) => (
-              <button
-                key={tab}
-                type="button"
-                onClick={() => {
-                  if (tab !== activeTab) {
-                    log('manual tab switch to:', tab);
-                    setActiveTab(tab);
-                  }
-                }}
-                className={classNames(
-                  'flex-1 rounded-lg py-2 text-[13px] font-medium transition-all duration-150',
-                  activeTab === tab
-                    ? 'bg-white shadow-sm text-content-primary'
-                    : 'text-content-helper hover:text-content-primary'
-                )}
-                aria-pressed={activeTab === tab}
-              >
-                {tab === 'sms' ? (
-                  <span className="inline-flex items-center justify-center gap-1.5">
-                    {verified.sms && (
-                      <span className="inline-flex size-3.5 items-center justify-center rounded-full bg-brand-green text-white text-[9px] max-lg:text-[12px]">
-                        ✓
-                      </span>
-                    )}
-                    SMS
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center justify-center gap-1.5">
-                    {verified.email && (
-                      <span className="inline-flex size-3.5 items-center justify-center rounded-full bg-brand-green text-white text-[9px] max-lg:text-[12px]">
-                        ✓
-                      </span>
-                    )}
-                    Email
-                  </span>
-                )}
-              </button>
-            ))}
-          </div>
+          {SMS_ENABLED && (
+            <div className="mb-5 max-sm:mb-3 flex rounded-xl bg-[#f5f5f5] p-1 gap-1">
+              {['sms', 'email'].map((tab) => (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => {
+                    if (tab !== activeTab) {
+                      log('manual tab switch to:', tab);
+                      setActiveTab(tab);
+                    }
+                  }}
+                  className={classNames(
+                    'flex-1 rounded-lg py-2 text-[13px] font-medium transition-all duration-150',
+                    activeTab === tab
+                      ? 'bg-white shadow-sm text-content-primary'
+                      : 'text-content-helper hover:text-content-primary'
+                  )}
+                  aria-pressed={activeTab === tab}
+                >
+                  {tab === 'sms' ? (
+                    <span className="inline-flex items-center justify-center gap-1.5">
+                      {verified.sms && (
+                        <span className="inline-flex size-3.5 items-center justify-center rounded-full bg-brand-green text-white text-[9px] max-lg:text-[12px]">
+                          ✓
+                        </span>
+                      )}
+                      SMS
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center justify-center gap-1.5">
+                      {verified.email && (
+                        <span className="inline-flex size-3.5 items-center justify-center rounded-full bg-brand-green text-white text-[9px] max-lg:text-[12px]">
+                          ✓
+                        </span>
+                      )}
+                      Email
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
+          )}
 
           {/* ── OTP boxes ── */}
           <div className="mb-5 max-sm:mb-3 flex justify-center">
             <VerificationCode
               length={6}
-              splitAfter={3}
+              boxSize={60}
+              cellGap={4}
+              emptyPlaceholder="-"
               value={code}
               onChange={(val) => {
                 log('code updated, length:', val.length);
                 setCode(val);
+                setError('');
+                setIsRejected(false);
               }}
               onComplete={(val) => {
                 log('code complete:', val);
@@ -343,20 +360,27 @@ const ContactVerificationModal = ({ data, onClose }) => {
           </div>
 
           {/* ── Timer ── */}
-          <div className="mb-4 max-sm:mb-2 flex items-center justify-center gap-1.5">
+          <div className="mb-1 flex items-center justify-center gap-1.5">
             <ClockIcon className={isExpired ? 'text-danger' : 'text-content-helper'} />
             <span
               className={classNames(
-                'font-sans text-[13px] leading-5',
+                'font-sans text-[12px] leading-5',
                 isExpired ? 'text-danger font-medium' : 'text-content-helper'
               )}
             >
-              {isExpired ? 'Code expired' : `Code expires in ${formatTime(timeLeft)}`}
+              {isExpired ? (
+                'Code expired'
+              ) : (
+                <>
+                  Code expires in{' '}
+                  <span className="font-semibold text-brand-green">{formatTime(timeLeft)}</span>
+                </>
+              )}
             </span>
           </div>
 
           {/* ── Resend ── */}
-          <div className="mb-5 max-sm:mb-3 flex items-center justify-center gap-1 text-[13px]">
+          <div className="mb-5 max-sm:mb-3 flex items-center justify-center gap-1 text-[12px]">
             <span className="text-content-helper">Didn&apos;t receive it?</span>
             <button
               type="button"
@@ -378,16 +402,15 @@ const ContactVerificationModal = ({ data, onClose }) => {
             type="button"
             variant="primary"
             size="lg"
-            disabled={!isCodeComplete || isExpired || isVerifying}
+            disabled={!isCodeComplete || isExpired || isVerifying || isRejected}
+            state={isVerifying ? 'active' : undefined}
+            aria-busy={isVerifying || undefined}
+            leftIcon={isVerifying ? <LoadingSpinner stroke="#FEF1E7" /> : undefined}
             rightIcon={<ArrowRightIcon />}
             onClick={handleVerify}
-            className="w-full mb-4 max-sm:mb-3"
+            className={`mb-4 max-sm:mb-3 ${CTA_CLASS}`}
           >
-            {isVerifying
-              ? 'Verifying…'
-              : isCodeComplete
-                ? verifyButtonLabel
-                : 'Enter all 6 digits to continue'}
+            {isCodeComplete ? verifyButtonLabel : 'Enter all 6 digits to continue'}
           </Button>
           {error && (
             <p
@@ -399,10 +422,16 @@ const ContactVerificationModal = ({ data, onClose }) => {
             </p>
           )}
 
+          {attemptsLeft !== null && (
+            <p className="mb-2 text-center font-sans text-[12px] leading-4 text-[#70706e]">
+              {attemptsLeft} {attemptsLeft === 1 ? 'attempt' : 'attempts'} remaining
+            </p>
+          )}
+
           {/* ── Trust badge ── */}
           <div className="flex items-center justify-center gap-1">
             <ShieldCheckIcon className="text-brand-green" />
-            <span className="text-[10px] max-lg:text-[12px] text-neutral-dark-hover">
+            <span className="text-[12px] text-[#6b6b6b]">
               Data encrypted at rest · Ghana Data Protection Act compliant
             </span>
           </div>
@@ -425,7 +454,7 @@ const ContactVerificationModal = ({ data, onClose }) => {
       onClick={handleBackdropClick}
     >
       <div
-        className="relative w-full max-w-[440px] rounded-3xl bg-white p-10 shadow-xl max-sm:p-4 max-sm:max-h-[92dvh] max-sm:overflow-y-auto max-sm:overscroll-contain max-sm:rounded-b-none max-sm:pb-[max(1rem,env(safe-area-inset-bottom))]"
+        className="relative w-full max-w-[440px] rounded-3xl border-[3px] border-[#c1d4c4] bg-white p-9 shadow-xl max-sm:p-4 max-sm:max-h-[92dvh] max-sm:overflow-y-auto max-sm:overscroll-contain max-sm:rounded-b-none max-sm:pb-[max(1rem,env(safe-area-inset-bottom))]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* ── Close button (✕) — absolutely positioned top-right ── */}
@@ -443,9 +472,15 @@ const ContactVerificationModal = ({ data, onClose }) => {
 
         {/* ── Header ── */}
         <div className="mb-6 flex flex-col items-center gap-4 text-center max-sm:mb-3 max-sm:gap-2">
-          <div className="flex size-[62px] shrink-0 items-center justify-center rounded-2xl bg-brand-green-light max-sm:size-10 max-sm:rounded-xl">
+          <div className="flex size-[64px] shrink-0 items-center justify-center rounded-[10px] bg-[#e1eae2] max-sm:size-10">
             <SuccessCheckIcon />
           </div>
+          <Captions
+            variant="step"
+            labelClassName=""
+            className="w-fit max-sm:px-2.5 max-sm:py-0.5"
+            items={[{ label: 'Contact verified' }]}
+          />
           <div className="flex flex-col gap-1">
             <h2
               id="contact-success-title"
@@ -459,7 +494,7 @@ const ContactVerificationModal = ({ data, onClose }) => {
               You’re <span className="text-brand-green">Verified</span>
             </h2>
             <p
-              className="font-sans text-[14px] leading-5 text-[#959592] max-sm:text-[13px]"
+              className="font-sans text-[12px] leading-5 text-[#6b6b6b] max-sm:text-[13px]"
               style={{ letterSpacing: '0.1px' }}
             >
               {/* Docs (GTH_Onboarding_v1.3_POST_REVIEW_1.md, contact verification): OTP goes by SMS and/or email; this build verifies email only while SMS_ENABLED is off. */}
@@ -471,11 +506,9 @@ const ContactVerificationModal = ({ data, onClose }) => {
         </div>
 
         {/* ── Summary table ── */}
-        <div className="mb-4 rounded-2xl bg-[#EBF1EC]/30 border border-brand-green-light-hover p-4 max-sm:mb-3 max-sm:rounded-xl max-sm:px-3 max-sm:py-1">
-          <DataRow icon={<UserIcon />} label="Contact Name" value={data?.fullName} />
-          <DataRow icon={<BriefcaseIcon />} label="Role / Title" value={data?.roleTitle} />
-          {SMS_ENABLED && <DataRow icon={<PhoneIcon />} label="Phone Number" value={maskedPhone} />}
-          <DataRow icon={<MailIcon />} label="Email Address" value={maskedEmail} />
+        <div className="mb-4 rounded-2xl bg-[#EBF1EC]/30 border border-[#c1d4c4] p-4 max-sm:mb-3 max-sm:rounded-xl max-sm:px-3 max-sm:py-1">
+          {SMS_ENABLED && <DataRow icon={<PhoneIcon />} label="Phone" value={maskedPhone} />}
+          <DataRow icon={<MailIcon />} label="Email" value={maskedEmail} />
         </div>
 
         {/* Divider */}
@@ -495,7 +528,7 @@ const ContactVerificationModal = ({ data, onClose }) => {
 
         <div className="flex items-center justify-center mt-3.5 max-sm:mt-2.5 gap-1">
           <ShieldCheckIcon className="text-brand-green" />
-          <span className="text-[10px] max-lg:text-[12px] text-neutral-dark-hover">
+          <span className="text-[12px] text-[#6b6b6b]">
             Data encrypted at rest · Ghana Data Protection Act compliant
           </span>
         </div>
