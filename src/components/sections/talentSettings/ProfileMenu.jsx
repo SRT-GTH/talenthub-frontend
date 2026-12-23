@@ -1,6 +1,6 @@
 import { savePreferences } from '../../../services/settings.api.js';
 import { invalidateAccountOverview, useAccountOverview } from './useLiveSettings.js';
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { classNames } from '../../../utils/classNames.js';
 import { debug } from '../../../utils/debug.js';
@@ -25,6 +25,7 @@ import { TALENT_PROFILE } from '../talentHome/talentShellData.js';
 import { STORAGE_KEYS } from '../../../constants/storageKeys.js';
 import { isLoggedIn } from '../../../services/auth.api.js';
 import { EMMA } from '../talentHome/emmaPersona.js';
+import { useTalentSpaceRows } from '../talentHome/talentSwitcher.js';
 import emmaPhoto from '../../../assets/parent/emma.webp';
 import TermsModal from '../../shared/TermsModal.jsx';
 import PrivacyPolicyModal from '../../shared/PrivacyPolicyModal.jsx';
@@ -206,6 +207,8 @@ const ProfileMenu = ({ settings }) => {
   const asEmma = query.get('as') === 'emma';
   const drawn = settings.demo || asEmma || !isLoggedIn();
   const overview = useAccountOverview({ enabled: !drawn });
+  // "Switch to Parent view / Recruiter view": only for an account that really holds that role too (none for a single-role talent).
+  const spaceRows = useTalentSpaceRows({});
   const me = overview?.account;
   const langId = overview?.preferences?.language?.language || 'en';
   const langLabel = (LANGUAGES.find((l) => toSettingsLang(l.id) === langId) || LANGUAGES[0]).label;
@@ -498,6 +501,19 @@ const ProfileMenu = ({ settings }) => {
         <Divider />
 
         <div className="relative flex w-full shrink-0 flex-col items-start gap-[6px]">
+          {spaceRows.map((r) => (
+            <Fragment key={r.space}>
+              {item(`space-${r.space}`, {
+                icon: <ProfileMenuUserIcon className="size-[20px]" />,
+                label: r.busy ? 'Switching…' : r.label,
+                onActivate: () => {
+                  if (r.busy) return;
+                  settings.update({ menu: null });
+                  r.go();
+                },
+              })}
+            </Fragment>
+          ))}
           {item('help', {
             icon: <ProfileMenuHelpIcon className="size-[20px]" />,
             label: 'Help and support',

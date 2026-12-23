@@ -1,4 +1,6 @@
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import { clearSwitchedTo, peekSwitchedTo } from '../../../services/spaces.api.js';
 import { debug } from '../../../utils/debug.js';
 
 const log = debug('SpaceBanner');
@@ -6,14 +8,24 @@ const log = debug('SpaceBanner');
 /*
  * SpaceBanner — "toast · switched to My career" (Figma 10036:1295 on TC-01): a dark #1c2a21 pill, r16, p12/16, gap 12, 543 wide, drawn at the top of the page under the nav, centred over the content:
  * a white user glyph, "You’re in My career" 14/600 over a 12/400 line (80 %), and "Back to Parent view" 13/600 #f2c74a on the right. Shown while the talent home is `?as=emma` (a parent who is also a talent).
- * Props: persona (emmaPersona.js EMMA). "Back to Parent view" goes to /parent.
+ * Props: switcher (talentSwitcher.js: banner copy + goParent). Sample (`?as=emma`): always shown, "Back to Parent view" opens /parent.
+ * Live (a real account holding both roles): shown once, right after a switch lands here (services/spaces.api.js peekSwitchedTo), for 10 s or until dismissed by leaving; "Back to Parent view" switches back.
  */
-const SpaceBanner = ({ persona }) => {
-  const navigate = useNavigate();
+const SpaceBanner = ({ switcher }) => {
   const { search } = useLocation();
+  const live = switcher.kind === 'live';
+  const [shown, setShown] = useState(() => !live || peekSwitchedTo() === 'career');
+  useEffect(() => {
+    if (!live || !shown) return undefined;
+    const t = window.setTimeout(() => {
+      clearSwitchedTo();
+      setShown(false);
+    }, 10_000);
+    return () => window.clearTimeout(t);
+  }, [live, shown]);
   // TC-02 (the switch menu open) draws no banner.
-  if (new URLSearchParams(search).get('menu') === 'switch') return null;
-  const { title, body, back } = persona.banner;
+  if (!shown || new URLSearchParams(search).get('menu') === 'switch') return null;
+  const { title, body, back } = switcher.banner;
   return (
     <div
       role="status"
@@ -44,9 +56,11 @@ const SpaceBanner = ({ persona }) => {
         </div>
         <button
           type="button"
+          disabled={switcher.busy}
           onClick={() => {
             log('back to Parent view');
-            navigate('/parent');
+            clearSwitchedTo();
+            switcher.goParent();
           }}
           className="shrink-0 cursor-pointer border-0 bg-transparent p-0 text-[13px] leading-[16px] font-semibold whitespace-nowrap text-[#f2c74a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f2c74a]"
         >

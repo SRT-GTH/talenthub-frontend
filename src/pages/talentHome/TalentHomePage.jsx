@@ -24,6 +24,7 @@ import CareerBuddyFirstChat from '../../components/sections/talentHome/CareerBud
 import TalentHomeLoading from '../../components/sections/talentHome/TalentHomeLoading.jsx';
 import AskBuddyFab from '../../components/sections/talentHome/AskBuddyFab.jsx';
 import SpaceBanner from '../../components/sections/talentHome/SpaceBanner.jsx';
+import { useTalentSwitcher } from '../../components/sections/talentHome/talentSwitcher.js';
 // Site copy: the texts staff edit are applied to this portal's data (copy/copyBind.js).
 import '../../copy/portals/talentCopy.js';
 
@@ -37,6 +38,7 @@ const log = debug('TalentHomePage');
  */
 const TalentHomePage = () => {
   const home = useTalentHomeState();
+  const switcher = useTalentSwitcher(home);
 
   useEffect(() => {
     ensurePlayfulFont();
@@ -76,7 +78,7 @@ const TalentHomePage = () => {
   return (
     <DashboardShell role="talent" talentHome={home}>
       <UiStyleScope enabled />
-      {home.persona ? <SpaceBanner persona={home.persona} /> : null}
+      {switcher ? <SpaceBanner switcher={switcher} /> : null}
       <div className="flex flex-col gap-[clamp(12px,0.926vw,16px)] px-[clamp(12px,1.4vw,24px)] py-[clamp(12px,1.2vw,20px)]">
         {renderBody()}
       </div>

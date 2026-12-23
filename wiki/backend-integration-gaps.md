@@ -654,3 +654,13 @@ Each keeps its look, is `aria-disabled` and says why on hover (`src/utils/unavai
 - Settings › Account › "Change photo": no photo upload for parents. 🔗 EXTERNAL
 - Link a ward › no match › "Invite by SMS": no invite service (live only while a handler is passed). 🔗 EXTERNAL
 - Help article › Related links with no article: "This guide is not written yet." ❓ NEEDS-CLARIFICATION (content, not backend).
+
+## Switch space (2026-12-23)
+
+Built against `GET /users/me/entities`, `PUT /users/me/entities/switch` (services/spaces.api.js; wiki/parent-spaces.md). Gaps found while building it:
+
+- **PD-04 "Build my own career profile" cannot work for an existing parent.** `POST /users/me/entities { entityType: 'talent' }` (linkEntity) only creates an entity and its default roles. The talent sign-up (`/onboarding/start` with a date of birth → capture steps → password) only creates a brand-new account and has no path for a signed-in account. So nothing builds the talent profile or journey for the parent. The dialog stays visible; "Start with Career Buddy" is off with the reason on screen. Needs: a backend way to start a talent profile for an existing account (for example onboarding/start with the account's token), then linkEntity can be called. Not verified against a real account (no roles were added to any real account).
+- **PS-02 settings are not saved.** No field exists for "when I sign in, open" or the four "keep your spaces separate" switches. `PUT /users/me` has a free `metadata` object, but replacing it could wipe institution fields, so it is not used. The cards stay visible with a note saying they are not saved.
+- **A talent cannot add a recruiter role.** Self-adding (`linkEntity`) is meant for talent, parent and guardian; recruiter accounts come through the recruiter onboarding. So the D07 line "Switch roles from your profile menu" can only be true for an account that already holds both roles. The talent profile menu shows "Switch to Recruiter view" for such an account and nothing otherwise.
+- **switchEntity returns no new refresh token.** The stored refresh token is kept; not confirmed that a later renewal keeps the switched role. Check on staging with a two-role test account (needs Gubli's OK).
+- **Parent counts on the talent side.** TC-02 draws "4 to review" on the Parent view row; a talent session cannot read the parent's counts, so the live menu shows no number.

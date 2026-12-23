@@ -19,6 +19,8 @@ import {
 } from './talentShellData.js';
 import PublicProfileCard from './TalentPublicProfileCard.jsx';
 import SwitchSpaceMenu from '../parent/switch/SwitchSpaceMenu.jsx';
+import { LIVE_SWITCH } from '../parent/switch/switchData.js';
+import { useTalentSwitcher } from './talentSwitcher.js';
 import SavedAvatar from '../../ui/SavedAvatar.jsx';
 import emmaPhoto from '../../../assets/parent/emma.webp';
 // Site copy: the texts staff edit are applied to this portal's data (copy/copyBind.js).
@@ -209,7 +211,9 @@ const TalentSidebar = ({ home, compact = false, className, activeId: activeIdPro
   // `?as=emma` (a parent who is also a talent, emmaPersona.js): her card, the nav labels and the switch to Parent view.
   const persona = home?.persona ?? null;
   const cardRef = useRef(null);
-  const menuOpen = Boolean(persona) && new URLSearchParams(search).get('menu') === 'switch';
+  // The switch controls: Emma's sample, or a signed-in account that really holds a parent role too (talentSwitcher.js); null for everyone else.
+  const switcher = useTalentSwitcher(home);
+  const menuOpen = Boolean(switcher) && new URLSearchParams(search).get('menu') === 'switch';
   const liveXp = useLiveXp({ enabled: Boolean(home?.live) && !home?.live?.placeholder });
   const data = getTalentSidebarData(stateKey, home?.live, activeNav, liveXp.data);
   const profile = getTalentProfile(home?.live, persona);
@@ -342,7 +346,7 @@ const TalentSidebar = ({ home, compact = false, className, activeId: activeIdPro
                 {data.chip}
               </span>
             </span>
-            {persona ? (
+            {switcher ? (
               <button
                 type="button"
                 aria-label="Switch space"
@@ -438,16 +442,17 @@ const TalentSidebar = ({ home, compact = false, className, activeId: activeIdPro
             </div>
           ))}
         </div>
-        {persona ? (
+        {switcher ? (
           <button
             type="button"
+            disabled={switcher.busy}
             onClick={() => {
               log('switch link -> Parent view');
-              navigate('/parent');
+              switcher.goParent();
             }}
             className="cursor-pointer border-0 bg-transparent p-0 font-sans text-[12px] leading-[14px] font-semibold text-[#387440] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green"
           >
-            {persona.switchLink}
+            {switcher.switchLink}
           </button>
         ) : null}
       </div>
@@ -456,9 +461,18 @@ const TalentSidebar = ({ home, compact = false, className, activeId: activeIdPro
           anchorRef={cardRef}
           current="career"
           offset={{ left: 8, top: 130 }}
-          parentChip={persona.parentChip}
+          parentChip={switcher.parentChip}
           onClose={() => home?.update?.({ menu: null })}
-          onSelect={() => navigate('/parent')}
+          onSelect={() => switcher.goParent()}
+          live={
+            switcher.kind === 'live'
+              ? {
+                  parentLine: 'Your wards and their reviews',
+                  careerLine: LIVE_SWITCH.careerLine,
+                  busy: switcher.busy,
+                }
+              : null
+          }
         />
       ) : null}
 
