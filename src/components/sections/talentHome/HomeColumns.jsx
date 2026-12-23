@@ -9,6 +9,7 @@ import BannerToast from '../../ui/BannerToast.jsx';
 import { useTermText } from '../../../copy/useTerm.js';
 import careerBuddyTile from '../../../assets/talent-home/career-buddy-robot.png';
 import {
+  ArrowRightIcon,
   TalentHomeActivityCheckCircleIcon,
   TalentHomeApplicationsSuitcaseIcon,
   TalentHomeArrowRightGreenIcon,
@@ -32,6 +33,7 @@ import {
   TalentHomeStarIcon,
   TalentHomeStreakDayCheckIcon,
   TalentHomeStreakFireIcon,
+  TalentNavStreakPlayfulFigureIcon,
 } from '../../shared/assets.jsx';
 import {
   Bar,
@@ -276,7 +278,7 @@ const MatchCard = ({ card, variant, viewRole, onGate }) => {
           </DualPill>
         ) : null}
       </div>
-      {featured ? (
+      {featured && complete ? (
         <CtaButton size="sm" className="w-full" onClick={open}>
           {label}
         </CtaButton>
@@ -431,9 +433,14 @@ const ApplicationsEmpty = ({ data }) => {
             {data.emptyBody}
           </p>
           <div className="mt-[6px]">
-            <CtaButton size="sm" onClick={() => go(JOBS_ROUTE, 'browse roles')}>
+            <Button
+              variant="tertiary-subtle"
+              size="lg"
+              className="lg:py-[14px]!"
+              onClick={() => go(JOBS_ROUTE, 'browse roles')}
+            >
               {data.cta}
-            </CtaButton>
+            </Button>
           </div>
         </div>
       </div>
@@ -500,7 +507,8 @@ const ActivityCard = ({ data }) => {
 
 // ---- Right column --------------------------------------------------------------------------
 
-const BuddyCard = ({ data }) => {
+// Discoverable (HM-02) draws the card's action as the pale button; the Top Talent frames draw it solid.
+const BuddyCard = ({ data, quiet = false }) => {
   const navigate = useNavigate();
   // The card is titled with the assistant's published name ({assistant}, Round 2 WP-R2-12).
   const title = useTermText(data.title);
@@ -533,8 +541,10 @@ const BuddyCard = ({ data }) => {
         </p>
         <p className="text-[15px] leading-[22px] text-[#1c2a21]">{data.message}</p>
       </div>
-      <CtaButton
+      <Button
+        variant={quiet ? 'tertiary-subtle' : 'primary'}
         size="lg"
+        rightIcon={quiet ? undefined : <ArrowRightIcon />}
         className="w-full"
         onClick={() =>
           navigate('/profile/filling/career-buddy', {
@@ -546,7 +556,7 @@ const BuddyCard = ({ data }) => {
         }
       >
         {data.cta}
-      </CtaButton>
+      </Button>
       {data.sticker ? (
         <Sticker className="top-[-19px] right-[22px]" rotate="-rotate-6">
           {data.sticker}
@@ -589,7 +599,8 @@ const StreakCard = ({ data }) => (
         aria-hidden="true"
         className="flex size-[48px] shrink-0 items-center justify-center rounded-[14px] bg-[#fff1e6]"
       >
-        <TalentHomeStreakFireIcon className="size-[28px]" />
+        <TalentHomeStreakFireIcon className="size-[28px] playful:hidden" />
+        <TalentNavStreakPlayfulFigureIcon className="hidden size-[28px] playful:block" />
       </span>
       <span className="flex min-w-0 flex-col gap-[4px]">
         <span
@@ -970,7 +981,7 @@ const HomeColumns = ({ home, content }) => {
           <ApplicationsEmpty data={content.applications} />
         </div>
         <aside aria-label="For you" className="flex min-w-0 flex-col gap-[16px]">
-          <BuddyCard data={content.buddy} />
+          <BuddyCard data={content.buddy} quiet />
           {content.streak ? <StreakCard data={content.streak} /> : null}
           {isPending(content.readiness) ? (
             <CardSkeleton bodyH="h-[160px]" />

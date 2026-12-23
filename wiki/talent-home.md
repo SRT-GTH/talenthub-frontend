@@ -89,3 +89,7 @@ Prototype links read over REST on HM-03 `7730:5351`, HM-03a `7756:182819`, their
 - ✅ VERIFIED Evaluations "Review" → `/my-assessment` (demo flag kept). 🔶 LIKELY from the design-system card; ⚠️ the demo rows name people (team lead / peer) and no person-to-person evaluation screen exists.
 - "All badges" → `/profile#badges` (coordinator) — kept: no badge screen in Figma.
 - "Manage skills" → `/profile/filling/skills` — kept, same as the My Assessment tab "Manage skills" (also unlinked in Figma).
+
+## Re-compare 2026-12-23
+
+Re-compared 2026-12-23: see the log. Open: NU-05 expanded Career Buddy not built; `/home` Help pop-over shows the Notifications questions (shared `HelpPopover.jsx`); collapsed rail on Home has no notification dots. ✅ VERIFIED

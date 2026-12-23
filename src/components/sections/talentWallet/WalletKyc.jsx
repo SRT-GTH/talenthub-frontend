@@ -203,12 +203,15 @@ const WalletKyc = ({ wallet }) => {
               </button>
             ))}
           </div>
-          <WalletField
-            label={KYC.address.field}
-            value={gps}
-            onChange={setGps}
-            hint={KYC.address.hint}
-          />
+          {/* Focused draws this field 435px wide; Playful full width. */}
+          <div className="max-w-[435px] playful:max-w-none">
+            <WalletField
+              label={KYC.address.field}
+              value={gps}
+              onChange={setGps}
+              hint={KYC.address.hint}
+            />
+          </div>
           <UploadRow
             done={proof}
             icon={<TileIcon done={proof} />}

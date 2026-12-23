@@ -9,7 +9,6 @@ import {
   ChatTypingIndicatorIllustration,
   GreenArrowRightIcon,
   InterestsHeartIcon,
-  OnlineStatusDotIcon,
   WhiteArrowRightIcon,
 } from '../../shared/assets.jsx';
 import BuddyThinking, { StopGeneratingPill } from '../../ui/BuddyThinking.jsx';
@@ -96,7 +95,7 @@ const ChatPanelMaximizeIcon = ({ className = '' }) => (
 );
 
 const HEADER_BTN =
-  'flex size-[34px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-[rgba(255,255,255,0.15)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
+  'flex size-[34px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#ebf1ec] text-[#387440] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440] playful:bg-[rgba(255,255,255,0.15)] playful:text-white playful:focus-visible:outline-white [&_[fill=white]]:fill-[#387440] playful:[&_[fill=white]]:fill-white';
 
 const CARD_LINK =
   'flex w-full max-w-[330px] cursor-pointer items-center gap-[10px] rounded-[16px] border border-[rgba(28,42,33,0.1)] bg-white px-[14px] py-[12px] text-left [filter:drop-shadow(0_2px_4px_rgba(28,42,33,0.04))_drop-shadow(0_1px_1px_rgba(28,42,33,0.04))] playful:border-[1.5px] playful:border-[rgba(28,42,33,0.55)] playful:[filter:drop-shadow(0_10px_12px_rgba(28,42,33,0.06))_drop-shadow(5px_5px_0_rgba(28,42,33,0.55))] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green';
@@ -220,8 +219,8 @@ const CareerBuddyFirstChat = ({ home }) => {
         }
       : null;
   const thinkingPhase = thinkingMessage?.thinking?.phase;
-  // "Stop generating" shows while an answer is on its way (working / writing / slow); Esc does the same.
-  const stopVisible = ['working', 'writing', 'slow'].includes(thinkingPhase);
+  // "Stop generating" shows while an answer is on its way (thinking / working / writing / slow); Esc does the same.
+  const stopVisible = ['thinking', 'working', 'writing', 'slow'].includes(thinkingPhase);
   const stop = () => {
     log('stop generating', { phase: thinkingPhase, live });
     if (live) L.handleStop();
@@ -280,16 +279,24 @@ const CareerBuddyFirstChat = ({ home }) => {
         tabIndex={-1}
         className="leading-[normal] absolute top-[clamp(8px,0.93vw,16px)] right-[clamp(8px,0.93vw,16px)] bottom-[clamp(8px,0.93vw,16px)] flex w-[min(480px,calc(100vw-clamp(16px,1.86vw,32px)))] flex-col overflow-hidden rounded-[24px] border border-[rgba(28,42,33,0.1)] bg-white shadow-[0_2px_8px_rgba(28,42,33,0.04),0_1px_2px_rgba(28,42,33,0.04)] outline-none playful:border-[1.5px] playful:border-[rgba(28,42,33,0.55)] playful:shadow-[0_10px_24px_rgba(28,42,33,0.06),5px_5px_0_rgba(28,42,33,0.55)]"
       >
-        <header className="flex shrink-0 items-center gap-[12px] bg-[linear-gradient(90deg,#2e6436_0%,#387440_100%)] py-[18px] pr-[18px] pl-[20px]">
-          <span className="flex size-[44px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-white">
+        <header className="flex shrink-0 items-center gap-[12px] border-b border-[#dde6df] bg-white py-[18px] pr-[18px] pl-[20px] playful:border-b-0 playful:bg-[linear-gradient(90deg,#2e6436_0%,#387440_100%)]">
+          <span className="flex size-[44px] shrink-0 items-center justify-center overflow-hidden rounded-full border-[1.5px] border-[#387440] bg-[#ebf1ec] playful:border-0 playful:bg-white">
             <img src={buddy42} alt="" aria-hidden="true" className="size-[42px]" />
           </span>
           <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
-            <h2 id="nu-chat-title" className="m-0 text-[16px] font-semibold text-white">
-              {assistant.name}
-            </h2>
-            <p className="m-0 flex items-center gap-[6px] text-[12px] font-medium whitespace-nowrap text-white max-[360px]:text-[11px]">
-              <OnlineStatusDotIcon className="size-[8px] shrink-0" />
+            <div className="flex items-center gap-[8px]">
+              <h2
+                id="nu-chat-title"
+                className="m-0 text-[16px] font-semibold text-[#1c2a21] playful:text-white"
+              >
+                {assistant.name}
+              </h2>
+              <span className="hidden rotate-[4deg] rounded-[6px] border border-[#1c2a21] bg-[#ffd86b] px-[8px] py-[3px] text-[11px] font-bold leading-[16px] text-[#1c2a21] playful:inline-block">
+                AI GUIDE
+              </span>
+            </div>
+            <p className="m-0 flex items-center gap-[6px] text-[12px] font-medium whitespace-nowrap text-[#6b736d] playful:text-white max-[360px]:text-[11px]">
+              <span className="size-[8px] shrink-0 rounded-full bg-[#2e9e5b] playful:bg-[#e1eae2]" />
               <span className="truncate">
                 {live && L.busy ? 'Typing…' : 'Online · replies in seconds'}
               </span>
@@ -311,7 +318,7 @@ const CareerBuddyFirstChat = ({ home }) => {
             className={HEADER_BTN}
             onClick={maximize}
           >
-            <ChatPanelMaximizeIcon className="size-[16px] text-white" />
+            <ChatPanelMaximizeIcon className="size-[16px]" />
           </button>
           <button type="button" aria-label="Close" className={HEADER_BTN} onClick={close}>
             <ChatPanelCloseIcon className="size-[16px]" />

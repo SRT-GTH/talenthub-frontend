@@ -286,7 +286,7 @@ const StreakPopover = ({ home, anchorRef, live = null }) => {
       role="dialog"
       aria-label={STREAK_POPOVER_COPY.dialogLabel}
       tabIndex={-1}
-      className="fixed z-50 w-[380px] max-w-[calc(100vw-24px)] outline-none"
+      className="fixed z-50 w-[380px] max-w-[calc(100vw-24px)] rounded-[24px] outline-none"
       style={{ top: pos.top, left: pos.left }}
     >
       <div
@@ -379,7 +379,8 @@ const StreakPopover = ({ home, anchorRef, live = null }) => {
         </div>
 
         <div className="flex flex-col gap-[12px] px-[20px] pb-[20px] pt-[12px]">
-          <div className="flex items-center gap-[5px]">
+          {/* Figma lets the flame sit in the right padding, so the sentence keeps the full width. */}
+          <div className={classNames('flex items-center gap-[5px]', state.flame && '-mr-[20px]')}>
             <p className="m-0 min-w-0 flex-1 font-sans text-[14.5px] leading-[20px] font-medium text-[#1c2a21]">
               {state.message}
             </p>

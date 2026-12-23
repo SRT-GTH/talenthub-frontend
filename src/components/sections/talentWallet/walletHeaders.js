@@ -95,6 +95,8 @@ const TAB_BASE = [
 export const getTabs = (w) => {
   const screen = resolveScreen(w);
   if (['new', 'kyc', 'checking', 'retake'].includes(screen)) return null;
+  // W-05c draws the empty wallet without tabs behind the dialog; they return once it is closed.
+  if (screen === 'empty' && w.modal !== 'closed') return null;
   if (screen === 'under18') {
     return [
       { id: 'overview', label: 'Overview', count: null },
@@ -105,6 +107,10 @@ export const getTabs = (w) => {
   // A financing application in progress shows the amber "1" on the Financing tab (W-22 … W-24).
   if (w.tab === 'financing' && ['received', 'offer', 'declined', 'loan'].includes(w.stage)) {
     return TAB_BASE.map((t) => (t.id === 'financing' ? { ...t, count: '1' } : t));
+  }
+  // W-15 is drawn for the 620-Cycles balance, so the tab behind the dialog counts the same.
+  if (w.tab === 'cycles' && w.modal === 'redeem') {
+    return TAB_BASE.map((t) => (t.id === 'cycles' ? { ...t, count: '620' } : t));
   }
   return TAB_BASE;
 };
