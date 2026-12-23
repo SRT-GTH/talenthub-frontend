@@ -1,3 +1,11 @@
+## [2026-12-23] fix | Parent portal: last Figma re-check
+
+- ✅ VERIFIED by eye: 82 parent frames put beside their Figma export (69 "real-fix" plus 13 never re-viewed): 9 match, 52 fixed, 19 differ and are kept, 2 open. Verdict and note per frame: `final_status` / `final_note` in `D:/talenthub-figma/parent-rc/frames.json`.
+- **Fixed:** sign-up header gaps, button positions and code dialog; dialog positions; wallet, settings, evaluate and milestone spacing; neutral limits shield; Career Buddy hero, grey chat pane, 616px panel, stepper and ward dialogs (parent only).
+- **Shared files:** `Toast` `scrim` (default on), `OnboardingPanel` `panelWidth`, `DialogCard` `lift` (from 640px up, fades to 0 on short windows), `SettingsLayout` `flushTop` renamed `flush` (parent only). Talent home: arrow on "Continue: Portfolio"; the unavailable "Set up my career profile" button now looks disabled.
+- ❓ NEEDS-CLARIFICATION, talent home as Emma: "View role" (first card), "Add my project" and "Browse 18 matches" are solid with an arrow in the parent file (`10036:531`, `10036:142934`) and pale in the talent file (`8097:6075`, `8097:6467`). Left pale. The page is mint in both files and cream in the app.
+- ❓ NEEDS-CLARIFICATION, talent Career Buddy: its own frames (`5132:43308`, `5264:48150`) draw the same 616px panel and grey pane as the parent's; the talent page still has the narrower panel and lighter pane.
+
 ## [2026-12-23] fix | Recruiter leftovers: points sticker, plan glow, navbar dimming, D07 card
 
 - **"+50 pts" sticker removed for recruiters only** (Milestone unlocked, RC-C09): Gubli's decision. Talents keep it. Covered by `talent-milestone-sticker.spec.js` (talent shows it, recruiter does not) and the RC-C09 test. **Other points wording a recruiter can still see, left in place for Gubli to decide (all sample-data / demo screens, none for a signed-in recruiter):** "+10 pts" on the club-joined toast (RC-C05, `CommunityFeedParts`), "+100 pts" on the "is live" toast (`CommunityOwnerPage`, demo only), "+20 pts each" in Grow your network on the demo network page (`circleData.js`; live drops it), the "+20 XP per helpful answer" sticker on the Clubs header art (Playful only). No streak, level or XP counter is drawn in the recruiter shell.

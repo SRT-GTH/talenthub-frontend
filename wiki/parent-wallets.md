@@ -98,3 +98,8 @@ All 15 frames re-rendered and diffed against fresh 0.5x exports: PWa-01 2.3, PWa
 - Top-up entry on the page: "Top up Abena" button on her wallet card (`WalletsOverview` `onTopUp` → `?modal=topup`). ⚠️ ASSUMPTION: the frames start a top-up from the ward page's Wallet tab only.
 - Field errors (no frames) reproduce from `wcheck=1`: `?modal=limits&wmonthly=0&wcheck=1` (above 0, "numbers only", monthly below ask-above), `?modal=topup&wamount=abc&wcheck=1` (numbers only / above 0), `?modal=decline&wreason=other&wnote=&wcheck=1` (the note is asked for when the reason is Other). Seeds `waskabove`, `wmonthly`, `wamount`, `wnote`, `wreason`.
 - Other decline-reason chips: each chip is a state by URL, `?modal=decline&wreason=talk | expensive | later | other` (the note follows the chip; Figma draws only "Let's talk first").
+
+## Figma re-check 2026-12-23
+
+- ✅ VERIFIED The sidebar "Ward wallets" badge clears once Abena's request is approved, declined or expired (PWa-03, PWa-07). PWa-04b still draws "1" after a decline; the app follows the other two.
+- ✅ VERIFIED The payment-approved toast reads "GHS 85 from her balance", Figma's current text.
