@@ -239,7 +239,7 @@ const OnboardingWelcomePage = () => {
             className={`mt-3 w-full max-w-[542px] ${COMPACT_PRIMARY_BUTTON}`}
             aria-busy={isSubmitting}
           >
-            {isSubmitting ? 'Setting Things Up' : "Let's Begin"}
+            Let&apos;s Begin
           </Button>
 
           {/* Already-have-account link */}

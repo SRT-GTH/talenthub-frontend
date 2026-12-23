@@ -27,6 +27,8 @@ import { PersonalOverlayCards } from '../../components/sections/talentAuth/Talen
 import parentPanelPhoto from '../../assets/hero/talent-parent-panel-bottom-left.webp';
 import { GenzDoodleStar } from '../../components/shared/assets.jsx';
 
+import { LookLabel } from '../../components/sections/talentAuth/StepDialogParts.jsx';
+
 const log = debug('OnboardingParentInfoPage');
 
 /*
@@ -326,7 +328,11 @@ const OnboardingParentInfoPage = () => {
   // CTA copy mirrors Figma 2858:28741 (disabled prompt) → 2865:38068
   // (filled "Save And Continue"). The submitting label re-uses the
   // disabled string so the spinner reads cleanly against it.
-  const ctaLabel = isValid ? 'Save And Continue' : 'Fill In Your Guardian Details';
+  const ctaLabel = isValid ? (
+    <LookLabel focused="Save And Continue" playful="Next up: Guardian details" />
+  ) : (
+    'Fill In Your Guardian Details'
+  );
 
   const handleSubmit = (event) => {
     event.preventDefault();

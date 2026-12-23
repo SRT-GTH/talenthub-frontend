@@ -401,7 +401,7 @@ const OnboardingAddressPage = () => {
               <StepEyebrow number="04" label="Your Address" />
 
               <h1
-                className="max-w-[554px] font-heading font-semibold focused:font-sans text-[#1C2A21] max-md:text-[24px]! max-md:leading-tight!"
+                className="max-w-[554px] focused:max-w-[640px] font-heading font-semibold focused:font-sans text-[#1C2A21] max-md:text-[24px]! max-md:leading-tight!"
                 style={{ fontSize: 'clamp(2.25rem, 5vw, 3.375rem)', lineHeight: 1.1 }}
               >
                 Where are you <span className="text-brand-green">located?</span>
@@ -529,7 +529,7 @@ const OnboardingAddressPage = () => {
                   className="mt-2 w-full"
                   aria-busy={isSubmitting}
                 >
-                  Confirm Address
+                  <LookLabel focused="Confirm Address" playful="That's my address" />
                 </Button>
               </StickyActionBar>
 

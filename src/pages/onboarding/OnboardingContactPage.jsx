@@ -37,11 +37,14 @@ import otpSms from '../../assets/talent-onboarding/otp-sms.svg';
 import otpEmail from '../../assets/talent-onboarding/otp-email.svg';
 import otpHero from '../../assets/talent-onboarding/otp-hero.svg';
 import otpSpotPhone from '../../assets/talent-onboarding/otp-spot-phone-messages.svg';
+import otpSpotWrong from '../../assets/talent-onboarding/otp-spot-wrong-code.svg';
 import otpSpotCertificate from '../../assets/talent-onboarding/otp-spot-certificate.svg';
 import { GenzDoodleStar } from '../../components/shared/assets.jsx';
 import { classNames } from '../../utils/classNames.js';
 import { debug } from '../../utils/debug.js';
 import StepEyebrow from '../../components/sections/talentAuth/StepEyebrow.jsx';
+
+import { LookLabel } from '../../components/sections/talentAuth/StepDialogParts.jsx';
 
 const log = debug('OnboardingContactPage');
 
@@ -380,8 +383,9 @@ const OtpModal = ({ phone, email, onClose, onChangeContact, onVerified, onLockou
 
   // CTA copy: ready → verify; complete-but-wrong → re-enter prompt;
   // anything else (incomplete OR expired) → enter-all prompt.
+  const verifyCopy = <LookLabel focused="Verify & Continue" playful="Verify & keep going" />;
   const ctaCopy = isReady
-    ? 'Verify & Continue'
+    ? verifyCopy
     : isComplete && hasError && attemptsLeft <= 1
       ? 'Re-Enter All 6 Digits To Continue'
       : isComplete
@@ -392,7 +396,7 @@ const OtpModal = ({ phone, email, onClose, onChangeContact, onVerified, onLockou
   //   default / soft-error → brand-green-light + message bubble
   //   escalated error      → pink (#f9ebea) + message bubble (red)
   //   expired              → cream (#faf4e8) + clock (amber)
-  const heroIsDefault = !isExpired && !(hasError && attemptsLeft <= 1);
+  const isHardError = !isExpired && hasError && attemptsLeft <= 1;
   const heroVariant = isExpired
     ? {
         bg: '#faf4e8',
@@ -488,25 +492,23 @@ const OtpModal = ({ phone, email, onClose, onChangeContact, onVerified, onLockou
         {/* Hero chip — bg + icon swap with modal state (default green /
             pink on hard-error / cream + clock on expired). */}
         <div className="flex flex-col items-center gap-3 text-center">
-          {/* Playful swaps the default hero tile for the phone-and-messages spot illustration; the
-              hard-error and expired tiles keep their colours so the state still reads at a glance. */}
+          {/* Playful swaps the hero tile for a spot illustration: phone-and-messages (also when expired), or the
+              wrong-code character once the attempts run out. The card outline still carries the state colour. */}
           <span
             className={classNames(
               'flex size-16 items-center justify-center rounded-[10px]',
-              heroIsDefault && 'playful:hidden'
+              'playful:hidden'
             )}
             style={{ background: heroVariant.bg, color: heroVariant.color }}
           >
             {heroVariant.icon}
           </span>
-          {heroIsDefault && (
-            <img
-              src={otpSpotPhone}
-              alt=""
-              aria-hidden="true"
-              className="hidden size-24 playful:block max-sm:size-20"
-            />
-          )}
+          <img
+            src={isHardError ? otpSpotWrong : otpSpotPhone}
+            alt=""
+            aria-hidden="true"
+            className="hidden size-24 playful:block max-sm:size-20"
+          />
 
           {/* Channel badges row */}
           <div className="flex items-center gap-1.5">
@@ -1252,7 +1254,7 @@ const OnboardingContactPage = () => {
                   className="mt-2 w-full"
                   aria-busy={isSubmitting}
                 >
-                  Send Verification Code
+                  <LookLabel focused="Send Verification Code" playful="Send my code" />
                 </Button>
               </StickyActionBar>
 

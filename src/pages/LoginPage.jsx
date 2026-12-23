@@ -332,7 +332,7 @@ const LoginForm = ({ onAuthFailure, onClearAuthFailure }) => {
 
         <h1
           className="font-heading font-semibold focused:font-sans tracking-[-0.01em] max-md:text-[24px]! max-md:leading-tight!"
-          style={{ fontSize: 'clamp(2rem, 4vw, 4rem)', lineHeight: 1.1 }}
+          style={{ fontSize: 'clamp(2rem, 3.75vw, 3.375rem)', lineHeight: 1.1 }}
         >
           <span className="block text-black">Log in to</span>
           <span className="block text-brand-green">Ghana Talent Hub.</span>

@@ -15,15 +15,20 @@
  * are muted grey/500.
  */
 
-import { getTalentOnboardingSteps, getOnboardingPercent } from './onboardingSteps.js';
+import {
+  getTalentOnboardingSteps,
+  getOnboardingPercent,
+  TALENT_STEP_PERCENT,
+} from './onboardingSteps.js';
 import { useOnboarding } from '../../hooks/useOnboarding.js';
 import ScrollChevronRow from '../ui/ScrollChevronRow.jsx';
 import checkGreen from '../../assets/onboarding-header/check-green.svg';
 import checkGrey from '../../assets/onboarding-header/check-grey.svg';
 import separator from '../../assets/onboarding-header/separator.svg';
+import separatorGrey from '../../assets/onboarding-header/separator-grey.svg';
 
 const playfulProgressLabel = (pct) =>
-  pct < 35 ? 'GOOD START' : pct < 85 ? 'KEEP GOING' : 'NEARLY THERE';
+  pct < 35 ? 'GOOD START' : pct < 80 ? 'KEEP GOING' : 'NEARLY THERE';
 
 const OnboardingHeader = ({ steps: stepsProp, currentKey, percent, completedTone = 'muted' }) => {
   // Steps list defaults to whatever the talent context implies (the
@@ -33,12 +38,18 @@ const OnboardingHeader = ({ steps: stepsProp, currentKey, percent, completedTone
   const { isMinor } = useOnboarding();
   const steps = stepsProp ?? getTalentOnboardingSteps({ isMinor: Boolean(isMinor) });
   const currentIndex = steps.findIndex((s) => s.key === currentKey);
+  // The under-18 Parent step's Focused frames draw the meter and its label in gold.
+  const parentStep = !stepsProp && currentKey === 'parent';
   // Progress follows the trail: every step before the current one counts as
   // done, and reaching the last step ("Done") is 100%. The minor path has an
   // extra Parent step, so its percentages differ slightly. Callers can still
   // pass an explicit `percent` to override.
   const computed = getOnboardingPercent(steps, currentIndex);
-  const clamped = Math.max(0, Math.min(100, percent ?? computed));
+  // No `steps` prop means the talent flow, which Figma draws with its own percents, grey labels, two-tone
+  // separators and a taller meter. The other roles keep the look they had.
+  const talent = !stepsProp;
+  const figmaPercent = talent ? TALENT_STEP_PERCENT[currentKey] : undefined;
+  const clamped = Math.max(0, Math.min(100, percent ?? figmaPercent ?? computed));
 
   return (
     <div className="relative h-[58px] w-full border-b border-[#F1F1EF] bg-white max-md:h-auto">
@@ -92,7 +103,12 @@ const OnboardingHeader = ({ steps: stepsProp, currentKey, percent, completedTone
             return (
               <div key={step.key} className="flex shrink-0 items-center gap-2">
                 {index > 0 && (
-                  <img src={separator} alt="" aria-hidden="true" className="size-6 shrink-0" />
+                  <img
+                    src={talent && index > currentIndex ? separatorGrey : separator}
+                    alt=""
+                    aria-hidden="true"
+                    className="size-6 shrink-0"
+                  />
                 )}
                 {/* icon + label: 16px glyph, 12px gap (Figma "Breadcrumbs" instance) */}
                 <span className="inline-flex items-center gap-3">
@@ -105,10 +121,14 @@ const OnboardingHeader = ({ steps: stepsProp, currentKey, percent, completedTone
                   <span
                     className={
                       isActive
-                        ? 'font-semibold text-brand-green'
+                        ? talent && step.key === 'parent'
+                          ? 'font-semibold text-[#8a6100]'
+                          : 'font-semibold text-brand-green'
                         : isCompleted && completedTone === 'brand'
                           ? 'font-medium text-brand-green'
-                          : 'font-medium text-[#BABAB7]'
+                          : talent
+                            ? 'font-medium text-[#6b6b6b]'
+                            : 'font-medium text-[#BABAB7]'
                     }
                     aria-current={isActive ? 'step' : undefined}
                   >
@@ -121,22 +141,38 @@ const OnboardingHeader = ({ steps: stepsProp, currentKey, percent, completedTone
         </ScrollChevronRow>
 
         {/* Completion meter */}
-        <div className="flex w-[245px] shrink-0 flex-col gap-2 pl-6">
+        <div
+          className={`flex shrink-0 flex-col pl-6 ${talent ? 'w-[269px] gap-1' : 'w-[245px] gap-2'}`}
+        >
           <div className="flex items-center justify-between text-[14px] leading-4">
             {/* Focused frames say "COMPLETE"; the Playful frames cheer by progress: GOOD START (12 / 25%), KEEP GOING
                 (40 / 55 / 70%), NEARLY THERE (90%) */}
             <span
-              className="font-medium capitalize text-[#BFBFBF] playful:text-[#1c2a21]"
+              className={
+                talent
+                  ? 'font-medium capitalize leading-6 text-[#6b6b6b] playful:font-bold playful:text-brand-green'
+                  : 'font-medium capitalize text-[#BFBFBF] playful:text-[#1c2a21]'
+              }
               style={{ letterSpacing: '0.5px' }}
             >
               <span className="playful:hidden">COMPLETE</span>
               <span className="hidden playful:inline">{playfulProgressLabel(clamped)}</span>
             </span>
-            <span className="font-semibold text-brand-green">{clamped}%</span>
+            <span
+              className={`font-semibold ${parentStep ? 'text-[#8a6100] playful:text-brand-green' : 'text-brand-green'}`}
+            >
+              {clamped}%
+            </span>
           </div>
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EBF1EC]">
+          <div
+            className={`w-full overflow-hidden rounded-full ${
+              talent
+                ? `h-1.5 ${parentStep ? 'bg-[#faf4e8]' : 'bg-[#e1eae2]'} playful:h-2.5 playful:border playful:border-[rgba(28,42,33,0.35)] playful:bg-[#fbf6ea]`
+                : 'h-1.5 bg-[#EBF1EC]'
+            }`}
+          >
             <div
-              className="h-full rounded-full bg-brand-green transition-[width] duration-300"
+              className={`h-full rounded-full transition-[width] duration-300 ${parentStep ? 'bg-[#c8951a] playful:bg-brand-green' : 'bg-brand-green'}`}
               style={{ width: `${clamped}%` }}
             />
           </div>

@@ -29,6 +29,7 @@ export const ROLE_TUTORIALS = {
     look: 'talent',
     decor: true,
     sticker: 'WATCH ME · 3 MIN',
+    stickerSteps: 'QUICK TOUR · 1 MIN',
     duration: '3:12',
     headerTitle: 'How to register on GTH',
     chapters: [

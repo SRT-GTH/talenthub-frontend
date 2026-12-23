@@ -41,17 +41,17 @@ test('minor signs up with parent details and activates', async ({ page }) => {
     ghanaCard: `8${id.slice(-8)}2`,
     password: 'Test@12345!',
   });
-  await expectProgress(page, 38);
+  await expectProgress(page, 40);
   await fillContact(page, { phone: uniquePhone('54'), email: `e2e.minor.${id}@example.com` });
-  await expectProgress(page, 50);
+  await expectProgress(page, 55);
   await fillAddress(page);
-  await expectProgress(page, 63);
+  await expectProgress(page, 70);
   await fillEducation(page, {
     level: 'Senior High School (SHS)',
     grade: 'SHS 3',
     institution: 'Accra Academy',
   });
-  await expectProgress(page, 75);
+  await expectProgress(page, 80);
   await fillParent(page, {
     name: 'Ama Mensah',
     relationship: 'Mother',
@@ -65,7 +65,7 @@ test('minor signs up with parent details and activates', async ({ page }) => {
   const activated = page.waitForResponse((r) => r.url().includes('/onboarding/activate'), {
     timeout: 120_000,
   });
-  await expectProgress(page, 88);
+  await expectProgress(page, 90);
   await acceptConsentsAndActivate(page);
   const res = await activated;
   expect(res.status(), await res.text()).toBeLessThan(300);

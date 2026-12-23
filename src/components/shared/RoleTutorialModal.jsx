@@ -222,10 +222,19 @@ const VideoView = ({ cfg, look, active, setActive, onPlay, onDone }) => {
               onClick={onPlay}
               aria-label="Play tutorial video"
               // 68px gold disc, 1.5px ink border, hard 3px ink shadow, ink play glyph
-              className="absolute left-1/2 top-1/2 flex size-[68px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-[1.5px] border-[#1c2a21] bg-[#ffd86b] shadow-[3px_3px_0_#1c2a21] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white max-sm:size-12"
+              className={classNames(
+                'absolute left-1/2 top-1/2 flex size-[68px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-[1.5px] border-[#1c2a21] bg-[#ffd86b] shadow-[3px_3px_0_#1c2a21] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white max-sm:size-12',
+                // Talent Focused draws a plain translucent disc with a white glyph.
+                isTalent &&
+                  'focused:size-[60px] focused:border focused:border-white/25 focused:bg-white/[0.18] focused:shadow-none focused:backdrop-blur-sm'
+              )}
             >
               <svg aria-hidden="true" viewBox="0 0 22 22" className="size-[22px]">
-                <path d="M7 5L19 11L7 17V5Z" fill="#1C2A21" />
+                <path
+                  d="M7 5L19 11L7 17V5Z"
+                  fill="#1C2A21"
+                  className={isTalent ? 'focused:fill-white' : undefined}
+                />
               </svg>
             </button>
           )}
@@ -545,7 +554,14 @@ const TutorialDialog = ({ role, onClose, initialView }) => {
           view === 'video' ? 'max-w-[600px]' : 'max-w-[680px]'
         )}
       >
-        {cfg.decor && <TutorialDecor sticker={cfg.sticker} />}
+        {cfg.decor && (
+          // The talent Focused frames draw no sticker or stars.
+          <div className={cfg.look === 'talent' ? 'focused:hidden' : 'contents'}>
+            <TutorialDecor
+              sticker={view === 'video' ? cfg.sticker : (cfg.stickerSteps ?? cfg.sticker)}
+            />
+          </div>
+        )}
         <div
           ref={dialogRef}
           role="dialog"

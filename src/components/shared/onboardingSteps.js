@@ -41,6 +41,18 @@ export const getTalentOnboardingSteps = ({ isMinor = false } = {}) => {
   ];
 };
 
+// The percent Figma writes on each talent step (both looks). Keys it does not draw fall back to the computed share.
+export const TALENT_STEP_PERCENT = {
+  start: 12,
+  profile: 25,
+  parent: 80,
+  contact: 40,
+  address: 55,
+  education: 70,
+  review: 90,
+  done: 100,
+};
+
 /**
  * Percent complete for a step trail: steps before `currentIndex` are done,
  * the final step (Done) is 100%. Unknown index -> 0.

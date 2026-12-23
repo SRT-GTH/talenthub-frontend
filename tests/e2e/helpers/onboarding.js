@@ -92,7 +92,7 @@ export const fillPersonal = async (page, p) => {
   await card.pressSequentially(p.ghanaCard, { delay: 40 });
   await page.getByPlaceholder('Create a password').fill(p.password);
   await page.getByPlaceholder('Type your password again').fill(p.password);
-  await page.getByRole('button', { name: /save & continue/i }).click();
+  await page.getByRole('button', { name: /save & continue|next up: contact/i }).click();
   await page
     // Focused / Playful labels of the "Identity captured" pop-up (StepDialogParts LookLabel).
     .getByRole('button', { name: /continue to contact details|next up: contact/i })
@@ -103,7 +103,7 @@ export const fillPersonal = async (page, p) => {
 export const fillContact = async (page, c) => {
   await page.locator('#contact-phone').pressSequentially(c.phone, { delay: 40 });
   await page.locator('#contact-email').fill(c.email);
-  await page.getByRole('button', { name: /send verification code/i }).click();
+  await page.getByRole('button', { name: /send verification code|send my code/i }).click();
   const firstDigit = page.getByLabel('Digit 1 of 6');
   await expect(firstDigit).toBeVisible({ timeout: 60_000 });
   await firstDigit.click();
@@ -132,7 +132,7 @@ export const fillAddress = async (page) => {
   await expect(digital).toHaveValue('GA-123-4567');
   await page.getByRole('textbox', { name: 'Community / Area' }).fill('Miotso');
   await page.getByRole('textbox', { name: 'Nearby Landmark' }).fill('Near Central University');
-  await page.getByRole('button', { name: /confirm address/i }).click();
+  await page.getByRole('button', { name: /confirm address|that's my address/i }).click();
   await page
     .getByRole('button', { name: /continue to education|next up: education/i })
     .click({ timeout: 60_000 });
