@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
 import PageLoader from '../../components/ui/gthLoader/PageLoader.jsx';
+import useScopedRoundedFont from '../../hooks/useScopedRoundedFont.js';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { readStaffSession } from '../../services/adminSession.js';
 
@@ -61,43 +62,47 @@ const RequireStaff = () => {
   return <Navigate to={`/admin/sign-in?next=${next}`} replace />;
 };
 
-const AdminApp = () => (
-  <Suspense fallback={<Fallback />}>
-    <Routes>
-      <Route path="sign-in" element={<AdminSignInPage />} />
-      {/* public: where "Ask your Super Admin" on the sign-in leads */}
-      <Route path="help/set-up" element={<AdminAskSuperAdminPage />} />
-      <Route element={<RequireStaff />}>
-        <Route index element={<AdminHomeEntry />} />
-        <Route path="accounts" element={<AdminAccountsPage />} />
-        <Route path="accounts/merge" element={<AdminAccountsPage />} />
-        <Route path="accounts/:accountId" element={<AdminAccountsPage />} />
-        <Route path="moderation/*" element={<AdminModerationPage />} />
-        <Route path="verification/*" element={<AdminVerificationPage />} />
-        <Route path="reports/*" element={<AdminReportsPage />} />
-        <Route path="live-ops" element={<AdminLiveOpsPage />} />
-        <Route path="observability" element={<AdminObservabilityPage />} />
-        <Route path="comms/*" element={<AdminCommsPage />} />
-        <Route path="support" element={<AdminSupportPage />} />
-        <Route path="support/:queryId" element={<AdminSupportPage />} />
-        <Route path="staff" element={<Navigate to="/admin/settings/staff" replace />} />
-        <Route path="settings" element={<AdminSettingsPage />} />
-        <Route path="settings/:tab" element={<AdminSettingsPage />} />
-        <Route path="site-copy/*" element={<AdminCopyArea area="site-copy" />} />
-        <Route path="product-names/*" element={<AdminCopyArea area="product-names" />} />
-        <Route path="media/*" element={<AdminCopyArea area="media" />} />
-        <Route path="billing" element={<AdminBillingPage />} />
-        <Route path="ai-usage" element={<AdminAiUsagePage />} />
-        <Route path="audit-log" element={<AdminAuditPage />} />
-        {/* Round 2: R2-A approvals (ADR-18) */}
-        <Route path="approvals" element={<AdminApprovalsPage />} />
-        <Route path="audit-log/:eventId" element={<AdminAuditPage />} />
-        <Route path="handbook" element={<AdminHandbookPage />} />
-        <Route path="report" element={<AdminReportPrintPage />} />
-        <Route path="*" element={<AdminNotFoundPage />} />
-      </Route>
-    </Routes>
-  </Suspense>
-);
+const AdminApp = () => {
+  // Figma draws every frame of this portal in SF Pro Rounded: turn on the bundled face (styles/parent.css), as the agency portal does.
+  useScopedRoundedFont('data-admin-ui');
+  return (
+    <Suspense fallback={<Fallback />}>
+      <Routes>
+        <Route path="sign-in" element={<AdminSignInPage />} />
+        {/* public: where "Ask your Super Admin" on the sign-in leads */}
+        <Route path="help/set-up" element={<AdminAskSuperAdminPage />} />
+        <Route element={<RequireStaff />}>
+          <Route index element={<AdminHomeEntry />} />
+          <Route path="accounts" element={<AdminAccountsPage />} />
+          <Route path="accounts/merge" element={<AdminAccountsPage />} />
+          <Route path="accounts/:accountId" element={<AdminAccountsPage />} />
+          <Route path="moderation/*" element={<AdminModerationPage />} />
+          <Route path="verification/*" element={<AdminVerificationPage />} />
+          <Route path="reports/*" element={<AdminReportsPage />} />
+          <Route path="live-ops" element={<AdminLiveOpsPage />} />
+          <Route path="observability" element={<AdminObservabilityPage />} />
+          <Route path="comms/*" element={<AdminCommsPage />} />
+          <Route path="support" element={<AdminSupportPage />} />
+          <Route path="support/:queryId" element={<AdminSupportPage />} />
+          <Route path="staff" element={<Navigate to="/admin/settings/staff" replace />} />
+          <Route path="settings" element={<AdminSettingsPage />} />
+          <Route path="settings/:tab" element={<AdminSettingsPage />} />
+          <Route path="site-copy/*" element={<AdminCopyArea area="site-copy" />} />
+          <Route path="product-names/*" element={<AdminCopyArea area="product-names" />} />
+          <Route path="media/*" element={<AdminCopyArea area="media" />} />
+          <Route path="billing" element={<AdminBillingPage />} />
+          <Route path="ai-usage" element={<AdminAiUsagePage />} />
+          <Route path="audit-log" element={<AdminAuditPage />} />
+          {/* Round 2: R2-A approvals (ADR-18) */}
+          <Route path="approvals" element={<AdminApprovalsPage />} />
+          <Route path="audit-log/:eventId" element={<AdminAuditPage />} />
+          <Route path="handbook" element={<AdminHandbookPage />} />
+          <Route path="report" element={<AdminReportPrintPage />} />
+          <Route path="*" element={<AdminNotFoundPage />} />
+        </Route>
+      </Routes>
+    </Suspense>
+  );
+};
 
 export default AdminApp;
