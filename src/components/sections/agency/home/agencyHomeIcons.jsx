@@ -385,7 +385,6 @@ export const AgTick = ({ className, style }) => (
     className={className}
     style={style}
   >
-    <rect width="13" height="13" fill="currentColor" />
     <path
       d="M10.8327 3.25L4.87435 9.20833L2.16602 6.5"
       strokeWidth="1.19167"
@@ -405,7 +404,6 @@ export const AgBuildArrow = ({ className, style }) => (
     className={className}
     style={style}
   >
-    <rect width="13" height="13" fill="currentColor" />
     <path
       d="M2.70898 6.5H10.2923"
       strokeWidth="1.19167"

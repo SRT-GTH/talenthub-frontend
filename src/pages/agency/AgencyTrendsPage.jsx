@@ -12,6 +12,23 @@ import { GOVERNMENT_PAGE_TEXT, governmentPageText } from '../../copy/portals/gov
 
 const log = debug('AgencyTrendsPage');
 
+/* The agency frame has no label at the end of the lines, and names about seven months of a long series (Figma 8596:391034). */
+const agencyCharts = (trends) => ({
+  ...trends,
+  charts: trends.charts.map((chart) => {
+    const last = chart.series.length - 1;
+    return {
+      ...chart,
+      showEndLabel: false,
+      labelIndexes:
+        chart.labelIndexes ??
+        (last > 12
+          ? chart.series.map((_, i) => i).filter((i) => i === last || (i % 4 === 0 && last - i > 2))
+          : undefined),
+    };
+  }),
+});
+
 /*
  * AgencyTrendsPage — /agency/trends (Figma 11.4.2c "Trends, 24 months"). Theme 8's trend charts, `embedded` + base="/agency".
  * Live: GET /agency/trends?range= (total talents, new sign-ups, assessments completed, placements; values of 1-4 are sent as 0 + suppressed).
@@ -50,7 +67,7 @@ const AgencyTrendsPage = () => {
         />
       ) : res.data ? (
         <TrendsView
-          trends={res.data}
+          trends={agencyCharts(res.data)}
           range={range}
           onRange={(next) => data.update({ range: next }, { replace: true })}
           base="/agency"

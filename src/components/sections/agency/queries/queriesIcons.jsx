@@ -89,7 +89,6 @@ export const QueriesIconPhone = ({ className }) => (
 export const QueriesIconClock = ({ className }) => (
   <svg viewBox="0 0 15 15" fill="none" aria-hidden="true" focusable="false" className={className}>
     <g clipPath="url(#clip0_8597_392982)">
-      <rect width="15" height="15" fill="currentColor" />
       <path
         d="M13.75 7.5C13.75 10.9518 10.9518 13.75 7.5 13.75C4.04822 13.75 1.25 10.9518 1.25 7.5C1.25 4.04822 4.04822 1.25 7.5 1.25C10.9518 1.25 13.75 4.04822 13.75 7.5Z"
         strokeWidth="1.25"
@@ -210,7 +209,6 @@ export const QueriesIconFilterCard = ({ className }) => (
 export const QueriesIconPin = ({ className }) => (
   <svg viewBox="0 0 13 13" fill="none" aria-hidden="true" focusable="false" className={className}>
     <g clipPath="url(#clip0_8609_2527)">
-      <rect width="13" height="13" fill="currentColor" />
       <path
         d="M10.8332 5.41732C10.8332 8.66732 6.49984 11.9173 6.49984 11.9173C6.49984 11.9173 2.1665 8.66732 2.1665 5.41732C2.1665 4.26805 2.62305 3.16585 3.43571 2.35319C4.24837 1.54053 5.35057 1.08398 6.49984 1.08398C7.64911 1.08398 8.75131 1.54053 9.56397 2.35319C10.3766 3.16585 10.8332 4.26805 10.8332 5.41732Z"
         strokeWidth="1.08333"

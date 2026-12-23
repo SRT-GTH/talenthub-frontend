@@ -1,3 +1,4 @@
+import { DistrictsShieldIcon } from '../districts/districtsIcons.jsx';
 import { useState } from 'react';
 import { classNames } from '../../../../utils/classNames.js';
 import BarList from '../../publicData/ui/BarList.jsx';
@@ -84,7 +85,8 @@ const BreakdownCard = ({
             ))}
           </BarList>
           {note ? (
-            <p className="m-0 pt-[12px] font-sans text-[13px] leading-[16px] text-[#595959]">
+            <p className="m-0 flex gap-[8px] pt-[12px] font-sans text-[13px] leading-[16px] text-[#595959]">
+              <DistrictsShieldIcon className="size-[16px] shrink-0" />
               {note}
             </p>
           ) : null}

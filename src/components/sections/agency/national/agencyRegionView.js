@@ -53,7 +53,11 @@ export const buildAgencyView = (region, district) => {
     ...v,
     dataAsOf: asOf,
     to: rebase(v.to),
-    crumbs: v.crumbs.map((c) => ({ ...c, to: rebase(c.to) })),
+    crumbs: v.crumbs.flatMap((c, i) => [
+      { ...c, to: rebase(c.to) },
+      // Figma 8596:390374 names the districts list on the way to one district.
+      ...(district && i === 0 ? [{ label: 'Districts', to: '/agency/districts' }] : []),
+    ]),
     heroSubtitle: talentsLine,
     hero: { ...v.hero, seriesLabel: `Talents in ${v.name} over the last 12 weeks` },
     kpis,

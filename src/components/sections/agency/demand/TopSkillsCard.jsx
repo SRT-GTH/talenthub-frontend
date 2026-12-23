@@ -39,7 +39,7 @@ const TopSkillsCard = ({
     >
       <ul
         aria-label="Top 10 skills by opportunities"
-        className="m-0 flex list-none flex-col gap-[5px] p-0 lg:gap-[10px]"
+        className="m-0 flex list-none flex-col gap-[5px] p-0 lg:flex-1 lg:justify-between lg:gap-[10px]"
       >
         {rows.map((r, i) => {
           const low = isSuppressed(r.count);
@@ -71,7 +71,7 @@ const TopSkillsCard = ({
                 onFocus={() => setHot(r.id)}
                 onBlur={() => setHot(null)}
                 className={classNames(
-                  'grid min-h-[24px] w-full grid-cols-[minmax(0,1fr)_minmax(0,88px)_44px] items-center gap-[12px] bg-transparent p-0 text-left font-sans focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440] sm:grid-cols-[minmax(0,190px)_minmax(0,1fr)_64px]',
+                  'grid min-h-[24px] w-full grid-cols-[minmax(0,1fr)_minmax(0,88px)_44px] items-center gap-[12px] bg-transparent p-0 text-left font-sans focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440] sm:grid-cols-[112px_minmax(0,1fr)_44px] lg:grid-cols-[minmax(0,190px)_minmax(0,1fr)_64px]',
                   interactive ? 'cursor-pointer' : 'cursor-default',
                   dim && 'opacity-60'
                 )}
@@ -99,7 +99,7 @@ const TopSkillsCard = ({
                     />
                   )}
                 </span>
-                <span className="text-[14px] leading-[17px] font-semibold text-[#1c2a21]">
+                <span className="text-right text-[14px] leading-[17px] font-semibold text-[#1c2a21]">
                   {low ? <SuppressedValue value={r.count} /> : formatCount(r.count)}
                 </span>
               </button>

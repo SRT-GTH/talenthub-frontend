@@ -81,7 +81,7 @@ const BriefingShareDialog = ({ onCopy, onClose }) => {
       title="Share with a colleague"
       description="Only people in your agency with GTH access can open this link. MoU data never goes to a public link."
       onClose={onClose}
-      width={600}
+      width={740}
       footer={
         <>
           <p className="m-0 mr-auto font-sans text-[13px] leading-[16px] font-medium text-[#595959]">
@@ -99,13 +99,9 @@ const BriefingShareDialog = ({ onCopy, onClose }) => {
         </>
       }
     >
-      <SharePreviewCard
-        width={504}
-        className="max-w-full"
-        title={card.title}
-        headline={card.headline}
-        sub={card.sub}
-      />
+      <div className="max-w-full shrink-0 overflow-hidden bg-[#2a5730]">
+        <SharePreviewCard width={504} title={card.title} headline={card.headline} sub={card.sub} />
+      </div>
       <div className="flex items-center gap-[10px] rounded-[12px] border border-solid border-[#e7e7e7] bg-[#f2f2ee] py-[10px] pr-[14px] pl-[14px]">
         <ShareIconLink className="size-[18px] shrink-0 text-[#70706e]" />
         <p

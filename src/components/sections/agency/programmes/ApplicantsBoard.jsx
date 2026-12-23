@@ -207,7 +207,7 @@ const ApplicantsBoard = ({ programmeId, onProgramme }) => {
                       <div className="flex items-center justify-between">
                         <h2
                           id={headingId}
-                          className="m-0 text-[16px] leading-[20px] font-semibold text-[#1c2a21]"
+                          className="uppercase m-0 text-[16px] leading-[20px] font-semibold text-[#1c2a21]"
                         >
                           {col.label}
                         </h2>
