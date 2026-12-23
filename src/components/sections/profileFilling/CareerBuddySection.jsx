@@ -3235,7 +3235,10 @@ const CareerBuddySection = ({ live: liveMode = false, recruiterLive = false }) =
             aria-hidden="true"
             className="absolute inset-0 pointer-events-none playful:hidden"
             style={{
-              background: 'linear-gradient(160deg, #ebf1ec 0%, #fdfdfc 55%, #ffffff 100%)',
+              // Parent: the 10 % grey veil over white as drawn (Figma 7958:183992).
+              background: isParent
+                ? 'linear-gradient(180deg, rgba(69,66,66,0.1) 0%, rgba(171,166,166,0.1) 100%), #ffffff'
+                : 'linear-gradient(160deg, #ebf1ec 0%, #fdfdfc 55%, #ffffff 100%)',
               zIndex: -2,
             }}
           />
