@@ -218,7 +218,6 @@ const StatCard = ({ value, label, valueColor, labelColor = '#2a5730' }) => {
 const TabButton = ({ active, onClick, children }) => (
   <button
     type="button"
-    role="tab"
     onClick={onClick}
     className={[
       'relative flex items-center justify-center h-[32px] px-[18px] rounded-[14px] border',
@@ -230,7 +229,7 @@ const TabButton = ({ active, onClick, children }) => (
         : 'bg-white border-black/20 text-[#1c2a21] shadow-[0_3px_0_rgba(17,17,17,0.25)]',
     ].join(' ')}
     style={{ fontSize: '12px', lineHeight: '14.3px' }}
-    aria-selected={active}
+    aria-pressed={active}
   >
     {children}
   </button>
@@ -368,12 +367,12 @@ const ValidateSection = () => {
           {/* ── Tab switcher + check cards ── */}
           <div className="flex flex-col gap-[16px] max-md:gap-2">
             {/* Tab switcher — Figma 3028:67109 / 3028:67679 "Toggle buttons" */}
-            <div className="flex flex-wrap items-center gap-[8px]" role="tablist">
+            <div className="flex flex-wrap items-center gap-[8px]" role="group" aria-label="Show">
               <TabButton active={activeTab === 'checks'} onClick={() => handleTabChange('checks')}>
                 Validation checks
               </TabButton>
               <TabButton active={activeTab === 'failed'} onClick={() => handleTabChange('failed')}>
-                {failedRows} failed rows
+                {count(failedRows, 'failed row', 'failed rows')}
               </TabButton>
             </div>
 
