@@ -7,6 +7,7 @@ import SectionError from '../../publicData/ui/SectionError.jsx';
 import SkeletonBarRows from '../../publicData/ui/SkeletonBarRows.jsx';
 import { BREAKDOWN_VIEWS } from './data/nationalData.js';
 import ViewByMenu from './ViewByMenu.jsx';
+import CaretGlyph from '../../publicData/ui/CaretGlyph.jsx';
 
 /*
  * BreakdownCard — "Breakdown · Top 10 · talents · View by <Career interest>" (Figma 8596:389798, 497 wide, stretches to the map card's height; the view-by
@@ -94,7 +95,8 @@ const BreakdownCard = ({
               onClick={() => setExpanded((v) => !v)}
               className="mt-[12px] min-h-[24px] w-fit cursor-pointer bg-transparent p-0 text-left font-sans text-[13px] leading-[16px] font-semibold text-[#387440] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440] md:hidden"
             >
-              {expanded ? 'Show fewer ▴' : `Show all ${rows.length} ▾`}
+              {expanded ? 'Show fewer' : `Show all ${rows.length}`}
+              <CaretGlyph direction={expanded ? 'up' : 'down'} className="ml-[5px]" />
             </button>
           )}
         </>

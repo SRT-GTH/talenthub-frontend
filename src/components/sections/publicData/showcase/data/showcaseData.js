@@ -28,8 +28,8 @@ import pieceBrand from '../../../../../assets/public-data/outcomes/story-solar-a
 export const SHOWCASE_CONSENT = {
   headline: 'Showcase profile, displayed with consent.',
   summary: 'One of 5 curated examples. Contact details are never shown.',
-  collapsedToggle: 'How consent works ▾',
-  expandedToggle: 'Hide details ▴',
+  collapsedToggle: 'How consent works',
+  expandedToggle: 'Hide details',
   mobileLabel: 'Showcase profile · shown with consent',
   gridBadge: 'All 5 profiles shown with written consent',
   points: [

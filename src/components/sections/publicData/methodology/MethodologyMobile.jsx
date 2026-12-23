@@ -7,6 +7,7 @@ import {
   METHODOLOGY_SECTIONS as S,
   METHODOLOGY_TOC,
 } from './data/methodologyData.js';
+import CaretGlyph from '../ui/CaretGlyph.jsx';
 
 const log = debug('MethodologyMobile');
 
@@ -38,9 +39,7 @@ const MethodologyMobile = () => {
         <span className="text-[14px] leading-[17px] font-semibold text-[#1c2a21]">
           Jump to: {current?.label}
         </span>
-        <span aria-hidden="true" className="text-[12px] leading-[14px] font-bold text-[#595959]">
-          ▾
-        </span>
+        <CaretGlyph className="text-[#595959]" />
         <select
           aria-label="Jump to section"
           value={jump}
@@ -92,7 +91,8 @@ const MethodologyMobile = () => {
                   onClick={() => setOpenDef(open ? null : d.id)}
                   className="flex min-h-[47px] w-full cursor-pointer items-center bg-transparent px-[16px] py-[14px] text-left text-[15px] leading-[18px] font-semibold text-[#1c2a21] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#387440]"
                 >
-                  {d.term} {open ? '▾' : '▸'}
+                  {d.term}
+                  <CaretGlyph direction={open ? 'down' : 'right'} className="ml-[6px]" />
                 </button>
                 {open && (
                   <p

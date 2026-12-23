@@ -25,6 +25,7 @@ const log = debug('FilterBar');
  *                 `count` when omitted: 0 -> zero, 1-4 -> suppressed, otherwise count.
  *   definitions   FILTER_DEFINITIONS by default (see data/uiData.js)
  *   disabledKeys  string[]   chips drawn disabled (⚠️ ASSUMPTION: not drawn in Figma)
+ *   offline       boolean    8.9.1 Offline (8508:353278): the whole bar at half strength and disabled, "Filters need a connection" as the result
  *   className
  * Result text (verbatim from the frames): "219,428 talents" (no filter) · "38,540 talents match" (1 filter) · "237 talents match these filters"
  * (2+) · "0 talents match these filters" (zero) · "<5 talents · not enough data to show safely" with the suppressed chip (8.2.3d) ·
@@ -43,9 +44,11 @@ const FilterBar = ({
   onOpenSheet,
   result,
   definitions = FILTER_DEFINITIONS,
-  disabledKeys = [],
+  disabledKeys: disabledProp = [],
+  offline = false,
   className,
 }) => {
+  const disabledKeys = offline ? definitions.map((d) => d.key) : disabledProp;
   const [openKey, setOpenKey] = useState(null);
   const uid = useId();
   const rootRef = useRef(null);
@@ -86,7 +89,9 @@ const FilterBar = ({
       : 'count');
 
   let resultNode = null;
-  if (state === 'loading') {
+  if (offline) {
+    resultNode = <span>Filters need a connection</span>;
+  } else if (state === 'loading') {
     resultNode = <span>Counting talents…</span>;
   } else if (state === 'zero') {
     resultNode = <span>0 talents match these filters</span>;
@@ -112,7 +117,7 @@ const FilterBar = ({
       '-my-[4px] whitespace-nowrap min-h-[24px] cursor-pointer bg-transparent p-0 font-sans text-[14px] leading-[17px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]',
       enabled ? 'text-[#387440]' : 'cursor-not-allowed text-[#b5b5b5]'
     );
-  const actionsEnabled = hasActive || state === 'zero' || state === 'suppressed';
+  const actionsEnabled = !offline && (hasActive || state === 'zero' || state === 'suppressed');
 
   const labelFor = (d, short) => {
     const id = filters?.[d.key];
@@ -123,7 +128,12 @@ const FilterBar = ({
   return (
     <div ref={rootRef} className={classNames('font-sans', className)}>
       {/* desktop + tablet */}
-      <div className="hidden min-h-[61px] flex-wrap items-center gap-x-[16px] gap-y-[8px] rounded-[16px] border border-solid border-[#e7e7e7] bg-white px-[16px] py-[12px] lg:flex-nowrap md:flex">
+      <div
+        className={classNames(
+          'hidden min-h-[61px] flex-wrap items-center gap-x-[16px] gap-y-[8px] rounded-[16px] border border-solid border-[#e7e7e7] bg-white px-[16px] py-[12px] lg:flex-nowrap md:flex',
+          offline && 'opacity-60'
+        )}
+      >
         <div className="flex flex-wrap items-center gap-[8px] lg:flex-nowrap">
           <PublicIconFilterBar className="size-[18px] shrink-0 text-[#70706e]" />
           <span className="mr-[0px] text-[14px] leading-[17px] font-semibold text-[#595959]">

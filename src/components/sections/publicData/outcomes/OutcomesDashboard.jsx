@@ -115,8 +115,8 @@ const OutcomesDashboard = ({
         <OutcomesSkillsCard skills={response.skills} />
         <OutcomesPartnersCard partners={response.partners} />
       </div>
-      {stories?.length || loading ? (
-        <OutcomesStoriesSection stories={stories || []} loading={loading} base={base} />
+      {stories?.length ? (
+        <OutcomesStoriesSection stories={stories} loading={loading} base={base} />
       ) : null}
     </div>
   );

@@ -10,7 +10,7 @@ import { FOOTER_LINKS } from './publicDataNav.js';
  */
 
 const LINK =
-  'font-sans text-[14px] leading-[17px] font-medium text-[#1c2a21] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]';
+  'inline-flex items-center font-sans text-[14px] leading-[17px] font-medium text-[#1c2a21] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]';
 
 const FooterLink = ({ link, label, onModal }) => {
   const text = label ?? link.label;
@@ -19,7 +19,7 @@ const FooterLink = ({ link, label, onModal }) => {
       <button
         type="button"
         onClick={() => onModal?.(link.modal)}
-        className={classNames(LINK, 'p-0 text-left')}
+        className={classNames(LINK, 'cursor-pointer p-0 text-left')}
       >
         {text}
       </button>
@@ -75,7 +75,7 @@ const PublicFooter = ({ onModal }) => (
       </div>
     </div>
     <div className="flex flex-col gap-[12px] px-[16px] pt-[24px] pb-[96px] md:hidden">
-      <nav aria-label="Footer" className="grid grid-cols-2 gap-x-[16px] gap-y-[12px]">
+      <nav aria-label="Footer" className="grid grid-cols-2 items-center gap-x-[16px] gap-y-[12px]">
         {FOOTER_LINKS.map((link) => (
           <FooterLink
             key={link.label}

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { unavailableProps } from '../../../utils/unavailable.js';
 import { classNames } from '../../../utils/classNames.js';
 import { debug } from '../../../utils/debug.js';
 import Button from '../../ui/Button.jsx';
@@ -14,7 +15,7 @@ const log = debug('PublicTopBar');
  *   tablet md..xl  : h77, px32 — title (16/700) · freshness pill · Share icon button · Download PDF (no search drawn)
  *   mobile < md    : h60, px16 — logo · "GTH" · Live pill · menu button (the section tabs sit in the page body, see PublicMobileTabs)
  * Props: title (the page's context label, e.g. "Home", "National snapshot"), freshness { label } , q / onSearch, onSubmitSearch(text) (Enter in the
- * search box; optional), onShare(), onDownload(), onMenu().
+ * search box; optional), onShare(), onDownload(), onMenu(), downloadUnavailable (why the PDF cannot be made now, e.g. offline: half strength, does nothing).
  * Without onDownload the "Download PDF" button is left out (pages that have no printable layout).
  * ⚠️ ASSUMPTION: the search box writes ?q= as you type (the directories filter on it); Enter calls onSubmitSearch, which the page chrome
  * turns into a destination (publicDataSearch.js: region page or directory) because no results page is drawn.
@@ -33,7 +34,7 @@ export const FreshnessPill = ({
       size === 'sm'
         ? 'h-[24px] gap-[6px] px-[10px] text-[12px] leading-[14px] font-semibold'
         : 'h-[30px] gap-[8px] py-[7px] pr-[14px] pl-[12px] text-[13px] leading-[16px] font-medium',
-      tone === 'maintenance' || tone === 'offline'
+      tone === 'maintenance' || tone === 'offline' || tone === 'refreshing'
         ? 'bg-[#f2f2ee] text-[#1c2a21]'
         : 'bg-[#ebf1ec] text-[#2a5730]',
       className
@@ -43,7 +44,7 @@ export const FreshnessPill = ({
     <span
       className={classNames(
         'size-[8px] rounded-full',
-        tone === 'maintenance'
+        tone === 'maintenance' || tone === 'refreshing'
           ? 'bg-[#c98500]'
           : tone === 'offline'
             ? 'bg-[#9a9a96]'
@@ -66,6 +67,7 @@ const PublicTopBar = ({
   onSubmitSearch,
   onShare,
   onDownload,
+  downloadUnavailable,
   onMenu,
 }) => {
   log('render', { title });
@@ -119,7 +121,14 @@ const PublicTopBar = ({
             <PublicIconShare className="size-[20px]" />
           </button>
           {onDownload ? (
-            <Button type="button" variant="primary" size="sm" onClick={onDownload}>
+            <Button
+              type="button"
+              variant="primary"
+              size="sm"
+              onClick={onDownload}
+              className={downloadUnavailable ? 'opacity-45' : undefined}
+              {...unavailableProps(downloadUnavailable)}
+            >
               Download PDF
             </Button>
           ) : null}

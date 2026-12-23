@@ -89,7 +89,7 @@ const CompareSelectorDialog = ({ selected, onApply, onClose }) => {
     >
       <fieldset className="m-0 min-w-0 border-0 p-0">
         <legend className="sr-only">Regions</legend>
-        <div className="grid grid-cols-2 gap-[10px] sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-x-[10px] gap-y-[16px] sm:grid-cols-3">
           {regions.map((r) => {
             const index = draft.indexOf(r.id);
             const on = index >= 0;
@@ -116,17 +116,17 @@ const CompareSelectorDialog = ({ selected, onApply, onClose }) => {
                 <span
                   aria-hidden="true"
                   className={classNames(
-                    'flex size-[16px] shrink-0 items-center justify-center rounded-[4px] border border-solid',
+                    'flex size-[18px] shrink-0 items-center justify-center rounded-[5px] border border-solid',
                     on ? 'border-[#387440] bg-[#387440] text-white' : 'border-[#c9c9c4] bg-white'
                   )}
                 >
-                  {on && <RegionsIconCheckSmall className="h-[7px] w-[9px]" />}
+                  {on && <RegionsIconCheckSmall className="size-[14px]" />}
                 </span>
                 <span className="min-w-0 flex-1 truncate">{r.name}</span>
                 {on && (
                   <span
                     aria-hidden="true"
-                    className="size-[8px] shrink-0 rounded-full"
+                    className="size-[10px] shrink-0 rounded-full"
                     style={{ background: COMPARE_COLOURS[index] }}
                   />
                 )}

@@ -6,6 +6,7 @@ import BarRow from '../ui/BarRow.jsx';
 import PublicCard from '../ui/PublicCard.jsx';
 import SectionError from '../ui/SectionError.jsx';
 import SkeletonBarRows from '../ui/SkeletonBarRows.jsx';
+import CaretGlyph from '../ui/CaretGlyph.jsx';
 
 const log = debug('OverviewInterestsCard');
 
@@ -36,11 +37,11 @@ const OverviewInterestsCard = ({ interests, loading = false, error = false, onRe
       bodyClassName="flex flex-1 flex-col px-[16px] pb-[16px] md:px-[24px] md:pb-[24px]"
     >
       {error ? (
-        <div className="flex flex-1 items-center">
+        <div className="flex flex-1 items-start">
           <SectionError onRetry={onRetry} />
         </div>
       ) : loading ? (
-        <SkeletonBarRows rows={9} />
+        <SkeletonBarRows rows={10} className="flex flex-1 flex-col" />
       ) : (
         <>
           <BarList
@@ -70,7 +71,8 @@ const OverviewInterestsCard = ({ interests, loading = false, error = false, onRe
               }}
               className="mt-[12px] w-fit cursor-pointer bg-transparent p-0 text-left font-sans text-[13px] leading-[16px] font-semibold text-[#387440] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440] md:hidden"
             >
-              {expanded ? `Show fewer ▴` : `Show all ${rows.length} ▾`}
+              {expanded ? 'Show fewer' : `Show all ${rows.length}`}
+              <CaretGlyph direction={expanded ? 'up' : 'down'} className="ml-[5px]" />
             </button>
           )}
         </>

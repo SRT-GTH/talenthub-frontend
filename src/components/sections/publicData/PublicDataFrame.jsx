@@ -123,6 +123,9 @@ const PublicDataFrame = ({
             navigate(to);
           }}
           onShare={onShare || (() => update({ modal: 'share' }))}
+          downloadUnavailable={
+            online ? undefined : 'You’re offline. Reconnect to download the latest figures.'
+          }
           onDownload={hideDownload ? undefined : () => update({ modal: 'download' })}
           onMenu={() => update({ drawer: true })}
         />

@@ -45,7 +45,7 @@ const DirectoryPagination = ({ page, pages, onPage, label = 'Pagination', classN
               'disabled:cursor-not-allowed disabled:opacity-50'
             )}
           >
-            ‹
+            <span className="text-[20px] leading-[17px]">‹</span>
           </button>
         </li>
         {windowOf(page, pages).map((item, i) => (
@@ -89,7 +89,7 @@ const DirectoryPagination = ({ page, pages, onPage, label = 'Pagination', classN
               'disabled:cursor-not-allowed disabled:opacity-50'
             )}
           >
-            ›
+            <span className="text-[20px] leading-[17px]">›</span>
           </button>
         </li>
       </ul>

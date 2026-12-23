@@ -208,9 +208,9 @@ const RegionSwitcher = ({
                   <span className="text-[13px] leading-[16px] font-medium text-[#595959]">
                     {formatCount(it.count)}
                   </span>
-                  <span className="flex size-[18px] shrink-0 items-center justify-center text-[#387440]">
-                    {current && <RegionsIconCheckSmall className="h-[8px] w-[11px]" />}
-                  </span>
+                  {current && (
+                    <RegionsIconCheckSmall className="size-[18px] shrink-0 text-[#387440]" />
+                  )}
                 </li>
               );
             })}
