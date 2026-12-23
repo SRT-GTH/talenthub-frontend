@@ -257,7 +257,6 @@ const ShareCardBuilder = ({ profile }) => {
         {...common}
         sizeDims={sizeInfo.dims}
         onRetry={() => go('making')}
-        onDownload={() => log('download lower-quality copy')}
         onClose={close}
       />
     );

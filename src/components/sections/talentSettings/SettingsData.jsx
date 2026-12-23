@@ -18,6 +18,7 @@ import { DeleteAccountButton, GroupCard, SettingRow, SettingsToggle } from './Se
 import { SettingsDialog, SettingsToast } from './SettingsBDialogs.jsx';
 import { FieldB } from './SettingsBFields.jsx';
 import { DATA_COPY, DELETE_COPY, DOWNLOAD_TOAST } from './talentSettingsBData.js';
+import { UNAVAILABLE_CLASS, unavailableProps } from '../../../utils/unavailable.js';
 
 const log = debug('SettingsData');
 
@@ -258,7 +259,8 @@ const SettingsData = ({ settings }) => {
               <Button
                 variant="tertiary"
                 size="lg"
-                onClick={() => log('dispatch download verified skills pdf')}
+                className={UNAVAILABLE_CLASS}
+                {...unavailableProps('The verified skills PDF isn’t available yet')}
               >
                 {copy.yourData.pdf.cta}
               </Button>

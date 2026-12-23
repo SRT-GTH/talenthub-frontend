@@ -10,6 +10,7 @@ import { GvClockIcon } from './GamesV2Icons.jsx';
 import { GAMES_V2_COPY, countByCategory } from './gamesV2Data.js';
 import { useGamesCatalogue } from './live/useGamesCatalogue.js';
 import { openDialogUrl, openGameUrl } from './gamesV2Urls.js';
+import { UNAVAILABLE_CLASS, unavailableProps } from '../../../../utils/unavailable.js';
 
 const log = debug('GamesV2Section');
 
@@ -62,9 +63,6 @@ const GamesV2Section = () => {
     },
     [navigate, params]
   );
-  // ⚠️ ASSUMPTION: "My games history" has no destination in Figma yet, so it only logs.
-  const onHistory = () => log('my games history (no destination drawn yet)');
-
   return (
     <section
       aria-labelledby="gv2-skill-games-title"
@@ -89,7 +87,11 @@ const GamesV2Section = () => {
             {GAMES_V2_COPY.subtitle}
           </p>
         </div>
-        <button type="button" onClick={onHistory} className={classNames(HISTORY_BTN, FOCUS_RING)}>
+        <button
+          type="button"
+          className={classNames(HISTORY_BTN, FOCUS_RING, UNAVAILABLE_CLASS)}
+          {...unavailableProps('Your games history isn’t available yet')}
+        >
           {GAMES_V2_COPY.history}
           <GvClockIcon className="size-[18px] shrink-0" />
         </button>

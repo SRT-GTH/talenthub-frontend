@@ -49,7 +49,7 @@ const NotifButton = ({
           ? 'rounded-[10px] border-[#2a5730] bg-[#387440] shadow-[0_4px_0_#224626]'
           : 'rounded-[14px] border-[rgba(28,42,33,0.3)] bg-white text-[#1c2a21] shadow-[0_4px_0_rgba(17,17,17,0.25)]',
         SIZES[size],
-        unavailable && 'cursor-not-allowed active:translate-y-0',
+        unavailable && '!cursor-not-allowed active:!translate-y-0',
         className
       )}
     >

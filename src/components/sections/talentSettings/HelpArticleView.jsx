@@ -1,4 +1,6 @@
 import { useId, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { withDemoFlag } from '../talentHome/talentShellData.js';
 import { classNames } from '../../../utils/classNames.js';
 import { debug } from '../../../utils/debug.js';
 import {
@@ -193,6 +195,8 @@ const HelpArticleView = ({ settings, reporting, data }) => {
   const ARTICLE = data?.article ?? ARTICLE_COPY;
   const REPORT = data?.report ?? REPORT_COPY;
   log('mount', { reporting });
+  const talent = !data; // the recruiter Help set passes its own `data`
+  const navigate = useNavigate();
   const toCentre = () => settings.update({ help: null, q: null });
   const openReport = () => settings.update({ help: 'report', q: null });
 
@@ -276,6 +280,7 @@ const HelpArticleView = ({ settings, reporting, data }) => {
               size="md"
               icon={<HelpThumbUpIcon className="size-[20px]" />}
               onClick={() => log('helpful: yes')}
+              unavailable={talent ? 'Article feedback isn’t recorded yet' : undefined}
             >
               {ARTICLE.helpful.yes}
             </HelpButton>
@@ -283,6 +288,7 @@ const HelpArticleView = ({ settings, reporting, data }) => {
               size="md"
               icon={<HelpThumbDownIcon className="size-[20px]" />}
               onClick={() => log('helpful: no')}
+              unavailable={talent ? 'Article feedback isn’t recorded yet' : undefined}
             >
               {ARTICLE.helpful.no}
             </HelpButton>
@@ -297,6 +303,7 @@ const HelpArticleView = ({ settings, reporting, data }) => {
                 icon="file"
                 title={title}
                 onClick={() => log('related (no article drawn)', title)}
+                unavailable={talent ? 'This article isn’t written yet' : undefined}
               />
             ))}
           </div>
@@ -312,7 +319,10 @@ const HelpArticleView = ({ settings, reporting, data }) => {
               tone="primary"
               className="w-full"
               icon={<img src={iconBulb} alt="" aria-hidden="true" className="size-[20px]" />}
-              onClick={() => log('ask buddy')}
+              onClick={() => {
+                log('ask buddy', { talent });
+                if (talent) navigate(withDemoFlag('/profile/filling/career-buddy'));
+              }}
             >
               {ARTICLE.stuck.buddy}
             </HelpButton>
@@ -320,6 +330,7 @@ const HelpArticleView = ({ settings, reporting, data }) => {
               className="w-full"
               icon={<HelpWhatsappInkIcon className="size-[20px]" />}
               onClick={() => log('whatsapp support')}
+              unavailable={talent ? 'WhatsApp support isn’t available yet' : undefined}
             >
               {ARTICLE.stuck.whatsapp}
             </HelpButton>

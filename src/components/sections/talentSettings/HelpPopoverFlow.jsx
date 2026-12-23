@@ -18,6 +18,8 @@ import iconWhatsapp from '../../../assets/notifications/help/whatsapp.svg';
 import iconPlay from '../../../assets/notifications/help/play.svg';
 import iconArrow from '../../../assets/notifications/help/arrow-right.svg';
 import spotSearch from '../../../assets/talent-settings/help/spot-search-no-results.svg';
+import { UNAVAILABLE_CLASS, unavailableProps } from '../../../utils/unavailable.js';
+import { withDemoFlag } from '../talentHome/talentShellData.js';
 
 const log = debug('HelpPopoverFlow');
 
@@ -87,7 +89,13 @@ const TALENT_DATA = {
 
 const HelpPopoverFlow = ({ home, flow, q, pos, cardRef, close, data = TALENT_DATA }) => {
   const { copy, pageRows, popularRows, search: searchHelpFn, defaultQuery, helpRoute } = data;
+  const talent = data === TALENT_DATA; // the recruiter set passes its own `data` and `onAsk`
   const navigate = useNavigate();
+  const askBuddy = () => {
+    log('ask buddy');
+    if (data.onAsk) data.onAsk();
+    else navigate(withDemoFlag('/profile/filling/career-buddy'));
+  };
   const { pathname } = useLocation();
   const onHelpPage = pathname === helpRoute;
 
@@ -207,7 +215,7 @@ const HelpPopoverFlow = ({ home, flow, q, pos, cardRef, close, data = TALENT_DAT
                 size="md"
                 className="min-w-px flex-1"
                 icon={<img src={iconBulb} alt="" aria-hidden="true" className="size-[20px]" />}
-                onClick={() => (data.onAsk ? data.onAsk() : log('ask buddy'))}
+                onClick={askBuddy}
               >
                 {copy.buddy}
               </HelpButton>
@@ -216,6 +224,7 @@ const HelpPopoverFlow = ({ home, flow, q, pos, cardRef, close, data = TALENT_DAT
                 className="min-w-px flex-1"
                 icon={<img src={iconWhatsapp} alt="" aria-hidden="true" className="size-[20px]" />}
                 onClick={() => log('whatsapp')}
+                unavailable={talent ? 'WhatsApp support isn’t available yet' : undefined}
               >
                 {copy.whatsapp}
               </HelpButton>
@@ -245,11 +254,7 @@ const HelpPopoverFlow = ({ home, flow, q, pos, cardRef, close, data = TALENT_DAT
               <span className="min-w-px flex-1 font-sans text-[13px] font-medium leading-[1.2] text-[#1c2a21]">
                 {copy.notFound}
               </span>
-              <HelpButton
-                tone="primary"
-                size="sm"
-                onClick={() => (data.onAsk ? data.onAsk() : log('ask buddy'))}
-              >
+              <HelpButton tone="primary" size="sm" onClick={askBuddy}>
                 {copy.buddy}
               </HelpButton>
             </div>
@@ -276,7 +281,7 @@ const HelpPopoverFlow = ({ home, flow, q, pos, cardRef, close, data = TALENT_DAT
                 size="md"
                 className="min-w-px flex-1"
                 icon={<img src={iconBulb} alt="" aria-hidden="true" className="size-[20px]" />}
-                onClick={() => (data.onAsk ? data.onAsk() : log('ask buddy'))}
+                onClick={askBuddy}
               >
                 {copy.buddy}
               </HelpButton>
@@ -294,7 +299,11 @@ const HelpPopoverFlow = ({ home, flow, q, pos, cardRef, close, data = TALENT_DAT
               onClick={() => log('suggest a help article')}
               className={classNames(
                 'flex w-full cursor-pointer items-center justify-center font-sans text-[13px] font-semibold leading-[1.2] text-[#387440]',
-                FOCUS_RING
+                FOCUS_RING,
+                talent && UNAVAILABLE_CLASS
+              )}
+              {...unavailableProps(
+                talent ? 'Suggesting an article isn’t available yet' : undefined
               )}
             >
               {copy.suggest}

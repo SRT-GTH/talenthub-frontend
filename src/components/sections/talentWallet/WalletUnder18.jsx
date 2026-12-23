@@ -57,10 +57,7 @@ const WalletUnder18 = ({ wallet }) => {
             {u.limit}
           </p>
           <div className="flex flex-wrap gap-[12px]">
-            <WalletButton
-              tone="primary"
-              onClick={() => log('ask for a top up (no screen is drawn)')}
-            >
+            <WalletButton tone="primary" unavailable="Asking for a top up isn’t available yet">
               {u.actions.topUp}
             </WalletButton>
             <WalletButton

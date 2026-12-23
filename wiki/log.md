@@ -1,3 +1,11 @@
+## [2026-12-23] fix | Talent portal: no control only logs
+
+- ✅ VERIFIED (source scan of every click handler, then eslint and build). A drawn control with nothing behind it now keeps its look, stays focusable, says why (`title`, `aria-disabled`) and does nothing. Shared helper: `src/utils/unavailable.js`.
+- **Wired:** wallet receipt "Report a problem" → Contact support; "Ask Career Buddy" (Help pop-over and help article) → Career Buddy; Help-me-reply "Undo" takes the reply back out of the composer; KYC retake upload row → the same step as "Upload a new photo"; Privacy "Choose per skill" → Skills Lab, Verified tab; sample Explore "See all" (For your matches) → Recommended; sample Job Postings notification actions open the role or the list behind the pop-up.
+- **Unavailable, Wallet:** receipt download and share, connect my bank, how Cycles work, ledger export, how financing works, courses from your matches, save application, withdraw application, loan agreement, scholarships, pay early, change plan, pause payments, loan statement, message employer, raise a dispute, copy details, employer letter, WhatsApp share, payday split, add money, edit goal, move to balance, boosts guide, new pot, statement download, ask for a top up, forgot PIN, add account.
+- **Unavailable, elsewhere:** reply "shorter" / "more formal" / other tones / undrawn ideas, read-aloud speed, "View role" on a request card, writing-help chips, lower-quality card copy, demo certificate share and download, Explore "See all" and sort, change account type and avatar, verified skills PDF, choose per skill, disconnect Google, article feedback, related articles, WhatsApp support, suggest an article, games history, assessment rows with no detail, phone country code, "Invite a friend" after sign-up, Career Buddy edit message (and "Try again" where nothing regenerates).
+- Recruiter, parent and institution behaviour is unchanged (the shared Help and Career Buddy pieces opt in for talent only).
+
 ## [2026-12-23] fix | Career Buddy (engagement canvas) re-compared with Figma (both looks)
 
 - ✅ VERIFIED by image; verdicts and notes per frame in `D:/talenthub-figma/talent-rc/buddy/frames.json`, summary in `report.md` there.

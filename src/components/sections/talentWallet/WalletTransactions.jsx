@@ -4,6 +4,7 @@ import { FOCUS_RING } from '../talentSettings/helpUi.jsx';
 import { MONTH_SUMMARY, STATEMENTS, TRANSACTIONS, TRANSACTION_FILTERS } from './walletData.js';
 import { HEADING, PLAIN_CARD, TxRow } from './walletUi.jsx';
 import { useBillingReceiptRows } from './useBillingReceiptRows.js';
+import { UNAVAILABLE_CLASS, unavailableProps } from '../../../utils/unavailable.js';
 
 const log = debug('WalletTransactions');
 
@@ -122,10 +123,11 @@ const WalletTransactions = ({ wallet }) => {
               <button
                 type="button"
                 aria-label={`${r.action} ${r.label} statement`}
-                onClick={() => log('download statement (mock, nothing is downloaded)', r.id)}
+                {...unavailableProps('Statement downloads aren’t available yet')}
                 className={classNames(
                   'min-h-[24px] cursor-pointer border-0 bg-transparent p-0 font-sans text-[14px] font-semibold text-[#387440]',
-                  FOCUS_RING
+                  FOCUS_RING,
+                  UNAVAILABLE_CLASS
                 )}
               >
                 {r.action}

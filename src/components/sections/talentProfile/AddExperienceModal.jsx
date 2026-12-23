@@ -19,6 +19,7 @@ import {
   ProfileEditTypeUsersIcon,
   ProfileEditTypeWorkIcon,
 } from '../../shared/assets.jsx';
+import { UNAVAILABLE_CLASS, unavailableProps } from '../../../utils/unavailable.js';
 
 const log = debug('AddExperienceModal');
 
@@ -587,10 +588,11 @@ const AddExperienceModal = ({ profile, live = false, onSaved }) => {
             {!live && (
               <button
                 type="button"
-                onClick={() => log('chip', 'Help me write it (no backend)')}
+                {...unavailableProps('Writing help isn’t available yet')}
                 className={classNames(
                   'inline-flex h-[32px] shrink-0 cursor-pointer items-center rounded-full border border-[#e1eae2] bg-white px-[14px] text-[13px] leading-[normal] font-semibold whitespace-nowrap text-[#595959]',
-                  FOCUS_RING
+                  FOCUS_RING,
+                  UNAVAILABLE_CLASS
                 )}
               >
                 Help me write it

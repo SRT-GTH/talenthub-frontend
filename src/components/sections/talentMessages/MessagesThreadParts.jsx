@@ -12,6 +12,7 @@ import {
 import { SparkIcon, VolumeIcon } from './dIcons.jsx';
 import { MESSAGES_COPY } from './messagesData.js';
 import { BUBBLE_IN, BUBBLE_OUT, DATE_PILL, FOCUS_RING, NOTICE_TONES } from './messagesStyles.js';
+import { UNAVAILABLE_CLASS, unavailableProps } from '../../../utils/unavailable.js';
 
 const log = debug('MessagesThreadParts');
 
@@ -182,10 +183,11 @@ export const RoleSummary = ({ item }) => (
     </span>
     <button
       type="button"
-      onClick={() => log('view role: no destination drawn')}
+      {...unavailableProps('This is a sample conversation, so there’s no role to open')}
       className={classNames(
         'cursor-pointer border-0 bg-transparent font-sans text-[13px] font-medium tracking-[0.2px] text-[#387440] no-underline max-lg:py-[4px]',
-        FOCUS_RING
+        FOCUS_RING,
+        UNAVAILABLE_CLASS
       )}
     >
       View role

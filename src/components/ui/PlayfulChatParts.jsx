@@ -7,6 +7,7 @@ import {
   ChatThumbsDownIcon,
   ChatThumbsUpIcon,
 } from '../shared/assets.jsx';
+import { UNAVAILABLE_CLASS, unavailableProps } from '../../utils/unavailable.js';
 
 const log = debug('PlayfulChatParts');
 
@@ -61,6 +62,7 @@ export const PlayfulMessageActions = ({
   versionIndex,
   versionCount,
   setVersionIndex,
+  inertReasons,
 }) => {
   const copy = () => {
     log('branch', { copyMessage: messageId });
@@ -100,7 +102,8 @@ export const PlayfulMessageActions = ({
           type="button"
           aria-label="Regenerate response"
           onClick={() => onRetry?.(messageId)}
-          className={PF_ICON_BTN}
+          className={`${PF_ICON_BTN} ${!onRetry && inertReasons ? UNAVAILABLE_CLASS : ''}`}
+          {...unavailableProps(onRetry ? undefined : inertReasons?.retry)}
         >
           <ChatRetryIcon className="size-5" />
         </button>
@@ -121,7 +124,12 @@ export const PlayfulMessageActions = ({
       >
         <ChatCopyIcon className="size-5" />
       </button>
-      <button type="button" aria-label="Edit message" className={PF_ICON_BTN}>
+      <button
+        type="button"
+        aria-label="Edit message"
+        className={`${PF_ICON_BTN} ${inertReasons ? UNAVAILABLE_CLASS : ''}`}
+        {...unavailableProps(inertReasons?.edit)}
+      >
         <ChatPencilIcon className="size-5" />
       </button>
       {versionCount > 1 && (

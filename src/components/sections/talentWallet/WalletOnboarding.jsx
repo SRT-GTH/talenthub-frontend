@@ -117,7 +117,7 @@ export const WalletRetake = ({ wallet }) => {
         title={RETAKE.upload.title}
         sub={RETAKE.upload.sub}
         action={RETAKE.upload.action}
-        onAction={() => log('upload (no destination in the prototype)')}
+        onAction={retry}
       />
       <div className="flex flex-wrap gap-[12px]">
         <WalletButton tone="primary" onClick={retry}>

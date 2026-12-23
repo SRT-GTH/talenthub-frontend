@@ -42,6 +42,8 @@ import {
   SettingsASaveBar,
   SettingsAToggle,
 } from './SettingsAUi.jsx';
+import { useNavigate } from 'react-router-dom';
+import { withDemoFlag } from '../talentHome/talentShellData.js';
 
 const log = debug('SettingsPrivacy');
 
@@ -102,6 +104,7 @@ const VisibilityOption = ({ option, selected, onSelect }) => (
  * Local state only; the unsaved bar appears as soon as anything differs from the saved values.
  */
 const SettingsPrivacy = ({ settings }) => {
+  const navigate = useNavigate();
   const urlHidden = settings?.state === 'hidden';
   const blockedOpen = settings?.state === 'blocked';
   // Live (PUT /settings/privacy, /settings/blocked) unless `?demo=1`.
@@ -358,7 +361,14 @@ const SettingsPrivacy = ({ settings }) => {
           </SettingsARow>
         ))}
         <SettingsARow title={see.scores.title} desc={see.scores.desc} first>
-          <SettingsALink onClick={() => log('choose per skill')}>{see.scores.link}</SettingsALink>
+          <SettingsALink
+            onClick={() => {
+              log('choose per skill -> Skills Lab, Verified tab');
+              navigate(withDemoFlag('/skills-lab?tab=verified'));
+            }}
+          >
+            {see.scores.link}
+          </SettingsALink>
         </SettingsARow>
       </SettingsACard>
 

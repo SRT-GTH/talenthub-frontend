@@ -43,6 +43,7 @@ import {
   resultsHeading,
   searchCourses,
 } from './talentLearningExploreData.js';
+import { UNAVAILABLE_CLASS, unavailableProps } from '../../../utils/unavailable.js';
 
 const log = debug('ExploreCourses');
 
@@ -162,7 +163,7 @@ const CategoryChips = ({ onPick }) => (
   </div>
 );
 
-const RowHead = ({ title, sticker, flag, seeAll }) => (
+const RowHead = ({ title, sticker, flag, seeAll, onSeeAll }) => (
   <div className="flex items-center gap-[10px]">
     <h2 className={classNames(headingClass, 'text-[clamp(18px,1.27vw,22px)] leading-[1.25]')}>
       {title}
@@ -176,9 +177,12 @@ const RowHead = ({ title, sticker, flag, seeAll }) => (
     <span className="flex-1" />
     <button
       type="button"
+      onClick={onSeeAll}
+      {...unavailableProps(onSeeAll ? undefined : 'The full list isn’t available yet')}
       className={classNames(
         'shrink-0 cursor-pointer whitespace-nowrap border-0 bg-transparent p-0 font-sans text-[13.5px] font-semibold leading-[16.1px] text-[#2d5d33] hover:underline',
-        FOCUS_RING
+        FOCUS_RING,
+        !onSeeAll && UNAVAILABLE_CLASS
       )}
     >
       {seeAll}
@@ -186,10 +190,15 @@ const RowHead = ({ title, sticker, flag, seeAll }) => (
   </div>
 );
 
-const ExploreHome = ({ onPickCategory, onOpen }) => (
+const ExploreHome = ({ onPickCategory, onOpen, onSeeMatches }) => (
   <>
     <CategoryChips onPick={onPickCategory} />
-    <RowHead title={MATCHES_ROW.title} sticker={MATCHES_ROW.sticker} seeAll={MATCHES_ROW.seeAll} />
+    <RowHead
+      title={MATCHES_ROW.title}
+      sticker={MATCHES_ROW.sticker}
+      seeAll={MATCHES_ROW.seeAll}
+      onSeeAll={onSeeMatches}
+    />
     <CardGrid>
       {MATCHES_ROW.courses.map((c) => (
         <CourseCard key={c.id} course={c} onOpen={onOpen} />
@@ -289,9 +298,11 @@ const CategoryView = ({ onOpen }) => {
           <button
             type="button"
             aria-haspopup="listbox"
+            {...unavailableProps('Sorting isn’t available yet')}
             className={classNames(
               'inline-flex h-[34px] shrink-0 cursor-pointer items-center gap-[6px] whitespace-nowrap rounded-full border border-solid border-[#e1eae2] bg-white pl-[14px] pr-[12px] font-sans text-[13px] font-semibold leading-[15.5px] text-[#595959]',
-              FOCUS_RING
+              FOCUS_RING,
+              UNAVAILABLE_CLASS
             )}
           >
             {CATEGORY_VIEW.sort}
@@ -613,7 +624,16 @@ const MockExplore = ({ learning }) => {
             }}
             inputRef={inputRef}
           />
-          {mode === 'home' && <ExploreHome onPickCategory={pickCategory} onOpen={openCourse} />}
+          {mode === 'home' && (
+            <ExploreHome
+              onSeeMatches={() => {
+                log('see all matches -> recommended');
+                learning.update({ view: 'recommended', ex: null });
+              }}
+              onPickCategory={pickCategory}
+              onOpen={openCourse}
+            />
+          )}
           {mode === 'search' && (
             <SearchResults
               query={query}

@@ -9,6 +9,7 @@ import rowShield from '../../../assets/notifications/help/row-shield.svg';
 import rowInfo from '../../../assets/notifications/help/row-info.svg';
 import rowVerified from '../../../assets/notifications/help/row-verified.svg';
 import rowChevron from '../../../assets/notifications/help/row-chevron.svg';
+import { UNAVAILABLE_CLASS, unavailableProps } from '../../../utils/unavailable.js';
 
 const log = debug('helpUi');
 
@@ -52,6 +53,7 @@ export const HelpButton = ({
   icon,
   iconAfter,
   disabled = false,
+  unavailable,
   className,
   children,
   ...rest
@@ -77,8 +79,10 @@ export const HelpButton = ({
           : 'rounded-[14px] border-[rgba(28,42,33,0.3)] bg-white text-[#1c2a21] shadow-[0_4px_0_rgba(17,17,17,0.25)]',
         disabled && 'cursor-not-allowed opacity-60',
         BTN_SIZES[size],
+        unavailable && UNAVAILABLE_CLASS,
         className
       )}
+      {...unavailableProps(unavailable)}
     >
       {icon}
       {primary ? <span style={PRIMARY_LABEL}>{children}</span> : children}
@@ -156,7 +160,16 @@ export const Highlight = ({ text, query }) => {
   );
 };
 
-export const HelpRow = ({ icon, title, preview, category, query = '', onClick, className }) => (
+export const HelpRow = ({
+  icon,
+  title,
+  preview,
+  category,
+  query = '',
+  onClick,
+  className,
+  unavailable,
+}) => (
   <button
     type="button"
     aria-label={preview ? `${title}. ${preview}` : title}
@@ -165,8 +178,10 @@ export const HelpRow = ({ icon, title, preview, category, query = '', onClick, c
       'flex w-full cursor-pointer gap-[10px] rounded-[12px] border border-solid border-[#387440] bg-[#f7f8f4] py-[10px] pl-[12px] pr-[10px] text-left transition-colors hover:bg-[#ebf1ec]',
       preview ? 'items-start' : 'items-center',
       FOCUS_RING,
+      unavailable && UNAVAILABLE_CLASS,
       className
     )}
+    {...unavailableProps(unavailable)}
   >
     <span className={classNames('flex h-[16px] shrink-0 items-center', preview && 'mt-[2px]')}>
       <RowIcon name={icon} />

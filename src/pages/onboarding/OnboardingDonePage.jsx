@@ -28,6 +28,7 @@ import PrivacyPolicyModal from '../../components/shared/PrivacyPolicyModal.jsx';
 import { readDoneSummary } from '../../services/onboardingReview.js';
 import { isLoggedIn, logoHomePath } from '../../services/auth.api.js';
 import { allowsSignedOutSample } from '../../utils/sampleMode.js';
+import { unavailableProps } from '../../utils/unavailable.js';
 
 const log = debug('OnboardingDonePage');
 
@@ -512,8 +513,8 @@ const OnboardingDonePage = () => {
             </Button>
             <button
               type="button"
-              onClick={() => log('invite a friend')}
-              className="w-full cursor-pointer rounded-[14px] border-2 border-t border-[rgba(28,42,33,0.3)] bg-white px-[34px] py-4 text-[16px] font-bold tracking-[0.1px] text-[#1c2a21] shadow-[0_4px_0_rgba(17,17,17,0.25)] transition-transform hover:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green max-lg:px-4 max-lg:py-2.5 max-lg:text-[14px]"
+              {...unavailableProps('Log in first, then invite friends from your profile menu')}
+              className="!cursor-not-allowed active:!translate-y-0 hover:!translate-y-0 w-full cursor-pointer rounded-[14px] border-2 border-t border-[rgba(28,42,33,0.3)] bg-white px-[34px] py-4 text-[16px] font-bold tracking-[0.1px] text-[#1c2a21] shadow-[0_4px_0_rgba(17,17,17,0.25)] transition-transform hover:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green max-lg:px-4 max-lg:py-2.5 max-lg:text-[14px]"
             >
               Invite a friend to Ghana Talent Hub
             </button>

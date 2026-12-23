@@ -178,6 +178,11 @@ import pfSparkleGoldSm from '../../../assets/playful/sparkle-gold-sm.svg';
 
 const log = debug('CareerBuddySection');
 
+const INERT_REASONS = {
+  edit: 'Editing a sent message isn’t available yet',
+  retry: 'Trying again isn’t available here',
+};
+
 /*
  * CareerBuddySection — full-page shell for /profile/filling/career-buddy.
  * Source: Figma file Bin8roWL8sloyc36IgFMuT, nodes 5132:43308-46274
@@ -3594,6 +3599,7 @@ const CareerBuddySection = ({ live: liveMode = false, recruiterLive = false }) =
                 onAttachRejected={L.handleAttachRejected}
                 onFeedback={L.handleFeedback}
                 onRegenerate={L.handleRegenerate}
+                inertReasons={isTalent ? INERT_REASONS : undefined}
                 className="min-h-0 flex-1"
               />
             ) : (
@@ -3635,6 +3641,7 @@ const CareerBuddySection = ({ live: liveMode = false, recruiterLive = false }) =
                       )
                     : undefined
                 }
+                inertReasons={isTalent ? INERT_REASONS : undefined}
                 onSelectOption={handleSelectMcqOption}
                 onSelectModeCard={handleSelectModeCard}
                 onNewChat={showNewChat || demoFrame ? handleNewChat : undefined}

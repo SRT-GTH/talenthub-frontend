@@ -638,6 +638,10 @@ Method: real sign-in, uploaded the four accreditation documents through the UI, 
 - **Certificate share / Add to LinkedIn** (My Learning): the dialogs are drawn (ML-09, 09b, 09c) and not built; nothing on the server backs them. 🔶 LIKELY
 - **WhatsApp help** (Help popover): no support number exists, so the button is shown unavailable with that reason. ✅ VERIFIED
 - **Add to calendar** (Notifications): shown unavailable with a reason, on the talent and recruiter pages. ✅ VERIFIED
-- **Wallet actions** still log only and still look enabled (examples: add money, report a problem, raise a dispute, connect my bank, pay early, new savings pot). Each needs an endpoint, or a disabled state with a reason. 🔶 LIKELY
-- **Also log only:** phone country button (+233), "View role" on a message request card, the reply tone pills, "My games history", skill-evidence attempt rows, "Prep with Buddy" on a feed row. 🔶 LIKELY
+- **Wallet:** there is no wallet or financing service on the backend (only billing), so add money, pay early, disputes, bank link, statements, pots and the rest are shown unavailable. "Report a problem" opens Contact support. ✅ VERIFIED
+- **Other unavailable controls, and what each is missing** (✅ VERIFIED against `srt-backend` `develop`, searched by route and service name; 🔶 LIKELY where only a screen is missing):
+  - Screen missing, endpoint exists: games history (`GET /games/history`); changing account type has neither.
+  - Endpoint missing: certificate share and PDF, verified skills PDF, disconnect Google, help article feedback, suggest an article, reply rewrites and tones, writing help on profile, editing a sent Career Buddy message, lower-quality share card.
+  - Content or design missing: related help articles, WhatsApp support number, assessment rows with no detail, phone country codes other than +233.
+  - Sample screens only (the signed-in screen already does it or does not show it): change avatar, "View role" on a sample request card, Explore "See all" (Popular) and sort.
 - **Games list** (Skills Lab): an empty catalogue leaves "Loading your games…" on screen for good. 🔶 LIKELY

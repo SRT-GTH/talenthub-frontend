@@ -204,7 +204,7 @@ export const ScoreDialog = ({ wallet }) => {
       </dl>
       <p className="m-0 font-sans text-[13px] leading-[1.2] text-[#575755]">{SCORE_MODAL.text}</p>
       <ModalButtons>
-        <WalletButton onClick={() => log('connect my bank (no screen is drawn)')}>
+        <WalletButton unavailable="Connecting a bank isn’t available yet">
           {SCORE_MODAL.bank}
         </WalletButton>
         <WalletButton tone="primary" onClick={close}>

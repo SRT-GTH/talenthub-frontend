@@ -45,6 +45,7 @@ import { debug } from '../../utils/debug.js';
 import StepEyebrow from '../../components/sections/talentAuth/StepEyebrow.jsx';
 
 import { LookLabel } from '../../components/sections/talentAuth/StepDialogParts.jsx';
+import { UNAVAILABLE_CLASS, unavailableProps } from '../../utils/unavailable.js';
 
 const log = debug('OnboardingContactPage');
 
@@ -183,9 +184,11 @@ const PhoneNumberInput = ({
           type="button"
           className={classNames(
             'flex h-full w-[96px] shrink-0 items-center gap-2 rounded-l-[10px] bg-white pl-[9px] pr-3 focus:outline-none',
-            prefixBoxClasses
+            prefixBoxClasses,
+            UNAVAILABLE_CLASS
           )}
           aria-label={`Country code ${countryCode}`}
+          {...unavailableProps('Only Ghana (+233) numbers are supported for now')}
         >
           <span className="inline-flex size-5 shrink-0">{flag}</span>
           <ChevronDownIcon className="size-2 shrink-0 text-[#575755]" />

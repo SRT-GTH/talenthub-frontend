@@ -16,6 +16,7 @@ import {
   WalletModal,
 } from './WalletDialogParts.jsx';
 import { WalletButton } from './walletUi.jsx';
+import { UNAVAILABLE_CLASS, unavailableProps } from '../../../utils/unavailable.js';
 
 const log = debug('WithdrawDialogs');
 
@@ -126,10 +127,11 @@ const WithdrawDialogs = ({ wallet, money, onClose }) => {
           <PinInput value={pin} onChange={setPin} labelId={`${uid}-pin`} />
           <button
             type="button"
-            onClick={() => log('forgot PIN (selfie reset is a later phase)')}
+            {...unavailableProps('Resetting your PIN isn’t available yet')}
             className={classNames(
               'min-h-[24px] w-fit cursor-pointer border-0 bg-transparent p-0 text-left font-sans text-[13px] font-semibold leading-[1.2] text-[#387440]',
-              FOCUS_RING
+              FOCUS_RING,
+              UNAVAILABLE_CLASS
             )}
           >
             {WITHDRAW.pin.forgot}
@@ -186,10 +188,11 @@ const WithdrawDialogs = ({ wallet, money, onClose }) => {
       />
       <button
         type="button"
-        onClick={() => log('add a new account (no screen is drawn for it)')}
+        {...unavailableProps('Adding a new account isn’t available yet')}
         className={classNames(
           'min-h-[24px] w-fit cursor-pointer border-0 bg-transparent p-0 text-left font-sans text-[14px] font-semibold leading-[1.2] text-[#387440]',
-          FOCUS_RING
+          FOCUS_RING,
+          UNAVAILABLE_CLASS
         )}
       >
         {WITHDRAW.addAccount}

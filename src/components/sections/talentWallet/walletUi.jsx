@@ -8,6 +8,7 @@ import {
   WalletStarIcon,
 } from '../../shared/assets.jsx';
 import { FOCUS_RING, HEADING } from '../talentSettings/helpUi.jsx';
+import { UNAVAILABLE_CLASS, unavailableProps } from '../../../utils/unavailable.js';
 
 export { HEADING };
 
@@ -34,7 +35,7 @@ const PRIMARY_LABEL = {
 };
 
 /* GTH · Button as drawn in the Wallet frames: 14px radius, 34 x 16 padding (Playful and Focused identical). */
-export const WalletButton = ({ tone = 'secondary', className, children, ...rest }) => {
+export const WalletButton = ({ tone = 'secondary', className, children, unavailable, ...rest }) => {
   const primary = tone === 'primary';
   return (
     <button
@@ -46,8 +47,10 @@ export const WalletButton = ({ tone = 'secondary', className, children, ...rest 
         primary
           ? 'border-[#2a5730] bg-[#387440] shadow-[0_4px_0_#224626]'
           : 'border-[rgba(28,42,33,0.3)] bg-white text-[#1c2a21] shadow-[0_4px_0_rgba(17,17,17,0.25)]',
+        unavailable && UNAVAILABLE_CLASS,
         className
       )}
+      {...unavailableProps(unavailable)}
     >
       {primary ? <span style={PRIMARY_LABEL}>{children}</span> : children}
     </button>

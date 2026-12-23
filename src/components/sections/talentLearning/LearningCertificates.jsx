@@ -7,6 +7,7 @@ import LearningHub from './LearningHub.jsx';
 import { CertCard, CourseSticker } from './CourseUi.jsx';
 import { CERTIFICATES } from './talentLearningCourseData.js';
 import { useLearningData } from './useLearningData.js';
+import { UNAVAILABLE_CLASS, unavailableProps } from '../../../utils/unavailable.js';
 
 const LONG_MONTHS = [
   'Jan',
@@ -89,8 +90,10 @@ const LearningCertificates = ({ learning }) => {
                   variant="primary"
                   size="sm"
                   disabled={Boolean(c.enrolmentId)}
-                  title={c.enrolmentId ? 'Sharing certificates is coming soon' : undefined}
-                  onClick={() => log('share', c.id)}
+                  {...(c.enrolmentId
+                    ? { title: 'Sharing certificates is coming soon' }
+                    : unavailableProps('Sharing certificates is coming soon'))}
+                  className={c.enrolmentId ? undefined : UNAVAILABLE_CLASS}
                 >
                   {CERTIFICATES.share}
                 </Button>
@@ -100,8 +103,10 @@ const LearningCertificates = ({ learning }) => {
                   variant="tertiary"
                   size="sm"
                   disabled={Boolean(c.enrolmentId)}
-                  title={c.enrolmentId ? 'Certificate PDFs are coming soon' : undefined}
-                  onClick={() => log('download', c.id)}
+                  {...(c.enrolmentId
+                    ? { title: 'Certificate PDFs are coming soon' }
+                    : unavailableProps('Certificate PDFs are coming soon'))}
+                  className={c.enrolmentId ? undefined : UNAVAILABLE_CLASS}
                 >
                   {CERTIFICATES.download}
                 </Button>
