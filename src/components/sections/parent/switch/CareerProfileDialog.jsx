@@ -14,7 +14,7 @@ const log = debug('CareerProfileDialog');
  * Why: the talent sign-up (/onboarding/start → capture → password) only creates a brand-new account, and POST /users/me/entities adds a talent role without its profile, so neither can build one for an existing parent (wiki/backend-integration-gaps.md).
  */
 const CareerProfileDialog = ({ onClose, onStart, unavailable = '' }) => (
-  <DialogCard label={CAREER_DIALOG.title} onClose={onClose} width={560} gap={16}>
+  <DialogCard label={CAREER_DIALOG.title} onClose={onClose} width={560} gap={16} lift={57}>
     <div className="flex items-start justify-between gap-[16px]">
       <img src={spotProfile} alt="" aria-hidden="true" className="size-[88px] shrink-0" />
       <DialogCloseButton onClose={onClose} />
