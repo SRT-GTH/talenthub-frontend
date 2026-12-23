@@ -89,7 +89,7 @@ const NotificationsPanel = ({ onClose, both: bothProp = false }) => {
       tabIndex={-1}
       className="fixed top-[78px] right-[clamp(12px,9.84vw,170px)] z-30 flex max-h-[calc(100dvh-90px)] w-[460px] max-w-[calc(100vw-24px)] flex-col gap-[12px] overflow-y-auto rounded-[24px] border border-solid border-[#e7e7e7] bg-white px-[20px] pt-[18px] pb-[12px] font-sans shadow-[0_12px_36px_rgba(28,42,33,0.12)] outline-none"
     >
-      <div className="flex items-center justify-between gap-[12px] pb-[10px]">
+      <div className={`flex items-center justify-between gap-[12px] ${both ? '' : 'pb-[10px]'}`}>
         <h2 className="m-0 text-[20px] leading-[25px] font-semibold tracking-[-0.1px] text-[#1c2a21]">
           {PANEL.title}
         </h2>
@@ -112,7 +112,7 @@ const NotificationsPanel = ({ onClose, both: bothProp = false }) => {
         <div
           role="group"
           aria-label="Filter by space"
-          className="flex flex-wrap gap-[8px] pb-[8px]"
+          className="-mb-[3px] flex flex-wrap gap-[8px] pl-[21px]"
         >
           {SPACES_PANEL.filters.map((f) => (
             <button
@@ -123,7 +123,7 @@ const NotificationsPanel = ({ onClose, both: bothProp = false }) => {
                 log('filter', f.id);
                 setFilter(f.id);
               }}
-              className={`flex h-[32px] cursor-pointer items-center gap-[6px] rounded-full border border-solid px-[14px] text-[13px] leading-[16px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440] ${filter === f.id ? 'border-[#1c2a21] bg-[#1c2a21] text-white' : 'border-[#e1eae2] bg-white text-[#595959]'}`}
+              className={`flex h-[28px] cursor-pointer items-center gap-[6px] rounded-full border border-solid px-[14px] text-[13px] leading-[16px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440] ${filter === f.id ? 'border-[#1c2a21] bg-[#1c2a21] text-white' : 'border-[#e1eae2] bg-white text-[#595959]'}`}
             >
               {f.id === 'parent' ? (
                 <img src={iconSpacesUsers} alt="" className="size-[14px]" />
