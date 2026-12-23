@@ -130,7 +130,14 @@ export const TopUpDialog = ({ ward, balance, initial, onClose, onSend }) => {
 };
 
 export const TopUpPhoneDialog = ({ amount, onClose, onDone }) => (
-  <DialogCard label={C.phone.title} onClose={onClose} width={500} gap={16} className="items-start">
+  <DialogCard
+    label={C.phone.title}
+    onClose={onClose}
+    width={500}
+    gap={16}
+    lift={67}
+    className="items-start"
+  >
     <Top art={spotPhone} onClose={onClose} />
     <Title>{C.phone.title}</Title>
     <p className="m-0 text-[14px] leading-[20px] text-[#575755]">{C.phone.body(amount)}</p>
@@ -151,7 +158,14 @@ export const TopUpPhoneDialog = ({ amount, onClose, onDone }) => (
 );
 
 export const TopUpFailedDialog = ({ amount, onClose, onRetry }) => (
-  <DialogCard label={C.failed.title} onClose={onClose} width={500} gap={16} className="items-start">
+  <DialogCard
+    label={C.failed.title}
+    onClose={onClose}
+    width={500}
+    gap={16}
+    lift={61}
+    className="items-start"
+  >
     <Top art={spotFailed} onClose={onClose} />
     <Title>{C.failed.title}</Title>
     <p className="m-0 text-[14px] leading-[20px] text-[#575755]">{C.failed.body(amount)}</p>
