@@ -701,7 +701,7 @@ const CLUB_DONE = {
 
 const clubRow = (c, canDecide) => ({
   id: c.id,
-  lead: { icon: 'user' },
+  lead: { icon: 'warning' },
   title: c.name,
   sub: [c.founder?.name || 'Unknown founder', c.topic, timeAgo(c.submittedAt)]
     .filter(Boolean)

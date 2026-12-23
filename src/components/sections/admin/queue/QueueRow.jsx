@@ -61,7 +61,7 @@ const Lead = ({ lead, dim }) => {
       />
     );
   }
-  const Icon = TILE_ICONS[lead.icon];
+  const Icon = TILE_ICONS[lead.icon] ?? AdminWarningIcon;
   return (
     <span
       aria-hidden="true"
