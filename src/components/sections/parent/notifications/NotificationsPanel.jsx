@@ -138,7 +138,7 @@ const NotificationsPanel = ({ onClose, both: bothProp = false }) => {
           {liveNote}
         </p>
       ) : null}
-      <ul className="m-0 flex list-none flex-col gap-[12px] p-0">
+      <ul className={`m-0 flex list-none flex-col p-0 ${both ? '' : 'gap-[12px]'}`}>
         {rows.map((item, i) => (
           <li
             key={item.id}

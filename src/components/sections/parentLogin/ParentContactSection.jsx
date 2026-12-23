@@ -892,7 +892,7 @@ const ParentContactSection = () => {
 
         {/* Headline */}
         <h1
-          className="max-w-[600px] text-center font-heading font-semibold text-[#1c2a21] max-md:self-stretch max-md:text-left max-md:text-[24px]! max-md:leading-tight!"
+          className="max-w-[600px] text-center md:mb-[-12px] font-heading font-semibold text-[#1c2a21] max-md:self-stretch max-md:text-left max-md:text-[24px]! max-md:leading-tight!"
           style={{
             fontSize: 'clamp(2rem, 4.4vw, 4rem)',
             lineHeight: 0.92,
@@ -904,7 +904,7 @@ const ParentContactSection = () => {
 
         {/* Subtitle */}
         <p
-          className="max-w-[542px] text-center font-sans max-md:self-stretch max-md:text-left max-md:text-[14px]! max-md:leading-5!"
+          className="max-w-[542px] text-center md:mb-[-8px] font-sans max-md:self-stretch max-md:text-left max-md:text-[14px]! max-md:leading-5!"
           style={{
             fontSize: 'clamp(0.875rem, 1.2vw, 1rem)',
             color: '#737373',
@@ -916,7 +916,9 @@ const ParentContactSection = () => {
           and your ward&apos;s profile protected.
         </p>
 
-        <WavyDivider />
+        <div className="w-full md:mb-[-11px]">
+          <WavyDivider />
+        </div>
 
         {/* Form fields */}
         <div

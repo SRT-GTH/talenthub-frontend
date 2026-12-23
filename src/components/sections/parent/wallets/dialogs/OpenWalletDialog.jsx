@@ -12,7 +12,14 @@ import { OPEN_WALLET_COPY as C } from '../data/walletsData.js';
 const OpenWalletDialog = ({ ward, cycles, onClose, onOpen }) => {
   const title = C.title(ward);
   return (
-    <DialogCard label={title} onClose={onClose} width={540} gap={16} className="items-start">
+    <DialogCard
+      label={title}
+      onClose={onClose}
+      width={540}
+      gap={16}
+      lift={60}
+      className="items-start"
+    >
       <div className="flex w-full items-start justify-between">
         <img src={spotCoins} alt="" aria-hidden="true" className="size-[80px] shrink-0" />
         <DialogCloseButton onClose={onClose} />

@@ -47,7 +47,7 @@ const MilestoneShared = () => {
         </span>
       </div>
 
-      <section className="flex flex-col gap-[16px] rounded-[24px] border border-solid border-[#e7e7e7] bg-white p-[clamp(20px,2.31vw,32px)] font-sans shadow-[0_5px_17px_rgba(28,42,33,0.03)]">
+      <section className="flex flex-col gap-[20px] rounded-[24px] border border-solid border-[#e7e7e7] bg-white p-[clamp(20px,2.31vw,32px)] font-sans shadow-[0_5px_17px_rgba(28,42,33,0.03)]">
         <div className="flex items-center gap-[20px] max-sm:flex-col max-sm:items-start">
           <img src={MILESTONE.spot} alt="" className="size-[112px] shrink-0" />
           <div className="flex min-w-0 flex-col gap-[6px]">

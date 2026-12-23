@@ -9,6 +9,7 @@ import closeGrey from '../../assets/parent/link-close-grey.svg';
  * DialogCard — the white modal card of the parent dialogs (Figma "modal · …": r24, #1c2a21 at 10 % hairline, three-layer shadow 0 1 2 / 0 2 8 / 0 24 48, scrim #1c2a21 at 55 %) on the AgencyDialog
  * portal / focus trap / Esc handling. Used by the ward dialogs (Unlink, Who can find), the flag dialogs (Flag a field, Flag again, Re-review) and the link-a-ward dialogs.
  * Props: label (accessible name), onClose, width (px, default 520), padding (px, default 28), gap (px, default 20), className (e.g. 'items-start', 'max-sm:!p-[20px]' — padding is inline), children,
+ * lift (px, default 0): moves the card up from the centre, for the parent dialogs Figma draws above the middle (a visual offset only).
  * focusCard (default true: focus lands on the card itself, so no ring shows on the close button; pass false when the dialog marks its own control with data-autofocus).
  * Motion: the scrim fades and the card rises in (styles/parent.css, .gth-*); on unmount a clone plays the exit (utils/ghostOut.js), so every close path is animated.
  * <DialogCloseButton> is its 36px round close button: tone 'green' (#f8f8f4 face, green X) or 'grey' (#f1f1ee face, #575755 X) — Figma draws both.
@@ -20,6 +21,7 @@ const DialogCard = ({
   padding = 28,
   gap = 20,
   focusCard = true,
+  lift = 0,
   className,
   children,
 }) => {
@@ -41,7 +43,12 @@ const DialogCard = ({
         data-dialog-card=""
         tabIndex={focusCard ? -1 : undefined}
         data-autofocus={focusCard ? '' : undefined}
-        style={{ width: `min(${width}px, calc(100vw - 32px))`, padding, gap }}
+        style={{
+          width: `min(${width}px, calc(100vw - 32px))`,
+          padding,
+          gap,
+          ...(lift ? { position: 'relative', top: -lift } : {}),
+        }}
         className={classNames(
           'gth-card-in flex flex-col overflow-clip rounded-[24px] border border-solid border-[#1c2a21]/10 bg-white font-sans shadow-[0_1px_2px_rgba(28,42,33,0.04),0_2px_8px_rgba(28,42,33,0.04),0_24px_48px_rgba(28,42,33,0.12)] outline-none',
           className

@@ -145,7 +145,7 @@ const ParentVerificationSection = () => {
 
         {/* Headline */}
         <h1
-          className="max-w-[554px] text-center font-heading font-semibold text-[#1c2a21] max-md:self-stretch max-md:text-left max-md:text-[24px]! max-md:leading-tight!"
+          className="max-w-[554px] text-center md:mb-[-12px] font-heading font-semibold text-[#1c2a21] max-md:self-stretch max-md:text-left max-md:text-[24px]! max-md:leading-tight!"
           style={{
             fontSize: 'clamp(2rem, 4.4vw, 4rem)',
             lineHeight: 0.92,
@@ -157,7 +157,7 @@ const ParentVerificationSection = () => {
 
         {/* Subtitle */}
         <p
-          className="max-w-[482px] text-center font-sans text-neutral-dark-hover max-md:self-stretch max-md:text-left max-md:text-[14px]! max-md:leading-5!"
+          className="max-w-[482px] text-center md:mb-[-8px] font-sans text-neutral-dark-hover max-md:self-stretch max-md:text-left max-md:text-[14px]! max-md:leading-5!"
           style={{
             fontSize: 'clamp(0.875rem, 1.2vw, 1rem)',
             lineHeight: 1.5,
@@ -168,7 +168,9 @@ const ParentVerificationSection = () => {
           builds trust with the platform.
         </p>
 
-        <WavyDivider />
+        <div className="w-full md:mb-[-11px]">
+          <WavyDivider />
+        </div>
 
         {/* Upload cards */}
         <div className="flex w-full max-w-[482px] flex-col gap-4 max-md:gap-3">

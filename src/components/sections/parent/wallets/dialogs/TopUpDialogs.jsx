@@ -72,6 +72,7 @@ export const TopUpDialog = ({ ward, balance, initial, onClose, onSend }) => {
       onClose={onClose}
       width={540}
       gap={16}
+      lift={36}
       focusCard={false}
       className="items-start"
     >

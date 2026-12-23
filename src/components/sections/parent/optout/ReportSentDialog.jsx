@@ -23,6 +23,7 @@ const ReportSentDialog = ({ ward, onOptOut, onClose, reference = REPORT_REFERENC
       label={title}
       onClose={onClose}
       width={500}
+      lift={66}
       padding={28}
       gap={16}
       focusCard={false}

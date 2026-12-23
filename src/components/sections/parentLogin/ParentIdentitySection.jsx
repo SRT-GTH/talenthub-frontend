@@ -201,7 +201,7 @@ const ParentIdentitySection = () => {
 
           {/* Headline (Figma 2901:81409) */}
           <h1
-            className="max-w-[600px] text-center font-heading font-semibold text-[#1c2a21] max-md:self-stretch max-md:text-left max-md:text-[24px]! max-md:leading-tight!"
+            className="max-w-[600px] text-center md:mb-[-12px] font-heading font-semibold text-[#1c2a21] max-md:self-stretch max-md:text-left max-md:text-[24px]! max-md:leading-tight!"
             style={{
               fontSize: 'clamp(2rem, 4.4vw, 4rem)',
               lineHeight: 0.92,
@@ -213,20 +213,22 @@ const ParentIdentitySection = () => {
 
           {/* Subtitle */}
           <p
-            className="max-w-[482px] text-center font-sans text-neutral-darker max-md:self-stretch max-md:text-left max-md:text-[14px]! max-md:leading-5!"
+            className="max-w-[482px] text-center md:mb-[-8px] font-sans text-neutral-darker max-md:self-stretch max-md:text-left max-md:text-[14px]! max-md:leading-5!"
             style={{ fontSize: 'clamp(0.875rem, 1.2vw, 1rem)', lineHeight: 1.6 }}
           >
             This information is used to personalise your parent account and communicate with you
             appropriately.
           </p>
 
-          <WavyDivider />
+          <div className="w-full md:mb-[-11px]">
+            <WavyDivider />
+          </div>
 
           {/* ── Form ── */}
           <form
             onSubmit={handleSubmit(onSubmit, onError)}
             noValidate
-            className="flex w-full max-w-[698px] flex-col gap-4 max-md:gap-3"
+            className="flex w-full max-w-[698px] flex-col gap-4 max-md:gap-3 md:gap-[7px]"
           >
             {/* Row 1: First Name + Middle Name */}
             <div className="grid w-full grid-cols-1 gap-4 max-md:gap-3 sm:grid-cols-2">

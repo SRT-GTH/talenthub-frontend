@@ -43,6 +43,7 @@ const ReportConcernDialog = ({ wards, initial, onClose, onSend, busy = false, er
       label={copy.title}
       onClose={onClose}
       width={580}
+      lift={60}
       padding={28}
       gap={16}
       focusCard={false}

@@ -331,7 +331,7 @@ const ParentSecuritySection = () => {
           {/* Headline — Figma 2938:32752 */}
           {/* "Create a strong " regular black + italic amber "password" */}
           <h1
-            className="max-w-[554px] text-center font-heading font-semibold max-md:self-stretch max-md:text-left max-md:text-[24px]! max-md:leading-tight!"
+            className="max-w-[554px] text-center md:mb-[-12px] font-heading font-semibold max-md:self-stretch max-md:text-left max-md:text-[24px]! max-md:leading-tight!"
             style={{
               fontSize: 'clamp(2rem, 4.4vw, 4rem)',
               lineHeight: 0.92,
@@ -345,7 +345,7 @@ const ParentSecuritySection = () => {
 
           {/* Subtitle — Figma 2938:32754 */}
           <p
-            className="max-w-[482px] text-center font-sans max-md:self-stretch max-md:text-left max-md:text-[14px]! max-md:leading-5!"
+            className="max-w-[482px] text-center md:mb-[-8px] font-sans max-md:self-stretch max-md:text-left max-md:text-[14px]! max-md:leading-5!"
             style={{
               fontSize: 'clamp(0.875rem, 1.2vw, 1rem)',
               lineHeight: 1.5,
@@ -357,7 +357,9 @@ const ParentSecuritySection = () => {
           </p>
 
           {/* WavyDivider */}
-          <WavyDivider />
+          <div className="w-full md:mb-[-11px]">
+            <WavyDivider />
+          </div>
 
           {/* ── Form ── */}
           <form
