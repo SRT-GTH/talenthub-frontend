@@ -76,3 +76,7 @@ Each item says where a user meets it and what needs designing. Tick it and add t
 - CSV with errors: Figma edits the bad rows inside the dialog; the backend only accepts a corrected file. Design the "fix and re-upload" version.
 - Transfer and corrected-copy dialogs: Figma has no fields for the new school or the corrected name and date.
 - Class outcomes for a class under 5 students (privacy notice) and the board report with hidden figures.
+
+## Talent: Skills Lab (2026-12-23)
+
+- What the games list looks like when there are no games to play yet.

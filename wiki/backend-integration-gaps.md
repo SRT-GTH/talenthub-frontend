@@ -632,3 +632,12 @@ Method: real sign-in, uploaded the four accreditation documents through the UI, 
 - Parent Settings › Security: the Google sign-in row and the two-step row are drawn disabled with a plain reason while Google sign-in is not built and the platform does not offer two-step (they used to be hidden). ❓ NEEDS-CLARIFICATION when each will exist.
 - Ward wallets (signed in): "not available yet", there is no wallet endpoint. 🔗 EXTERNAL
 - Recruiter Messages "Help me reply": there is no recruiter reply-suggestion endpoint. The panel offers three fixed local templates (portfolio, intro call, availability) that fill the composer, are editable and never send themselves; fine for signed-in recruiters. A real version needs an endpoint that returns drafts for a conversation. 🔗 EXTERNAL
+
+## Talent portal (re-compare, 2026-12-23)
+
+- **Certificate share / Add to LinkedIn** (My Learning): the dialogs are drawn (ML-09, 09b, 09c) and not built; nothing on the server backs them. 🔶 LIKELY
+- **WhatsApp help** (Help popover): no support number exists, so the button is shown unavailable with that reason. ✅ VERIFIED
+- **Add to calendar** (Notifications): shown unavailable with a reason, on the talent and recruiter pages. ✅ VERIFIED
+- **Wallet actions** still log only and still look enabled (examples: add money, report a problem, raise a dispute, connect my bank, pay early, new savings pot). Each needs an endpoint, or a disabled state with a reason. 🔶 LIKELY
+- **Also log only:** phone country button (+233), "View role" on a message request card, the reply tone pills, "My games history", skill-evidence attempt rows, "Prep with Buddy" on a feed row. 🔶 LIKELY
+- **Games list** (Skills Lab): an empty catalogue leaves "Loading your games…" on screen for good. 🔶 LIKELY

@@ -1,3 +1,58 @@
+## [2026-12-23] fix | Career Buddy (engagement canvas) re-compared with Figma (both looks)
+
+- ✅ VERIFIED by image; verdicts and notes per frame in `D:/talenthub-figma/talent-rc/buddy/frames.json`, summary in `report.md` there.
+- Fixed: opportunity match cards redrawn as the light "Buddy match card" (IPMC first; save stays visible and disabled with a reason); talent composer says "Write a message…"; welcome eyebrow and card label in Bricolage Grotesque; section and mode card titles in Bricolage; Focused talent bot lines have no bubble; the delete-chat icon badge no longer stretches; the milestone share dialog's two buttons now close it; "Add Experience" in the profile panel is disabled with a reason.
+- Signed-in check: `tests/e2e/talent-buddy-live.spec.js`.
+- ❓ NEEDS-CLARIFICATION: Buddy picks (BP-01 to BP-05) and Buddy games (BG-01 to BG-07) are drawn in Figma and not built.
+- Later the same day (`✅ VERIFIED` by image): Focused escape-room type sizes, hero label on one line, Bricolage headings in the voice picker, opt-out dialog and talent profile panel, voice picker layout, and the game store's "Showing results for" line now follow Figma.
+
+## [2026-12-23] fix | Talent Profile, Job Postings, My Learning and Notifications re-compared with Figma (both looks)
+
+- ✅ VERIFIED by image (contact sheets): 278 comparable frames, all captured and looked at; 123 match, 24 fixed, 131 differ with a note (`D:/talenthub-figma/talent-rc/profile-jobs-learning-notif/frames.json`, summary in `report.md` there).
+- Fixed: job cards (unmatched state, nudge, chips, featured border, saved rows), Browse toggle, quick-check feedback and retry, profile share flow (stickers, PDF privacy note, LinkedIn banner QR), dimmed cards behind the About editor; unavailable buttons now say why.
+- ❓ NEEDS-CLARIFICATION: certificate share / Add to LinkedIn dialogs are drawn but not built (no backend); Figma says "Opportunities", we say "Job Postings".
+
+## [2026-12-23] fix | Talent Home, Wallet and Streak re-compared with Figma (both looks)
+
+- ✅ VERIFIED by image: 190 comparable frames captured and looked at; verdicts and notes in `D:/talenthub-figma/talent-rc/home-wallet-streak/frames.json`, summary in `report.md` there.
+- Fixed: discoverable-state CTAs are the pale tertiary buttons, Playful streak figure on Home, empty wallet behind "Wallet activated" (no tabs; full width with the collapsed rail), W-03 address field width, Cycles tab count behind Redeem, Focused Career Buddy drawer header (white) with the Playful "AI GUIDE" sticker, Stop pill while Buddy is thinking, streak pop-over focus ring and one-line message.
+- ❓ NEEDS-CLARIFICATION: the expanded Career Buddy (NU-05) is not built; Help on `/home` still shows the Notifications questions; the nav streak pill and My Learning chip do not follow `?streak=done|lost|new`.
+
+## [2026-12-23] fix | Skills labs, arcade games and personality games drawn on the profile-building canvas
+
+- ✅ VERIFIED by image: 160 frames (SK-05 to SK-18h, SA-02 to SA-12, PA-03 to PA-12, both looks): 116 fixed, 44 differ with a note (`D:/talenthub-figma/talent-rc/engagement/frames.json`).
+- Routes from the journey (`/profile/filling/...` or `?from=engagement`) now get the "Change input mode" button (opens the existing `ModePickerModal`), and `engagementCanvas.css` gives them the white Playful page, inked cards, answer chips without tick/cross, a one-arrow retake icon, Focused stickers and outline-free map stops. The rules are scoped to `html[data-eng-canvas]`, so the Skills Lab's own screens are unchanged.
+- ❓ NEEDS-CLARIFICATION: Figma writes "Crew" for Kwame Nkrumah Circle on the Trotro Rush map (both canvases); we keep "Circle". Result dialogs draw the footer button behind them enabled; ours is disabled.
+
+## [2026-12-23] fix | Talent sign-up and log-in (18+ and under 18) re-compared with Figma (both looks)
+
+- ✅ VERIFIED by image (contact sheets): 316 comparable frames, all captured and looked at; 4 match, 109 fixed, 203 differ with a note (`D:/talenthub-figma/talent-rc/onboarding/frames.json`, summary in `report.md` there).
+- Fixed: header meter values and looks, navbar dimming behind talent dialogs (talent routes only), cream background bleached by the opaque grid, Playful CTA labels, under-18 gold Parent step, Terms Accepted shield, wrong-code art, Focused tutorial video, login and address headings.
+- Signed out flows tested against mocked answers: `tests/e2e/talent-onboarding-live.spec.js` 12 pass, no sideways scroll at 375 / 768 / 1440. `onboarding-adult/minor.spec.js` progress values updated but not run (they need the staging API).
+- ❓ NEEDS-CLARIFICATION: the "Parent contact Saved" dialog is drawn but not built; input-state frames show inline errors and a "Complete All Fields" CTA that ours only shows on submit.
+
+## [2026-12-23] fix | Skills Lab, Games v2 and My Assessment re-compared with Figma (both looks)
+
+- ✅ VERIFIED by image (contact sheets): 350 comparable frames, all captured and looked at; 145 match, 98 fixed, 107 differ with a note (`D:/talenthub-figma/talent-rc/skills/frames.json`, summary in `report.md` there).
+- ✅ VERIFIED (Figma REST): large headings carry a per-character size override. Declared 40px is drawn at 34px, declared 44px at 37px, declared 32px at 29px. Read `styleOverrideTable` before copying a font size. Lab question and result-dialog headings now use the drawn size; the earlier idea that the bundled rounded font was too wide is wrong.
+- Fixed also: hub category order, top bar spacer, disabled footer and game buttons, game tile borders, hint ring, line-number colour, hidden score toggle, "Ranked" subtitle, and a sample "played" value showing to signed-in users.
+- Signed in: `tests/e2e/talent-skills-live.spec.js` (mocked GETs) 14 pass, including no sideways scroll at 375 / 768 / 1440.
+- ❓ NEEDS-CLARIFICATION: the contrast quiz (UI/UX Q5) now paints its sample labels with the Figma colours, so two captions no longer describe what is painted. "My games history", some assessment rows and library card actions only log when pressed.
+
+## [2026-12-22] fix | Talent profile filling / gamified engagement re-compared with Figma (both looks)
+
+- ✅ VERIFIED by contact sheets: 310 comparable frames, all captured and looked at (48 match, 70 fixed, 192 differ with a note; `D:/talenthub-figma/talent-rc/engagement/frames.json`). Most "differs" are the Skills Lab and arcade game screens owned by the Skills Lab area. The 'Change input mode' icon difference (shared `EngagementTopNav.jsx`) is noted per frame but does not set the verdict.
+- Fixed: journey map (gold finished road, trophy medal), Focused hero stickers, goal icon sizes, dashed example cards and upload zone, pitch footer and doodles, arcade dialogs, personality step line and intro buttons, arcade progress row wrapping at 375 px. Inert buttons are now disabled with a reason.
+- Signed in: `tests/e2e/talent-engagement-live.spec.js` (mocked GETs) 13 pass.
+- ❓ NEEDS-CLARIFICATION: dialogs are vertically centred (Figma places them higher); avatar preview art is a different illustration from Figma.
+
+## [2026-12-22] fix | Talent Messages, Clubs / My crew, Settings & Account re-compared with Figma (both looks)
+
+- ✅ VERIFIED by image (contact sheets): 286 comparable frames; 188 match, 41 fixed, 57 differ with a reason (`D:/talenthub-figma/talent-rc/messages-community-settings/frames.json`). Shared shell differences (rail badges, public-profile card over the nav) are not counted per frame.
+- Fixed: message notice widths, confidential chip, interview row preview, language panel ring and modal bubbles; mentor member button "Learn from"; one TOP PICK sticker; "Learning from" chip; Focused comment-input shadow and dialog ring; "Club replies" copy; Save disabled on an invalid email; "Requested · check your email"; demo "Your requests" row; "Opportunities" shortcut label.
+- ✅ VERIFIED T-MSG-01 on the recruiter canvas is a copy of the talent file's Focused T-MSG-01 (512 of 516 layers identical, only two badge sizes differ), so the current talent inbox is already built at `/messages`. ❓ NEEDS-CLARIFICATION: redirect or retire `/recruiter/messages?view=talent`.
+- Open: the signed-out demo Help links lose `?demo=1` (`HelpPopover.jsx`) and land on sign-in for `?help=article|report|contact|sent`; live contact form has no screenshot / reply-method / device-info controls.
+
 ## [2026-12-22] fix | Recruiter pass 2: real differences fixed, earlier "all within 0.5-5.4 %" claim corrected
 
 - **Correction:** the entry below said every frame was 0.5-5.4 % apart with 0 code changes. That was wrong. Re-checking 69 frames by eye gave 22 that match and 47 that differ; the causes are fixed or listed here. Counts now come from the last valid capture per frame in `allres.jsonl` (a capture counts only if it has a percentage, a non-blank page and no error): 348 of the 399 frames have one (the other 51 are components and pieces of bigger frames). Of the 348: 68 under 3 %, 237 at 3-6 %, 34 at 6-10 %, 9 at 10 % or more (highest 17.4 %); all 9 are dialog frames where Figma's tall frame draws the dialog near the top and ours centres it (looked at 7249:77582, 10195:92692, 10194:23552), or the old talent-style Messages frames. The percentage is a hint, not a verdict; the verdict is the image.

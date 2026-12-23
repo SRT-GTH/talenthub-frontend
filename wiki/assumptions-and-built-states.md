@@ -326,3 +326,12 @@ Everything in the queue above was built, except what is listed under "Not built"
 
 - Owner decisions (2026-12-20): org size bands follow the code; pitch is 60 s (Figma); parent opt-out reason stays optional. The three markers say so now.
 - Games: starting a ranked game again (409 RANKED_USED) shows the same cool-down notice as GAME_COOLDOWN; 403 AGE_RESTRICTED shows the server message with no Try again. Tested with a mocked API in tests/e2e/game-gate-states.spec.js. Built without a Figma frame.
+
+## Talent re-compare (2026-12-23): choices to confirm
+
+- [ ] Signed-in match labels: 75 and up "Strong", 50 and up "Good", otherwise "Stretch" (our own tiers).
+- [ ] The role picker keeps "Watch Tutorial", which the frames do not draw.
+- [ ] Messages: `/recruiter/messages?view=talent` still draws the older talent screens; `/messages` draws the current ones. Redirect or retire.
+- [ ] We say "Job Postings" where the frames say "Opportunities".
+- [ ] Buddy picks (BP-01 to BP-05), Buddy games (BG-01 to BG-07) and the expanded Career Buddy (NU-05) are drawn and not built.
+- [ ] Playful, signed in, 800px tall window: the first-time Career Buddy hero overlaps the fresh-start block (not fixed).
