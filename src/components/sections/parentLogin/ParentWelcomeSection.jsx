@@ -42,7 +42,7 @@ const WelcomeBackBadge = () => (
     />
     <span
       className="font-sans font-normal text-[12px] leading-[18px]"
-      style={{ color: '#c8951a', letterSpacing: '0.4px' }}
+      style={{ color: '#8a6100', letterSpacing: '0.2px' }}
     >
       Welcome Back
     </span>
@@ -151,7 +151,7 @@ const ParentWelcomeSection = () => {
 
   return (
     <div className="flex flex-1 md:min-h-full items-start justify-center overflow-y-auto max-md:overflow-visible px-6 py-12 md:py-16 lg:py-20 max-md:px-4 max-md:py-4">
-      <div className="md:my-auto flex w-full max-w-[698px] flex-col items-center gap-6 max-md:gap-3">
+      <div className="md:my-auto xl:relative xl:top-[-4px] flex w-full max-w-[698px] flex-col items-center gap-6 max-md:gap-3">
         {/* Phones: compact inline notice replaces the Toast */}
         {!isTabletUp && toastVisible && (
           <ParentInlineNotice
@@ -168,11 +168,11 @@ const ParentWelcomeSection = () => {
         {/* Headline — Figma 2865:44246, Bricolage Grotesque 600 64px, upright */}
         {/* "on the platform." gold #c8951a */}
         <h1
-          className="font-heading font-semibold text-center text-[#1c2a21] max-md:self-stretch max-md:text-left max-md:text-[24px]! max-md:leading-tight!"
+          className="font-heading font-semibold text-center text-[#1c2a21] md:my-[-12px] max-md:self-stretch max-md:text-left max-md:text-[24px]! max-md:leading-tight!"
           style={{
-            fontSize: 'clamp(2rem, 4.4vw, 4rem)',
-            lineHeight: 0.92,
-            letterSpacing: '-0.045em',
+            fontSize: 'clamp(2rem, 3.125vw, 3.375rem)',
+            lineHeight: 1.1,
+            letterSpacing: '-0.01em',
           }}
         >
           Your ward is already
@@ -182,7 +182,7 @@ const ParentWelcomeSection = () => {
 
         {/* Subtitle — Figma 2865:44248, SF Pro Rounded 16px #737373 */}
         <p
-          className="font-sans font-normal text-center max-md:self-stretch max-md:text-left max-md:text-[14px]! max-md:leading-5!"
+          className="font-sans font-normal text-center md:mb-[-8px] max-md:self-stretch max-md:text-left max-md:text-[14px]! max-md:leading-5!"
           style={{
             fontSize: 16,
             lineHeight: '24px',
@@ -209,7 +209,7 @@ const ParentWelcomeSection = () => {
               <div
                 key={num}
                 className="flex items-center gap-4 py-4 max-md:min-h-0! max-md:gap-3 max-md:py-3"
-                style={{ minHeight: 72 }}
+                style={{ minHeight: 84 }}
               >
                 {/* Number badge — 32×32 amber */}
                 <span
@@ -226,7 +226,7 @@ const ParentWelcomeSection = () => {
                     style={{
                       fontSize: 15,
                       lineHeight: 1,
-                      color: '#c8951a',
+                      color: '#8a6100',
                       letterSpacing: '-0.16px',
                     }}
                   >
@@ -238,7 +238,7 @@ const ParentWelcomeSection = () => {
                 <div className="flex flex-col gap-[2px]">
                   <p
                     className="font-sans font-semibold max-md:text-[15px]! max-md:leading-5!"
-                    style={{ fontSize: 16, lineHeight: '22px', color: '#c8951a' }}
+                    style={{ fontSize: 16, lineHeight: '22px', color: '#8a6100' }}
                   >
                     {title}
                   </p>
@@ -255,7 +255,10 @@ const ParentWelcomeSection = () => {
         </div>
 
         {/* ── CTA block — Figma 2865:44284 ── */}
-        <div className="flex w-full flex-col gap-4 md:mt-10 max-md:gap-2" style={{ maxWidth: 542 }}>
+        <div
+          className="flex w-full flex-col gap-4 md:mt-[47px] max-md:gap-2"
+          style={{ maxWidth: 542 }}
+        >
           {/* Primary CTA — "Create My Parent Account" */}
           {/* Figma 2865:44285 — bg #387440, shelf #224626, full-width */}
           <button
@@ -348,6 +351,7 @@ const ParentWelcomeSection = () => {
           position="top-center"
           offsetClassName="top-[26px]!"
           nonBlocking
+          scrim={false}
           compact
           stacked
           className="max-w-[650px]"

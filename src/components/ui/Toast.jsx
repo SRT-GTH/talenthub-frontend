@@ -585,6 +585,8 @@ const Toast = ({
   offsetClassName,
   onDismiss,
   nonBlocking = false,
+  // Opt-out (default true): the 5% scrim over the page (the parent sign-up toast draws none, Figma 2901:78921).
+  scrim = true,
   ...props
 }) => {
   log('portal', { position, variant: props.variant, compact: props.compact });
@@ -627,7 +629,7 @@ const Toast = ({
     >
       <div
         className={`${TOAST_OVERLAY_CLASS} pointer-events-none transition-opacity duration-300 ease-out ${
-          overlayShown ? 'opacity-100' : 'opacity-0'
+          overlayShown && scrim ? 'opacity-100' : 'opacity-0'
         }`}
         aria-hidden="true"
       />

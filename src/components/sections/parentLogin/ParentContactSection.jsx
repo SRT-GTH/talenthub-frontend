@@ -3,6 +3,7 @@ import StickyActionBar from '../../ui/form/StickyActionBar.jsx';
 import { Link, useNavigate } from 'react-router-dom';
 import { useMediaQuery } from '../../../hooks/useMediaQuery.js';
 import WavyDivider from '../../shared/WavyDivider.jsx';
+import codeSentIcon from '../../../assets/parent/contact-code-sent.svg';
 import { debug } from '../../../utils/debug.js';
 import PhoneInput from '../../ui/form/PhoneInput.jsx';
 import TextInput from '../../ui/form/TextInput.jsx';
@@ -51,13 +52,13 @@ const ContactCaptionBadge = () => (
     <span className="flex items-center gap-2">
       <span
         className="font-heading font-semibold"
-        style={{ fontSize: 15, color: '#b5b5b5', lineHeight: 'normal' }}
+        style={{ fontSize: 15, color: '#6b6b6b', lineHeight: 'normal' }}
       >
         03
       </span>
       <span
         className="font-sans"
-        style={{ fontSize: 12, color: '#c8951a', letterSpacing: '0.2px', lineHeight: '18px' }}
+        style={{ fontSize: 12, color: '#8a6100', letterSpacing: '0.2px', lineHeight: '18px' }}
       >
         Contact Information
       </span>
@@ -108,25 +109,6 @@ const ArrowRightIcon = () => (
  * 28×28, amber #b48617. Sits on bg-[#faf4e8] rounded-[10px] at top of OTP modal.
  * Figma: 2938:27933 (container), icon hand-crafted from visual reference.
  */
-const OtpHeaderIcon = () => (
-  <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-    {/* Document body */}
-    <rect x="4" y="2" width="16" height="20" rx="2.5" stroke="#b48617" strokeWidth="1.5" />
-    {/* Content lines */}
-    <path d="M8 9h9M8 13h9M8 17h6" stroke="#b48617" strokeWidth="1.2" strokeLinecap="round" />
-    {/* Checkmark badge — bg circle then border circle then check */}
-    <circle cx="19.5" cy="19.5" r="4.5" fill="#faf4e8" />
-    <circle cx="19.5" cy="19.5" r="4" stroke="#b48617" strokeWidth="1" />
-    <path
-      d="M17.8 19.5l1.2 1.2 2.2-2.2"
-      stroke="#b48617"
-      strokeWidth="1"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
-
 /*
  * EnvelopeSmIcon — 12×9 envelope, amber #b48617.
  * Used in both SMS pill and Email pill. Figma: 2938:27941, 2938:27948.
@@ -345,45 +327,45 @@ const OtpModal = ({ phone, email, expiresInSeconds = 600, onClose, onVerified })
         role="dialog"
         aria-modal="true"
         aria-labelledby="parent-contact-otp-title"
-        className="relative w-full max-w-[420px] rounded-3xl border border-[#eedeb8] bg-white max-sm:max-h-[92dvh] max-sm:overflow-y-auto max-sm:overscroll-contain max-sm:rounded-b-none max-sm:p-4! max-sm:pb-[max(1rem,env(safe-area-inset-bottom))]!"
+        className="relative w-full max-w-[460px] rounded-3xl xl:top-[24px] border border-[#eedeb8] bg-white max-sm:max-h-[92dvh] max-sm:overflow-y-auto max-sm:overscroll-contain max-sm:rounded-b-none max-sm:p-4! max-sm:pb-[max(1rem,env(safe-area-inset-bottom))]!"
         style={{
           boxShadow:
             '0px 24px 64px 0px rgba(0,0,0,0.12), 0px 4px 0px 0px rgba(0,0,0,0.07), 0px 0px 0px 1px rgba(0,0,0,0.04)',
-          padding: '32px 28px 28px',
+          padding: '69px 38px 26px',
         }}
       >
         {/* ── Close — Figma 2938:27930 */}
         <button
           onClick={onClose}
           aria-label="Close"
-          className="absolute right-4 top-4 flex size-7 items-center justify-center rounded-full bg-[#ebf1ec] text-[#575755] transition-colors hover:bg-[#d4e4d6] max-sm:right-2 max-sm:top-2 max-sm:before:absolute max-sm:before:-inset-1.5 max-sm:before:content-['']"
+          className="absolute right-[38px] top-[32px] flex size-7 items-center justify-center rounded-full bg-[#ebf1ec] text-[#575755] transition-colors hover:bg-[#d4e4d6] max-sm:right-2 max-sm:top-2 max-sm:before:absolute max-sm:before:-inset-1.5 max-sm:before:content-['']"
         >
           <CloseIcon />
         </button>
 
         {/* ── Top icon: document + checkmark badge — Figma 2938:27933 */}
-        <div className="mb-4 flex justify-center max-sm:mb-2">
+        <div className="mb-3 flex justify-center max-sm:mb-2">
           <div
+            className="size-[64px] max-sm:size-[44px]"
             style={{
               backgroundColor: '#faf4e8',
               borderRadius: 10,
-              padding: '6px 5px 5px 6px',
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
             }}
           >
-            <OtpHeaderIcon />
+            <img src={codeSentIcon} alt="" className="block size-[28px]" />
           </div>
         </div>
 
         {/* ── Channel pills: SMS · Email — Figma 2938:27941 + 2938:27948 */}
-        <div className="mb-4 flex items-center justify-center gap-2 max-sm:mb-2">
+        <div className="mb-3 flex items-center justify-center gap-2 max-sm:mb-2">
           <span
             className="inline-flex items-center gap-1 font-sans"
             style={{
-              fontSize: 'var(--fs-10)',
-              color: '#b48617',
+              fontSize: 12,
+              color: '#8a6100',
               backgroundColor: '#faf4e8',
               border: '1px solid #f7efdd',
               borderRadius: 4,
@@ -395,12 +377,12 @@ const OtpModal = ({ phone, email, expiresInSeconds = 600, onClose, onVerified })
             <EnvelopeSmIcon />
             SMS
           </span>
-          <span style={{ fontSize: 'var(--fs-10)', color: '#b48617', lineHeight: '16px' }}>·</span>
+          <span style={{ fontSize: 12, color: '#6b6b6b', lineHeight: '16px' }}>+</span>
           <span
             className="inline-flex items-center gap-1 font-sans"
             style={{
-              fontSize: 'var(--fs-10)',
-              color: '#b48617',
+              fontSize: 12,
+              color: '#8a6100',
               backgroundColor: '#faf4e8',
               border: '1px solid #f7efdd',
               borderRadius: 4,
@@ -418,14 +400,14 @@ const OtpModal = ({ phone, email, expiresInSeconds = 600, onClose, onVerified })
         <h2
           id="parent-contact-otp-title"
           className="mb-2 text-center font-heading font-semibold max-sm:mb-1 max-sm:text-[22px]! max-sm:leading-7!"
-          style={{ fontSize: 28, color: '#111', letterSpacing: '-0.02em', lineHeight: '30px' }}
+          style={{ fontSize: 25, color: '#1c2a21', letterSpacing: '-0.02em', lineHeight: '30px' }}
         >
           Check your <span style={{ color: '#b48617' }}>messages.</span>
         </h2>
 
         {/* ── Subtitle — Figma 2938:27957 */}
         <p
-          className="mb-3 text-center font-sans max-sm:mb-2"
+          className="text-center font-sans max-sm:mb-2"
           style={{ fontSize: 14, color: '#70706e', lineHeight: '20px', letterSpacing: '0.2px' }}
         >
           We sent a 6-digit code to confirm your contact details.
@@ -433,8 +415,8 @@ const OtpModal = ({ phone, email, expiresInSeconds = 600, onClose, onVerified })
 
         {/* ── Masked contact — Figma 2938:27958 */}
         <p
-          className="mb-1 text-center font-sans font-semibold"
-          style={{ fontSize: 12, color: '#575755', lineHeight: '20px', letterSpacing: '0.2px' }}
+          className="text-center font-sans font-semibold"
+          style={{ fontSize: 12, color: '#2a5730', lineHeight: '20px', letterSpacing: '0.2px' }}
         >
           {maskPhone(phone)}&nbsp;&nbsp;·&nbsp;&nbsp;{maskEmail(email)}
         </p>
@@ -447,10 +429,10 @@ const OtpModal = ({ phone, email, expiresInSeconds = 600, onClose, onVerified })
               log('change contact details clicked');
               onClose();
             }}
-            className="relative font-sans font-medium underline max-sm:before:absolute max-sm:before:-inset-x-1 max-sm:before:-inset-y-3 max-sm:before:content-['']"
+            className="relative font-sans font-medium hover:underline focus-visible:underline max-sm:before:absolute max-sm:before:-inset-x-1 max-sm:before:-inset-y-3 max-sm:before:content-['']"
             style={{
               fontSize: 12,
-              color: '#b48617',
+              color: '#8a6100',
               lineHeight: '20px',
               letterSpacing: '0.2px',
               background: 'none',
@@ -480,12 +462,13 @@ const OtpModal = ({ phone, email, expiresInSeconds = 600, onClose, onVerified })
             }}
             state={hasError ? 'error' : undefined}
             autoFocus
-            boxSize={isPhone ? 44 : 52}
+            boxSize={isPhone ? 44 : 60}
+            cellGap={isPhone ? undefined : 4}
           />
         </div>
 
         {/* ── Timer row — Figma 2938:27975 clock + 2938:27978 label + 2938:27979 countdown */}
-        <div className="mb-2 flex items-center justify-center gap-1.5 max-sm:mb-1">
+        <div className="flex items-center justify-center gap-1.5 max-sm:mb-1">
           <ClockSmIcon />
           <span
             className="font-sans"
@@ -495,7 +478,7 @@ const OtpModal = ({ phone, email, expiresInSeconds = 600, onClose, onVerified })
           </span>
           <span
             className="font-sans font-semibold"
-            style={{ fontSize: 12, color: '#b48617', letterSpacing: '0.2px', lineHeight: '20px' }}
+            style={{ fontSize: 12, color: '#8a6100', letterSpacing: '0.2px', lineHeight: '20px' }}
           >
             {expiry.display}
           </span>
@@ -516,7 +499,7 @@ const OtpModal = ({ phone, email, expiresInSeconds = 600, onClose, onVerified })
             className="relative font-sans font-semibold max-sm:before:absolute max-sm:before:-inset-x-1 max-sm:before:-inset-y-3 max-sm:before:content-['']"
             style={{
               fontSize: 12,
-              color: resend.expired ? '#387440' : '#babab7',
+              color: resend.expired ? '#387440' : '#6b6b6b',
               letterSpacing: '0.2px',
               lineHeight: '20px',
               cursor: resend.expired ? 'pointer' : 'default',
@@ -547,7 +530,7 @@ const OtpModal = ({ phone, email, expiresInSeconds = 600, onClose, onVerified })
             fontSize: 16,
             letterSpacing: '0.1px',
             lineHeight: '24px',
-            color: '#fff',
+            color: canSubmit || verifying || hasError ? '#fff' : '#4a4a4a',
             backgroundColor: canSubmit ? '#387440' : '#bfbfbf',
             borderTop: `1px solid ${canSubmit ? '#2a5730' : '#ccc'}`,
             borderLeft: `2px solid ${canSubmit ? '#2a5730' : '#ccc'}`,
@@ -569,9 +552,9 @@ const OtpModal = ({ phone, email, expiresInSeconds = 600, onClose, onVerified })
 
         {/* ── Attempts remaining — Figma 2938:27992, always visible */}
         <p
-          className="mt-2 text-center font-sans"
+          className="mt-3 text-center font-sans"
           style={{
-            fontSize: 'var(--fs-10)',
+            fontSize: 12,
             color: '#70706e',
             lineHeight: '16px',
             letterSpacing: '0.2px',
@@ -588,8 +571,8 @@ const OtpModal = ({ phone, email, expiresInSeconds = 600, onClose, onVerified })
           <p
             className="text-center font-sans"
             style={{
-              fontSize: 'var(--fs-10)',
-              color: '#959592',
+              fontSize: 12,
+              color: '#6b6b6b',
               lineHeight: '16px',
               letterSpacing: '0.2px',
             }}
@@ -886,17 +869,17 @@ const ParentContactSection = () => {
 
   return (
     <div className="flex flex-1 md:min-h-full items-start justify-center overflow-y-auto max-md:overflow-visible px-6 py-12 md:py-20 max-md:px-4 max-md:py-4">
-      <div className="md:my-auto flex w-full max-w-[762px] flex-col items-center gap-6 max-md:gap-3">
+      <div className="md:my-auto xl:relative xl:top-[12px] flex w-full max-w-[762px] flex-col items-center gap-6 max-md:gap-3">
         {/* Step badge */}
         <ContactCaptionBadge />
 
         {/* Headline */}
         <h1
-          className="max-w-[600px] text-center md:mb-[-12px] font-heading font-semibold text-[#1c2a21] max-md:self-stretch max-md:text-left max-md:text-[24px]! max-md:leading-tight!"
+          className="max-w-[600px] text-center md:mb-[-12px] md:mt-[-12px] font-heading font-semibold text-[#1c2a21] max-md:self-stretch max-md:text-left max-md:text-[24px]! max-md:leading-tight!"
           style={{
-            fontSize: 'clamp(2rem, 4.4vw, 4rem)',
-            lineHeight: 0.92,
-            letterSpacing: '-0.045em',
+            fontSize: 'clamp(2rem, 3.125vw, 3.375rem)',
+            lineHeight: 1.1,
+            letterSpacing: '-0.01em',
           }}
         >
           Tell us about <span style={{ color: '#c8951a' }}>yourself.</span>
@@ -904,7 +887,7 @@ const ParentContactSection = () => {
 
         {/* Subtitle */}
         <p
-          className="max-w-[542px] text-center md:mb-[-8px] font-sans max-md:self-stretch max-md:text-left max-md:text-[14px]! max-md:leading-5!"
+          className="max-w-[482px] text-center md:mb-[-8px] font-sans max-md:self-stretch max-md:text-left max-md:text-[14px]! max-md:leading-5!"
           style={{
             fontSize: 'clamp(0.875rem, 1.2vw, 1rem)',
             color: '#737373',
@@ -916,7 +899,7 @@ const ParentContactSection = () => {
           and your ward&apos;s profile protected.
         </p>
 
-        <div className="w-full md:mb-[-11px]">
+        <div className="flex w-full justify-center md:mb-[-8px]">
           <WavyDivider />
         </div>
 
@@ -978,7 +961,7 @@ const ParentContactSection = () => {
         </div>
 
         {/* CTA */}
-        <div className="flex w-full max-w-[698px] flex-col items-center gap-2 md:mt-10 max-md:contents">
+        <div className="flex w-full max-w-[698px] flex-col items-center gap-2 md:mt-[71px] md:gap-[18px] max-md:contents">
           <ApiErrorNote message={sendError} />
           <StickyActionBar bleed={16}>
             <button
@@ -993,7 +976,7 @@ const ParentContactSection = () => {
                 fontSize: 16,
                 letterSpacing: '0.1px',
                 lineHeight: '24px',
-                color: '#fff',
+                color: isFormReady ? '#fff' : '#4a4a4a',
                 backgroundColor: !isFormReady ? '#bfbfbf' : sending ? '#2d5d33' : '#387440',
                 border: `2px solid ${isFormReady ? '#2a5730' : '#ccc'}`,
                 borderBottom: `4px solid ${isFormReady ? '#224626' : 'rgba(191,191,191,0.8)'}`,

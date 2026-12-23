@@ -44,13 +44,13 @@ const VerificationCaptionBadge = () => (
     <span className="flex items-center gap-2">
       <span
         className="font-heading font-semibold"
-        style={{ fontSize: 15, color: '#b5b5b5', lineHeight: 'normal' }}
+        style={{ fontSize: 15, color: '#6b6b6b', lineHeight: 'normal' }}
       >
         02
       </span>
       <span
         className="font-sans"
-        style={{ fontSize: 12, color: '#c8951a', letterSpacing: '0.2px', lineHeight: '18px' }}
+        style={{ fontSize: 12, color: '#8a6100', letterSpacing: '0.2px', lineHeight: '18px' }}
       >
         Parent Verification
       </span>
@@ -139,17 +139,17 @@ const ParentVerificationSection = () => {
 
   return (
     <div className="flex flex-1 md:min-h-full items-start justify-center overflow-y-auto max-md:overflow-visible px-6 py-12 md:py-20 max-md:px-4 max-md:py-4">
-      <div className="md:my-auto flex w-full max-w-[762px] flex-col items-center gap-6 max-md:gap-3">
+      <div className="md:my-auto xl:relative xl:top-[-8px] flex w-full max-w-[762px] flex-col items-center gap-6 max-md:gap-3">
         {/* Step badge */}
         <VerificationCaptionBadge />
 
         {/* Headline */}
         <h1
-          className="max-w-[554px] text-center md:mb-[-12px] font-heading font-semibold text-[#1c2a21] max-md:self-stretch max-md:text-left max-md:text-[24px]! max-md:leading-tight!"
+          className="max-w-[554px] text-center md:mb-[-12px] md:mt-[-12px] font-heading font-semibold text-[#1c2a21] max-md:self-stretch max-md:text-left max-md:text-[24px]! max-md:leading-tight!"
           style={{
-            fontSize: 'clamp(2rem, 4.4vw, 4rem)',
-            lineHeight: 0.92,
-            letterSpacing: '-0.045em',
+            fontSize: 'clamp(2rem, 3.125vw, 3.375rem)',
+            lineHeight: 1.1,
+            letterSpacing: '-0.01em',
           }}
         >
           Verify your <span style={{ color: '#c8951a' }}>Identity</span>
@@ -168,7 +168,7 @@ const ParentVerificationSection = () => {
           builds trust with the platform.
         </p>
 
-        <div className="w-full md:mb-[-11px]">
+        <div className="flex w-full justify-center md:mb-[-8px]">
           <WavyDivider />
         </div>
 
@@ -214,7 +214,7 @@ const ParentVerificationSection = () => {
               href="#"
               onClick={handleSkip}
               className="font-sans font-bold underline-offset-2 hover:underline relative max-md:before:absolute max-md:before:-inset-x-1 max-md:before:-inset-y-2.5 max-md:before:content-['']"
-              style={{ fontSize: 12, lineHeight: '14.3px', color: '#b48617' }}
+              style={{ fontSize: 12, lineHeight: '14.3px', color: '#8a6100' }}
             >
               Continue without verification
             </a>
@@ -230,14 +230,14 @@ const ParentVerificationSection = () => {
             onClick={handleContinue}
             disabled={!hasFile}
             rightIcon={<ArrowRightIcon />}
-            className="mt-2 w-full max-w-[698px] md:mt-10"
+            className="mt-2 w-full max-w-[698px] disabled:!text-[#4a4a4a] md:mt-[31px]"
           >
             {hasFile ? 'Continue' : 'Fill In Your Details'}
           </Button>
         </StickyActionBar>
 
         {/* Footer */}
-        <p className="font-sans text-sm text-neutral-dark-hover max-md:text-[13px]">
+        <p className="font-sans text-sm text-neutral-dark-hover md:mt-[-7px] max-md:text-[13px]">
           Already Have an account?{' '}
           <Link
             to="/onboarding/parent-login"

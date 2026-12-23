@@ -103,9 +103,9 @@ const ParentLinkWardSection = () => {
           <h1
             className="max-w-[554px] text-center font-heading font-semibold max-md:self-stretch max-md:text-left max-md:text-[24px]! max-md:leading-tight!"
             style={{
-              fontSize: 'clamp(2rem, 4.4vw, 4rem)',
-              lineHeight: 0.92,
-              letterSpacing: '-0.045em',
+              fontSize: 'clamp(2rem, 3.125vw, 3.375rem)',
+              lineHeight: 1.1,
+              letterSpacing: '-0.01em',
               color: '#1c2a21',
             }}
           >

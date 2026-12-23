@@ -76,7 +76,7 @@ const ParentVerificationUploadCard = ({
         <span
           className={classNames(
             'font-sans text-[14px] font-bold leading-tight',
-            received ? 'text-brand-green' : 'text-[#b48617]'
+            received ? 'text-brand-green' : 'text-[#8a6100]'
           )}
         >
           {title}
@@ -89,7 +89,7 @@ const ParentVerificationUploadCard = ({
           lines.map((line) => (
             <span
               key={line}
-              className="font-sans text-[12px] leading-4 text-[#959592] max-md:text-[13px]"
+              className="font-sans text-[12px] leading-4 text-[#6b6b6b] max-md:text-[13px]"
             >
               {line}
             </span>
