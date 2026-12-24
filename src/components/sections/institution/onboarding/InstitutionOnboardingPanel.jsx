@@ -1,7 +1,7 @@
-import photoCampus from '../../../../assets/institution/onboarding/institution-panel-photo-campus.png';
-import photoClassroom from '../../../../assets/institution/onboarding/institution-panel-photo-classroom.png';
-import photoStudio from '../../../../assets/institution/onboarding/institution-panel-photo-studio.png';
-import bgGrid from '../../../../assets/hero/institution-panel-bg-grid.png';
+import photoCampus from '../../../../assets/institution/onboarding/institution-panel-photo-campus.webp';
+import photoClassroom from '../../../../assets/institution/onboarding/institution-panel-photo-classroom.webp';
+import photoStudio from '../../../../assets/institution/onboarding/institution-panel-photo-studio.webp';
+import bgGrid from '../../../../assets/hero/institution-panel-bg-grid.webp';
 import { PanelChipCheckIcon, PanelShieldIcon } from './institutionPanelIcons.jsx';
 
 /*

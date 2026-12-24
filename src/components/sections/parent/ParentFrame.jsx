@@ -20,7 +20,7 @@ import ParentBuddyPanel from './buddy/ParentBuddyPanel.jsx';
 import { PHASE_IDS } from './buddy/buddyData.js';
 import NotificationsPanel from './notifications/NotificationsPanel.jsx';
 import { useNotificationsState } from './notifications/notificationsState.js';
-import bgGrid from '../../../assets/community/bg-grid.png';
+import bgGrid from '../../../assets/community/bg-grid.webp';
 
 const log = debug('ParentFrame');
 

@@ -8,7 +8,7 @@ import {
 } from '../../../ui/RecruiterSettingsCard.jsx';
 import { SettingsAAlertSmallIcon } from '../../../shared/assets.jsx';
 import { EyeGlyph } from '../../recruiterJobs/jobIcons.jsx';
-import profilePhoto from '../../../../assets/recruiter/settings/account-profile-photo-joel-adade-kofie.png';
+import profilePhoto from '../../../../assets/recruiter/settings/account-profile-photo-joel-adade-kofie.webp';
 import ImageUploadRow, { PickImageButton } from '../account/ImageUploadRow.jsx';
 import SettingsFormFooter from '../account/SettingsFormFooter.jsx';
 import {

@@ -25,6 +25,7 @@ import {
   AlertDiamondIcon,
 } from '../../components/sections/talentAuth/talentIcons.jsx';
 import { debug } from '../../utils/debug.js';
+import { AgArrowDown } from '../../components/sections/agency/onboarding/agencyOnboardingIcons.jsx';
 import StepEyebrow from '../../components/sections/talentAuth/StepEyebrow.jsx';
 
 const log = debug('OnboardingAddressPage');
@@ -420,6 +421,7 @@ const OnboardingAddressPage = () => {
                 on narrow viewports). Optional fields drop their asterisk. */}
               <div className="grid w-full grid-cols-1 gap-x-4 gap-y-3 text-left md:grid-cols-2 md:px-5 max-md:gap-y-3">
                 <Select
+                  chevronIcon={<AgArrowDown className="size-5 text-brand-green" />}
                   asteriskClassName={TALENT_ASTERISK}
                   helperIcon={<AlertDiamondIcon className="size-4 shrink-0" />}
                   label="Region"
@@ -436,6 +438,7 @@ const OnboardingAddressPage = () => {
                   searchable
                 />
                 <Select
+                  chevronIcon={<AgArrowDown className="size-5 text-brand-green" />}
                   asteriskClassName={TALENT_ASTERISK}
                   helperIcon={<AlertDiamondIcon className="size-4 shrink-0" />}
                   label="District"

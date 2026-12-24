@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { debug } from '../../../utils/debug.js';
 import { usePlayfulDialogA11y } from '../../ui/PlayfulDialogA11y.js';
 import { ClockIcon, SuccessCheckIcon } from '../../shared/assets.jsx';
-import escapeRoomThumb from '../../../assets/games/game-store/escape-room-thumb.png';
+import escapeRoomThumb from '../../../assets/games/game-store/escape-room-thumb.webp';
 import saveIconUrl from '../../../assets/playful/games/save-icon.svg';
 import {
   PLAYFUL_BUBBLE_SHAPES,

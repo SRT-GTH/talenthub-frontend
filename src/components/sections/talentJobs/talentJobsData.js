@@ -8,9 +8,9 @@ import ecobank from '../../../assets/talent-jobs/logos/ecobank-ghana.svg';
 import jumia from '../../../assets/talent-jobs/logos/jumia-ghana.svg';
 import kudzo from '../../../assets/talent-jobs/logos/kudzo.svg';
 import vodafone from '../../../assets/talent-jobs/logos/vodafone-ghana.svg';
-import face1 from '../../../assets/talent-jobs/faces/banner-face-1.png';
-import face2 from '../../../assets/talent-jobs/faces/banner-face-2.png';
-import face3 from '../../../assets/talent-jobs/faces/banner-face-3.png';
+import face1 from '../../../assets/talent-jobs/faces/banner-face-1.webp';
+import face2 from '../../../assets/talent-jobs/faces/banner-face-2.webp';
+import face3 from '../../../assets/talent-jobs/faces/banner-face-3.webp';
 
 /*
  * Talent Job Postings mock data — copy verbatim from Figma (file Bin8roWL8sloyc36IgFMuT, canvas "Talent Job
@@ -351,12 +351,12 @@ import {
   HELP_COPY as HELP_COPY_DEFAULT,
   NOTIFICATIONS,
 } from '../notifications/notificationsData.js';
-import notifAma from '../../../assets/notifications/avatars/ama.png';
-import notifMatchA from '../../../assets/notifications/avatars/match-a.png';
-import notifMatchB from '../../../assets/notifications/avatars/match-b.png';
-import notifMatchC from '../../../assets/notifications/avatars/match-c.png';
-import notifKudzo from '../../../assets/notifications/avatars/kudzo.png';
-import notifBuddy from '../../../assets/notifications/avatars/buddy.png';
+import notifAma from '../../../assets/notifications/avatars/ama.webp';
+import notifMatchA from '../../../assets/notifications/avatars/match-a.webp';
+import notifMatchB from '../../../assets/notifications/avatars/match-b.webp';
+import notifMatchC from '../../../assets/notifications/avatars/match-c.webp';
+import notifKudzo from '../../../assets/notifications/avatars/kudzo.webp';
+import notifBuddy from '../../../assets/notifications/avatars/buddy.webp';
 
 /*
  * Dialog payloads (Figma: Playful J-06 7507:492, J-08 7508:599, J-15 7511:1329, J-16 7511:1811, J-17 7511:2519,

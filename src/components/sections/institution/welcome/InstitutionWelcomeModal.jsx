@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { debug } from '../../../../utils/debug.js';
-import celebrate from '../../../../assets/institution/onboarding/institution-welcome-celebrate.png';
+import celebrate from '../../../../assets/institution/onboarding/institution-welcome-celebrate.webp';
 import {
   ArrowRightIcon,
   CloseIcon,

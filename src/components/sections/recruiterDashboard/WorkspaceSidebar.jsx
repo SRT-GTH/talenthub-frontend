@@ -3,7 +3,7 @@ import { classNames } from '../../../utils/classNames.js';
 import CommunityIcon from '../community/CommunityIcon.jsx';
 import { icons } from '../community/communityIcons.js';
 import { useDashboardNav } from '../dashboard/dashboardNav.js';
-import avatarKwame from '../../../assets/recruiter-dashboard/recruiter-avatar-kwame-asante.png';
+import avatarKwame from '../../../assets/recruiter-dashboard/recruiter-avatar-kwame-asante.webp';
 import badgeProSparkle from '../../../assets/recruiter-dashboard/badge-pro-sparkle.svg';
 import { dashIcons } from './recruiterDashboardIcons.js';
 import WorkspaceSettingsIcon from './WorkspaceSettingsIcon.jsx';

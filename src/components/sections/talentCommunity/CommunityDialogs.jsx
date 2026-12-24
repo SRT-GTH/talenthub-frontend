@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { classNames } from '../../../utils/classNames.js';
 import { debug } from '../../../utils/debug.js';
 import Button from '../../ui/Button.jsx';
-import uploadThumb from '../../../assets/talent-community/posts/create-upload-thumb.png';
+import uploadThumb from '../../../assets/talent-community/posts/create-upload-thumb.webp';
 import {
   CommunityBellGlyph,
   CommunityBulbGlyph,

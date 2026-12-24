@@ -5,7 +5,7 @@ import { Select, TextInput } from '../../../ui/form';
 import { debug } from '../../../../utils/debug.js';
 import AgencySignUpHeading from './AgencySignUpHeading.jsx';
 import { SIGNUP } from './data/agencyOnboardingData.js';
-import { AgArrowDown, AgArrowRight, AgCard, AgUser } from './agencyOnboardingIcons.jsx';
+import { AgArrowDown, AgArrowRight, AgCard, AgPhone, AgUser } from './agencyOnboardingIcons.jsx';
 import { validateAgency } from './signUpValidation.js';
 
 const log = debug('AgencyDetailsForm');
@@ -199,7 +199,7 @@ const AgencyDetailsForm = ({ onSubmitted, onDuplicate }) => {
           label="Phone"
           labelTrailing="Optional"
           type="tel"
-          leftIcon={<AgCard />}
+          leftIcon={<AgPhone />}
           leftIconClassName="text-[#387440]"
           value={values.phone}
           onChange={set('phone')}

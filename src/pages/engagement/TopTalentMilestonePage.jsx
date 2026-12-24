@@ -7,7 +7,7 @@ import EngagementFooter from '../../components/sections/engagement/EngagementFoo
 import MilestoneHeroPanel from '../../components/sections/engagement/MilestoneHeroPanel.jsx';
 import UnlockedFeaturesSection from '../../components/sections/engagement/UnlockedFeaturesSection.jsx';
 import MilestoneDetailsModal from '../../components/sections/engagement/MilestoneDetailsModal.jsx';
-import trophyImg from '../../assets/engagement/trophy-icon.png';
+import trophyImg from '../../assets/engagement/trophy-icon.webp';
 import { debug } from '../../utils/debug.js';
 
 const log = debug('TopTalentMilestonePage');

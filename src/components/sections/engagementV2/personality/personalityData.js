@@ -4,10 +4,10 @@
  * Only question 7 is drawn in Figma, so the demo question bank holds that one question. Signed-in talents take the
  * backend Big Five bank instead: see personalityBigFive.js (archetypeFromBigFive, re-exported below, and the live mappers).
  */
-import makolaImg from '../../../../assets/engagement-v2/personality/path-makola-haggle.png';
-import escapeImg from '../../../../assets/engagement-v2/personality/path-escape-room.png';
-import groupChatImg from '../../../../assets/engagement-v2/personality/path-group-chat.png';
-import kofiAvatar from '../../../../assets/engagement-v2/personality/kofi-avatar.png';
+import makolaImg from '../../../../assets/engagement-v2/personality/path-makola-haggle.webp';
+import escapeImg from '../../../../assets/engagement-v2/personality/path-escape-room.webp';
+import groupChatImg from '../../../../assets/engagement-v2/personality/path-group-chat.webp';
+import kofiAvatar from '../../../../assets/engagement-v2/personality/kofi-avatar.webp';
 
 export { archetypeFromBigFive } from './personalityBigFive.js';
 

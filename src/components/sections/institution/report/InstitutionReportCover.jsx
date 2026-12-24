@@ -1,5 +1,5 @@
 import coverPhoto from '../../../../assets/institution/report/report-cover-photo.webp';
-import gthLogo from '../../../../assets/public-data/gth-logo.png';
+import gthLogo from '../../../../assets/public-data/gth-logo.webp';
 import { formatCount } from '../../publicData/publicDataFormat.js';
 import ReportSheet from '../../publicData/share/report/ReportSheet.jsx';
 import { at } from '../../publicData/share/report/reportLayout.js';

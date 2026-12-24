@@ -1,12 +1,12 @@
-import whoLookingPhoto1 from '../../../assets/talent-home/home/who-looking-photo-1.png';
-import whoLookingPhoto2 from '../../../assets/talent-home/home/who-looking-photo-2.png';
-import activityAmaPhoto from '../../../assets/talent-home/home/activity-ama-photo.png';
-import activityGenericPhoto from '../../../assets/talent-home/home/activity-generic-photo.png';
-import recruiterAbenaPhoto from '../../../assets/talent-home/home/recruiter-abena-photo.png';
-import recruiterKwamePhoto from '../../../assets/talent-home/home/recruiter-kwame-photo.png';
-import communityPhoto1 from '../../../assets/talent-home/home/community-photo-1.png';
-import communityPhoto2 from '../../../assets/talent-home/home/community-photo-2.png';
-import communityPhoto3 from '../../../assets/talent-home/home/community-photo-3.png';
+import whoLookingPhoto1 from '../../../assets/talent-home/home/who-looking-photo-1.webp';
+import whoLookingPhoto2 from '../../../assets/talent-home/home/who-looking-photo-2.webp';
+import activityAmaPhoto from '../../../assets/talent-home/home/activity-ama-photo.webp';
+import activityGenericPhoto from '../../../assets/talent-home/home/activity-generic-photo.webp';
+import recruiterAbenaPhoto from '../../../assets/talent-home/home/recruiter-abena-photo.webp';
+import recruiterKwamePhoto from '../../../assets/talent-home/home/recruiter-kwame-photo.webp';
+import communityPhoto1 from '../../../assets/talent-home/home/community-photo-1.webp';
+import communityPhoto2 from '../../../assets/talent-home/home/community-photo-2.webp';
+import communityPhoto3 from '../../../assets/talent-home/home/community-photo-3.webp';
 
 /*
  * Per-state copy / numbers for the talent home content column (Core agent).

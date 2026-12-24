@@ -1,4 +1,4 @@
-import gthLogo from '../../../../assets/public-data/gth-logo.png';
+import gthLogo from '../../../../assets/public-data/gth-logo.webp';
 import ghanaMap from '../../../../assets/public-data/share/share-preview-ghana-map.svg';
 import { SHARE_CARD } from './data/shareData.js';
 

@@ -12,13 +12,15 @@ import {
   ArrowRightIcon,
   LoadingSpinner,
   PersonIcon,
-  UsersGroupIcon,
+  Fi20Users,
   MapIcon,
   CalendarIcon,
 } from '../../shared/assets.jsx';
 import ParentIdentityCapturedModal from './ParentIdentityCapturedModal.jsx';
 import { getSignupDraft, saveSignupDraft } from '../../../services/parentSignup.api.js';
 import { debug } from '../../../utils/debug.js';
+import { AlertDiamondIcon } from '../talentAuth/talentIcons.jsx';
+import { AgArrowDown } from '../agency/onboarding/agencyOnboardingIcons.jsx';
 
 const log = debug('ParentIdentitySection');
 
@@ -238,6 +240,7 @@ const ParentIdentitySection = () => {
             <div className="grid w-full grid-cols-1 gap-4 max-md:gap-3 sm:grid-cols-2">
               <TextInput
                 leftIcon={<PersonIcon />}
+                leftIconClassName="text-brand-green"
                 label="First Name"
                 required
                 placeholder="Enter your first name"
@@ -246,6 +249,7 @@ const ParentIdentitySection = () => {
               />
               <TextInput
                 leftIcon={<PersonIcon />}
+                leftIconClassName="text-brand-green"
                 label="Middle Name"
                 labelTrailing="Optional"
                 labelTrailingClassName="text-brand-green font-medium"
@@ -259,6 +263,7 @@ const ParentIdentitySection = () => {
             <div className="grid w-full grid-cols-1 gap-4 max-md:gap-3 sm:grid-cols-2">
               <TextInput
                 leftIcon={<PersonIcon />}
+                leftIconClassName="text-brand-green"
                 label="Last Name"
                 required
                 placeholder="Enter your last name"
@@ -272,7 +277,9 @@ const ParentIdentitySection = () => {
                   log('relationship field render, value:', field.value);
                   return (
                     <Select
-                      leftIcon={<UsersGroupIcon />}
+                      chevronIcon={<AgArrowDown className="size-5 text-brand-green" />}
+                      leftIcon={<Fi20Users />}
+                      leftIconClassName="text-brand-green"
                       label="Relationship"
                       required
                       placeholder="Select your relationship"
@@ -298,7 +305,9 @@ const ParentIdentitySection = () => {
                   log('gender field render, value:', field.value);
                   return (
                     <Select
+                      chevronIcon={<AgArrowDown className="size-5 text-brand-green" />}
                       leftIcon={<PersonIcon />}
+                      leftIconClassName="text-brand-green"
                       label="Gender"
                       required
                       placeholder="Select your Gender"
@@ -320,7 +329,9 @@ const ParentIdentitySection = () => {
                   log('nationality field render, value:', field.value);
                   return (
                     <Select
+                      chevronIcon={<AgArrowDown className="size-5 text-brand-green" />}
                       leftIcon={<MapIcon />}
+                      leftIconClassName="text-brand-green"
                       label="Nationality"
                       placeholder="Select your Nationality"
                       options={NATIONALITIES}
@@ -340,9 +351,11 @@ const ParentIdentitySection = () => {
             {/* Row 4: Date of Birth — full width */}
             <TextInput
               leftIcon={<CalendarIcon />}
+              leftIconClassName="text-brand-green"
               label="Date of Birth"
               required
               placeholder="DD-MM-YYYY"
+              helperIcon={<AlertDiamondIcon className="size-4 shrink-0" />}
               helperText="Enter your day, month, then year — we'll route you to the right experience."
               error={errors.dateOfBirth?.message}
               {...register('dateOfBirth')}

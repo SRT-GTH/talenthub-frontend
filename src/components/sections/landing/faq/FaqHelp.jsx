@@ -3,7 +3,7 @@ import Button from '../../../ui/Button.jsx';
 import { ArrowRightIcon } from '../../../shared/assets.jsx';
 import { FaqChatIcon, FaqMessageIcon } from './FaqIcons.jsx';
 import { FAQ_HELP } from './FaqData.js';
-import buddyMascot from '../../../../assets/landing/career-buddy-mascot.png';
+import buddyMascot from '../../../../assets/landing/career-buddy-mascot.webp';
 import { debug } from '../../../../utils/debug.js';
 import { Link } from 'react-router-dom';
 import { isLoggedIn, logoHomePath } from '../../../../services/auth.api.js';

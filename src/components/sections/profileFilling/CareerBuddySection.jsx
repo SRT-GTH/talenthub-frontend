@@ -169,7 +169,7 @@ import {
 import pageEllipseTl from '../../../assets/hero/page-ellipse-tl.svg';
 import pageEllipseBr from '../../../assets/hero/page-ellipse-br.svg';
 import pageEllipseCenter from '../../../assets/hero/page-ellipse-center.svg';
-import careerBuddyBgGrid from '../../../assets/engagement/career-buddy-bg-grid.png';
+import careerBuddyBgGrid from '../../../assets/engagement/career-buddy-bg-grid.webp';
 // Playful page glows + doodle stars (Figma 7873:50489/50490/50491, 7878:85732-85734).
 import pfEllipseTl from '../../../assets/playful/bg-ellipse-tl.svg';
 import pfEllipseBr from '../../../assets/playful/bg-ellipse-br.svg';

@@ -8,9 +8,9 @@ import {
   ProfilePlusGlyph,
   ProfileVerifiedHeadingCheckIcon,
 } from '../../shared/assets.jsx';
-import endorserFace1 from '../../../assets/talent-profile/tabs/skill-endorser-face-1.png';
-import endorserFace2 from '../../../assets/talent-profile/tabs/skill-endorser-face-2.png';
-import endorserFace3 from '../../../assets/talent-profile/tabs/skill-endorser-face-3.png';
+import endorserFace1 from '../../../assets/talent-profile/tabs/skill-endorser-face-1.webp';
+import endorserFace2 from '../../../assets/talent-profile/tabs/skill-endorser-face-2.webp';
+import endorserFace3 from '../../../assets/talent-profile/tabs/skill-endorser-face-3.webp';
 import {
   SKILLS_ADD,
   SKILLS_FILTERS,

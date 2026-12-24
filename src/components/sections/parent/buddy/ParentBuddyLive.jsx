@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { debug } from '../../../../utils/debug.js';
 import { WhiteArrowRightIcon } from '../../../shared/assets.jsx';
 import BuddyThinking, { StopGeneratingPill } from '../../../ui/BuddyThinking.jsx';
-import buddy26 from '../../../../assets/talent-home/flows/career-buddy-avatar-26.png';
+import buddy26 from '../../../../assets/talent-home/flows/career-buddy-avatar-26.webp';
 import {
   currentEntityId,
   currentFirstName,

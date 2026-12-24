@@ -24,6 +24,7 @@ import {
   UserIcon,
 } from '../../components/shared/assets.jsx';
 import { debug } from '../../utils/debug.js';
+import { AgArrowDown } from '../../components/sections/agency/onboarding/agencyOnboardingIcons.jsx';
 import uploadIcon from '../../assets/talent-onboarding/upload.svg';
 import uploadSlotError from '../../assets/talent-onboarding/upload-slot-error.svg';
 import rowCheckIcon from '../../assets/talent-onboarding/modal-row-check.svg';
@@ -495,6 +496,7 @@ const OnboardingPersonalInfoPage = () => {
                   verified={firstName.trim().length > 1}
                   successText={firstName.trim().length > 1 ? 'Looks good' : undefined}
                   leftIcon={<UserIcon />}
+                  leftIconClassName="text-brand-green"
                 />
                 <TextInput
                   label="Middle Name"
@@ -505,6 +507,7 @@ const OnboardingPersonalInfoPage = () => {
                   value={middleName}
                   onChange={(e) => setMiddleName(e.target.value)}
                   leftIcon={<UserIcon />}
+                  leftIconClassName="text-brand-green"
                 />
                 <TextInput
                   label="Last Name"
@@ -516,8 +519,10 @@ const OnboardingPersonalInfoPage = () => {
                   verified={lastName.trim().length > 1}
                   successText={lastName.trim().length > 1 ? 'Looks good' : undefined}
                   leftIcon={<UserIcon />}
+                  leftIconClassName="text-brand-green"
                 />
                 <Select
+                  chevronIcon={<AgArrowDown className="size-5 text-brand-green" />}
                   label="Gender"
                   placeholder="Select your gender"
                   options={GENDER_OPTIONS}
@@ -525,12 +530,14 @@ const OnboardingPersonalInfoPage = () => {
                   onChange={setGender}
                 />
                 <Select
+                  chevronIcon={<AgArrowDown className="size-5 text-brand-green" />}
                   label="Nationality"
                   placeholder="Select your Nationality"
                   options={NATIONALITY_OPTIONS}
                   value={nationality}
                   onChange={setNationality}
                   leftIcon={<GlobeIcon />}
+                  leftIconClassName="text-brand-green"
                   searchable
                 />
                 <TextInput
@@ -540,6 +547,7 @@ const OnboardingPersonalInfoPage = () => {
                   value={ghanaCardId}
                   onChange={(e) => setGhanaCardId(e.target.value)}
                   leftIcon={<IdCardIcon />}
+                  leftIconClassName="text-brand-green"
                 />
                 <TextInput
                   label="Password"
@@ -552,6 +560,7 @@ const OnboardingPersonalInfoPage = () => {
                   helperText={passwordTooShort ? undefined : 'At least 8 characters'}
                   error={passwordTooShort ? 'Use at least 8 characters' : undefined}
                   leftIcon={<LockIcon />}
+                  leftIconClassName="text-brand-green"
                   rightIcon={
                     <button
                       type="button"
@@ -559,7 +568,7 @@ const OnboardingPersonalInfoPage = () => {
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
                       className="text-content-tertiary"
                     >
-                      {showPassword ? <EyeIcon /> : <EyeOffIcon />}
+                      {showPassword ? <EyeOffIcon /> : <EyeIcon />}
                     </button>
                   }
                 />
@@ -574,6 +583,7 @@ const OnboardingPersonalInfoPage = () => {
                   error={passwordMismatch ? "Passwords don't match" : undefined}
                   successText={passwordMatchHint}
                   leftIcon={<LockIcon />}
+                  leftIconClassName="text-brand-green"
                   rightIcon={
                     <button
                       type="button"
@@ -581,7 +591,7 @@ const OnboardingPersonalInfoPage = () => {
                       aria-label={showRetypePassword ? 'Hide password' : 'Show password'}
                       className="text-content-tertiary"
                     >
-                      {showRetypePassword ? <EyeIcon /> : <EyeOffIcon />}
+                      {showRetypePassword ? <EyeOffIcon /> : <EyeIcon />}
                     </button>
                   }
                 />

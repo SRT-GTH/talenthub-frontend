@@ -1,4 +1,4 @@
-import escapeRoomThumb from '../../../assets/games/game-store/escape-room-thumb.png';
+import escapeRoomThumb from '../../../assets/games/game-store/escape-room-thumb.webp';
 import desertIslandThumb from '../../../assets/games/game-store/desert-island-thumb.webp';
 import towerBuilderThumb from '../../../assets/games/game-store/tower-builder-thumb.webp';
 import theNegotiationThumb from '../../../assets/games/game-store/the-negotiation-thumb.webp';

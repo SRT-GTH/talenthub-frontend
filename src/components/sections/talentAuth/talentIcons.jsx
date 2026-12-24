@@ -15,6 +15,7 @@ import secAddress from '../../../assets/talent-onboarding/review-sec-address.svg
 import secEducation from '../../../assets/talent-onboarding/review-sec-education.svg';
 import reviewCheck from '../../../assets/talent-onboarding/review-check-8.svg';
 import mapSvg from '../../../assets/talent-onboarding/field-map.svg';
+import gradeSvg from '../../../assets/talent-onboarding/grade-institution.svg';
 
 /*
  * talentIcons - icons for the talent Contact / Address / Education / Review pages,
@@ -47,6 +48,7 @@ export const PhoneRowIcon = make(phoneSvg);
 export const MailRowIcon = make(successMailSvg);
 export const MapPinIcon = make(pinSvg);
 export const MapIcon = make(mapSvg);
+export const GradeIcon = make(gradeSvg);
 export const SuccessCheckIcon = ({ className }) => (
   <img
     src={successCheckSvg}

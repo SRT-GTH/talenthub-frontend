@@ -18,7 +18,7 @@ import TalentRailHome from './TalentRailHome.jsx';
 import GlobalSearchOverlay from './GlobalSearchOverlay.jsx';
 import TalentShellOverlays from '../talentSettings/TalentShellOverlays.jsx';
 import { TalentRailToggleChevronsIcon } from '../../shared/assets.jsx';
-import bgGrid from '../../../assets/community/bg-grid.png';
+import bgGrid from '../../../assets/community/bg-grid.webp';
 
 const log = debug('TalentDashboardShell');
 

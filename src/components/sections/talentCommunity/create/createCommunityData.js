@@ -23,7 +23,7 @@ import avatarAbigail from '../../../../assets/talent-community/page/abigail-mens
 import avatarRansford from '../../../../assets/talent-community/page/ransford-kudjoe.jpg';
 import avatarAkosua from '../../../../assets/talent-community/page/akosua-quansah.jpg';
 import coverDraft from '../../../../assets/talent-community/browse/cover-young-entrepreneurs-network.webp';
-import coverThumb from '../../../../assets/talent-community/create/cover-upload-thumbnail.png';
+import coverThumb from '../../../../assets/talent-community/create/cover-upload-thumbnail.webp';
 import { COMMUNITIES_RESPONSE, COMMUNITY_DETAILS } from '../communityData.js';
 
 /* ---- wizard ---- */

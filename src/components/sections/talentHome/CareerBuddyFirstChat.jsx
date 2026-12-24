@@ -23,8 +23,8 @@ import {
   THINKING_ID,
   LIVE_AVAILABLE,
 } from '../profileFilling/useCareerBuddyLive.jsx';
-import buddy42 from '../../../assets/talent-home/flows/career-buddy-avatar-42.png';
-import buddy26 from '../../../assets/talent-home/flows/career-buddy-avatar-26.png';
+import buddy42 from '../../../assets/talent-home/flows/career-buddy-avatar-42.webp';
+import buddy26 from '../../../assets/talent-home/flows/career-buddy-avatar-26.webp';
 import { useTerm } from '../../../copy/useTerm.js';
 
 const log = debug('CareerBuddyFirstChat');

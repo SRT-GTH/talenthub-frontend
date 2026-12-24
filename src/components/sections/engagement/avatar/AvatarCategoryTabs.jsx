@@ -5,11 +5,11 @@ import { debug } from '../../../../utils/debug.js';
 // Icon-only PNGs exported from Figma. Text labels + pill background are
 // added in code so we can flip the pill colour when the tab is active —
 // no need for per-state asset variants.
-import styleIcon from '../../../../assets/engagement/light_styler.png';
-import skinIcon from '../../../../assets/engagement/dark-skin-tone.png';
-import hairIcon from '../../../../assets/engagement/Vector.png';
-import extrasIcon from '../../../../assets/engagement/glasses-linear.png';
-import outfitIcon from '../../../../assets/engagement/clothes-hanger.png';
+import styleIcon from '../../../../assets/engagement/light_styler.webp';
+import skinIcon from '../../../../assets/engagement/dark-skin-tone.webp';
+import hairIcon from '../../../../assets/engagement/Vector.webp';
+import extrasIcon from '../../../../assets/engagement/glasses-linear.webp';
+import outfitIcon from '../../../../assets/engagement/clothes-hanger.webp';
 
 /*
  * AvatarCategoryTabs — the 5-tab row that sits at the top of every avatar

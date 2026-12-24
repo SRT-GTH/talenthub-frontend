@@ -3,8 +3,8 @@ import { debug } from '../../../../utils/debug.js';
 import { HintCard } from '../LabQuestionParts.jsx';
 import { LabCheckIcon } from '../LabPlayIcons.jsx';
 import { FOCUS_RING, INK_CARD } from '../labPlayStyles.js';
-import personAma from '../../../../assets/talent-skills-lab/labs/scenario-person-ama.png';
-import personKwabena from '../../../../assets/talent-skills-lab/labs/scenario-person-kwabena.png';
+import personAma from '../../../../assets/talent-skills-lab/labs/scenario-person-ama.webp';
+import personKwabena from '../../../../assets/talent-skills-lab/labs/scenario-person-kwabena.webp';
 import { ExtFeedback, ExtHead, ExtNote, ExtOptionList } from './ExtParts.jsx';
 
 const log = debug('ExtQuestions');

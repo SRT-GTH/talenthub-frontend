@@ -244,6 +244,7 @@ const ForgotPasswordPage = () => {
               : 'Signed up with a phone number only? Password reset needs an email on the account.'
           }
           leftIcon={<MailIcon />}
+          leftIconClassName="text-brand-green"
         />
 
         <ResetStatusNote message={failure} />

@@ -1,5 +1,5 @@
 import gdpaCheck from '../../../assets/talent-onboarding/panel-gdpa-check.svg';
-import watchTutorialCircle from '../../../assets/talent-onboarding/watch-tutorial-circle.png';
+import watchTutorialCircle from '../../../assets/talent-onboarding/watch-tutorial-circle.webp';
 import { debug } from '../../../utils/debug.js';
 import ghanaFlag from '../../../assets/entry/login-ghana-flag.svg';
 import { GenzDoodleStar } from '../../shared/assets.jsx';

@@ -23,7 +23,6 @@ export {
   AgHelp as HelpIcon,
   AgLabel as LabelIcon,
   AgLink as LinkIcon,
-  AgLock as LockIcon,
   AgMail as MailIcon,
   AgPhone as PhoneIcon,
   AgPlus as PlusIcon,
@@ -40,3 +39,5 @@ export {
   AgTrendUp as TrendUpIcon,
   AgTrophy as TrophyIcon,
 } from '../../agency/home/agencyHomeIcons.jsx';
+
+export { LockIcon } from '../../../shared/assets.jsx';

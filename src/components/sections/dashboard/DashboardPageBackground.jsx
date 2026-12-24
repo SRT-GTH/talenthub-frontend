@@ -1,5 +1,5 @@
 import { classNames } from '../../../utils/classNames.js';
-import bgGrid from '../../../assets/community/bg-grid.png';
+import bgGrid from '../../../assets/community/bg-grid.webp';
 import bgEllipse1 from '../../../assets/community/bg-ellipse-1.svg';
 import bgEllipse2 from '../../../assets/community/bg-ellipse-2.svg';
 import bgEllipse3 from '../../../assets/community/bg-ellipse-3.svg';

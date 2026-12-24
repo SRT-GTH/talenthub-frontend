@@ -1,6 +1,6 @@
 import { classNames } from '../../../utils/classNames.js';
 import ChatBubble from '../../ui/ChatBubble.jsx';
-import careerBuddyPenguin from '../../../assets/engagement/career-buddy-penguin.png';
+import careerBuddyPenguin from '../../../assets/engagement/career-buddy-penguin.webp';
 
 /*
  * CareerBuddyPromoCard — green AI-buddy promo card (right rail).

@@ -38,9 +38,9 @@ import {
   JOB_POSTING_OPTIONS,
 } from './applicationPipelineData.js';
 // Figma image fills, exported from V2.0 frame 7249:79474.
-import avatarEleanor from '../../../assets/recruiter/application-pipeline/candidate-avatar-eleanor-fant.png';
-import avatarJulian from '../../../assets/recruiter/application-pipeline/candidate-avatar-julian-reed.png';
-import avatarElla from '../../../assets/recruiter/application-pipeline/candidate-avatar-ella-mensah.png';
+import avatarEleanor from '../../../assets/recruiter/application-pipeline/candidate-avatar-eleanor-fant.webp';
+import avatarJulian from '../../../assets/recruiter/application-pipeline/candidate-avatar-julian-reed.webp';
+import avatarElla from '../../../assets/recruiter/application-pipeline/candidate-avatar-ella-mensah.webp';
 
 const log = debug('ApplicationPipelineSection');
 

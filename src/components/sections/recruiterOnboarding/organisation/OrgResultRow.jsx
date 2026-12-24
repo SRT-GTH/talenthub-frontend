@@ -1,7 +1,7 @@
-import mtnGhana from '../../../../assets/recruiter-onboarding/organisation/logo-mtn-ghana.png';
-import mtnFoundation from '../../../../assets/recruiter-onboarding/organisation/logo-mtn-ghana-foundation.png';
-import mtnMomo from '../../../../assets/recruiter-onboarding/organisation/logo-mtn-mobile-money.png';
-import silverRock from '../../../../assets/recruiter-onboarding/organisation/logo-silver-rock-technologies.png';
+import mtnGhana from '../../../../assets/recruiter-onboarding/organisation/logo-mtn-ghana.webp';
+import mtnFoundation from '../../../../assets/recruiter-onboarding/organisation/logo-mtn-ghana-foundation.webp';
+import mtnMomo from '../../../../assets/recruiter-onboarding/organisation/logo-mtn-mobile-money.webp';
+import silverRock from '../../../../assets/recruiter-onboarding/organisation/logo-silver-rock-technologies.webp';
 import { classNames } from '../../../../utils/classNames.js';
 
 // Figma bitmaps 7374:4811 / 4818 / 4825 / 5052 (exported @3x). Unknown orgs keep an initials tile.

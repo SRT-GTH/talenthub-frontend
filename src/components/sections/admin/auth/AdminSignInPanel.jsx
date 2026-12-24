@@ -1,7 +1,7 @@
 import photoGold from '../../../../assets/admin/staff-panel-photo-gold.webp';
 import photoGreen from '../../../../assets/admin/staff-panel-photo-green.webp';
 import photoPink from '../../../../assets/admin/staff-panel-photo-pink.webp';
-import bgGrid from '../../../../assets/hero/institution-panel-bg-grid.png';
+import bgGrid from '../../../../assets/hero/institution-panel-bg-grid.webp';
 import { AdminShieldCheckIcon } from '../adminIcons.jsx';
 import { showSample } from '../../../../utils/sampleMode.js';
 

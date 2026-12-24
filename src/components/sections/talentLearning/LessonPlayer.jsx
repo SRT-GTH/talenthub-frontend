@@ -13,7 +13,7 @@ import {
   CourseVolumeIcon,
   ProfilePauseGlyph,
 } from '../../shared/assets.jsx';
-import buddyRobot from '../../../assets/talent-home/career-buddy-robot.png';
+import buddyRobot from '../../../assets/talent-home/career-buddy-robot.webp';
 import QuickCheck from './QuickCheck.jsx';
 import { BackRow, CARD_INK, CARD_SOFT, CourseSticker, FOCUS, HEAD } from './CourseUi.jsx';
 import { LESSON } from './talentLearningCourseData.js';

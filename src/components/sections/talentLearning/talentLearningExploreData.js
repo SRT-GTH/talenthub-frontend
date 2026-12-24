@@ -1,7 +1,7 @@
-import face1 from '../../../assets/notifications/avatars/face-1.png';
-import face2 from '../../../assets/notifications/avatars/face-2.png';
-import face3 from '../../../assets/notifications/avatars/face-3.png';
-import face4 from '../../../assets/notifications/avatars/face-4.png';
+import face1 from '../../../assets/notifications/avatars/face-1.webp';
+import face2 from '../../../assets/notifications/avatars/face-2.webp';
+import face3 from '../../../assets/notifications/avatars/face-3.webp';
+import face4 from '../../../assets/notifications/avatars/face-4.webp';
 
 /*
  * Explore courses — mock data, every string verbatim from Figma EX-01..EX-04

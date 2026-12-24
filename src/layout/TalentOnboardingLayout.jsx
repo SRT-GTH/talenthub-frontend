@@ -1,6 +1,6 @@
 import { Outlet, useLocation } from 'react-router-dom';
 import { debug } from '../utils/debug.js';
-import gridBg from '../assets/getStarted/grid.jpg';
+import gridBg from '../assets/getStarted/grid.webp';
 import pageEllipseTl from '../assets/hero/page-ellipse-tl.svg';
 import pageEllipseBr from '../assets/hero/page-ellipse-br.svg';
 

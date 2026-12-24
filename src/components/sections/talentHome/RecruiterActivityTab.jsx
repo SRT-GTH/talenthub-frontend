@@ -18,7 +18,7 @@ import TalentHomeHero from './TalentHomeHero.jsx';
 import { CardSkeleton, ShimmerStyle } from './TalentHomeStates.jsx';
 import { CARD, LIFT, DISPLAY, Chip, Sticker, HomeTabs } from './TabsParts.jsx';
 import { RECRUITER_FEED, THIS_WEEK, VISIBILITY, BUDDY_TIP } from './talentHomeTabsData.js';
-import careerBuddy from '../../../assets/talent-home/career-buddy-robot.png';
+import careerBuddy from '../../../assets/talent-home/career-buddy-robot.webp';
 import {
   fetchSettingsOverview,
   savePrivacy,

@@ -14,7 +14,7 @@ import {
   TargetIcon,
 } from '../personality/personalityIcons.jsx';
 import { SoundOnIcon, SparklesIcon } from './arcadeIcons.jsx';
-import coverMakolaModal from '../../../../assets/engagement-v2/arcade/makola-modal-cover.png';
+import coverMakolaModal from '../../../../assets/engagement-v2/arcade/makola-modal-cover.webp';
 import { ARCHETYPE, DETAILS, GAME_BY_ID } from './arcadeData.js';
 
 const log = debug('ArcadeModals');

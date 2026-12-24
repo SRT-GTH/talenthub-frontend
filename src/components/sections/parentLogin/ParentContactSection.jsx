@@ -5,6 +5,7 @@ import { useMediaQuery } from '../../../hooks/useMediaQuery.js';
 import WavyDivider from '../../shared/WavyDivider.jsx';
 import codeSentIcon from '../../../assets/parent/contact-code-sent.svg';
 import { debug } from '../../../utils/debug.js';
+import { AlertDiamondIcon } from '../talentAuth/talentIcons.jsx';
 import PhoneInput from '../../ui/form/PhoneInput.jsx';
 import TextInput from '../../ui/form/TextInput.jsx';
 import VerificationCode from '../../ui/form/VerificationCode.jsx';
@@ -929,6 +930,7 @@ const ParentContactSection = () => {
               label="WhatsApp Number"
               labelTrailing="Optional"
               labelTrailingClassName="text-brand-green"
+              helperIcon={<AlertDiamondIcon className="size-4 shrink-0" />}
               helperText="Leave blank if same as your phone number above"
               value={whatsapp}
               onChange={(e) => {
@@ -950,6 +952,7 @@ const ParentContactSection = () => {
               leftIconClassName="text-brand-green"
               type="email"
               placeholder="you@example.com"
+              helperIcon={<AlertDiamondIcon className="size-4 shrink-0" />}
               helperText="Important updates, job matches, and your verification code will be sent here"
               value={email}
               onChange={(e) => {

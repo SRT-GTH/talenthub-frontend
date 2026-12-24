@@ -21,7 +21,7 @@ import { useUiStyle } from '../hooks/useUiStyle.js';
 import AuthFooter from '../components/shared/AuthFooter.jsx';
 import WatchTutorial from '../components/ui/WatchTutorial.jsx';
 import RoleTutorialModal from '../components/shared/RoleTutorialModal.jsx';
-import gridBg from '../assets/getStarted/grid.jpg';
+import gridBg from '../assets/getStarted/grid.webp';
 
 const log = debug('GetStartedPage');
 

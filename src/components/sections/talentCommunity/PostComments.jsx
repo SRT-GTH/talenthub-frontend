@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { classNames } from '../../../utils/classNames.js';
 import { debug } from '../../../utils/debug.js';
 import Button from '../../ui/Button.jsx';
-import akosuaAvatar from '../../../assets/talent-community/posts/akosua-mansa.png';
+import akosuaAvatar from '../../../assets/talent-community/posts/akosua-mansa.webp';
 import CommunityMeAvatar from './CommunityMeAvatar.jsx';
 import {
   CommunityPostChevronSmallGlyph,

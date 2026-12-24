@@ -1,13 +1,13 @@
-import coverDesertIsland from '../../../../assets/engagement-v2/arcade/cover-desert-island.png';
-import coverEscapeRoom from '../../../../assets/engagement-v2/arcade/cover-escape-room.png';
-import coverFestivalPlanner from '../../../../assets/engagement-v2/arcade/cover-festival-planner.png';
-import coverGroupChat from '../../../../assets/engagement-v2/arcade/cover-group-chat-drama.png';
-import coverLudoRisk from '../../../../assets/engagement-v2/arcade/cover-ludo-risk.png';
-import coverMakola from '../../../../assets/engagement-v2/arcade/cover-makola-haggle.png';
-import coverSpeedSort from '../../../../assets/engagement-v2/arcade/cover-speed-sort.png';
-import coverThePitch from '../../../../assets/engagement-v2/arcade/cover-the-pitch.png';
-import coverTowerBuilder from '../../../../assets/engagement-v2/arcade/cover-tower-builder.png';
-import coverTrotroRush from '../../../../assets/engagement-v2/arcade/cover-trotro-rush.png';
+import coverDesertIsland from '../../../../assets/engagement-v2/arcade/cover-desert-island.webp';
+import coverEscapeRoom from '../../../../assets/engagement-v2/arcade/cover-escape-room.webp';
+import coverFestivalPlanner from '../../../../assets/engagement-v2/arcade/cover-festival-planner.webp';
+import coverGroupChat from '../../../../assets/engagement-v2/arcade/cover-group-chat-drama.webp';
+import coverLudoRisk from '../../../../assets/engagement-v2/arcade/cover-ludo-risk.webp';
+import coverMakola from '../../../../assets/engagement-v2/arcade/cover-makola-haggle.webp';
+import coverSpeedSort from '../../../../assets/engagement-v2/arcade/cover-speed-sort.webp';
+import coverThePitch from '../../../../assets/engagement-v2/arcade/cover-the-pitch.webp';
+import coverTowerBuilder from '../../../../assets/engagement-v2/arcade/cover-tower-builder.webp';
+import coverTrotroRush from '../../../../assets/engagement-v2/arcade/cover-trotro-rush.webp';
 
 /*
  * Personality Arcade (Figma canvas 3125:10352, section "Personality + Arcade": PA-01 hub, PA-02 game details, PA-13 archetype

@@ -1,6 +1,6 @@
 import WatchTutorial from '../ui/WatchTutorial.jsx';
 import bgLines from '../../assets/hero/institution-panel-bg-lines.svg';
-import bgGrid from '../../assets/hero/institution-panel-bg-grid.png';
+import bgGrid from '../../assets/hero/institution-panel-bg-grid.webp';
 import blElement from '../../assets/svg/PATENT_ONBOARDING _PANEL_BL_ELEMENT.svg';
 // Sparkle star composite — 2884:64833 (5 vectors, 100×102px, same coords as institution)
 import panelSparkle0 from '../../assets/hero/panel-sparkle-0.svg';

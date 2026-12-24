@@ -2,7 +2,7 @@ import { classNames } from '../../../utils/classNames.js';
 import MilestoneStatTile from '../../cards/MilestoneStatTile.jsx';
 import Button from '../../ui/Button.jsx';
 import ClampText from '../../ui/ClampText.jsx';
-import giftImg from '../../../assets/engagement/reward-gift.png';
+import giftImg from '../../../assets/engagement/reward-gift.webp';
 
 /*
  * MilestoneHeroPanel — centred celebration hero on the milestone unlock screen.

@@ -7,8 +7,8 @@ import { useUiStyle } from '../../../hooks/useUiStyle.js';
 import { DEFAULT_UI_STYLE } from '../../../services/uiStylePreference.js';
 import Button from '../../ui/Button.jsx';
 import { SettingsInfoCircleIcon, SettingsVolumeIcon } from '../../shared/assets.jsx';
-import previewPlayful from '../../../assets/talent-settings/b/appearance-preview-playful.png';
-import previewFocused from '../../../assets/talent-settings/b/appearance-preview-focused.png';
+import previewPlayful from '../../../assets/talent-settings/b/appearance-preview-playful.webp';
+import previewFocused from '../../../assets/talent-settings/b/appearance-preview-focused.webp';
 import {
   GroupCard,
   SegmentedControl,

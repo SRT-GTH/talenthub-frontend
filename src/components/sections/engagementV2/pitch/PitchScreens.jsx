@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { classNames } from '../../../../utils/classNames.js';
 import { debug } from '../../../../utils/debug.js';
-import cameraStill from '../../../../assets/engagement-v2/pitch/pitch-camera-still.png';
+import cameraStill from '../../../../assets/engagement-v2/pitch/pitch-camera-still.webp';
 import {
   PITCH_CAMERA,
   PITCH_CHECKLIST,

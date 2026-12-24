@@ -1,6 +1,6 @@
 import { HELP_COPY } from '../notifications/notificationsData.js';
-import avatarAma from '../../../assets/talent-streak/page/avatar-ama.png';
-import avatarYaw from '../../../assets/talent-streak/page/avatar-yaw.png';
+import avatarAma from '../../../assets/talent-streak/page/avatar-ama.webp';
+import avatarYaw from '../../../assets/talent-streak/page/avatar-yaw.webp';
 
 /*
  * talentStreakData — mock data for the Talent Streaks screens (Figma canvas "Talent Streaks" 7532:2),

@@ -1,7 +1,7 @@
-import photoGold from '../../../../assets/agency/onboarding/agency-panel-photo-gold.png';
-import photoGreen from '../../../../assets/agency/onboarding/agency-panel-photo-green.png';
-import photoPink from '../../../../assets/agency/onboarding/agency-panel-photo-pink.png';
-import bgGrid from '../../../../assets/hero/institution-panel-bg-grid.png';
+import photoGold from '../../../../assets/agency/onboarding/agency-panel-photo-gold.webp';
+import photoGreen from '../../../../assets/agency/onboarding/agency-panel-photo-green.webp';
+import photoPink from '../../../../assets/agency/onboarding/agency-panel-photo-pink.webp';
+import bgGrid from '../../../../assets/hero/institution-panel-bg-grid.webp';
 import { AgMail, AgShield } from './agencyOnboardingIcons.jsx';
 
 /*

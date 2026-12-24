@@ -1,7 +1,7 @@
 import { classNames } from '../../../utils/classNames.js';
 import Modal from '../../ui/Modal.jsx';
 import ClampText from '../../ui/ClampText.jsx';
-import giftImg from '../../../assets/engagement/reward-gift.png';
+import giftImg from '../../../assets/engagement/reward-gift.webp';
 
 /*
  * MilestoneDetailsModal — celebratory details modal that pops over the

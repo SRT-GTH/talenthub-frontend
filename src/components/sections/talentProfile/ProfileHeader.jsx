@@ -23,7 +23,7 @@ import {
   ProfileVerifiedCheckIcon,
   TalentSidebarProfileAvatarIllustration,
 } from '../../shared/assets.jsx';
-import ringDoodle from '../../../assets/talent-profile/tabs/profile-cover-doodle-ring.png';
+import ringDoodle from '../../../assets/talent-profile/tabs/profile-cover-doodle-ring.webp';
 import { PROFILE_HERO } from './talentProfileTabsData.js';
 import { PREVIEW_HERO } from './talentProfilePreviewData.js';
 import { ProfileChip, StreakMark, Tag } from './ProfileTabsUi.jsx';

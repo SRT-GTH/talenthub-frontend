@@ -6,7 +6,7 @@ import gthIcon from '../../../assets/talent-onboarding/panel-gdpa-icon.svg';
 import sparkle26 from '../../../assets/talent-onboarding/panel-sparkle-26.svg';
 import arrowDown from '../../../assets/talent-onboarding/panel-arrow-down.svg';
 import arrowScribble from '../../../assets/talent-onboarding/panel-arrow-scribble.svg';
-import tutorialCircle from '../../../assets/talent-onboarding/watch-tutorial-circle.png';
+import tutorialCircle from '../../../assets/talent-onboarding/watch-tutorial-circle.webp';
 import { StageBrandSticker, StageStar } from './TalentPanelParts.jsx';
 import { useOpenTalentTutorial } from './talentTutorialContext.js';
 

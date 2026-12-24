@@ -6,23 +6,23 @@
  */
 
 import { isPlatformVerified } from '../../../../utils/verifiedSkills.js';
-import endorserJavascript1 from '../../../../assets/engagement-v2/skills/endorser-javascript-1.png';
-import endorserJavascript2 from '../../../../assets/engagement-v2/skills/endorser-javascript-2.png';
-import endorserJavascript3 from '../../../../assets/engagement-v2/skills/endorser-javascript-3.png';
-import endorserSql1 from '../../../../assets/engagement-v2/skills/endorser-sql-1.png';
-import endorserSql2 from '../../../../assets/engagement-v2/skills/endorser-sql-2.png';
-import endorserSql3 from '../../../../assets/engagement-v2/skills/endorser-sql-3.png';
-import endorserPython1 from '../../../../assets/engagement-v2/skills/endorser-python-1.png';
-import endorserPython2 from '../../../../assets/engagement-v2/skills/endorser-python-2.png';
-import endorserPython3 from '../../../../assets/engagement-v2/skills/endorser-python-3.png';
-import endorserExcel1 from '../../../../assets/engagement-v2/skills/endorser-excel-1.png';
-import endorserExcel2 from '../../../../assets/engagement-v2/skills/endorser-excel-2.png';
-import endorserExcel3 from '../../../../assets/engagement-v2/skills/endorser-excel-3.png';
-import endorserFigma1 from '../../../../assets/engagement-v2/skills/endorser-figma-1.png';
-import endorserFigma2 from '../../../../assets/engagement-v2/skills/endorser-figma-2.png';
-import endorserFigma3 from '../../../../assets/engagement-v2/skills/endorser-figma-3.png';
-import endorserTeam1 from '../../../../assets/engagement-v2/skills/endorser-team-1.png';
-import endorserTeam2 from '../../../../assets/engagement-v2/skills/endorser-team-2.png';
+import endorserJavascript1 from '../../../../assets/engagement-v2/skills/endorser-javascript-1.webp';
+import endorserJavascript2 from '../../../../assets/engagement-v2/skills/endorser-javascript-2.webp';
+import endorserJavascript3 from '../../../../assets/engagement-v2/skills/endorser-javascript-3.webp';
+import endorserSql1 from '../../../../assets/engagement-v2/skills/endorser-sql-1.webp';
+import endorserSql2 from '../../../../assets/engagement-v2/skills/endorser-sql-2.webp';
+import endorserSql3 from '../../../../assets/engagement-v2/skills/endorser-sql-3.webp';
+import endorserPython1 from '../../../../assets/engagement-v2/skills/endorser-python-1.webp';
+import endorserPython2 from '../../../../assets/engagement-v2/skills/endorser-python-2.webp';
+import endorserPython3 from '../../../../assets/engagement-v2/skills/endorser-python-3.webp';
+import endorserExcel1 from '../../../../assets/engagement-v2/skills/endorser-excel-1.webp';
+import endorserExcel2 from '../../../../assets/engagement-v2/skills/endorser-excel-2.webp';
+import endorserExcel3 from '../../../../assets/engagement-v2/skills/endorser-excel-3.webp';
+import endorserFigma1 from '../../../../assets/engagement-v2/skills/endorser-figma-1.webp';
+import endorserFigma2 from '../../../../assets/engagement-v2/skills/endorser-figma-2.webp';
+import endorserFigma3 from '../../../../assets/engagement-v2/skills/endorser-figma-3.webp';
+import endorserTeam1 from '../../../../assets/engagement-v2/skills/endorser-team-1.webp';
+import endorserTeam2 from '../../../../assets/engagement-v2/skills/endorser-team-2.webp';
 
 /* Level scale (the proficiency guide + the add dialog's segmented control). `dots` = filled dots out of 4. */
 export const SKILL_LEVELS = [

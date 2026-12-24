@@ -17,10 +17,10 @@ import {
   CourseSignalBarsIcon,
   CourseZapIcon,
 } from '../../shared/assets.jsx';
-import face1 from '../../../assets/talent-learning/course/social-proof-face-1.png';
-import face2 from '../../../assets/talent-learning/course/social-proof-face-2.png';
-import face3 from '../../../assets/talent-learning/course/social-proof-face-3.png';
-import face4 from '../../../assets/talent-learning/course/social-proof-face-4.png';
+import face1 from '../../../assets/talent-learning/course/social-proof-face-1.webp';
+import face2 from '../../../assets/talent-learning/course/social-proof-face-2.webp';
+import face3 from '../../../assets/talent-learning/course/social-proof-face-3.webp';
+import face4 from '../../../assets/talent-learning/course/social-proof-face-4.webp';
 import { BackRow, CARD_INK, CARD_SOFT, CourseSticker, DualText, FOCUS, HEAD } from './CourseUi.jsx';
 import { COURSE as MOCK_COURSE } from './talentLearningCourseData.js';
 import { useLearningData } from './useLearningData.js';

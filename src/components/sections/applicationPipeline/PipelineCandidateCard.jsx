@@ -12,7 +12,7 @@ import {
   FooterClockIcon,
 } from './pipelineStageIcons.jsx';
 import avatarAmaBoateng from '../../../assets/recruiter/talent-search/candidate-avatar-ama-boateng.webp';
-import avatarEllaMensah from '../../../assets/recruiter/application-pipeline/candidate-avatar-ella-mensah.png';
+import avatarEllaMensah from '../../../assets/recruiter/application-pipeline/candidate-avatar-ella-mensah.webp';
 
 const log = debug('PipelineCandidateCard');
 

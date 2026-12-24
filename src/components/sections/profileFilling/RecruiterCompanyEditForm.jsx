@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { classNames } from '../../../utils/classNames.js';
 import { debug } from '../../../utils/debug.js';
 import Button from '../../ui/Button.jsx';
-import companyLogo from '../../../assets/recruiter/company-logo-silver-rock.png';
+import companyLogo from '../../../assets/recruiter/company-logo-silver-rock.webp';
 import photoChangeIcon from '../../../assets/recruiter/company-edit-photo-change.svg';
 import sectionChevronIcon from '../../../assets/recruiter/company-edit-section-chevron.svg';
 import selectArrowIcon from '../../../assets/recruiter/company-edit-select-arrow.svg';

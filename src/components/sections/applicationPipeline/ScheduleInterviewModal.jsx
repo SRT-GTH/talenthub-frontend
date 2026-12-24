@@ -41,9 +41,9 @@ import {
   FILLED_SCHEDULE_COMMON,
   SEEDED_INTERVIEWER_LABELS,
 } from './scheduleInterviewData.js';
-import avatarElla from '../../../assets/recruiter/application-pipeline/schedule-candidate-avatar-ella-mensah.png';
-import interviewerAvatarPrimary from '../../../assets/recruiter/application-pipeline/schedule-interviewer-avatar-primary.png';
-import interviewerAvatarSecondary from '../../../assets/recruiter/application-pipeline/schedule-interviewer-avatar-secondary.png';
+import avatarElla from '../../../assets/recruiter/application-pipeline/schedule-candidate-avatar-ella-mensah.webp';
+import interviewerAvatarPrimary from '../../../assets/recruiter/application-pipeline/schedule-interviewer-avatar-primary.webp';
+import interviewerAvatarSecondary from '../../../assets/recruiter/application-pipeline/schedule-interviewer-avatar-secondary.webp';
 
 const SEEDED_INTERVIEWER_AVATARS = {
   primary: interviewerAvatarPrimary,

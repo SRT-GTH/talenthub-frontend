@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import Button from '../../ui/Button.jsx';
 import { classNames } from '../../../utils/classNames.js';
 import { debug } from '../../../utils/debug.js';
-import careerBuddyAvatar from '../../../assets/talent-messages/help-reply/career-buddy-avatar.png';
+import careerBuddyAvatar from '../../../assets/talent-messages/help-reply/career-buddy-avatar.webp';
 import { HelpCloseIcon, HelpDraftSparkleIcon, HelpLockIcon, HelpSparkleIcon } from './cIcons.jsx';
 import {
   REPLY_COPY,

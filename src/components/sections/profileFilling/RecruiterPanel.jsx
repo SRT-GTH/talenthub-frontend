@@ -3,7 +3,7 @@ import { classNames } from '../../../utils/classNames.js';
 import { debug } from '../../../utils/debug.js';
 import Button from '../../ui/Button.jsx';
 import RecruiterCompanyEditForm from './RecruiterCompanyEditForm.jsx';
-import companyLogo from '../../../assets/recruiter/company-logo-silver-rock.png';
+import companyLogo from '../../../assets/recruiter/company-logo-silver-rock.webp';
 import {
   LoadingSpinner,
   ArrowRightIcon,

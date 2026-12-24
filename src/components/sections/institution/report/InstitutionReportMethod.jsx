@@ -1,4 +1,4 @@
-import gthLogo from '../../../../assets/public-data/gth-logo.png';
+import gthLogo from '../../../../assets/public-data/gth-logo.webp';
 import { classNames } from '../../../../utils/classNames.js';
 import ReportFooter from '../../publicData/share/report/ReportFooter.jsx';
 import ReportPageHeader from '../../publicData/share/report/ReportPageHeader.jsx';
