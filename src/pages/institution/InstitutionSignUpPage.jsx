@@ -26,7 +26,7 @@ const log = debug('InstitutionSignUpPage');
  * The onboarding layout (nav + step header + form column + green panel), not the rail: the visitor is not signed in yet.
  * Live flow:
  *   step 03  details form -> POST /api/institution-signup/check (GES number / email already on GTH -> "already on GTH" dialog / field error)
- *   step 04  ?step=verify: phone + work email -> POST /auth/contact-verification/send -> code dialog
+ *   step 04  ?step=verify: phone + work email + the three consent boxes -> POST /auth/contact-verification/send -> code dialog
  *            code -> POST /auth/contact-verification/verify -> POST /auth/register-organization-with-contact (education organisation, you as its admin,
  *            signed in) -> crest uploaded (optional) -> "Email verified" dialog -> /institution/accreditation
  * The password and the crest stay in memory only: a page reload goes back to step 03.
@@ -96,6 +96,8 @@ const InstitutionSignUpPage = () => {
         email: values.email.trim().toLowerCase(),
         firstName: details.contactName.split(/\s+/)[0],
       });
+      // a new code can go to another address: the earlier email's proof no longer counts
+      verificationToken.current = null;
       setContact(values);
       setChallenge({ token: out.challengeToken, masked: out.maskedEmail || values.email });
       log('code sent');
@@ -138,6 +140,10 @@ const InstitutionSignUpPage = () => {
     } catch (err) {
       const c = getApiErrorCode(err);
       if (c === 'CONTACT_NOT_VERIFIED') verificationToken.current = null;
+      if (c === 'USER_EXISTS')
+        return 'An account already uses this email. Log in instead, or use another work email.';
+      if (c === 'ORGANIZATION_EXISTS')
+        return 'This institution is already registered. Log in instead, or contact support.';
       return apiMessage(err);
     }
   };

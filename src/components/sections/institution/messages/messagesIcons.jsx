@@ -149,7 +149,7 @@ export const MessagesIconCheck = ({ className }) => (
 
 export const MessagesIconClock = ({ className }) => (
   <svg viewBox="0 0 18 18" fill="none" aria-hidden="true" focusable="false" className={className}>
-    <g clipPath="url(#clip0_8745_429563)">
+    <g>
       <path
         d="M10 2.5C5.85786 2.5 2.5 5.85786 2.5 10C2.5 14.1421 5.85786 17.5 10 17.5C14.1421 17.5 17.5 14.1421 17.5 10C17.5 5.85786 14.1421 2.5 10 2.5ZM1 10C1 5.02944 5.02944 1 10 1C14.9706 1 19 5.02944 19 10C19 14.9706 14.9706 19 10 19C5.02944 19 1 14.9706 1 10ZM9.75 5C10.1642 5 10.5 5.33579 10.5 5.75V9.5H12.25C12.6642 9.5 13 9.83579 13 10.25C13 10.6642 12.6642 11 12.25 11H9.75C9.33579 11 9 10.6642 9 10.25V5.75C9 5.33579 9.33579 5 9.75 5Z"
         fillRule="evenodd"
@@ -157,15 +157,12 @@ export const MessagesIconClock = ({ className }) => (
         fill="currentColor"
       />
     </g>
-    <defs>
-      <clipPath id="clip0_8745_429563"></clipPath>
-    </defs>
   </svg>
 );
 
 export const MessagesIconWarning = ({ className }) => (
   <svg viewBox="0 0 18 18" fill="none" aria-hidden="true" focusable="false" className={className}>
-    <g clipPath="url(#clip0_8745_429984)">
+    <g>
       <path
         d="M11.1621 4.14695C10.6544 3.28435 9.3469 3.28435 8.83915 4.14695L2.6724 14.6236C2.19959 15.4269 2.77389 16.5 3.83388 16.5H16.1674C17.2274 16.5 17.8017 15.4269 17.3289 14.6236L11.1621 4.14695ZM7.54647 3.38605C8.63428 1.53798 11.367 1.53799 12.4548 3.38605L18.6215 13.8627C19.7275 15.7416 18.2988 18 16.1674 18H3.83388C1.70249 18 0.273774 15.7416 1.37972 13.8627L7.54647 3.38605ZM10.0006 6C10.4148 6 10.7506 6.33579 10.7506 6.75L10.7506 10.25C10.7506 10.6642 10.4148 11 10.0006 11C9.58642 11 9.25063 10.6642 9.25063 10.25L9.25063 6.75C9.25063 6.33579 9.58642 6 10.0006 6ZM10.0006 12C10.4148 12 10.7506 12.3358 10.7506 12.75V14.25C10.7506 14.6642 10.4148 15 10.0006 15C9.58642 15 9.25063 14.6642 9.25063 14.25V12.75C9.25063 12.3358 9.58642 12 10.0006 12Z"
         fillRule="evenodd"
@@ -173,9 +170,6 @@ export const MessagesIconWarning = ({ className }) => (
         fill="currentColor"
       />
     </g>
-    <defs>
-      <clipPath id="clip0_8745_429984"></clipPath>
-    </defs>
   </svg>
 );
 

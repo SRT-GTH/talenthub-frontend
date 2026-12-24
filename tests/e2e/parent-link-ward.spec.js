@@ -198,7 +198,7 @@ test.describe('Link a ward: the flows behind the frames work', () => {
     await expect(page.getByRole('dialog')).toHaveCount(0);
   });
 
-  test('institution dialog: Keep closes, Register goes to institution onboarding', async ({
+  test('institution dialog: Keep closes, Register goes to the institution sign-up', async ({
     page,
   }) => {
     await page.goto(`${LINK}?modal=institution`);
@@ -206,7 +206,7 @@ test.describe('Link a ward: the flows behind the frames work', () => {
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await page.goto(`${LINK}?modal=institution`);
     await page.getByRole('button', { name: 'Register an institution' }).click();
-    await expect(page).toHaveURL(/\/onboarding\/institution\/guidelines/);
+    await expect(page).toHaveURL(/\/institution\/sign-up$/);
   });
 
   test('PW-09 closes and "See Elliot" opens his ward page', async ({ page }) => {

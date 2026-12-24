@@ -3,11 +3,12 @@ import { debug } from '../../../../utils/debug.js';
 import Checkbox from '../../../ui/form/Checkbox.jsx';
 import InstitutionDialogActions from './InstitutionDialogActions.jsx';
 import InstitutionDialogHeader from './InstitutionDialogHeader.jsx';
+import InstitutionDownloadLink from './InstitutionDownloadLink.jsx';
+import InstitutionUploadProblems from './InstitutionUploadProblems.jsx';
 import { FIELDS } from './csvImport.js';
 import { formatRosterCount } from './rosterFormat.js';
 import {
   Roster20CheckCircleFillIcon,
-  Roster20DownloadIcon,
   Roster20FileIcon,
   RosterArrowheadDownIcon,
 } from './rosterIcons.jsx';
@@ -21,11 +22,13 @@ const log = debug('InstitutionUploadErrors');
  * "+ 9 more rows" → "Download the error report to see them all"), the "Skip the 14 rows and add the rest" checkbox (ticked), the green "298 students are ready to add" banner,
  * "Download error report" (saves a real CSV with every row number and ALL its problems, plus the skipped rows) and Cancel + "Add 298 students →" (disabled while the
  * skip box is unticked). The fields are the file's first 7 failing rows as the server reported them (POST /api/institution/students/import), every problem of a row
- * in one field.
+ * in one field; typing in one and "Check again" sends the whole list again. Above them the problems are grouped by type with a tip each, and "Download
+ * failed rows" saves every failing row as a class list that can be corrected and uploaded again.
  * Props: result ({ fileName, fileRows, ready, failing, fixes }), onReupload, onCancel, onAdd, busy, error.
  */
 
 // the backend names the failing cell by the template key (name, dob, email, phone, ghanaCard, grade, parentPhone …)
+const LABELS = { contact: 'Email or phone' };
 const fieldsFor = (result, rows) => {
   const shown = result.fixes.slice(0, 7).map((f) => {
     const key = f.field;
@@ -40,7 +43,7 @@ const fieldsFor = (result, rows) => {
       row: f.row,
       key,
       editable,
-      label: `Row ${f.row} · ${FIELDS.find((x) => x.key === f.field)?.label || f.student}`,
+      label: `Row ${f.row} · ${LABELS[key] || FIELDS.find((x) => x.key === key)?.label || f.student}`,
       required: true,
       value: editable ? current : f.problem,
       problem: f.problem,
@@ -64,7 +67,9 @@ const downloadReport = (result) => downloadCheckReport(result);
 const InstitutionUploadErrors = ({
   result,
   rows,
+  columns,
   onRecheck,
+  onFailedRows,
   onReupload,
   onCancel,
   onAdd,
@@ -105,6 +110,7 @@ const InstitutionUploadErrors = ({
           Re-upload
         </button>
       </div>
+      <InstitutionUploadProblems fixes={result.fixes} columns={columns} />
       <ul className="m-0 grid list-none grid-cols-1 gap-x-[16px] gap-y-[20px] p-0 md:grid-cols-2">
         {fields.map((f) => (
           <li key={f.id} className="flex flex-col gap-[8px]">
@@ -155,17 +161,17 @@ const InstitutionUploadErrors = ({
       <InstitutionDialogActions
         left={
           <div className="flex flex-wrap items-center gap-[16px]">
-            <button
-              type="button"
+            <InstitutionDownloadLink onClick={() => onFailedRows?.(edits)}>
+              Download failed rows
+            </InstitutionDownloadLink>
+            <InstitutionDownloadLink
               onClick={() => {
                 log('download report');
                 downloadReport(result);
               }}
-              className="inline-flex min-h-[24px] cursor-pointer items-center gap-[6px] border-0 bg-transparent p-0 font-sans text-[14px] leading-[17px] font-semibold text-[#387440] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
             >
-              <Roster20DownloadIcon className="size-[16px]" />
               Download error report
-            </button>
+            </InstitutionDownloadLink>
             {edited ? (
               <button
                 type="button"

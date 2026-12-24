@@ -41,7 +41,7 @@ const log = debug('ParentOnboardingLayout');
  *       parent-welcome → WELCOME_PHOTO_CARDS + WelcomeOverlayCards
  *       sign-up steps  → WELCOME_PHOTO_CARDS + SignupOverlayCards (adds Active badge)
  *
- * Mirrors InstitutionOnboardingLayout in structure.
+ * The TalentOnboardingLayout mirrors its structure.
  */
 
 // Ordered path segments for each parent sign-up step — used to compute the

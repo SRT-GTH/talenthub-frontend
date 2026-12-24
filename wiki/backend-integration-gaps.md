@@ -77,7 +77,7 @@ Needs a **public (no login) jobs endpoint**, which does not exist yet. It should
 - Talent onboarding: `onboarding.api`, `location.api`.
 - Parent **invited** flow: `parentInvite.api`.
 - Recruiter onboarding: `recruiterOnboarding.api`.
-- Institution onboarding: `institution.api`, `institutionBulk.js`.
+- Institution onboarding: `institutionPortal.api`.
 - Agency sign-up, set password and MoU.
 - School links, guardian consent and complete invite: `institutionPortal.api`.
 
@@ -112,7 +112,7 @@ Needs a **public (no login) jobs endpoint**, which does not exist yet. It should
   - **Done page contact row** always says "Phone and email verified" (`OnboardingDonePage.jsx` `liveSteps`), but codes go by email only until SMS is live, so the phone isn't really verified. Should come from the backend's verified channels. ✅ VERIFIED (2026-11-21)
   - **Under-18 flow:** the parent step is live (`captureStep` with name, relationship, email, phone). The Done page shows "Notified by email" only when the backend returns `guardianNotified`. Whether staging actually sends that email hasn't been checked. ❓ NEEDS-CLARIFICATION
 - [ ] **Recruiter payment:** simulated by the backend (no Paystack) ✅. Organisation search uses mock results on frame URLs only (`organisationData.js:77`).
-- [ ] **"Watch tutorial":** inert on institution (`InstitutionRightPanel.jsx:366`). Talent sign-up and login now open the onboarding tutorial (2026-11-15).
+- [ ] **"Watch tutorial":** the school sign-up has no button (Figma hides it), so the school tutorial cannot be opened. Talent sign-up and login now open the onboarding tutorial (2026-11-15).
 - Stale "mock data" comments in code that is now live:
   - `OnboardingReviewPage.jsx:67`
   - institution `ValidateSection.jsx:53`, `ConfirmSection.jsx:53`, `ReportSection.jsx:61`, `ContactVerificationModal.jsx:44`
@@ -448,7 +448,9 @@ Built in the UI; waiting for the backend.
   - Dead seeds in `roster/data/rosterData.js`.
   - A stale "mock" comment in `InstitutionRecordsPage.jsx`.
 
-- [ ] **Two institution registration flows exist:** the older `/onboarding/institution/*` (bulk upload) and the newer `/institution/sign-up`. `AUTH_ROUTES.institution.signUp` still points to the old guidelines page, `/get-started` has no institution option, and `/institution/sign-up` is only reachable from the gate's explanation screen. ❓ NEEDS-CLARIFICATION: which flow is canonical (inspection 2026-11-22)
+- [x] **One institution registration flow:** `/institution/sign-up` (Gubli, 2026-12-24); the older flow is deleted and redirects. ❓ NEEDS-CLARIFICATION: the product owner has not confirmed waiting for accreditation, which stories 1.1.3-01 and 1.2-01 do not have.
+- [ ] **School terms text:** no approved text exists, so sign-up records no terms acceptance. Needed before launch.
+- [ ] **School sign-up, product owner to decide:** district field, fewer school types, free email addresses refused, no review step.
 - [ ] **Profile menu "Send feedback"** only logs (shared `SendFeedbackDialog`). 🔶 LIKELY (inspection 2026-11-22)
 - [ ] **"Ask for an invite"** (already-registered dialog) has no API (`onboarding/InstitutionDuplicateDialog.jsx` ~35). ✅ VERIFIED (inspection 2026-11-22)
 - [ ] **Endless loading:** `/institution/public-page` shows "Loading your public page…" forever when the session has no `institution.slug`; the home "Next step" and readiness cards keep "Loading…" after the home API fails (`home/InstitutionNextStepCard.jsx:24`, `InstitutionReadinessCard.jsx:23`). ✅ VERIFIED (inspection 2026-11-22)

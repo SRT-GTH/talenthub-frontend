@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router-dom';
 import Callout from '../../ui/Callout.jsx';
 import { useInstitutionSession } from './useInstitutionSession.js';
+import { downloadTemplate } from './roster/rosterTemplate.js';
 import { debug } from '../../../utils/debug.js';
 
 const log = debug('InstitutionGateNotice');
@@ -10,8 +11,8 @@ const log = debug('InstitutionGateNotice');
  * Settings are open; the gate used to send the person there without a word. Now it passes the page they asked for (router state `gatedFrom`) and the
  * accreditation pages show this banner on top, worded for the institution's own state: no documents yet, under review, more information needed,
  * not approved. It disappears on the next navigation (router state is not kept) and never shows for an approved institution.
- * Someone who came to upload a class list (`/institution/students?modal=upload`, where "I have my file ready" of the onboarding template step
- * leads) is told that the upload is what waits, and gets a way back to the template. The backend refuses the import before approval
+ * Someone who came to upload a class list (`/institution/students?modal=upload`) is told that the
+ * upload is what waits, and can download the class-list template to fill in meanwhile. The backend refuses the import before approval
  * (403 NOT_ACCREDITED), so the gate is a rule, not a bug.
  * Not drawn in Figma; built from the Callout banner the portal already uses.
  */
@@ -26,8 +27,7 @@ const PAGE = {
   'public-page': 'The institution page',
 };
 
-const TEMPLATE_STEP = '/onboarding/institution/template';
-const LINK = 'font-sans text-[14px] font-semibold text-[#387440]';
+const LINK = 'inline-flex items-center font-sans text-[14px] font-semibold text-[#387440]';
 
 const isUpload = (from) => /^\/institution\/students\/?\?(.*&)?modal=upload(&|$)/.test(from);
 
@@ -82,9 +82,13 @@ const InstitutionGateNotice = () => {
               </Link>
             )}
             {isUpload(from) && (
-              <Link to={TEMPLATE_STEP} className={LINK}>
-                Back to the template
-              </Link>
+              <button
+                type="button"
+                onClick={() => downloadTemplate()}
+                className={`${LINK} cursor-pointer`}
+              >
+                Download the template
+              </button>
             )}
           </span>
         ) : null

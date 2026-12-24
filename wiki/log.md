@@ -1079,3 +1079,11 @@ All 14 states are URL keys (header of `JobScreeningSection.jsx`, `wiki/recruiter
 - Regex lookbehind (`(?<=`) stops a whole file loading on iOS before 16.4: replaced in three files. Do not use it.
 - The responsive test measured against `innerWidth`, which grows on phones and hid overflow; it now uses the real width.
 - Checked by eye in Playwright WebKit at 375 and 320 (some text pages at 375 only). Not yet checked on a physical iPhone.
+
+## [2026-12-24] refactor | One school journey: v1 kept, the first sign-up flow deleted
+
+- Decision (Gubli): `/institution/*` is the school journey. `/onboarding/institution/*` (32 source files, 8 images) is deleted and redirects. The product owner has not confirmed the wait for accreditation.
+- **Sign-up:** three real consent boxes (privacy, Act 843, authority), each sent with the time it was ticked; no terms acceptance is sent any more. Unique address name per school, email proof dropped when a new code is asked for, 60 s / 5 tries / 15 minutes, clear messages when the email or school is already registered.
+- **Upload dialog:** problems by type with tips, a failed-rows file that uploads again unchanged, formula-safe downloads, inline fixes for contact and full name now reach the server.
+- **Found:** the download icon was invisible: its export has an empty `clipPath`, which hides everything inside. Fixed for that icon. Twelve more have the same fault (`messagesIcons.jsx` 2, `ProgressIcons.jsx` 1, `rosterIcons.jsx` 9) and are not fixed.
+- Tests: mocked only. Live specs rewritten, not run. Details in `institution.md`.

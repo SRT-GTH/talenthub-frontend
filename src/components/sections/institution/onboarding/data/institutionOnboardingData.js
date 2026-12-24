@@ -74,9 +74,10 @@ export const VERIFY = {
   masked: 'r•••r@savannahhills.edu.gh',
   domainNote: 'We only accept your institution’s own email domain',
   helper: 'We’ll send your code and verification updates here',
-  resendIn: 59,
-  attempts: 3,
-  expiresIn: 598,
+  // The backend's own limits (contactVerification.mixin.js: 60 s between codes, 5 tries, 15 minutes). Figma draws 59s, 3 attempts and 09:58.
+  resendIn: 60,
+  attempts: 5,
+  expiresIn: 900,
   // ⚠️ ASSUMPTION (demo): the verification code. It is documented here only; the UI never shows it.
   demoCode: '482913',
 };

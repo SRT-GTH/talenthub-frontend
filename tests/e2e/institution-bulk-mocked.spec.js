@@ -1,179 +1,242 @@
 /**
- * Institution sign-up and bulk upload with made-up data: contact code, activation, the template, the accreditation rule in front of the
- * upload, the upload dialog, and the validate / confirm / report steps. mockInstitution() answers every /api request, so nothing reaches
- * the staging backend. The live version is institution-bulk.spec.js (it creates real records).
+ * School (institution) sign-up and class-list upload with made-up data: the consent boxes, the email code, registration, the accreditation rule in
+ * front of the upload, the upload dialog (problems by type, the failed-rows file, fixing rows in place), the old /onboarding/institution addresses and
+ * every link to the sign-up. mockInstitution() answers every /api request, so nothing reaches the staging backend. The live versions are
+ * institution-register.spec.js and institution-bulk.spec.js (they create real records).
  *
- *   E2E_PORT=5173 npx playwright test institution-bulk-mocked --project=chromium
+ *   E2E_PORT=5215 npx playwright test institution-bulk-mocked --project=chromium
  */
 import { test, expect } from '@playwright/test';
+import { mockInstitution, meFor, fail } from './helpers/institutionMock.js';
 import {
-  mockInstitution,
-  seedSession,
-  meFor,
-  fail,
-  DRAFT,
-  STUDENTS,
-  TOKEN,
-} from './helpers/institutionMock.js';
+  downloadText,
+  fillContact,
+  fillInstitution,
+  tickConsents,
+  typeCode,
+} from './helpers/institution.js';
 
 test.use({ viewport: { width: 1440, height: 1000 } });
 
-const FLOW = '/onboarding/institution';
+const OLD = '/onboarding/institution';
+const SIGN_UP = '/institution/sign-up';
+const UPLOAD = '/institution/students?modal=upload';
+const CHECK = 'POST /institution-signup/check';
 const SEND = 'POST /auth/contact-verification/send';
 const VERIFY = 'POST /auth/contact-verification/verify';
 const REGISTER = 'POST /auth/register-organization-with-contact';
 const IMPORT = 'POST /institution/students/import';
-const SUBMIT = 'POST /users/upload-bulk-csv-with-grouping';
-const STATUS = 'GET /users/bulk-operation-status/op-1';
-const CODE_OK = {
+const REFUSED = fail(422, 'NOT_POSSIBLE', 'The test backend refused this.');
+const SIGN_UP_OK = {
+  [CHECK]: { taken: null },
   [SEND]: { challengeToken: 'c', maskedEmail: 'r•••@example.com' },
   [VERIFY]: { verificationToken: 'v' },
+  [REGISTER]: { organization: { id: 'org-test' }, session: { accessToken: 'x.y.z', user: {} } },
+  'GET /institution/me': meFor('none'),
 };
-const REFUSED = fail(422, 'NOT_POSSIBLE', 'The test backend refused this.');
-
-/* ---- contact and activation ---- */
-
-const fillContact = async (page) => {
-  await page.goto(`${FLOW}/contact`);
-  const submit = page.getByRole('button', { name: /fill in your contact details/i });
-  await expect(submit).toBeDisabled({ timeout: 30_000 });
-  await page.getByPlaceholder('Enter your full name').fill('Test Registrar');
-  await page.getByPlaceholder('Enter your role title').fill('Registrar');
-  await page.locator('input[type="tel"]').first().fill('240000000');
-  await page.getByPlaceholder('you@example.com').fill('registrar@example.com');
-  await page.getByPlaceholder('Create a password').fill('Sample123');
-  await page.getByPlaceholder('Re-enter password').fill('Sample123');
-  await submit.click();
-  await expect(page.getByLabel('Digit 1 of 6')).toBeVisible();
+const SCHOOL = {
+  name: 'Sample Test College',
+  short: 'STC',
+  gesNumber: 'GES/AR/SHS/0001',
+  contactName: 'Test Registrar',
+  title: 'Registrar',
+  email: 'registrar@example.com',
+  phone: '240000000',
 };
-const typeCode = async (page) => {
-  await page.getByLabel('Digit 1 of 6').click();
-  await page.keyboard.type('123456');
+const toStep4 = async (page) => {
+  await page.goto(SIGN_UP);
+  await fillInstitution(page, SCHOOL);
+  await expect(page.getByRole('heading', { name: 'Confirm your email.' })).toBeVisible();
 };
-const agreeToAll = async (page) => {
-  for (const name of [/terms & conditions/i, /i consent to ghana/i, /i am authorised/i])
-    await page.getByRole('checkbox', { name }).check({ force: true });
-};
+const send = (page) => page.getByRole('button', { name: 'Send verification code' });
+const verify = (page) => page.getByRole('button', { name: 'Verify & Continue' });
+const noSideScroll = async (page) =>
+  expect(
+    await page.evaluate(() => {
+      const box = document.querySelector('[data-share-dialog]') || document.documentElement;
+      return box.scrollWidth - box.clientWidth;
+    })
+  ).toBeLessThanOrEqual(1);
 
-test('the institution step stays unavailable until it is filled in', async ({ page }) => {
-  await mockInstitution(page, {}, { signedIn: false });
-  await page.goto(`${FLOW}/your-institution`);
-  await expect(page.getByRole('button', { name: /fill in your institutional/i })).toBeDisabled({
-    timeout: 30_000,
-  });
-  await expect(page.getByText('Select a region first')).toBeVisible();
-});
+/* ---- sign-up ---- */
 
-test('contact code: a wrong code is refused until it is changed', async ({ page }) => {
-  await mockInstitution(
-    page,
-    { ...CODE_OK, [VERIFY]: fail(400, 'OTP_INVALID', 'Wrong code') },
-    { signedIn: false }
+test('the institution step stays inert until it is filled in', async ({ page }) => {
+  const api = await mockInstitution(page, SIGN_UP_OK, { signedIn: false });
+  await page.goto(SIGN_UP);
+  const go = page.getByRole('button', { name: 'Continue to verification' });
+  await expect(go).toHaveAttribute('aria-disabled', 'true', { timeout: 30_000 });
+  await go.click({ force: true });
+  await expect(page).toHaveURL(new RegExp(`${SIGN_UP}$`));
+  expect(api.calls).toEqual([]);
+  await expect(page.getByRole('link', { name: 'Log In', exact: true })).toHaveAttribute(
+    'href',
+    '/login'
   );
-  await fillContact(page);
-  await typeCode(page);
-  const verify = page.getByRole('button', { name: /verify email/i });
-  await verify.click();
-  await expect(page.getByTestId('api-error')).toBeVisible();
-  await expect(verify).toBeDisabled();
-  await page.getByLabel('Digit 6 of 6').fill('7');
-  await expect(page.getByTestId('api-error')).toHaveCount(0);
-  await expect(verify).toBeEnabled();
 });
 
-test('sign-up: verify the email, accept, activate, open the template guide', async ({ page }) => {
+test('no code is sent until all three boxes are really ticked', async ({ page }) => {
+  const api = await mockInstitution(page, SIGN_UP_OK, { signedIn: false });
+  await toStep4(page);
+  await fillContact(page, SCHOOL);
+  const boxes = page.getByRole('checkbox');
+  await expect(boxes).toHaveCount(3);
+  for (let i = 0; i < 3; i += 1) await expect(boxes.nth(i)).not.toBeChecked();
+  await expect(page.getByRole('link', { name: /privacy policy/i })).toHaveAttribute(
+    'href',
+    '/privacy'
+  );
+  await expect(page.locator('main')).not.toContainText(/terms/i);
+
+  await send(page).click();
+  await expect(page.getByText('Tick this box to continue.')).toHaveCount(3);
+  await expect(boxes.first()).toBeFocused();
+  for (let leave = 0; leave < 3; leave += 1) {
+    for (let i = 0; i < 3; i += 1) await boxes.nth(i).setChecked(i !== leave, { force: true });
+    await send(page).click();
+    await expect(page.getByText('Tick this box to continue.')).toHaveCount(1);
+  }
+  expect(api.sent(SEND)).toEqual([]);
+  expect(api.sent(REGISTER)).toEqual([]);
+});
+
+test('sign-up: registers with the times the boxes were ticked, and no terms', async ({ page }) => {
+  const api = await mockInstitution(page, SIGN_UP_OK, { signedIn: false });
+  await toStep4(page);
+  await fillContact(page, SCHOOL);
+  const before = Date.now();
+  await tickConsents(page);
+  const after = Date.now();
+  await send(page).click();
+  await expect(page.getByText('5 attempts remaining')).toBeVisible();
+  await expect(page.getByText(/^1[45]:\d\d$/)).toBeVisible();
+  await page.waitForTimeout(1200);
+  await typeCode(page);
+  await verify(page).click();
+  await expect(
+    page.getByRole('dialog').getByRole('heading', { name: 'Email verified' })
+  ).toBeVisible();
+
+  const [{ orgPayload, contactUser, contactVerificationToken }] = api.sent(REGISTER);
+  expect(contactVerificationToken).toBe('v');
+  expect(orgPayload.slug).toMatch(/^stc-[a-z0-9]{4}$/);
+  expect(orgPayload.uid).toBe(orgPayload.slug);
+  expect(contactUser).toMatchObject({
+    email: SCHOOL.email,
+    firstName: 'Test',
+    lastName: 'Registrar',
+    phoneNumber: '+233240000000',
+    roleAtOrganization: 'Registrar',
+  });
+  const meta = orgPayload.metadata;
+  for (const k of ['privacyAcceptedAt', 'dataProcessingAcceptedAt', 'authorisationConfirmedAt']) {
+    expect(Date.parse(meta[k]), k).toBeGreaterThanOrEqual(before);
+    expect(Date.parse(meta[k]), k).toBeLessThanOrEqual(after);
+  }
+  expect(meta).not.toHaveProperty('termsAcceptedAt');
+  expect(meta).not.toHaveProperty('termsVersion');
+
+  await page.getByRole('dialog').getByRole('button').last().click();
+  await page.waitForURL(/\/institution\/accreditation$/);
+});
+
+test('a wrong code is refused until it is changed, and a taken email is explained', async ({
+  page,
+}) => {
+  let tries = 0;
   const api = await mockInstitution(
     page,
     {
-      ...CODE_OK,
-      [REGISTER]: {
-        organization: { id: 'org-test', name: 'Sample Test College', slug: 'sample-test-college' },
-        session: { accessToken: TOKEN },
+      ...SIGN_UP_OK,
+      [VERIFY]: () => {
+        tries += 1;
+        return tries === 1 ? fail(400, 'OTP_INVALID', 'Wrong code') : { verificationToken: 'v' };
       },
+      [REGISTER]: fail(409, 'USER_EXISTS', 'User with this email already exists'),
     },
     { signedIn: false }
   );
-  await seedSession(page, { 'th:institution-draft': DRAFT });
-  await fillContact(page);
+  await toStep4(page);
+  await fillContact(page, SCHOOL);
+  await tickConsents(page);
+  await send(page).click();
   await typeCode(page);
-  await page.getByRole('button', { name: /verify email/i }).click();
-  await page.getByRole('button', { name: /continue to activate account/i }).click();
-  await page.waitForURL(`**${FLOW}/activate`);
-
-  const activate = page.getByRole('button', { name: /activate institution account/i });
-  await expect(activate).toBeDisabled();
-  await agreeToAll(page);
-  await activate.click();
-  await page.getByRole('button', { name: /i'm ready/i }).click();
-  await page.waitForURL(`**${FLOW}/template-guide`);
-  expect(api.sent(REGISTER)).toHaveLength(1);
-  expect(JSON.stringify(api.sent(REGISTER)[0])).toContain('Sample Test College');
+  await verify(page).click();
+  await expect(page.getByText('4 attempts remaining')).toBeVisible();
+  await expect(verify(page)).toBeDisabled();
+  expect(api.sent(REGISTER)).toEqual([]);
+  await page.getByLabel('Digit 6 of 6').click();
+  await page.keyboard.type('7');
+  await verify(page).click();
+  await expect(page.getByText(/an account already uses this email/i)).toBeVisible();
 });
 
-test('activation: without the password it asks for it again and sends nothing', async ({
-  page,
-}) => {
-  const api = await mockInstitution(page, {}, { signedIn: false });
-  await seedSession(page, { 'th:institution-draft': DRAFT });
-  await page.goto(`${FLOW}/activate`);
-  await expect(page.getByRole('button', { name: /activate institution account/i })).toBeVisible({
-    timeout: 30_000,
-  });
-  await agreeToAll(page);
-  await page.getByRole('button', { name: /activate institution account/i }).click();
-  await expect(page.getByText(/re-enter your password on the contact step/i)).toBeVisible();
-  expect(api.calls).toEqual([]);
+test("a new code for another email drops the first email's proof", async ({ page }) => {
+  let n = 0;
+  const api = await mockInstitution(
+    page,
+    {
+      ...SIGN_UP_OK,
+      [VERIFY]: () => ({ verificationToken: `v${(n += 1)}` }),
+      [REGISTER]: () => (n === 1 ? REFUSED : SIGN_UP_OK[REGISTER]),
+    },
+    { signedIn: false }
+  );
+  await toStep4(page);
+  await fillContact(page, SCHOOL);
+  await tickConsents(page);
+  await send(page).click();
+  await typeCode(page);
+  await verify(page).click();
+  await expect(page.getByText('The test backend refused this.')).toBeVisible();
+  await page.getByRole('button', { name: 'Change email' }).click();
+  await page.getByLabel(/work email/i).fill('head@example.com');
+  await send(page).click();
+  await typeCode(page);
+  await verify(page).click();
+  await expect(
+    page.getByRole('dialog').getByRole('heading', { name: 'Email verified' })
+  ).toBeVisible();
+  expect(api.sent(REGISTER).map((b) => b.contactVerificationToken)).toEqual(['v1', 'v2']);
 });
 
-test('legal summary: the full document is unavailable and says why', async ({ page }) => {
-  await mockInstitution(page, {}, { signedIn: false });
-  await seedSession(page, { 'th:institution-draft': DRAFT });
-  await page.goto(`${FLOW}/activate`);
-  await page.getByText('Terms & Conditions', { exact: true }).first().click({ timeout: 30_000 });
-  const full = page.getByRole('button', { name: 'Read full document' });
-  await expect(full).toHaveAttribute('aria-disabled', 'true');
-  await expect(full).toHaveAttribute('title', 'The full legal text is not published yet.');
-});
+/* ---- not accredited yet ---- */
 
-/* ---- "I have my file ready": accreditation comes before the upload ---- */
-
-const readyWithFile = async (page) => {
-  await page.goto(`${FLOW}/template`);
-  await page.getByRole('button', { name: /i have my file ready/i }).click({ timeout: 30_000 });
-};
-
-test('no documents yet: explains why the upload waits, and leads back to the template', async ({
+test('no documents yet: explains why the upload waits, and the template can be downloaded', async ({
   page,
 }) => {
   const api = await mockInstitution(page, { 'GET /institution/me': meFor('none') });
-  await readyWithFile(page);
-  await page.waitForURL(/\/institution\/accreditation$/);
+  await page.goto(UPLOAD);
+  await page.waitForURL(/\/institution\/accreditation$/, { timeout: 30_000 });
   await expect(page.getByText('Send your accreditation documents first')).toBeVisible();
   await expect(
     page.getByText(/uploading your class list opens once your institution is approved/i)
   ).toBeVisible();
-  await page.getByRole('link', { name: 'Back to the template' }).click();
-  await page.waitForURL(`**${FLOW}/template`);
-  await expect(page.getByRole('button', { name: /i have my file ready/i })).toBeVisible();
+  const saved = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download the template' }).click();
+  const file = await saved;
+  expect(file.suggestedFilename()).toBe('GTH_Student_Upload_Template.csv');
+  expect((await downloadText(file)).split('\n')[0]).toBe(
+    'First Name,Last Name,Date of Birth,Email,Phone,Level,Grade'
+  );
   expect(api.calls).toEqual([]);
 });
 
 test('documents under review: says the check is still going', async ({ page }) => {
   await mockInstitution(page, { 'GET /institution/me': meFor('under-review') });
-  await readyWithFile(page);
-  await page.waitForURL(/\/institution\/accreditation\/status$/);
+  await page.goto(UPLOAD);
+  await page.waitForURL(/\/institution\/accreditation\/status$/, { timeout: 30_000 });
   await expect(page.getByText('We are still checking your documents')).toBeVisible();
   await expect(page.getByText(/uploading your class list opens as soon as/i)).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Back to the template' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Download the template' })).toBeVisible();
 });
 
-test('another page keeps its own name and gets no template link', async ({ page }) => {
+test('another page keeps its own name and gets no template download', async ({ page }) => {
   await mockInstitution(page, { 'GET /institution/me': meFor('none') });
   await page.goto('/institution/records');
   await expect(page.getByText(/^records opens once your institution is approved/i)).toBeVisible({
     timeout: 30_000,
   });
-  await expect(page.getByRole('link', { name: 'Back to the template' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Download the template' })).toHaveCount(0);
 });
 
 /* ---- approved: the upload dialog ---- */
@@ -226,8 +289,8 @@ test('approved: the upload opens, checks the file, then adds the students', asyn
           }
         : checked(),
   });
-  await readyWithFile(page);
-  await page.waitForURL(/\/institution\/students\?modal=upload/);
+  await page.goto(`${OLD}/template`);
+  await page.waitForURL(/\/institution\/students\?modal=upload/, { timeout: 30_000 });
   await expect(page.getByRole('button', { name: 'Check file' })).toBeDisabled();
   await chooseFile(page, 2);
   await page.getByRole('button', { name: 'Add 2 students' }).click();
@@ -282,98 +345,266 @@ test('approved: many bad rows are fixed in the dialog and checked again', async 
   expect(JSON.stringify(api.sent(IMPORT)[1].rows)).toContain('new@example.com');
 });
 
-/* ---- validate, confirm, report ---- */
-
-const ROWS = [
-  ...STUDENTS.map((s, i) => ({
-    row: i + 2,
-    firstName: s.name.split(' ')[0],
-    lastName: 'Sample',
-    dob: '10/05/2004',
-    dobDisplay: '10/05/2004',
-    email: `s${i}@example.com`,
-    phone: '0240000000',
-    level: 'SHS',
-    grade: 'SHS 2',
-    isMinor: false,
-    parentEmail: '',
-    problems: [],
-  })),
-  {
-    row: 5,
-    firstName: 'Bad',
-    lastName: 'Phone',
-    dob: '10/05/2004',
-    dobDisplay: '10/05/2004',
-    email: 'bad@example.com',
-    phone: '12345',
-    level: 'SHS',
-    grade: 'SHS 2',
-    isMinor: false,
-    parentEmail: '',
-    problems: [{ check: 'phone', reason: 'Invalid phone: 12345' }],
-  },
-];
-/** A checked file in this tab, the way the service stores it (its own buildReport makes the report). */
-const seedChecked = async (page, over = {}) => {
-  await page.goto(`${FLOW}/guidelines`);
-  await page.evaluate(
-    async ([rows, extra]) => {
-      const { buildReport } = await import('/src/services/institutionBulk.js');
-      const report = buildReport({ rows, fileName: 'students.csv' });
-      sessionStorage.setItem(
-        'th:institution-org',
-        JSON.stringify({ id: 'org-test', name: 'Sample Test College', loggedIn: true })
-      );
-      sessionStorage.setItem(
-        'th:institution-bulk',
-        JSON.stringify({ fileName: 'students.csv', rows, report, ...extra })
-      );
-    },
-    [ROWS, over]
-  );
-};
-
-test('validate to report: only the good rows are sent, once', async ({ page }) => {
+test('approved: a refused add says so and can be sent again', async ({ page }) => {
+  let adds = 0;
   const api = await mockInstitution(page, {
-    [SUBMIT]: { success: true, bulkOperationId: 'op-1' },
-    [STATUS]: {
-      status: 'completed',
-      totalItems: 3,
-      processedItems: 3,
-      successfulItems: 3,
-      failedItems: 0,
-      errors: [],
+    [IMPORT]: (body) => {
+      if (!body.commit) return checked();
+      adds += 1;
+      return adds === 1
+        ? REFUSED
+        : {
+            imported: 2,
+            importId: 'i',
+            result: { id: 'i', status: 'done', counts: { added: 2 }, rows: [] },
+          };
     },
   });
-  await seedChecked(page);
-  await page.goto(`${FLOW}/validate`);
-  await page.getByRole('button', { name: /1 failed row/i }).click({ timeout: 30_000 });
-  await expect(page.getByText(/invalid phone: 12345/i).first()).toBeVisible();
-  await page.getByRole('button', { name: /proceed with 3 valid rows/i }).click();
-  await page.waitForURL(`**${FLOW}/confirm`);
-  await page.getByTestId('submit-bulk').click();
-  await page.waitForURL(`**${FLOW}/report`);
-  await page.getByRole('button', { name: /view upload report/i }).click();
-  await expect(page.getByText(/3 students are/i)).toBeVisible();
-  expect(api.sent(SUBMIT)).toHaveLength(1);
-  const sent = JSON.stringify(api.sent(SUBMIT)[0]);
-  expect(sent).toContain('s0@example.com');
-  expect(sent).not.toContain('bad@example.com');
+  await page.goto(UPLOAD);
+  await chooseFile(page, 2);
+  const add = page.getByRole('button', { name: 'Add 2 students' });
+  await add.click();
+  await expect(page.getByRole('dialog').getByRole('alert')).toContainText('refused');
+  await add.click();
+  await expect(page.getByRole('dialog', { name: 'Upload summary' })).toBeVisible();
+  expect(api.sent(IMPORT).map((b) => b.commit)).toEqual([false, true, true]);
 });
 
-test('confirm: a refused upload says so and can be sent again', async ({ page }) => {
-  await mockInstitution(page, { [SUBMIT]: REFUSED });
-  await seedChecked(page);
-  await page.goto(`${FLOW}/confirm`);
-  await page.getByTestId('submit-bulk').click({ timeout: 30_000 });
-  await expect(page.getByTestId('api-error')).toBeVisible();
-  await expect(page.getByTestId('submit-bulk')).toBeEnabled();
-  await expect(page).toHaveURL(new RegExp(`${FLOW}/confirm$`));
-});
-
-test('validate without a checked file starts at the upload', async ({ page }) => {
+test('a review address without a checked file starts at the file', async ({ page }) => {
   await mockInstitution(page);
-  await page.goto(`${FLOW}/validate`);
-  await page.waitForURL(/\/institution\/students\?modal=upload/, { timeout: 30_000 });
+  await page.goto(`${UPLOAD}&state=review`);
+  await expect(page.getByRole('dialog', { name: 'Upload a class list' })).toBeVisible({
+    timeout: 30_000,
+  });
+  await expect(page).not.toHaveURL(/state=/);
+});
+
+/* ---- problems by type, the failed-rows file, fixing in place ---- */
+
+const HEAD = 'Surname,Given Name,Date of Birth,Email,Mobile,Boarding';
+const upload = async (page, lines) => {
+  await page.getByTestId('roster-csv-input').setInputFiles({
+    name: 'students.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from([HEAD, ...lines].join('\n')),
+  });
+  await page.getByRole('button', { name: 'Check file' }).click();
+};
+const bad = (row, ...problems) => ({ row, student: 'x', problems, problem: problems.join('; ') });
+const NEW_TEXT = 'A rule the page has never heard of';
+
+for (const [stage, failing] of [
+  ['review', 3],
+  ['errors', 7],
+]) {
+  test(`${stage}: problems by type, and the failed rows go round unchanged`, async ({ page }) => {
+    const fixes = [
+      bad(2, 'Email “no” isn’t valid', NEW_TEXT),
+      ...Array.from({ length: failing - 1 }, (_, i) =>
+        bad(i + 3, 'Phone “1” isn’t a valid number')
+      ),
+    ];
+    const api = await mockInstitution(page, {
+      [IMPORT]: () => checked({ rows: failing + 1, ready: 1, failing, fixes }),
+    });
+    await page.goto(UPLOAD);
+    await upload(page, [
+      'Sample,=1+1,10/05/2004,no,+233241234567,Yes',
+      ...Array.from(
+        { length: failing - 1 },
+        (_, i) => `Sample,Ama,10/05/2004,a${i}@example.com,1,No`
+      ),
+      'Good,Kofi,10/05/2004,k@example.com,,No',
+    ]);
+    const what = page.getByRole('region', { name: 'What to fix' });
+    const items = what.getByRole('listitem');
+    await expect(items).toHaveCount(3);
+    await expect(items.nth(0)).toContainText(`Phone number not valid${failing - 1} rows`);
+    await expect(items.nth(0)).toContainText('024 123 4567');
+    await expect(items.nth(1)).toContainText('Email not valid1 row');
+    await expect(items.nth(2)).toContainText('Other problems1 row');
+    await expect(items.nth(2)).toContainText(NEW_TEXT);
+    await expect(what).toContainText('counted under each');
+
+    const saved = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Download failed rows' }).click();
+    const file = await saved;
+    expect(file.suggestedFilename()).toBe('students_failed-rows.csv');
+    const text = await downloadText(file);
+    const lines = text.trim().split('\r\n');
+    expect(lines).toHaveLength(failing + 1);
+    expect(lines[0]).toBe(
+      '"First Name","Last Name","Date of Birth","Email","Phone","Level","Grade","Boarding","Problems"'
+    );
+    expect(lines[1]).toBe(
+      `"'=1+1","Sample","10/05/2004","no","'+233241234567","SHS","SHS 1","Yes","Email “no” isn’t valid; ${NEW_TEXT}"`
+    );
+
+    // the same file goes back in, untouched
+    await page
+      .getByRole('button', { name: stage === 'review' ? 'Fix the file' : 'Re-upload' })
+      .click();
+    await page.getByTestId('roster-csv-input').setInputFiles({
+      name: file.suggestedFilename(),
+      mimeType: 'text/csv',
+      buffer: Buffer.from(`\uFEFF${text}`),
+    });
+    await page.getByRole('button', { name: 'Check file' }).click();
+    await expect(what).toBeVisible();
+    const [first, second] = api.sent(IMPORT);
+    expect(second.rows).toEqual(
+      first.rows.slice(0, failing).map((r) => ({ ...r, level: 'SHS', grade: 'SHS 1' }))
+    );
+    expect(second.rows[0]).toMatchObject({ firstName: '=1+1', phone: '+233241234567' });
+  });
+}
+
+test('errors: a missing contact and an incomplete name are really fixed in place', async ({
+  page,
+}) => {
+  const one = (row, field, problem) => ({ ...bad(row, problem), field });
+  let checks = 0;
+  const api = await mockInstitution(page, {
+    [IMPORT]: () => {
+      checks += 1;
+      if (checks > 1) return checked({ rows: 6, ready: 6 });
+      return checked({
+        rows: 6,
+        ready: 0,
+        failing: 6,
+        fixes: [
+          one(2, 'contact', 'Add an email or a phone number'),
+          one(3, 'name', 'Add the student’s first and last name'),
+          ...[4, 5, 6, 7].map((r) => one(r, 'contact', 'Add an email or a phone number')),
+        ],
+      });
+    },
+  });
+  await page.goto(UPLOAD);
+  await upload(page, [
+    'Sample,Ama,10/05/2004,,,',
+    ',Kofi,10/05/2004,k@example.com,,',
+    ...Array.from({ length: 4 }, () => 'Sample,Esi,10/05/2004,,,'),
+  ]);
+  const d = page.getByRole('dialog');
+  await d.getByLabel('Row 2 · Email or phone').fill('0241234567');
+  await d.getByLabel('Row 3 · Full name').fill('Kofi Sample');
+  await d.getByLabel('Row 4 · Email or phone').fill('esi@example.com');
+  await d.getByRole('button', { name: 'Check again' }).click();
+  await expect(d.getByRole('button', { name: 'Add 6 students' })).toBeVisible();
+  const { rows } = api.sent(IMPORT)[1];
+  expect(rows[0].phone).toBe('0241234567');
+  expect(rows[1]).toMatchObject({ firstName: 'Kofi', lastName: 'Sample' });
+  expect(rows[2].email).toBe('esi@example.com');
+});
+
+for (const width of [320, 375, 390, 768, 1280, 1440]) {
+  test(`layout at ${width}: sign-up boxes and both upload stages fit`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    let failing = 3;
+    await mockInstitution(page, {
+      ...SIGN_UP_OK,
+      'GET /institution/me': meFor('approved'),
+      [IMPORT]: () =>
+        checked({
+          rows: 20,
+          ready: 20 - failing,
+          failing,
+          fixes: Array.from({ length: failing }, (_, i) =>
+            bad(i + 2, i ? 'Phone “1” isn’t a valid number' : 'Email “no” isn’t valid', NEW_TEXT)
+          ),
+        }),
+    });
+    const shot = async (name) => {
+      await noSideScroll(page);
+      if (process.env.SHOTS)
+        await page.screenshot({
+          path: `${process.env.SHOTS}/${name}-${width}.png`,
+          fullPage: true,
+        });
+    };
+    await toStep4(page);
+    await send(page).click();
+    await expect(page.getByText('Tick this box to continue.')).toHaveCount(3);
+    await shot('sign-up');
+    for (const [name, n] of [
+      ['review', 3],
+      ['errors', 14],
+    ]) {
+      failing = n;
+      await page.goto(UPLOAD);
+      await upload(
+        page,
+        Array.from({ length: 20 }, () => 'Sample,Ama,10/05/2004,no,1,')
+      );
+      await expect(page.getByRole('region', { name: 'What to fix' })).toBeVisible();
+      const link = page.getByRole('button', { name: 'Download failed rows' });
+      await link.scrollIntoViewIfNeeded();
+      const box = await link.boundingBox();
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(width);
+      await shot(name);
+    }
+  });
+}
+
+/* ---- old addresses and every way in ---- */
+
+const TO_SIGN_UP = ['', '/guidelines', '/your-institution', '/contact', '/activate', '/unknown'];
+const TO_UPLOAD = ['/template-guide', '/template', '/upload', '/validate', '/confirm', '/report'];
+
+test('old sign-up addresses open the new sign-up', async ({ page }) => {
+  await mockInstitution(page, {}, { signedIn: false });
+  for (const step of TO_SIGN_UP) {
+    await page.goto(`${OLD}${step}`);
+    await page.waitForURL(`**${SIGN_UP}`, { timeout: 30_000 });
+    await expect(page.getByRole('form', { name: 'Institution sign-up' })).toBeVisible();
+  }
+});
+
+test('old sign-up addresses take signed-in school staff to their portal', async ({ page }) => {
+  await mockInstitution(page);
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      'th:user-profile',
+      JSON.stringify({ id: 'i1', metadata: { isPrimaryContact: true } })
+    )
+  );
+  for (const step of TO_SIGN_UP) {
+    await page.goto(`${OLD}${step}`);
+    await page.waitForURL(/\/institution\/?$/, { timeout: 30_000 });
+  }
+});
+
+test('old upload addresses open the class-list dialog', async ({ page }) => {
+  await mockInstitution(page);
+  for (const step of TO_UPLOAD) {
+    await page.goto(`${OLD}${step}`);
+    await page.waitForURL(`**${UPLOAD}`, { timeout: 30_000 });
+    await expect(page.getByRole('dialog', { name: 'Upload a class list' })).toBeVisible();
+  }
+});
+
+test('an old upload address asks a signed-out visitor to log in first', async ({ page }) => {
+  await mockInstitution(
+    page,
+    { 'GET /institution/me': fail(401, 'UNAUTHORIZED', 'Sign in') },
+    { signedIn: false }
+  );
+  await page.addInitScript(() => localStorage.removeItem('gth:demo'));
+  await page.goto(`${OLD}/upload`);
+  await page.waitForURL(/\/login/, { timeout: 30_000 });
+});
+
+test('the demo navigator and the role routes lead to the new sign-up', async ({ page }) => {
+  await mockInstitution(page, {}, { signedIn: false });
+  await page.addInitScript(() => localStorage.removeItem('gth:hide-demo'));
+  await page.goto('/onboarding/talent/welcome');
+  await page.getByRole('button', { name: 'institution', exact: true }).click();
+  await page.waitForURL(`**${SIGN_UP}`, { timeout: 30_000 });
+  const routes = await page.evaluate(async () => {
+    const m = await import('/src/constants/authRoutes.js');
+    return [m.AUTH_ROUTES.institution.signUp, m.getNavAuthCta('/institution/sign-up')];
+  });
+  expect(routes).toEqual([SIGN_UP, { label: 'Log In', to: '/login', mode: 'signup' }]);
 });

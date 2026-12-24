@@ -1,7 +1,6 @@
 import api from './api.js';
 import { STORAGE_KEYS } from '../constants/storageKeys.js';
 import { splitFullName, toGhanaE164 } from './onboardingMappers.js';
-import { slugify } from './institution.api.js';
 
 /*
  * Institution (school) portal API (backend services/institution*.service.js).
@@ -11,10 +10,20 @@ import { slugify } from './institution.api.js';
  *   /admin/institutions/*               GTH staff: accreditation reviews
  *   /school-links                       a student's "is this your school?" requests
  *   /guardian-consent/:token            a guardian's answer (public)
- * The older sign-up / bulk upload flow (/onboarding/institution) stays in institution.api.js and institutionBulk.js.
  */
 
 const body = (res) => (res && res.data && res.data.data !== undefined ? res.data.data : res.data);
+
+/** "Accra Technical College" -> "accra-technical-college" */
+const slugify = (name) =>
+  String(name || '')
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60);
 
 /* ---- sign-up (/institution/sign-up): duplicate check, email code, registration ---- */
 
@@ -33,16 +42,18 @@ export const verifyInstitutionCode = ({ challengeToken, otp }) =>
 
 /**
  * POST /auth/register-organization-with-contact (an "education" organisation + its contact as the institution admin). Stores the login
- * session it returns. details: {name, short, gesNumber, type, digitalAddress, region, contactName, contactTitle, email, password}; contact: {phone, office}.
+ * session it returns. details: {name, short, gesNumber, type, digitalAddress, region, contactName, contactTitle, email, password}; contact: {phone, office,
+ * privacyAcceptedAt, dataProcessingAcceptedAt, authorisationConfirmedAt}: the times the boxes were ticked, sent as they are. No terms acceptance is sent:
+ * schools have no approved terms text to accept yet.
  */
 export const registerPortalInstitution = async ({ details, contact, verificationToken }) => {
-  const slug = slugify(details.short || details.name);
+  // the backend keeps slugs unique, and two schools can share a short name
+  const slug = `${slugify(details.short || details.name)}-${Date.now().toString(36).slice(-4)}`;
   const { first, last } = splitFullName(details.contactName);
-  const acceptedAt = new Date().toISOString();
   const ges = details.gesNumber.trim();
   const payload = {
     orgPayload: {
-      uid: `${slug}-${Date.now().toString(36).slice(-4)}`,
+      uid: slug,
       slug,
       name: details.name.trim(),
       type: import.meta.env.VITE_INSTITUTION_ORG_TYPE || 'education',
@@ -59,10 +70,9 @@ export const registerPortalInstitution = async ({ details, contact, verification
         contactEmail: details.email.trim().toLowerCase(),
         contactPhone: toGhanaE164(contact.phone),
         officePhone: contact.office ? toGhanaE164(contact.office) : null,
-        termsAcceptedAt: acceptedAt,
-        privacyAcceptedAt: acceptedAt,
-        dataProcessingAcceptedAt: acceptedAt,
-        termsVersion: '2026-10',
+        privacyAcceptedAt: contact.privacyAcceptedAt,
+        dataProcessingAcceptedAt: contact.dataProcessingAcceptedAt,
+        authorisationConfirmedAt: contact.authorisationConfirmedAt,
         createdFrom: 'institution-portal',
       },
     },

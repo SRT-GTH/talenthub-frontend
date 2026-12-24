@@ -254,6 +254,8 @@ Each floating card is a composed Figma vector exported as a single SVG. The SVG 
 
 The file is named "onboading" (sic). Frames catalogued as implemented.
 
+> **Retired 2026-12-24:** the institution sections below (Guidelines, steps 1 to 8, Template Guide; canvas `2876:61587`) describe the first school flow. Its code is deleted and its addresses redirect. The built journey is in `institution.md`; sign-up frames `8589:932`, `8744:428424`, upload `8590:385302`, `8744:431402`.
+
 ### Institution Bulk-Onboarding — Guidelines screen (frame `2971:65353`) `✅ VERIFIED`
 
 Main frame: 1728 × 1084. Route: `/onboarding/institution/guidelines`.

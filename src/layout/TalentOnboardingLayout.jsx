@@ -21,7 +21,7 @@ const log = debug('TalentOnboardingLayout');
  * two-column layout (left content + OnboardingPanel). The layout
  * does NOT inject a right panel — child routes own that.
  *
- * Mirrors InstitutionOnboardingLayout / ParentOnboardingLayout in structure.
+ * Mirrors ParentOnboardingLayout in structure.
  */
 // Talent sign-up and log-in dim the navbar behind their dialogs (Figma), so on these routes the content must not sit
 // inside an isolated stacking context: only the backdrop is isolated. The recruiter sign-up dims it too (Figma 7374:*; its own

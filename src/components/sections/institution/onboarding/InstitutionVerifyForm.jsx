@@ -1,11 +1,13 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PhoneInput, TextInput } from '../../../ui/form';
+import Checkbox from '../../../ui/form/Checkbox.jsx';
 import { debug } from '../../../../utils/debug.js';
 import InstitutionSignUpHeading from './InstitutionSignUpHeading.jsx';
 import { VERIFY } from './data/institutionOnboardingData.js';
 import { ArrowRightIcon, MailIcon, ShieldIcon } from './institutionOnboardingIcons.jsx';
-import { validateContact } from './signUpValidation.js';
+import { LANDING_ROUTES } from '../../../../constants/landingRoutes.js';
+import { CONSENT_KEYS, validateContact } from './signUpValidation.js';
 
 const log = debug('InstitutionVerifyForm');
 
@@ -14,8 +16,32 @@ const log = debug('InstitutionVerifyForm');
  * office line (optional, "Leave blank if it’s the same number"), work email (Email verification) and the full-width "Send verification code" button
  * (+ "Already have an account? Log in instead"). Real controlled fields with client-side validation (signUpValidation.js); a valid form calls
  * onSend({phone, office, email}) (the page sends the email code). The email starts as the work email of step 03.
+ * Three boxes above the button (not drawn in Figma; Gubli, 2026-12-24): privacy policy, data processing (Act 843), authority to register. None starts
+ * ticked, all are required before the code is sent, and each stores the time it was really ticked (CONSENT_KEYS). There is no terms box: no school
+ * terms text is approved yet.
  * Props: initial ({phone, office, email}), verified ("Email verified" status next to the step pill), busy, error (from sending the code), onSend, onBack.
  */
+
+const CONSENT_LABELS = {
+  privacyAcceptedAt: (
+    <>
+      I agree to the{' '}
+      <Link
+        to={LANDING_ROUTES.privacy}
+        target="_blank"
+        rel="noopener"
+        className="font-semibold text-[#387440] underline underline-offset-2"
+      >
+        Privacy Policy
+        <span className="sr-only"> (opens in a new tab)</span>
+      </Link>
+    </>
+  ),
+  dataProcessingAcceptedAt:
+    'I consent to Ghana Talent Hub processing my data under Ghana DPA (Act 843).',
+  authorisationConfirmedAt:
+    'I confirm that I am authorised to register this institution and that all information provided is accurate and complete.',
+};
 
 const InstitutionVerifyForm = ({
   initial,
@@ -32,13 +58,18 @@ const InstitutionVerifyForm = ({
     setValues((s) => ({ ...s, [key]: e.target.value }));
     setErrors((s) => ({ ...s, [key]: undefined }));
   };
+  const tick = (key) => (e) => {
+    const at = e.target.checked ? new Date().toISOString() : '';
+    setValues((s) => ({ ...s, [key]: at }));
+    setErrors((s) => ({ ...s, [key]: undefined }));
+  };
   const submit = (e) => {
     e.preventDefault();
     const found = validateContact(values);
     setErrors(found);
     if (Object.keys(found).length) {
       log('invalid', { keys: Object.keys(found) });
-      formRef.current?.querySelector('[aria-invalid="true"]')?.focus();
+      setTimeout(() => formRef.current?.querySelector('[aria-invalid="true"]')?.focus(), 0);
       return;
     }
     if (busy) return;
@@ -95,6 +126,19 @@ const InstitutionVerifyForm = ({
           error={errors.email}
           autoComplete="email"
         />
+      </div>
+      <div className="flex flex-col gap-[16px]">
+        {CONSENT_KEYS.map((key) => (
+          <Checkbox
+            key={key}
+            name={key}
+            required
+            label={CONSENT_LABELS[key]}
+            checked={Boolean(values[key])}
+            onChange={tick(key)}
+            error={errors[key]}
+          />
+        ))}
       </div>
       <div className="mx-auto flex w-full max-w-[698px] flex-col items-center gap-[8px]">
         <p

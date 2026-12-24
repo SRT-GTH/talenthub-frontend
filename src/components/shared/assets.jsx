@@ -52,16 +52,6 @@ export const PersonIcon = ({ className }) => (
   </svg>
 );
 
-export const LocationIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
-    <path d="M0 0h24v24H0z" fill="none" />
-    <g fill="none" stroke="#387440" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2">
-      <circle cx="12" cy="10" r="3" />
-      <path d="M12 2a8 8 0 0 0-8 8c0 1.892.402 3.13 1.5 4.5L12 22l6.5-7.5c1.098-1.37 1.5-2.608 1.5-4.5a8 8 0 0 0-8-8" />
-    </g>
-  </svg>
-);
-
 export const ParentIcon = () => (
   <svg width="52" height="52" viewBox="0 0 52 52" fill="none" aria-hidden="true">
     <path
@@ -596,29 +586,6 @@ export const MapPinIcon = ({ className = '' }) => (
       strokeLinejoin="round"
     />
     <circle cx="8" cy="6.5" r="1.8" stroke="currentColor" strokeWidth="1.3" />
-  </svg>
-);
-
-export const MapPinIconTwo = ({ className = '' }) => (
-  // 16px outline marker pin — Figma `20-marker-pin` (node 41:1235). Used
-  // on Region / Town/City / Community / Nearby Landmark fields.
-  <svg
-    className={className}
-    xmlns="http://www.w3.org/2000/svg"
-    width="1em"
-    height="1em"
-    viewBox="0 0 32 32"
-  >
-    <path d="M0 0h32v32H0z" fill="none" />
-    <path
-      fill="currentColor"
-      d="m16 24l-6.09-8.6A8.14 8.14 0 0 1 16 2a8.08 8.08 0 0 1 8 8.13a8.2 8.2 0 0 1-1.8 5.13Zm0-20a6.07 6.07 0 0 0-6 6.13a6.2 6.2 0 0 0 1.49 4L16 20.52L20.63 14A6.24 6.24 0 0 0 22 10.13A6.07 6.07 0 0 0 16 4"
-    />
-    <circle cx="16" cy="9" r="2" fill="currentColor" />
-    <path
-      fill="currentColor"
-      d="M28 12h-2v2h2v14H4V14h2v-2H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h24a2 2 0 0 0 2-2V14a2 2 0 0 0-2-2"
-    />
   </svg>
 );
 

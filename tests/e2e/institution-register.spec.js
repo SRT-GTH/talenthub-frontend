@@ -1,8 +1,8 @@
 /**
- * Institution registration against staging: institution details, contact,
- * emailed code (staging bypass 123456), review + agreements, activation.
- * Ends logged in as the new institution admin on the template guide.
- * The steps live in helpers/institution.js (shared with institution-bulk.spec.js).
+ * School registration against staging, on /institution/sign-up: details, contact, the three consent boxes, the emailed code (staging bypass 123456).
+ * Ends logged in as the new school's admin on the accreditation page. The steps live in helpers/institution.js.
+ *
+ * NOT RUN SINCE THE REWRITE (2026-12-24, when the first sign-up flow was retired). It creates real records on staging: run it on purpose only.
  *
  *   npx playwright test tests/e2e/institution-register.spec.js --project=chromium --headed
  */
@@ -17,7 +17,9 @@ test.use({
   actionTimeout: 45_000,
 });
 
-test('institution registers, verifies the contact email and activates', async ({ page }) => {
+test('institution registers, verifies the contact email and opens the accreditation page', async ({
+  page,
+}) => {
   test.setTimeout(5 * 60_000);
   watchApi(page);
   await registerInstitution(page);

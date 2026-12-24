@@ -49,6 +49,20 @@ export const parseCsv = (input) => {
   return rows;
 };
 
+/*
+ * Spreadsheet formulas: a cell that starts with = + - @ can run when the file is opened. guardCell puts an apostrophe in front (a cell that already
+ * starts with one gets another, so nothing is lost) and rowsFromTable takes it off again. Phones (+233...) get it too: as plain text Excel keeps
+ * every digit instead of turning the number into 2.33E+11.
+ */
+export const guardCell = (v) => {
+  const s = String(v ?? '');
+  return /^'*[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+};
+export const unguardCell = (v) => {
+  const s = String(v ?? '');
+  return /^'+[=+\-@\t\r]/.test(s) ? s.slice(1) : s;
+};
+
 const pad = (n) => String(n).padStart(2, '0');
 
 export const readTable = async (file) => {
@@ -159,6 +173,17 @@ export const detectMapping = (headers, columns = []) => {
   return out;
 };
 
+/** What was typed in a "fix it here" field -> the fields of the row it changes (the server's "name" and "contact" are not columns of their own). */
+export const patchFor = (key, value, mapping = {}) => {
+  const v = String(value ?? '').trim();
+  if (key === 'contact') return v.includes('@') ? { email: v } : { phone: v };
+  if (key === 'name' && !(mapping.name && !mapping.firstName && !mapping.lastName)) {
+    const [firstName = '', ...rest] = v.split(/\s+/);
+    return { firstName, lastName: rest.join(' '), name: '' };
+  }
+  return { [key]: v };
+};
+
 /** table (header row first) + { fieldKey: header } -> rows for the import (spreadsheet row number in _row). */
 export const rowsFromTable = (table, mapping) => {
   const [head = [], ...body] = table;
@@ -171,7 +196,7 @@ export const rowsFromTable = (table, mapping) => {
     if (!cells || cells.every((c) => String(c ?? '').trim() === '')) return;
     const r = { _row: i + 2 };
     for (const [k, j] of at) {
-      const v = String(cells[j] ?? '').trim();
+      const v = unguardCell(String(cells[j] ?? '').trim());
       if (v) r[k] = v;
     }
     rows.push(r);

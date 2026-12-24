@@ -3,7 +3,7 @@ import { classNames } from '../../../../utils/classNames.js';
 import InstitutionDialogActions from './InstitutionDialogActions.jsx';
 import InstitutionDialogHeader from './InstitutionDialogHeader.jsx';
 import { formatRosterCount } from './rosterFormat.js';
-import { Roster20DownloadIcon } from './rosterIcons.jsx';
+import InstitutionDownloadLink from './InstitutionDownloadLink.jsx';
 import { downloadRunReport } from './uploadReport.js';
 
 /*
@@ -183,14 +183,9 @@ const InstitutionUploadDone = ({ summary, onDone, onResend }) => {
       <InstitutionDialogActions
         left={
           (summary.rows || []).length ? (
-            <button
-              type="button"
-              onClick={() => downloadRunReport(summary)}
-              className="inline-flex min-h-[24px] cursor-pointer items-center gap-[6px] border-0 bg-transparent p-0 font-sans text-[14px] leading-[17px] font-semibold text-[#387440] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
-            >
-              <Roster20DownloadIcon className="size-[16px]" />
+            <InstitutionDownloadLink onClick={() => downloadRunReport(summary)}>
               Download report
-            </button>
+            </InstitutionDownloadLink>
           ) : null
         }
         primaryLabel="Done"
