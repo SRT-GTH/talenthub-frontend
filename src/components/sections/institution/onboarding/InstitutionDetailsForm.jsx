@@ -3,15 +3,19 @@ import { Link } from 'react-router-dom';
 import { classNames } from '../../../../utils/classNames.js';
 import { debug } from '../../../../utils/debug.js';
 import { Select, TextInput } from '../../../ui/form';
+import { Fi20MarkerPin, Fi20Suitcase } from '../../../shared/assets.jsx';
 import { SIGNUP } from './data/institutionOnboardingData.js';
 import InstitutionSignUpHeading from './InstitutionSignUpHeading.jsx';
 import {
   ArrowDownIcon,
   ArrowRightIcon,
-  CardIcon,
+  CompanyIcon,
   EyeIcon,
   EyeOffIcon,
+  FileCheckIcon,
+  LabelIcon,
   LockIcon,
+  MailIcon,
   UploadIcon,
   UserIcon,
 } from './institutionOnboardingIcons.jsx';
@@ -28,16 +32,10 @@ const log = debug('InstitutionDetailsForm');
  * Live: client-side validation (signUpValidation.js), then POST /api/institution-signup/check: a GES number already on GTH opens the "already on GTH"
  * dialog (onDuplicate({name, registeredOn})), an email that already has an account is shown on the field. The crest is kept in memory and uploaded once the
  * account exists. The address is the GhanaPost digital address + region; the contact person (you) becomes the institution's admin.
+ * Field icons: Figma draws a person or a grey dot on most fields as placeholders; each field here carries an icon that fits it (building, document, pin, envelope).
  * Props: initial (values to start from, e.g. coming back from step 04), initialCrest (File), busy,
  * onContinue(values, crestFile) -> optional {field, message} to show on a field (the page opens the duplicate dialog itself).
  */
-
-const FieldDot = () => (
-  <span
-    aria-hidden="true"
-    className="size-[8px] rounded-full border border-solid border-[#1c2a21]/12 bg-[#d9d9d9]"
-  />
-);
 
 const EMPTY = {
   name: '',
@@ -192,7 +190,7 @@ const InstitutionDetailsForm = ({ initial, initialCrest = null, busy = false, on
         <TextInput
           label="Institution name"
           required
-          leftIcon={<UserIcon />}
+          leftIcon={<CompanyIcon />}
           leftIconClassName="text-[#387440]"
           placeholder={SIGNUP.placeholders.name}
           value={values.name}
@@ -203,7 +201,7 @@ const InstitutionDetailsForm = ({ initial, initialCrest = null, busy = false, on
         <TextInput
           label="Short name"
           labelTrailing="Optional"
-          leftIcon={<UserIcon />}
+          leftIcon={<CompanyIcon />}
           leftIconClassName="text-[#387440]"
           placeholder={SIGNUP.placeholders.short}
           value={values.short}
@@ -212,7 +210,7 @@ const InstitutionDetailsForm = ({ initial, initialCrest = null, busy = false, on
         <TextInput
           label="GES / accreditation number"
           required
-          leftIcon={<UserIcon />}
+          leftIcon={<FileCheckIcon />}
           leftIconClassName="text-[#387440]"
           placeholder={SIGNUP.placeholders.gesNumber}
           value={values.gesNumber}
@@ -221,7 +219,8 @@ const InstitutionDetailsForm = ({ initial, initialCrest = null, busy = false, on
         />
         <Select
           label="Institution type "
-          leftIcon={<FieldDot />}
+          leftIcon={<LabelIcon />}
+          leftIconClassName="text-[#387440]"
           chevronIcon={<ArrowDownIcon className="size-[20px] text-[#387440]" />}
           options={SIGNUP.institutionTypes}
           placeholder={SIGNUP.typePlaceholder}
@@ -232,7 +231,8 @@ const InstitutionDetailsForm = ({ initial, initialCrest = null, busy = false, on
         <TextInput
           label="Digital address"
           required
-          leftIcon={<FieldDot />}
+          leftIcon={<Fi20MarkerPin />}
+          leftIconClassName="text-[#387440]"
           placeholder="e.g. NT-0123-4567"
           value={values.digitalAddress}
           onChange={set('digitalAddress')}
@@ -240,7 +240,8 @@ const InstitutionDetailsForm = ({ initial, initialCrest = null, busy = false, on
         />
         <Select
           label="Region"
-          leftIcon={<FieldDot />}
+          leftIcon={<Fi20MarkerPin />}
+          leftIconClassName="text-[#387440]"
           chevronIcon={<ArrowDownIcon className="size-[20px] text-[#387440]" />}
           options={REGIONS}
           placeholder="Choose your region"
@@ -262,7 +263,7 @@ const InstitutionDetailsForm = ({ initial, initialCrest = null, busy = false, on
         <TextInput
           label="Your title"
           labelTrailing="Optional"
-          leftIcon={<UserIcon />}
+          leftIcon={<Fi20Suitcase />}
           leftIconClassName="text-[#387440]"
           placeholder="e.g. Registrar"
           value={values.contactTitle}
@@ -273,7 +274,7 @@ const InstitutionDetailsForm = ({ initial, initialCrest = null, busy = false, on
           label="Work email"
           required
           type="email"
-          leftIcon={<CardIcon />}
+          leftIcon={<MailIcon />}
           leftIconClassName="text-[#387440]"
           placeholder={SIGNUP.placeholders.email}
           value={values.email}

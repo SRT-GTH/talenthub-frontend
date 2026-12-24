@@ -14,7 +14,6 @@ import building16 from '../../../../assets/recruiter-onboarding/organisation/bui
 import building20 from '../../../../assets/recruiter-onboarding/organisation/building-20.svg';
 import mail12 from '../../../../assets/recruiter-onboarding/organisation/mail-12.svg';
 import alert16Green from '../../../../assets/recruiter-onboarding/organisation/alert-16-green.svg';
-import placeholderCircle16 from '../../../../assets/recruiter-onboarding/organisation/placeholder-circle-16.svg';
 import arrowheadGreen from '../../../../assets/recruiter-onboarding/organisation/arrowhead-down-green.svg';
 import arrowheadRed from '../../../../assets/recruiter-onboarding/organisation/arrowhead-down-red.svg';
 import close16 from '../../../../assets/recruiter-onboarding/organisation/close-16.svg';
@@ -50,9 +49,6 @@ export const SearchGlyph = ({ className, variant = 'default' }) => (
   />
 );
 export const StatusMailIcon = ({ className }) => <Img src={mail12} className={className} />;
-export const PlaceholderCircle = ({ className }) => (
-  <Img src={placeholderCircle16} className={className} />
-);
 export const DiamondAlertIcon = ({ className }) => <Img src={alert16Green} className={className} />;
 export const ArrowheadDownIcon = ({ className, tone = 'green' }) => (
   <Img src={tone === 'red' ? arrowheadRed : arrowheadGreen} className={className} />

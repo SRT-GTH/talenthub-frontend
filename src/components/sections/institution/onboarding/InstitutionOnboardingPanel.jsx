@@ -255,7 +255,8 @@ const InstitutionOnboardingPanel = ({ variant = 'details' }) => {
           style={{
             left: cq(L.foot.x),
             top: cq(L.foot.y),
-            width: cq(L.foot.w),
+            width: 'max-content',
+            minWidth: cq(L.foot.w),
             height: cq(48),
             padding: `${cq(6)} ${cq(26)} 0 ${cq(53)}`,
             backgroundColor: '#FAF4E8',
@@ -290,7 +291,8 @@ const InstitutionOnboardingPanel = ({ variant = 'details' }) => {
           style={{
             left: cq(L.foot.x),
             top: cq(L.foot.y),
-            width: cq(L.foot.w),
+            width: 'max-content',
+            minWidth: cq(L.foot.w),
             height: cq(102),
             gap: cq(10),
             padding: `${cq(16)} ${cq(21)}`,
