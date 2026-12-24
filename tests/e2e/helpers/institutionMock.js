@@ -275,29 +275,3 @@ export const mockInstitution = async (page, answers = {}, { signedIn = true } = 
   );
   return { calls, sent: (key) => calls.filter((c) => c.key === key).map((c) => c.body) };
 };
-
-/* ---- The bulk sign-up flow (/onboarding/institution/*) ---- */
-
-export const DRAFT = {
-  institution: {
-    legalName: 'Sample Test College',
-    tradingName: 'STC',
-    institutionType: 'Senior High School (SHS)',
-    region: 'Ashanti',
-    district: 'Kumasi Metropolitan',
-  },
-  contact: {
-    fullName: 'Test Registrar',
-    roleTitle: 'Registrar',
-    phoneNumber: '240000000',
-    email: 'registrar@example.com',
-  },
-};
-
-/** Puts values in this tab's sessionStorage before the page loads (once: a reload keeps what the page changed). */
-export const seedSession = (page, entries) =>
-  page.addInitScript((e) => {
-    for (const [k, v] of Object.entries(e)) {
-      if (sessionStorage.getItem(k) === null) sessionStorage.setItem(k, JSON.stringify(v));
-    }
-  }, entries);

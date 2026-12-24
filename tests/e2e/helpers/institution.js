@@ -1,82 +1,87 @@
 /**
- * Shared steps for the institution onboarding specs.
+ * Shared steps for the institution sign-up (/institution/sign-up) and upload specs. The form steps run in the mocked spec too;
+ * registerInstitution() talks to staging and creates real records.
  */
 import { expect } from '@playwright/test';
 import { pickOption, uniqueSuffix, uniquePhone, OTP_BYPASS } from './onboarding.js';
 
+const PASSWORD = 'Inst@12345!';
+
+/** Step 03: the institution, its contact and the password; continues to step 04. */
+export async function fillInstitution(page, s) {
+  await page.getByLabel(/^institution name/i).fill(s.name);
+  await page.getByLabel(/^short name/i).fill(s.short);
+  await page.getByLabel(/^GES \/ accreditation number/i).fill(s.gesNumber);
+  await pickOption(page, 'JHS, SHS, university, technical or vocational', s.type ?? 'University');
+  await page.getByLabel(/^digital address/i).fill('AK-0123-4567');
+  await pickOption(page, 'Choose your region', 'Ashanti');
+  await page.getByLabel(/^your full name/i).fill(s.contactName);
+  await page.getByLabel(/^your title/i).fill(s.title);
+  await page.getByLabel(/^work email/i).fill(s.email);
+  await page.getByPlaceholder('Create a password').first().fill(PASSWORD);
+  await page.getByPlaceholder('Create a password').last().fill(PASSWORD);
+  await page.getByRole('button', { name: 'Continue to verification' }).click();
+}
+
+/** Step 04: the contact phone (the email comes from step 03). */
+export const fillContact = (page, s) =>
+  page.locator('input[type="tel"]').first().pressSequentially(s.phone, { delay: 20 });
+
+/** Step 04: privacy policy, data processing, authority to register. */
+export async function tickConsents(page) {
+  for (const name of [/privacy policy/i, /act 843/i, /i am authorised/i])
+    await page.getByRole('checkbox', { name }).check({ force: true });
+}
+
+export async function typeCode(page, code = OTP_BYPASS) {
+  await page.getByRole('dialog').locator('input').first().click();
+  await page.keyboard.type(code, { delay: 40 });
+}
+
 /**
- * Registers a new institution on staging: details, contact, emailed code
- * (staging bypass 123456), agreements, activation. Ends logged in as the new
- * institution admin on the template guide.
+ * Registers a new institution on staging (code bypass 123456). Ends logged in as its admin on the accreditation page: uploads open
+ * only after GTH staff approve the documents.
  */
 export async function registerInstitution(page) {
   const id = uniqueSuffix().slice(-7);
   const legalName = `E2E Test College ${id}`;
   const email = `e2e.institution.${id}@example.com`;
-
-  // 1. Institution
-  await page.goto('/onboarding/institution/your-institution');
-  await page.getByPlaceholder('Enter the name of your institution').fill(legalName);
-  await page.getByPlaceholder('Enter your Institution').fill(`ETC ${id}`);
-  await pickOption(page, 'Select your institution', 'University');
-  await pickOption(page, 'Select region');
-  await pickOption(page, 'Select district');
-  await page.getByRole('button', { name: /fill in your institutional details/i }).click();
-  await page.getByRole('button', { name: /continue to contact details/i }).click();
-  await page.waitForURL('**/onboarding/institution/contact');
-
-  // 2. Contact + emailed code
-  await page.getByPlaceholder('Enter your full name').fill('Kwame Registrar');
-  await page.getByPlaceholder('Enter your role title').fill('Registrar');
-  await page
-    .locator('input[type="tel"]')
-    .first()
-    .pressSequentially(uniquePhone('24'), { delay: 40 });
-  await page.getByPlaceholder('you@example.com').fill(email);
-  await page.getByPlaceholder('Create a password').fill('Inst@12345!');
-  await page.getByPlaceholder('Re-enter password').fill('Inst@12345!');
-  await page.locator('form button[type="submit"]').last().click();
-
-  const firstDigit = page.getByLabel('Digit 1 of 6');
-  await expect(firstDigit).toBeVisible({ timeout: 90_000 });
-  await firstDigit.click();
-  await page.keyboard.type(OTP_BYPASS, { delay: 120 });
-  await page.getByRole('button', { name: /verify email/i }).click();
-  await page
-    .getByRole('button', { name: /continue to activate account/i })
-    .click({ timeout: 60_000 });
-  await page.waitForURL('**/onboarding/institution/activate');
-
-  // 3. Review shows the captured details; accept the agreements; activate
-  await expect(page.getByText(legalName).first()).toBeVisible();
-  await expect(page.getByText(email).first()).toBeVisible();
-  const boxes = page.locator('main input[type="checkbox"]');
-  await expect(boxes.first()).toBeAttached();
-  const count = await boxes.count();
-  for (let i = 0; i < count; i += 1) {
-    const box = boxes.nth(i);
-    if (!(await box.isChecked())) await box.evaluate((el) => el.click());
-  }
-
+  await page.goto('/institution/sign-up');
+  await fillInstitution(page, {
+    name: legalName,
+    short: `ETC ${id}`,
+    gesNumber: `E2E/${id}`,
+    contactName: 'Kwame Registrar',
+    title: 'Registrar',
+    email,
+  });
+  await expect(page.getByRole('heading', { name: 'Confirm your email.' })).toBeVisible({
+    timeout: 60_000,
+  });
+  await fillContact(page, { phone: uniquePhone('24') });
+  await tickConsents(page);
+  await page.getByRole('button', { name: 'Send verification code' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible({ timeout: 90_000 });
+  await typeCode(page);
   const registered = page.waitForResponse(
     (r) => r.url().includes('/auth/register-organization-with-contact'),
     { timeout: 120_000 }
   );
-  await page.getByRole('button', { name: /activate institution account/i }).click();
+  await page.getByRole('button', { name: 'Verify & Continue' }).click();
   const res = await registered;
   const body = await res.json().catch(() => ({}));
   expect(res.status(), JSON.stringify(body).slice(0, 300)).toBeLessThan(300);
   expect(body.session?.accessToken, 'login session returned').toBeTruthy();
-
-  await page.getByRole('button', { name: /i'm ready/i }).click({ timeout: 30_000 });
-  await page.waitForURL('**/onboarding/institution/template-guide');
+  await expect(
+    page.getByRole('dialog').getByRole('heading', { name: 'Email verified' })
+  ).toBeVisible({
+    timeout: 60_000,
+  });
+  await page.getByRole('dialog').getByRole('button').last().click();
+  await page.waitForURL(/\/institution(\/accreditation)?$/);
   const token = await page.evaluate(() => localStorage.getItem('th:auth-token'));
   expect(token, 'admin logged in').toBeTruthy();
-  const org = await page.evaluate(() =>
-    JSON.parse(sessionStorage.getItem('th:institution-org') || 'null')
-  );
-  expect(org?.id, 'organization stored for bulk upload').toBeTruthy();
-  return { id, legalName, email, org };
+  return { id, legalName, email, org: body.organization };
 }
 
 /** Reads a Playwright download as text. */

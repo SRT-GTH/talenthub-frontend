@@ -1,6 +1,7 @@
 /**
- * Sign-up tutorials: every role opens the shared RoleTutorialModal from its own entry point, "Got It" leads into
+ * Sign-up tutorials: every role that has one opens the shared RoleTutorialModal from its own entry point, "Got It" leads into
  * step 1, Next walks to the last step whose button reads "Done", Done closes; Esc closes from any view.
+ * The institution sign-up has none: Figma hides its "Watch Tutorial" button (11.1.1a), and the first sign-up that had one is gone (2026-12-24).
  *
  *   E2E_PORT=5231 npx playwright test tests/e2e/tutorials.spec.js --workers=1
  */
@@ -28,12 +29,6 @@ const ENTRIES = [
     url: '/onboarding/recruiter/profile',
     button: 'Watch recruiter onboarding tutorial',
     heading: 'How to register as a recruiter',
-  },
-  {
-    role: 'institution',
-    url: '/onboarding/institution/your-institution',
-    button: 'Watch onboarding tutorial',
-    heading: 'How to register your institution',
   },
   {
     role: 'role selection',
