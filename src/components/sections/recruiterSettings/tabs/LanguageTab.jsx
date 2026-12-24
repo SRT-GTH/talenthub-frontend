@@ -15,11 +15,8 @@ import {
   RETENTION_OPTIONS,
 } from '../security/securityData.js';
 
-import {
-  downloadMyData,
-  savePreferences,
-  settingsError,
-} from '../../../../services/settings.api.js';
+import { savePreferences, settingsError } from '../../../../services/settings.api.js';
+import { useDataDownload } from '../../../ui/useDataDownload.jsx';
 import { fetchReceivedApplications } from '../../../../services/recruiterPipeline.api.js';
 import { snapshotOf } from '../../applicationPipeline/pipelineLive.js';
 import { useLiveSettingsOverview } from '../account/useLiveSettingsOverview.js';
@@ -120,6 +117,14 @@ const LanguageTab = ({ settings }) => {
   const live = useLiveSettingsOverview();
   const isLive = live.status !== 'demo';
   const [liveNote, setLiveNote] = useState(null);
+  const myData = useDataDownload({
+    onDone: () => setLiveNote({ tone: 'ok', text: 'Your data was downloaded as a JSON file.' }),
+    onError: (err) =>
+      setLiveNote({
+        tone: 'error',
+        text: settingsError(err, 'The download didn’t work. Try again.'),
+      }),
+  });
   const storedRetention = live.overview?.preferences?.language?.retention;
   useEffect(() => {
     if (storedRetention) setValues((prev) => ({ ...prev, retention: storedRetention }));
@@ -134,8 +139,12 @@ const LanguageTab = ({ settings }) => {
     log('dispatch export requested', { what });
     if (isLive) {
       setLiveNote(null);
-      const job = what === 'candidates-csv' ? downloadCandidatesCsv() : downloadMyData();
-      job
+      if (what !== 'candidates-csv') {
+        // Asks for the password when the server wants it (ui/useDataDownload.jsx).
+        myData.start();
+        return;
+      }
+      downloadCandidatesCsv()
         .then((n) =>
           setLiveNote({
             tone: 'ok',
@@ -281,6 +290,7 @@ const LanguageTab = ({ settings }) => {
           onClose={closeToast}
         />
       ) : null}
+      {myData.dialog}
     </div>
   );
 };
