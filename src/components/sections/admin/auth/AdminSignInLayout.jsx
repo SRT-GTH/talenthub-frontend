@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import gthLogoStacked from '../../../../assets/brand/gth-logo-stacked.webp';
-import { useIsDesktop } from '../../../../hooks/useMediaQuery.js';
 import AdminSignInPanel from './AdminSignInPanel.jsx';
+import SplitPageLayout from '../../../shared/SplitPageLayout.jsx';
 
 /*
  * AdminSignInLayout — the page of the staff sign-in (Figma 7.0.1a-d): not the rail chrome (the visitor is not signed in yet). Cream nav (#f8f8f4, 90 high, logo
@@ -10,11 +10,13 @@ import AdminSignInPanel from './AdminSignInPanel.jsx';
  */
 
 const AdminSignInLayout = ({ children }) => {
-  const isDesktop = useIsDesktop();
   return (
-    <div className="flex min-h-dvh flex-col bg-[#f8f8f4] font-sans text-[#1c2a21]">
-      <header className="sticky top-0 z-40 w-full shrink-0 border-b border-solid border-[#e7e7e7] bg-[#f8f8f4] shadow-[0_1px_2px_rgba(27,36,44,0.12)]">
-        <div className="flex items-center justify-between px-4 py-3 max-md:py-1.5 md:px-16">
+    <SplitPageLayout
+      label="Staff sign-in"
+      tint="#e3efe0"
+      panel={<AdminSignInPanel />}
+      header={
+        <>
           <Link to="/admin/sign-in" aria-label="Ghana Talent Hub, staff sign-in">
             <img
               src={gthLogoStacked}
@@ -28,15 +30,11 @@ const AdminSignInLayout = ({ children }) => {
           >
             Public site
           </Link>
-        </div>
-      </header>
-      <main className="flex min-h-0 flex-1" aria-label="Staff sign-in">
-        <div className="relative flex min-w-0 flex-1 items-center justify-center bg-[radial-gradient(circle_at_20%_0%,#e3efe0,transparent_55%)] px-[16px] py-[24px] md:px-[24px] md:py-[34px]">
-          {children}
-        </div>
-        {isDesktop ? <AdminSignInPanel /> : null}
-      </main>
-    </div>
+        </>
+      }
+    >
+      {children}
+    </SplitPageLayout>
   );
 };
 

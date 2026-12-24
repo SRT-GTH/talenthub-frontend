@@ -1,12 +1,13 @@
 import photoCampus from '../../../../assets/institution/onboarding/institution-panel-photo-campus.webp';
 import photoClassroom from '../../../../assets/institution/onboarding/institution-panel-photo-classroom.webp';
 import photoStudio from '../../../../assets/institution/onboarding/institution-panel-photo-studio.webp';
-import bgGrid from '../../../../assets/hero/institution-panel-bg-grid.webp';
 import { PanelChipCheckIcon, PanelShieldIcon } from './institutionPanelIcons.jsx';
+import SplitPanel from '../../../shared/SplitPanel.jsx';
+import { splitPx as cq } from '../../../../utils/splitPanel.js';
 
 /*
  * InstitutionOnboardingPanel — the green right panel of the institution sign-up, rebuilt from the Figma node geometry (11.1.1a "Frame 141" 8589:82 and its twins, 739 x 916).
- * Everything is positioned in panel px / 739 as `cqw` (1 % of the panel width), so the composition scales with the column; the stage is anchored top-left and the aside clips.
+ * Everything is positioned in panel px / 739 as `cqw` (1 % of the panel width), on the shared SplitPanel stage: it scales as one picture with the panel's width and height.
  * Layers: bg #387440 · ellipse #f7efdd 50 % (618,-210 · 473 · blur 200) · ellipse #f9ebea 50 % (-170,666 · 473 · blur 300) · grid (383,572 · 358 x 405 · rot 180)
  * · three photo cards (wrapper r40, 10px inside stroke; the image frame is shifted up 8px, so the stroke hides its empty bottom edge) · chip · card · foot.
  * Layout 'a' (step 03 + already registered): classroom (371,271 · 312) campus (36,74 · 331.5) studio (73,504 · 331.5), plain squares.
@@ -16,7 +17,6 @@ import { PanelChipCheckIcon, PanelShieldIcon } from './institutionPanelIcons.jsx
  * Props: variant 'details' | 'registered' | 'verify'.
  */
 
-const cq = (px) => `${((px / 739) * 100).toFixed(4)}cqw`;
 const SHADOW = `0 ${cq(10)} ${cq(17)} rgba(27,36,44,0.14), 0 ${cq(2)} ${cq(2)} rgba(27,36,44,0.05)`;
 
 const LAYOUT = {
@@ -121,48 +121,7 @@ const InstitutionOnboardingPanel = ({ variant = 'details' }) => {
   const verify = variant === 'verify';
   const amber = copy.card.tone === 'amber';
   return (
-    <aside
-      aria-label="About institution accounts"
-      className="relative hidden shrink-0 self-stretch overflow-hidden bg-[#387440] lg:block"
-      style={{ width: 'clamp(360px, 42.77vw, 739px)', containerType: 'inline-size' }}
-    >
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div
-          className="absolute rounded-full"
-          style={{
-            left: cq(618),
-            top: cq(-210),
-            width: cq(473),
-            height: cq(473),
-            backgroundColor: 'color-mix(in srgb, #F7EFDD 50%, transparent)',
-            filter: `blur(${cq(100)})`,
-          }}
-        />
-        <div
-          className="absolute rounded-full"
-          style={{
-            left: cq(-170),
-            top: cq(666),
-            width: cq(473),
-            height: cq(473),
-            backgroundColor: 'color-mix(in srgb, #F9EBEA 50%, transparent)',
-            filter: `blur(${cq(150)})`,
-          }}
-        />
-        <img
-          src={bgGrid}
-          alt=""
-          draggable={false}
-          className="absolute block max-w-none object-cover"
-          style={{
-            left: cq(383),
-            top: cq(572),
-            width: cq(358),
-            height: cq(405),
-            transform: 'rotate(180deg)',
-          }}
-        />
-      </div>
+    <SplitPanel label="About institution accounts" refHeight={916} glowTop={666}>
       {L.photos.map((p) => (
         <Photo key={p.src} p={p} />
       ))}
@@ -173,7 +132,8 @@ const InstitutionOnboardingPanel = ({ variant = 'details' }) => {
         style={{
           left: cq(L.chip.x),
           top: cq(L.chip.y),
-          width: cq(L.chip.w),
+          width: 'max-content',
+          minWidth: cq(L.chip.w),
           height: cq(40),
           gap: cq(8),
           padding: `0 ${cq(10)}`,
@@ -189,7 +149,7 @@ const InstitutionOnboardingPanel = ({ variant = 'details' }) => {
         />
         <span
           className="font-semibold whitespace-nowrap text-[#387440]"
-          style={{ fontSize: `max(10px, ${cq(14)})`, letterSpacing: '0.1px' }}
+          style={{ fontSize: cq(14), letterSpacing: '0.1px' }}
         >
           {copy.chip}
         </span>
@@ -227,7 +187,7 @@ const InstitutionOnboardingPanel = ({ variant = 'details' }) => {
           <span
             className="font-bold whitespace-nowrap"
             style={{
-              fontSize: `max(9px, ${cq(12)})`,
+              fontSize: cq(12),
               lineHeight: 1.2,
               color: amber ? '#FEFEFE' : '#595959',
             }}
@@ -237,7 +197,7 @@ const InstitutionOnboardingPanel = ({ variant = 'details' }) => {
           <span
             className="whitespace-nowrap"
             style={{
-              fontSize: `max(8px, ${cq(10)})`,
+              fontSize: cq(10),
               lineHeight: 1.2,
               opacity: 0.72,
               color: amber ? '#FEFEFE' : '#595959',
@@ -272,14 +232,11 @@ const InstitutionOnboardingPanel = ({ variant = 'details' }) => {
           <span className="flex min-w-0 flex-col" style={{ gap: cq(6) }}>
             <span
               className="font-bold whitespace-nowrap text-[#1c2a21]"
-              style={{ fontSize: `max(9px, ${cq(12)})`, lineHeight: cq(14) }}
+              style={{ fontSize: cq(12), lineHeight: cq(14) }}
             >
               Work email
             </span>
-            <span
-              className="text-[#70706e]"
-              style={{ fontSize: `max(8px, ${cq(11)})`, lineHeight: cq(15) }}
-            >
+            <span className="text-[#70706e]" style={{ fontSize: cq(11), lineHeight: cq(15) }}>
               registrar@savannahhills.edu.gh
             </span>
           </span>
@@ -312,7 +269,7 @@ const InstitutionOnboardingPanel = ({ variant = 'details' }) => {
             />
             <span
               className="font-semibold whitespace-nowrap text-[#387440]"
-              style={{ fontSize: `max(9px, ${cq(12)})` }}
+              style={{ fontSize: cq(12) }}
             >
               Senior high school
             </span>
@@ -330,16 +287,13 @@ const InstitutionOnboardingPanel = ({ variant = 'details' }) => {
               className="shrink-0 rounded-full bg-[#575755]"
               style={{ width: cq(6), height: cq(6) }}
             />
-            <span
-              className="whitespace-nowrap text-[#959592]"
-              style={{ fontSize: `max(9px, ${cq(12)})` }}
-            >
+            <span className="whitespace-nowrap text-[#959592]" style={{ fontSize: cq(12) }}>
               Has students under 18 · parent links
             </span>
           </span>
         </div>
       )}
-    </aside>
+    </SplitPanel>
   );
 };
 
