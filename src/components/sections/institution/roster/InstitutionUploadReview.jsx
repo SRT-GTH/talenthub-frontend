@@ -34,13 +34,13 @@ const RowTable = ({ title, rows, render }) =>
         {title} ({rows.length})
       </h3>
       <div className="max-h-[240px] overflow-auto rounded-[12px] border border-solid border-[#efefea]">
-        <table className="w-full min-w-[520px] border-collapse font-sans text-[13px] leading-[17px] text-[#1c2a21]">
+        <table className="w-full border-collapse break-words max-sm:table-fixed sm:min-w-[520px] font-sans text-[13px] leading-[17px] text-[#1c2a21]">
           <thead className="sticky top-0 bg-white">
             <tr className="border-b border-solid border-[#e7e7e7] text-left text-[12px] leading-[14px] font-medium text-[#575755]">
-              <th scope="col" className="w-[56px] px-[10px] py-[8px] font-medium">
+              <th scope="col" className="w-[54px] px-[10px] sm:w-[56px] py-[8px] font-medium">
                 Row
               </th>
-              <th scope="col" className="w-[180px] px-[10px] py-[8px] font-medium">
+              <th scope="col" className="w-[84px] px-[10px] sm:w-[180px] py-[8px] font-medium">
                 Student
               </th>
               <th scope="col" className="px-[10px] py-[8px] font-medium">
