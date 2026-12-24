@@ -18,7 +18,6 @@ import {
   CS_STATES,
   EMAIL_RE,
 } from '../../components/sections/landing/comingSoon/ComingSoonData.js';
-import useFitZoom from '../../components/sections/landing/shared/useFitZoom.js';
 import { ensurePlayfulFont } from '../../utils/ensurePlayfulFont.js';
 import { debug } from '../../utils/debug.js';
 
@@ -48,7 +47,6 @@ const ComingSoonPage = () => {
   const state = CS_STATES.includes(raw) ? raw : 'default';
   const [email, setEmail] = useState(state === 'error' ? CS_SAMPLE_EMAIL_ERROR : '');
   const [joinedEmail, setJoinedEmail] = useState('');
-  const zoom = useFitZoom();
 
   useEffect(() => {
     ensurePlayfulFont();
@@ -74,10 +72,7 @@ const ComingSoonPage = () => {
   };
 
   return (
-    <div
-      className="relative isolate flex min-h-dvh flex-col overflow-clip bg-[linear-gradient(180deg,#0f2414_0%,#1e4a27_55%,#2e6436_100%)] font-sans text-white"
-      style={zoom < 1 ? { zoom } : undefined}
-    >
+    <div className="relative isolate flex min-h-dvh flex-col overflow-clip bg-[linear-gradient(180deg,#0f2414_0%,#1e4a27_55%,#2e6436_100%)] font-sans text-white">
       <div className="pointer-events-none absolute -right-[60px] -top-[100px] -z-10 size-[640px] rounded-full bg-[#84cc16]/20 blur-[120px]" />
       <div className="pointer-events-none absolute -bottom-[140px] -left-[200px] -z-10 size-[560px] rounded-full bg-[#c8951a]/[0.22] blur-[120px]" />
       <div
@@ -93,9 +88,9 @@ const ComingSoonPage = () => {
         <CsStar
           size={12}
           color="#84cc16"
-          className="pointer-events-none absolute right-[28px] top-[244px] md:right-[78px] md:top-[220px] min-[1600px]:right-[316px] min-[1600px]:top-[424px]"
+          className="pointer-events-none absolute right-[28px] top-[244px] max-[429px]:hidden md:right-[78px] md:top-[220px] min-[1600px]:right-[316px] min-[1600px]:top-[424px]"
         />
-        <LaunchSticker className="right-[30px] top-[676px] md:right-[50px] md:top-[582px] min-[1600px]:right-[417px] min-[1600px]:top-[64px]" />
+        <LaunchSticker className="right-[30px] top-[676px] max-[429px]:hidden md:right-[50px] md:top-[582px] min-[1600px]:right-[417px] min-[1600px]:top-[64px]" />
         <div className="hidden min-[1600px]:block">
           <RecruiterFloat className="absolute left-[96px] top-[114px]" />
           <MatchFloat className="absolute left-[120px] top-[424px]" />

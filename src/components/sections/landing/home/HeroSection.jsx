@@ -110,11 +110,11 @@ const HeroSection = () => {
       <div className="relative mx-auto flex w-full max-w-[1728px] flex-col gap-7 pb-12 pt-[112px] [--u:calc(min(100cqw,430px)/430)] md:gap-10 md:pb-16 md:pt-[160px] md:[--u:calc(min(100cqw,834px)/834)] xl:block xl:h-[calc(var(--u)*1000)] xl:p-0 xl:[--u:calc(min(100cqw,1728px)/1728)]">
         {/* ───────── Hero copy ───────── */}
         <div className="flex flex-col items-start gap-6 px-5 md:px-6 xl:absolute xl:left-[calc(var(--u)*96)] xl:top-[calc(var(--u)*293)] xl:z-10 xl:w-[calc(var(--u)*760)] xl:gap-[calc(var(--u)*24)] xl:p-0">
-          <span className="inline-flex h-[35px] items-center gap-2 rounded-full border border-white/30 bg-white/10 py-2 pl-[10px] pr-[14px]">
+          <span className="inline-flex min-h-[35px] items-center gap-2 rounded-full border border-white/30 bg-white/10 py-2 pl-[10px] pr-[14px]">
             <span className="flex size-4 shrink-0 items-center justify-center [&>svg]:size-4">
               <ProfileGhanaFlagIcon />
             </span>
-            <span className="font-sans text-[14px] font-semibold leading-[16.7px] text-white">
+            <span className="font-sans text-[14px] font-semibold leading-[16.7px] text-white max-[429px]:text-[13px]">
               {HERO_PILL}
             </span>
           </span>

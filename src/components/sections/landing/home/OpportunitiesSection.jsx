@@ -185,11 +185,11 @@ const OpportunitiesSection = () => {
           </div>
         </div>
 
-        <div className="relative z-10 flex w-full max-w-[1100px] flex-wrap gap-5">
+        <div className="relative z-10 grid w-full max-w-[1100px] grid-cols-2 gap-5 max-sm:gap-3 md:flex">
           {OPPORTUNITY_STATS.map((s, i) => (
             <div
               key={s.label}
-              className={`flex min-w-0 flex-col items-center gap-[2px] rounded-[20px] bg-white px-6 py-[18px] text-center max-md:basis-[calc(50%-10px)] md:flex-1 ${CARD_SHADOW} ${i === 2 ? 'max-md:!basis-full' : ''}`}
+              className={`flex min-w-0 flex-col items-center gap-[2px] rounded-[20px] bg-white px-6 py-[18px] text-center max-sm:px-3 md:flex-1 ${CARD_SHADOW} ${i === 2 ? 'max-md:col-span-2' : ''}`}
             >
               <span className="font-heading text-[30px] font-semibold leading-[36px] text-[#387440] md:text-[34px] md:leading-[40.8px] xl:text-[37px] xl:leading-[44.4px]">
                 {s.value}

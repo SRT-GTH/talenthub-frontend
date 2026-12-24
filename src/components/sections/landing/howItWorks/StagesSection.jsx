@@ -23,7 +23,7 @@ const StageMeta = ({ time, xp, className }) => (
 const StageRow = ({ stage, last }) => {
   const { n, Icon, title, text, time, xp } = stage;
   return (
-    <div className="flex items-center gap-4 rounded-[18px] border border-[#e7e7e7] bg-white py-[14px] pl-[14px] pr-4">
+    <div className="flex items-center gap-4 rounded-[18px] border border-[#e7e7e7] bg-white py-[14px] pl-[14px] pr-4 max-[429px]:gap-3 max-[429px]:px-3">
       <span
         className={`flex size-11 shrink-0 items-center justify-center rounded-full border-[1.5px] border-[#1c2a21] font-sans text-[16px] font-bold ${
           last ? 'bg-[#1c2a21] text-white' : 'bg-white text-[#1c2a21]'
@@ -31,7 +31,7 @@ const StageRow = ({ stage, last }) => {
       >
         {n}
       </span>
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-[#ebf1ec] text-[#387440]">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-[#ebf1ec] max-[359px]:hidden text-[#387440]">
         <Icon className="size-5" />
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
@@ -39,7 +39,11 @@ const StageRow = ({ stage, last }) => {
           {title}
         </span>
         <span className="font-sans text-[14px] leading-[1.19] text-[#595959]">{text}</span>
-        <StageMeta time={time} xp={xp} className="mt-[6px] flex items-center gap-2 md:hidden" />
+        <StageMeta
+          time={time}
+          xp={xp}
+          className="mt-[6px] flex flex-wrap items-center gap-2 whitespace-nowrap md:hidden"
+        />
       </span>
       <StageMeta time={time} xp={xp} className="hidden shrink-0 items-center gap-2 md:flex" />
     </div>
@@ -95,7 +99,7 @@ const StagesSection = () => {
           {STAGE_GROUPS.map((group) => (
             <div
               key={group.key}
-              className={`relative flex flex-col gap-6 rounded-[30px] border-[1.4px] border-[#1c2a21]/[.32] bg-[#fffdf7] p-6 ${POP_SHADOW}`}
+              className={`relative flex flex-col gap-6 rounded-[30px] border-[1.4px] border-[#1c2a21]/[.32] bg-[#fffdf7] p-6 max-[429px]:px-4 ${POP_SHADOW}`}
             >
               <span
                 className={`absolute -top-[14px] left-[37px] z-10 rotate-5 whitespace-nowrap rounded-[8px] border-[1.2px] border-[#1c2a21] px-[11px] py-[5px] font-sans text-[12px] font-bold leading-[1.19] tracking-[0.4px] text-[#1c2a21] shadow-[2px_2px_0_#1c2a21] ${group.accent}`}

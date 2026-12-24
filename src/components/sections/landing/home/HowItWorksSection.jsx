@@ -288,7 +288,7 @@ const JourneyPanel = () => (
 /* Tablet / mobile journey rail: nine chips, milestones (3, 6, 9) in gold. */
 const JourneyRail = () => (
   <ol
-    className={`m-0 flex w-full list-none flex-wrap items-center gap-2 rounded-full border-[1.4px] border-[#1c2a21]/[.32] bg-white px-5 py-[14px] xl:hidden ${CARD_SHADOW}`}
+    className={`m-0 grid w-full list-none grid-cols-[auto_auto_auto] gap-[6px] rounded-[28px] border-[1.4px] border-[#1c2a21]/[.32] bg-white p-[12px] max-[359px]:grid-cols-2 md:flex md:gap-2 md:py-[14px] md:flex-wrap md:items-center md:justify-center md:px-5 xl:hidden ${CARD_SHADOW}`}
     aria-label="The nine profile stages"
   >
     {JOURNEY_RAIL.map((label, i) => {
@@ -296,7 +296,7 @@ const JourneyRail = () => (
       return (
         <li
           key={label}
-          className={`flex items-center gap-[6px] rounded-full py-[6px] pl-2 pr-3 ${
+          className={`flex min-w-0 items-center gap-[6px] rounded-full py-[6px] pl-[6px] pr-2 md:pl-2 md:pr-3 ${
             milestone ? 'border border-[#1c2a21] bg-[#ffd86b]' : 'bg-[#f7f8f4]'
           }`}
         >
@@ -307,7 +307,7 @@ const JourneyRail = () => (
           >
             {i + 1}
           </span>
-          <span className="font-sans text-[13px] font-semibold leading-[15.5px] text-[#1c2a21]">
+          <span className="font-sans text-[13px] font-semibold leading-[15.5px] text-[#1c2a21] max-[429px]:text-[12px]">
             {label}
           </span>
         </li>

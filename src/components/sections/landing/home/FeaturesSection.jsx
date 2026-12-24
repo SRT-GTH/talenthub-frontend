@@ -185,11 +185,11 @@ const FeaturesSection = () => {
                 title={SKILLS_LAB_CARD.title}
                 body={SKILLS_LAB_CARD.body}
               >
-                <div className="flex flex-wrap gap-2">
+                <div className="grid grid-cols-2 gap-2 md:flex md:flex-wrap">
                   {SKILLS_LAB_CARD.games.map((g) => (
                     <div
                       key={g.name}
-                      className="flex h-14 w-[calc(50%-4px)] max-md:last:w-full md:w-[141px] md:max-w-[calc(50%-4px)] flex-col gap-[2px] rounded-[14px] bg-[#f1ede2] p-3"
+                      className="flex min-h-14 max-md:last:col-span-2 md:w-[141px] md:max-w-[calc(50%-4px)] flex-col gap-[2px] rounded-[14px] bg-[#f1ede2] p-3"
                     >
                       <span className="font-sans text-[13px] font-semibold leading-[15.5px] text-[#1c2a21]">
                         {g.name}
@@ -260,11 +260,11 @@ const FeaturesSection = () => {
                 title={STREAK_CARD.title}
                 body={STREAK_CARD.body}
               >
-                <div className="flex gap-[9px] md:gap-[10px]">
+                <div className="grid w-full max-w-[340px] grid-cols-7 gap-[clamp(4px,1.6vw,10px)]">
                   {STREAK_CARD.days.map((d, i) => (
-                    <div key={i} className="flex w-10 flex-col items-center gap-1">
+                    <div key={i} className="flex min-w-0 flex-col items-center gap-1">
                       <span
-                        className={`flex size-10 items-center justify-center rounded-full border-[1.5px] border-[#1c2a21] text-[#1c2a21] ${
+                        className={`flex aspect-square w-full max-w-10 items-center justify-center rounded-full border-[1.5px] border-[#1c2a21] text-[#1c2a21] ${
                           d.done ? 'bg-[#f59638]' : 'border-dashed bg-transparent'
                         }`}
                       >

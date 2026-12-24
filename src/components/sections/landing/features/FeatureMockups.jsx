@@ -188,11 +188,11 @@ const StreaksMock = () => (
       <Head tile="bg-[#fff1e6]" Icon={FireGlyph} label="STREAKS, XP AND QUESTS" />
       <Title>Small wins, every day.</Title>
       <Sub>Keep a streak, finish weekly quests and level up. One free streak freeze a week.</Sub>
-      <div className="flex flex-wrap gap-[10px]">
+      <div className="grid w-full max-w-[340px] grid-cols-7 gap-[clamp(4px,1.6vw,10px)]">
         {WEEK_DAYS.map(({ d, done }, i) => (
-          <div key={i} className="flex w-10 flex-col items-center gap-1">
+          <div key={i} className="flex min-w-0 flex-col items-center gap-1">
             <span
-              className={`flex size-10 items-center justify-center rounded-full border-[1.5px] border-[#1c2a21] text-[#1c2a21] ${done ? 'bg-[#f59638]' : 'border-dashed bg-transparent'}`}
+              className={`flex aspect-square w-full max-w-10 items-center justify-center rounded-full border-[1.5px] border-[#1c2a21] text-[#1c2a21] ${done ? 'bg-[#f59638]' : 'border-dashed bg-transparent'}`}
             >
               {done ? <CheckGlyph className="size-4" /> : null}
             </span>

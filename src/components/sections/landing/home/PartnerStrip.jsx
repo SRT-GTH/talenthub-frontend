@@ -37,7 +37,7 @@ const PartnerStrip = () => {
     <section
       id="lp-partners"
       aria-label={PARTNER_STRIP_LABEL}
-      className="flex flex-col items-stretch justify-between border-y border-[#ebf1ec] bg-[#f4eedf] pb-[13px] pr-[68px] pt-4 md:pb-[15px] md:pt-[18px] xl:h-[87px] xl:flex-row xl:items-center xl:gap-[15px] xl:py-0"
+      className="flex flex-col items-stretch justify-between border-y border-[#ebf1ec] bg-[#f4eedf] pb-[13px] pt-4 xl:pr-[68px] md:pb-[15px] md:pt-[18px] xl:h-[87px] xl:flex-row xl:items-center xl:gap-[15px] xl:py-0"
     >
       <style>{MARQUEE_CSS}</style>
       <p className="m-0 flex shrink-0 items-center justify-center text-center font-sans text-[14px] font-semibold leading-6 tracking-[0.1px] text-[#387440] max-md:h-7 md:h-8 xl:w-[297px] xl:justify-center">
