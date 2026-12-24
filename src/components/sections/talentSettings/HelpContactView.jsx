@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { classNames } from '../../../utils/classNames.js';
 import { debug } from '../../../utils/debug.js';
 import { openRequest, supportTypes } from '../../../services/support.api.js';
@@ -17,6 +18,7 @@ import HelpField from './helpFields.jsx';
 import HelpRequestsList from './HelpRequests.jsx';
 import { useMyRequests } from './useMyRequests.js';
 import { CONTACT, SENT as SENT_COPY } from './helpData.js';
+import { articleRows } from './helpArticles.js';
 import spotSent from '../../../assets/talent-settings/help/spot-request-sent.svg';
 
 const log = debug('HelpContactView');
@@ -106,10 +108,14 @@ export const RequestSentModal = ({ reference, onRequests, onBack, copy }) => {
 const HelpContactView = ({ settings, sent }) => {
   const uid = useId();
   const requests = useMyRequests();
+  // Other Help screens can start the form: `?type=` a case type key (e.g. employer for "Report a recruiter"),
+  // `?subject=` a subject line.
+  const [params] = useSearchParams();
+  const wantType = params.get('type');
   const [types, setTypes] = useState(null);
   const [typesError, setTypesError] = useState(false);
   const [topic, setTopic] = useState(null);
-  const [subject, setSubject] = useState('');
+  const [subject, setSubject] = useState(() => params.get('subject') || '');
   const [details, setDetails] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -118,16 +124,21 @@ const HelpContactView = ({ settings, sent }) => {
   useEffect(() => {
     let live = true;
     supportTypes()
-      .then((rows) => live && setTypes(rows || []))
+      .then((rows) => {
+        if (!live) return;
+        setTypes(rows || []);
+        if (wantType && (rows || []).some((t) => t.key === wantType)) setTopic(wantType);
+      })
       .catch(() => live && setTypesError(true));
     return () => {
       live = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const canSend =
     Boolean(topic) && subject.trim().length >= 3 && details.trim().length >= 10 && !busy;
-  const toCentre = () => settings.update({ help: null, q: null });
+  const toCentre = () => settings.update({ help: null, q: null, type: null, subject: null });
 
   const onSubmit = async (e) => {
     e.preventDefault();
@@ -145,7 +156,7 @@ const HelpContactView = ({ settings, sent }) => {
       log('sent', res?.ref);
       setReference(res?.ref || null);
       requests.reload();
-      settings.update({ help: 'sent', q: null });
+      settings.update({ help: 'sent', q: null, type: null, subject: null });
     } catch (err) {
       setError(err?.response?.data?.message || 'We couldn’t send that. Try again.');
     } finally {
@@ -238,11 +249,22 @@ const HelpContactView = ({ settings, sent }) => {
             <p className="m-0 font-sans text-[13px] leading-[1.2] text-[#595959]">
               {CONTACT.beforeBody}
             </p>
-            <HelpRow
-              icon="shield"
-              title={CONTACT.before[0]}
-              onClick={() => settings.update({ help: 'article', q: null })}
-            />
+            {articleRows(CONTACT.before).map((r) => (
+              <HelpRow
+                key={r.id}
+                icon={r.icon}
+                title={r.title}
+                onClick={() =>
+                  settings.update({
+                    help: 'article',
+                    id: r.article,
+                    q: null,
+                    type: null,
+                    subject: null,
+                  })
+                }
+              />
+            ))}
             <HelpRow
               icon="shield"
               title="Someone at risk? Report a concern"
