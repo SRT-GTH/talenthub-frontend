@@ -1,9 +1,6 @@
 import { logout as clearLocalSession } from '../../../services/auth.api.js';
-import {
-  deactivateAccount,
-  downloadMyData,
-  settingsError,
-} from '../../../services/settings.api.js';
+import { deactivateAccount, settingsError } from '../../../services/settings.api.js';
+import { useDataDownload } from '../../ui/useDataDownload.jsx';
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { debug } from '../../../utils/debug.js';
@@ -164,24 +161,23 @@ const SettingsData = ({ settings }) => {
     }
   };
 
-  const onDownload = async () => {
+  // Live: asks for the password when the server wants it (ui/useDataDownload.jsx).
+  const download = useDataDownload({
+    onDone: () =>
+      setToast({
+        title: 'Your data is downloading',
+        body: 'A JSON file with your account, profile, applications, posts and results.',
+      }),
+    onError: (err) => setError(settingsError(err, 'Could not prepare your data. Try again.')),
+  });
+
+  const onDownload = () => {
     if (!live) {
       update({ state: 'download' });
       return;
     }
     setError(null);
-    setBusy(true);
-    try {
-      await downloadMyData();
-      setToast({
-        title: 'Your data is downloading',
-        body: 'A JSON file with your profile, applications, posts and results.',
-      });
-    } catch (err) {
-      setError(settingsError(err, 'Could not prepare your data. Try again.'));
-    } finally {
-      setBusy(false);
-    }
+    download.start();
   };
 
   const onTurnOff = async () => {
@@ -234,7 +230,12 @@ const SettingsData = ({ settings }) => {
               : copy.yourData.download.description
           }
           control={
-            <Button variant="tertiary" size="lg" disabled={busy} onClick={onDownload}>
+            <Button
+              variant="tertiary"
+              size="lg"
+              disabled={busy || download.busy}
+              onClick={onDownload}
+            >
               {live ? 'Download' : copy.yourData.download.cta}
             </Button>
           }
@@ -297,6 +298,7 @@ const SettingsData = ({ settings }) => {
         </p>
       ) : null}
 
+      {download.dialog}
       {state === 'delete' && (
         <DeleteAccountDialog
           live={Boolean(live)}
