@@ -140,7 +140,12 @@ const DataRow = ({ label, value, leftIcon, rightPrefix }) => (
 
 // ── main component ────────────────────────────────────────────────────────
 
-const ParentIdentityCapturedModal = ({ data, onClose }) => {
+const ParentIdentityCapturedModal = ({
+  data,
+  onClose,
+  nextPath = '/onboarding/parent-verification',
+  nextLabel = 'Continue To Verification Details',
+}) => {
   const fullName = [data?.firstName, data?.middleName, data?.lastName].filter(Boolean).join(' ');
   const flagEmoji = data?.nationality ? (NATIONALITY_FLAGS[data.nationality] ?? '🌍') : null;
 
@@ -152,8 +157,8 @@ const ParentIdentityCapturedModal = ({ data, onClose }) => {
   useParentDialogA11y({ dialogRef, onClose });
 
   const handleContinue = () => {
-    log('continue clicked — navigating to verification step');
-    navigate('/onboarding/parent-verification');
+    log('continue clicked →', nextPath);
+    navigate(nextPath);
   };
 
   const handleBackdropClick = (e) => {
@@ -301,7 +306,7 @@ const ParentIdentityCapturedModal = ({ data, onClose }) => {
           rightIcon={<ArrowRightIcon />}
           className="w-full max-sm:h-11 max-sm:py-0 max-sm:drop-shadow-none!"
         >
-          Continue To Verification Details
+          {nextLabel}
         </Button>
 
         {/* ── Footer ── */}

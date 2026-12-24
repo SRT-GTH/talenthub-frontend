@@ -47,13 +47,41 @@ const log = debug('ParentLinkWardSection');
 
 // ── Main component ──────────────────────────────────────────────────────────
 
-const ParentLinkWardSection = () => {
+// The drawn ward (Figma 2939:49722).
+const SAMPLE_WARD = {
+  name: 'Abena Mensah',
+  firstName: 'Abena',
+  photo: wardAvatar,
+  meta: 'Age 16 · JHS 3 · Achimota School · Ghanaian',
+  status: 'Active',
+  statusColor: '#1d7c4d',
+  rows: [
+    { label: 'School', value: 'Achimota School' },
+    { label: 'Curriculum', value: 'GES' },
+    { label: 'Account created', value: 'Today, 09:42 AM' },
+    { label: 'Account status', value: 'Active', valueColor: '#387440' },
+  ],
+  toast: {
+    title: 'Ward automatically linked Path A',
+    body: 'Your contact matched the details Abena provided. No further action is needed to establish the link.',
+  },
+};
+
+/*
+ * `ward` (ParentInviteLinkWardSection): the real ward from the parent's notice link, in the shape of SAMPLE_WARD
+ * (`initials` stands in for `photo`). Without it the page is the self-serve step described above.
+ */
+const ParentLinkWardSection = ({
+  step = '05',
+  ward: linkedWard,
+  nextPath = '/onboarding/parent-review',
+}) => {
   log('mount');
 
   const navigate = useNavigate();
-  const sample = showSample();
+  const ward = linkedWard ?? (showSample() ? SAMPLE_WARD : null);
   // Auto-link success Toast — shown on mount, dismissible. Figma 2943:52577. Demo pages only.
-  const [showToast, setShowToast] = useState(sample);
+  const [showToast, setShowToast] = useState(Boolean(ward));
   // Phones: the shared Toast's full-screen scrim + tall card covers the page, so
   // the same message is shown as a compact inline notice instead.
   const isTabletUp = useMediaQuery('(min-width: 1024px)');
@@ -70,9 +98,9 @@ const ParentLinkWardSection = () => {
   // Signed-in parents link with a code instead (POST /parent/link-with-code, /parent/link-ward).
   const handleConfirm = () => {
     if (confirming) return;
-    log('confirm clicked — loading, then navigating to parent-review');
+    log('confirm clicked — loading, then navigating to', nextPath);
     setConfirming(true);
-    confirmTimer.current = setTimeout(() => navigate('/onboarding/parent-review'), 700);
+    confirmTimer.current = setTimeout(() => navigate(nextPath), 700);
   };
 
   return (
@@ -81,19 +109,15 @@ const ParentLinkWardSection = () => {
         <div className="md:my-auto flex w-full max-w-[702px] flex-col items-center gap-6 md:pb-[6px] md:pt-[25px] max-md:gap-3">
           {/* Phones: compact inline notice replaces the Toast */}
           {!isTabletUp && showToast && (
-            <ParentInlineNotice
-              title="Ward automatically linked Path A"
-              onDismiss={() => setShowToast(false)}
-            >
-              Your contact matched the details Abena provided. No further action is needed to
-              establish the link.
+            <ParentInlineNotice title={ward.toast.title} onDismiss={() => setShowToast(false)}>
+              {ward.toast.body}
             </ParentInlineNotice>
           )}
 
           {/* Step badge — Figma 2939:49709 — shared Captions (amber parent theme) */}
           <Captions
             variant="amber"
-            items={[{ index: '05', label: 'Link Ward' }]}
+            items={[{ index: step, label: 'Link Ward' }]}
             currentIndex={0}
             className="max-md:self-start max-md:px-3 max-md:py-0.5"
           />
@@ -109,7 +133,7 @@ const ParentLinkWardSection = () => {
               color: '#1c2a21',
             }}
           >
-            {sample ? (
+            {ward ? (
               <>
                 Your ward is <span style={{ color: '#c8951a' }}>linked</span>
               </>
@@ -130,7 +154,7 @@ const ParentLinkWardSection = () => {
               color: '#737373',
             }}
           >
-            {sample
+            {ward
               ? 'Because your ward provided your contact details during their registration, the link was created automatically. Please confirm the details below.'
               : 'If your child gave your phone number or email when they signed up, they are linked to your account as soon as you finish. If not, you can link them from your dashboard with their link code.'}
           </p>
@@ -139,7 +163,7 @@ const ParentLinkWardSection = () => {
           <WavyDivider />
 
           {/* ── Ward summary card group — Figma 2939:49722 (demo pages only) ── */}
-          {!sample ? (
+          {!ward ? (
             <div
               className="flex w-full flex-col gap-[6px] rounded-[12px] border px-[12px] py-[12px]"
               style={{ backgroundColor: 'rgba(250,244,232,0.4)', borderColor: '#eedeb8' }}
@@ -156,7 +180,7 @@ const ParentLinkWardSection = () => {
               </p>
             </div>
           ) : null}
-          {sample ? (
+          {ward ? (
             <div className="flex w-full flex-col gap-[8px] max-md:gap-2">
               {/* Ward header — Figma 2941:52472 */}
               <div
@@ -175,12 +199,21 @@ const ParentLinkWardSection = () => {
                         '0px 2px 2px -1px rgba(27,36,44,0.04), 0px 2px 8px -1px rgba(27,36,44,0.08)',
                     }}
                   >
-                    <img
-                      src={wardAvatar}
-                      alt="Ward"
-                      className="h-full w-full object-cover"
-                      draggable={false}
-                    />
+                    {ward.photo ? (
+                      <img
+                        src={ward.photo}
+                        alt="Ward"
+                        className="h-full w-full object-cover"
+                        draggable={false}
+                      />
+                    ) : (
+                      <span
+                        aria-hidden="true"
+                        className="flex h-full w-full items-center justify-center bg-[#ebf1ec] font-sans text-[15px] font-semibold text-[#2a5730]"
+                      >
+                        {ward.initials}
+                      </span>
+                    )}
                   </span>
                   <div className="flex min-w-0 flex-col gap-[4px] max-md:gap-0.5">
                     {/* Name — Figma 2947:68508 */}
@@ -193,7 +226,7 @@ const ParentLinkWardSection = () => {
                         lineHeight: '24px',
                       }}
                     >
-                      Abena Mensah
+                      <span data-testid="link-ward-name">{ward.name}</span>
                     </p>
                     {/* Meta tag — Figma 2947:68509 */}
                     <span
@@ -209,7 +242,7 @@ const ParentLinkWardSection = () => {
                           lineHeight: '16px',
                         }}
                       >
-                        Age 16 · JHS 3 · Achimota School ·&nbsp; Ghanaian
+                        {ward.meta}
                       </span>
                     </span>
                   </div>
@@ -220,13 +253,17 @@ const ParentLinkWardSection = () => {
                   <span
                     aria-hidden="true"
                     className="rounded-full"
-                    style={{ width: 7, height: 7, backgroundColor: '#1d7c4d' }}
+                    style={{ width: 7, height: 7, backgroundColor: ward.statusColor }}
                   />
                   <span
                     className="font-sans font-bold"
-                    style={{ fontSize: 'var(--fs-11)', color: '#1d7c4d', lineHeight: 'normal' }}
+                    style={{
+                      fontSize: 'var(--fs-11)',
+                      color: ward.statusColor,
+                      lineHeight: 'normal',
+                    }}
                   >
-                    Active
+                    {ward.status}
                   </span>
                 </span>
               </div>
@@ -249,45 +286,18 @@ const ParentLinkWardSection = () => {
                 </div>
 
                 {/* Field grid — Figma 2943:52533 */}
-                <ParentDefRows
-                  rows={[
-                    { label: 'School', value: 'Achimota School' },
-                    { label: 'Curriculum', value: 'GES' },
-                    { label: 'Account created', value: 'Today, 09:42 AM' },
-                    { label: 'Account status', value: 'Active', valueColor: '#387440' },
-                  ]}
-                />
-                <div className="flex w-full flex-col gap-[8px] max-md:hidden">
-                  <div className="flex w-full gap-[14px] max-md:gap-2">
-                    {/* Figma 2943:52553 / 52557 — shared PreviewField */}
+                <ParentDefRows rows={ward.rows} />
+                {/* Figma 2943:52546 … 52557 — shared PreviewField */}
+                <div className="grid w-full grid-cols-2 gap-x-[14px] gap-y-[8px] max-md:hidden">
+                  {ward.rows.map((row) => (
                     <PreviewField
-                      className="flex-1"
-                      label="School"
-                      value="Achimota School"
-                      valueColor="#111"
+                      key={row.label}
+                      className="min-w-0"
+                      label={row.label}
+                      value={row.value}
+                      valueColor={row.valueColor ?? '#111'}
                     />
-                    <PreviewField
-                      className="flex-1"
-                      label="Curriculum"
-                      value="GES"
-                      valueColor="#111"
-                    />
-                  </div>
-                  <div className="flex w-full gap-[17px]">
-                    {/* Figma 2943:52546 / 52549 — shared PreviewField */}
-                    <PreviewField
-                      className="flex-1"
-                      label="Account created"
-                      value="Today, 09:42 AM"
-                      valueColor="#111"
-                    />
-                    <PreviewField
-                      className="flex-1"
-                      label="Account status"
-                      value="Active"
-                      valueColor="#387440"
-                    />
-                  </div>
+                  ))}
                 </div>
               </div>
 
@@ -314,9 +324,9 @@ const ParentLinkWardSection = () => {
                   className="font-sans text-[12px] leading-[18px] tracking-[0.2px] text-[#b48617]"
                   buttonClassName="text-[12px] font-semibold text-[#b48617]"
                 >
-                  If you have concerns about Abena&apos;s participation, you can remove their access
-                  after completing setup. Their data is preserved and the account can be
-                  reactivated.
+                  If you have concerns about {ward.firstName}&apos;s participation, you can remove
+                  their access after completing setup. Their data is preserved and the account can
+                  be reactivated.
                 </ClampText>
               </div>
             </div>
@@ -368,8 +378,8 @@ const ParentLinkWardSection = () => {
           className="max-w-[650px]"
           variant="success"
           duration={8000}
-          title="Ward automatically linked Path A"
-          body="Your contact matched the details Abena provided. No further action is needed to establish the link."
+          title={ward.toast.title}
+          body={ward.toast.body}
           onDismiss={() => {
             log('auto-link toast dismissed');
             setShowToast(false);

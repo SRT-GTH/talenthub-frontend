@@ -20,6 +20,7 @@ import ApiErrorNote from '../../shared/ApiErrorNote.jsx';
 import { getApiErrorCode, getApiErrorMessage } from '../../../services/apiErrors.js';
 import { getSignupDraft, registerParent } from '../../../services/parentSignup.api.js';
 import { debug } from '../../../utils/debug.js';
+import { maskedPhone, readableDob } from './parentReviewFormat.js';
 // Placeholder ward avatar — same as Link Ward step; swap for the real per-ward
 // photo when the parent onboarding store is wired.
 import wardAvatar from '../../../assets/hero/parent-welcome-panel-photo.webp';
@@ -180,36 +181,6 @@ const SAMPLE = {
   email: 'a.mensah@gmail.com',
 };
 
-const MONTHS = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
-// "04-03-1980" -> "4 March 1980"
-const readableDob = (raw) => {
-  const [d, m, y] = String(raw || '').split('-');
-  const month = MONTHS[Number(m) - 1];
-  return month && y ? `${Number(d)} ${month} ${y}` : raw || '—';
-};
-// "0241234567" -> "+233 24 ••• ••• •67" (same masking as the sample)
-const maskedPhone = (raw) => {
-  const digits = String(raw || '')
-    .replace(/\D/g, '')
-    .replace(/^233/, '')
-    .replace(/^0/, '');
-  if (digits.length < 4) return raw || '—';
-  return `+233 ${digits.slice(0, 2)} ••• ••• •${digits.slice(-2)}`;
-};
-
 /** What the review shows: the parent's own answers from the sign-up draft, else the Figma sample. */
 const reviewValues = () => {
   const d = getSignupDraft();
@@ -233,11 +204,36 @@ const reviewValues = () => {
 
 // ── Main component ──────────────────────────────────────────────────────────
 
-const ParentReviewSection = () => {
+// Where each Edit link goes in the self-serve flow.
+const SELF_SERVE_PATHS = {
+  identity: null,
+  verification: '/onboarding/parent-verification',
+  contact: '/onboarding/parent-contact',
+  security: '/onboarding/parent-security',
+  ward: '/onboarding/parent-link-ward',
+};
+
+/*
+ * `invited` (ParentInviteConsentSection) shows the same review from the notice-link flow:
+ *   { values, paths, ward: { name, meta, initials }, onSubmit } — `paths.verification` null hides the ID section, and
+ *   onSubmit creates the account (throws what the page should show).
+ */
+const ParentReviewSection = ({ step = '06', invited }) => {
   log('mount');
 
   const navigate = useNavigate();
-  const rv = useMemo(reviewValues, []);
+  const rv = useMemo(() => invited?.values ?? reviewValues(), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const paths = invited?.paths ?? SELF_SERVE_PATHS;
+  // A real self-serve sign-up has no ward yet (nothing can look one up), so only the sample draws the sample ward.
+  const ward =
+    invited?.ward ??
+    (rv.live
+      ? null
+      : {
+          name: 'Abena Mensah',
+          meta: 'Age 16 · JHS 3 · Achimota School · Ghanaian',
+          photo: wardAvatar,
+        });
   log('review values:', rv.live ? 'sign-up draft' : 'Figma sample');
   const [consent, setConsent] = useState({ access: false, rights: false, data: false });
   // Which consent pop-up is open: null | 'optout' | 'rights' | 'data'.
@@ -287,6 +283,10 @@ const ParentReviewSection = () => {
     setSubmitting(true);
     setSubmitError('');
     try {
+      if (invited) {
+        await invited.onSubmit();
+        return;
+      }
       const result = await registerParent();
       navigate('/onboarding/parent-done', {
         state: { selfServe: true, loggedIn: false, ...result },
@@ -296,8 +296,8 @@ const ParentReviewSection = () => {
       log.error('register failed:', code);
       setSubmitting(false);
       // The password lives in memory only (lost on refresh): set it again.
-      if (code === 'PASSWORD_MISSING') return navigate('/onboarding/parent-security');
-      if (code === 'CONTACT_NOT_VERIFIED') return navigate('/onboarding/parent-contact');
+      if (code === 'PASSWORD_MISSING') return navigate(paths.security);
+      if (code === 'CONTACT_NOT_VERIFIED') return navigate(paths.contact);
       setSubmitError(
         getApiErrorMessage(err, 'We could not create your account. Please try again.')
       );
@@ -311,7 +311,7 @@ const ParentReviewSection = () => {
           {/* Step badge — Figma 2947:75882 — shared Captions (amber parent theme) */}
           <Captions
             variant="amber"
-            items={[{ index: '06', label: 'Review & Consent' }]}
+            items={[{ index: step, label: 'Review & Consent' }]}
             currentIndex={0}
             className="max-md:self-start max-md:px-3 max-md:py-0.5"
           />
@@ -356,7 +356,11 @@ const ParentReviewSection = () => {
           >
             {/* Section 1: Your Identity — Figma 2973:80555 */}
             <section className="flex flex-col gap-[12px] max-md:gap-1">
-              <SectionHeader icon={<UserIcon />} label="Your Identity" />
+              <SectionHeader
+                icon={<UserIcon />}
+                label="Your Identity"
+                onEdit={paths.identity ? handleEdit(paths.identity) : undefined}
+              />
               <ParentDefRows
                 rows={[
                   { label: 'Full name', value: rv.fullName },
@@ -411,54 +415,56 @@ const ParentReviewSection = () => {
             </section>
 
             {/* Section 2: Identity & verification — Figma 2973:80592 */}
-            <section className="flex flex-col gap-[12px] max-md:gap-1">
-              <SectionHeader
-                icon={<IdCardIcon />}
-                label="Identity & verification"
-                onEdit={handleEdit('/onboarding/parent-verification')}
-              />
-              <ParentDefRows
-                rows={[
-                  {
-                    label: 'Ghana Card Number',
-                    value: rv.ghanaCard,
-                    valueColor: '#575755',
-                    trailing: rv.live ? undefined : <VerifiedBadge />,
-                  },
-                  {
-                    label: 'Profile photo',
-                    value: rv.live ? 'Not uploaded yet' : '✓ Uploaded & confirmed',
-                    valueColor: '#b48617',
-                  },
-                ]}
-              />
-              <div className="flex flex-col gap-[15px] max-md:hidden">
-                <PreviewField
-                  className="w-full"
-                  label="Ghana Card Number"
-                  value={rv.ghanaCard}
-                  valueColor="#575755"
-                  height={52}
-                  leftIcon={<FieldIconBox icon={<IdCardIcon />} />}
-                  trailing={rv.live ? undefined : <VerifiedBadge />}
+            {paths.verification && (
+              <section className="flex flex-col gap-[12px] max-md:gap-1">
+                <SectionHeader
+                  icon={<IdCardIcon />}
+                  label="Identity & verification"
+                  onEdit={handleEdit(paths.verification)}
                 />
-                <PreviewField
-                  className="w-full"
-                  label="Profile photo"
-                  value={rv.live ? 'Not uploaded yet' : '✓ Uploaded & confirmed'}
-                  valueColor="#b48617"
-                  height={52}
-                  leftIcon={<FieldIconBox icon={<UserIcon />} />}
+                <ParentDefRows
+                  rows={[
+                    {
+                      label: 'Ghana Card Number',
+                      value: rv.ghanaCard,
+                      valueColor: '#575755',
+                      trailing: rv.live ? undefined : <VerifiedBadge />,
+                    },
+                    {
+                      label: 'Profile photo',
+                      value: rv.live ? 'Not uploaded yet' : '✓ Uploaded & confirmed',
+                      valueColor: '#b48617',
+                    },
+                  ]}
                 />
-              </div>
-            </section>
+                <div className="flex flex-col gap-[15px] max-md:hidden">
+                  <PreviewField
+                    className="w-full"
+                    label="Ghana Card Number"
+                    value={rv.ghanaCard}
+                    valueColor="#575755"
+                    height={52}
+                    leftIcon={<FieldIconBox icon={<IdCardIcon />} />}
+                    trailing={rv.live ? undefined : <VerifiedBadge />}
+                  />
+                  <PreviewField
+                    className="w-full"
+                    label="Profile photo"
+                    value={rv.live ? 'Not uploaded yet' : '✓ Uploaded & confirmed'}
+                    valueColor="#b48617"
+                    height={52}
+                    leftIcon={<FieldIconBox icon={<UserIcon />} />}
+                  />
+                </div>
+              </section>
+            )}
 
             {/* Section 3: Contact details — Figma 2973:80627 */}
             <section className="flex flex-col gap-[12px] max-md:gap-1">
               <SectionHeader
                 icon={<MailIcon />}
                 label="Contact details"
-                onEdit={handleEdit('/onboarding/parent-contact')}
+                onEdit={handleEdit(paths.contact)}
               />
               <ParentDefRows
                 rows={[
@@ -466,7 +472,7 @@ const ParentReviewSection = () => {
                     label: 'Phone number',
                     value: rv.phone,
                     valueColor: '#575755',
-                    trailing: <OtpBadge />,
+                    trailing: invited ? undefined : <OtpBadge />,
                   },
                   { label: 'WhatsApp', value: rv.whatsapp, valueColor: '#70706e' },
                   { label: 'Email address', value: rv.email, valueColor: '#70706e' },
@@ -483,7 +489,7 @@ const ParentReviewSection = () => {
                     value={
                       <span className="flex flex-col gap-[6px]">
                         <span>{rv.phone}</span>
-                        <OtpBadge />
+                        {!invited && <OtpBadge />}
                       </span>
                     }
                   />
@@ -519,7 +525,7 @@ const ParentReviewSection = () => {
               <SectionHeader
                 icon={<LockGlyph />}
                 label="Account Security"
-                onEdit={handleEdit('/onboarding/parent-security')}
+                onEdit={handleEdit(paths.security)}
               />
               <ParentDefRows
                 rows={[
@@ -545,66 +551,77 @@ const ParentReviewSection = () => {
             </section>
 
             {/* Section 5: Linked Ward — Figma 2973:80685 */}
-            <section className="flex flex-col gap-[12px] max-md:gap-1">
-              <SectionHeader
-                icon={<LinkGlyph />}
-                label="Linked Ward"
-                onEdit={handleEdit('/onboarding/parent-link-ward')}
-              />
-              {/* Ward card — Figma 2973:80697 */}
-              <div
-                className="flex w-full items-center justify-between rounded-[10px] px-[13px] max-md:min-h-0! max-md:gap-3 max-md:bg-transparent! max-md:px-0 max-md:py-1"
-                style={{ minHeight: 99, backgroundColor: '#f8f8f4' }}
-              >
-                <div className="flex min-w-0 items-center gap-[16px] max-md:gap-3">
-                  <span
-                    className="block size-[72px] shrink-0 overflow-hidden rounded-full border-2 max-md:size-10"
-                    style={{
-                      borderColor: '#c1d4c4',
-                      boxShadow:
-                        '0px 2px 2px -1px rgba(27,36,44,0.04), 0px 2px 8px -1px rgba(27,36,44,0.08)',
-                    }}
-                  >
-                    <img
-                      src={wardAvatar}
-                      alt="Ward"
-                      className="h-full w-full object-cover"
-                      draggable={false}
-                    />
-                  </span>
-                  <div className="flex min-w-0 flex-col gap-[4px]">
-                    <p
-                      className="font-sans font-semibold max-md:leading-5!"
+            {ward && (
+              <section className="flex flex-col gap-[12px] max-md:gap-1">
+                <SectionHeader
+                  icon={<LinkGlyph />}
+                  label="Linked Ward"
+                  onEdit={handleEdit(paths.ward)}
+                />
+                {/* Ward card — Figma 2973:80697 */}
+                <div
+                  className="flex w-full items-center justify-between rounded-[10px] px-[13px] max-md:min-h-0! max-md:gap-3 max-md:bg-transparent! max-md:px-0 max-md:py-1"
+                  style={{ minHeight: 99, backgroundColor: '#f8f8f4' }}
+                >
+                  <div className="flex min-w-0 items-center gap-[16px] max-md:gap-3">
+                    <span
+                      className="block size-[72px] shrink-0 overflow-hidden rounded-full border-2 max-md:size-10"
                       style={{
-                        fontSize: 16,
-                        color: '#575755',
-                        letterSpacing: '0.2px',
-                        lineHeight: '24px',
+                        borderColor: '#c1d4c4',
+                        boxShadow:
+                          '0px 2px 2px -1px rgba(27,36,44,0.04), 0px 2px 8px -1px rgba(27,36,44,0.08)',
                       }}
                     >
-                      Abena Mensah
-                    </p>
-                    <span
-                      className="inline-flex w-fit max-w-full items-center justify-center rounded-[4px] border px-[8px] py-[3px] max-md:justify-start max-md:border-0 max-md:bg-transparent! max-md:p-0 max-md:text-left"
-                      style={{ backgroundColor: '#ebf1ec', borderColor: '#c1d4c4' }}
-                    >
-                      <span
-                        className="font-sans font-semibold max-md:font-medium"
+                      {ward.photo ? (
+                        <img
+                          src={ward.photo}
+                          alt="Ward"
+                          className="h-full w-full object-cover"
+                          draggable={false}
+                        />
+                      ) : (
+                        <span
+                          aria-hidden="true"
+                          className="flex h-full w-full items-center justify-center bg-[#ebf1ec] font-sans text-[18px] font-semibold text-[#2a5730] max-md:text-[13px]"
+                        >
+                          {ward.initials}
+                        </span>
+                      )}
+                    </span>
+                    <div className="flex min-w-0 flex-col gap-[4px]">
+                      <p
+                        className="font-sans font-semibold max-md:leading-5!"
                         style={{
-                          fontSize: 'var(--fs-10)',
-                          color: '#2a5730',
+                          fontSize: 16,
+                          color: '#575755',
                           letterSpacing: '0.2px',
-                          lineHeight: '16px',
+                          lineHeight: '24px',
                         }}
                       >
-                        Age 16 · JHS 3 · Achimota School ·&nbsp; Ghanaian
+                        {ward.name}
+                      </p>
+                      <span
+                        className="inline-flex w-fit max-w-full items-center justify-center rounded-[4px] border px-[8px] py-[3px] max-md:justify-start max-md:border-0 max-md:bg-transparent! max-md:p-0 max-md:text-left"
+                        style={{ backgroundColor: '#ebf1ec', borderColor: '#c1d4c4' }}
+                      >
+                        <span
+                          className="font-sans font-semibold max-md:font-medium"
+                          style={{
+                            fontSize: 'var(--fs-10)',
+                            color: '#2a5730',
+                            letterSpacing: '0.2px',
+                            lineHeight: '16px',
+                          }}
+                        >
+                          {ward.meta}
+                        </span>
                       </span>
-                    </span>
+                    </div>
                   </div>
+                  <LinkedBadge />
                 </div>
-                <LinkedBadge />
-              </div>
-            </section>
+              </section>
+            )}
           </div>
 
           {/* ── Consent block — Figma 2944:68279 ── */}
@@ -720,6 +737,7 @@ const ParentReviewSection = () => {
                 leftIcon={submitting ? <LoadingSpinner stroke="#FEF1E7" /> : undefined}
                 state={submitting ? 'active' : undefined}
                 aria-busy={submitting || undefined}
+                data-testid="activate-parent"
                 onClick={handleContinue}
               >
                 Accept All Three To Continue
