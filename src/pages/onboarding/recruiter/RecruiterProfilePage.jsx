@@ -282,7 +282,7 @@ const RecruiterProfilePage = () => {
             onBlur={touch('name')}
             error={nameError}
             leftIcon={<FieldUserGlyph />}
-            leftIconClassName={fullName ? 'text-brand-green' : 'text-content-tertiary'}
+            leftIconClassName="text-brand-green"
             {...helperProps(Boolean(nameError))}
           />
 
@@ -301,9 +301,7 @@ const RecruiterProfilePage = () => {
               error={emailError}
               helperText={emailError ? undefined : "We'll send a verification code here"}
               leftIcon={<FieldMailGlyph />}
-              leftIconClassName={
-                emailError ? 'text-danger' : email ? 'text-brand-green' : 'text-content-tertiary'
-              }
+              leftIconClassName={emailError ? 'text-danger' : 'text-brand-green'}
               {...helperProps(Boolean(emailError))}
             />
             <ProfilePhoneInput

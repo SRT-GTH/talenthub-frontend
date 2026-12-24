@@ -126,9 +126,7 @@ export const ProfilePasswordField = ({
       helperText={hasError ? undefined : helperText}
       {...helperProps(hasError)}
       leftIcon={<FieldLockGlyph />}
-      leftIconClassName={
-        hasError ? 'text-danger' : value ? 'text-brand-green' : 'text-content-tertiary'
-      }
+      leftIconClassName={hasError ? 'text-danger' : 'text-brand-green'}
       rightIconInteractive
       rightIcon={
         <button

@@ -15,7 +15,7 @@ const log = debug('PhoneInput');
  * mirroring TextInput's shelf-shadow visual language exactly.
  *
  * Field-compatible: accepts label, required, optional, labelTrailing,
- * labelTrailingClassName, helperText, error.
+ * labelTrailingClassName, helperText, helperIcon, error.
  *
  * react-hook-form usage — Controller pattern (same as Select):
  *   <Controller
@@ -65,6 +65,7 @@ const PhoneInput = ({
   labelTrailing,
   labelTrailingClassName,
   helperText,
+  helperIcon,
   error,
   disabled = false,
   id,
@@ -92,6 +93,7 @@ const PhoneInput = ({
       labelTrailing={labelTrailing}
       labelTrailingClassName={labelTrailingClassName}
       helperText={helperText}
+      helperIcon={helperIcon}
       error={error}
       className={className}
     >

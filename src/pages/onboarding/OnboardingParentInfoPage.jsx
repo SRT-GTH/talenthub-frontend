@@ -15,13 +15,14 @@ import {
   GhanaFlagRoundIcon,
   LoadingSpinner,
   MailIcon,
-  ParentIcon,
+  Fi20Users,
   UserIcon,
   UsersGroupIcon,
 } from '../../components/shared/assets.jsx';
 import { useOnboarding } from '../../hooks/useOnboarding.js';
 import { classNames } from '../../utils/classNames.js';
 import { debug } from '../../utils/debug.js';
+import { AgArrowDown } from '../../components/sections/agency/onboarding/agencyOnboardingIcons.jsx';
 import TalentOnboardingPanel from '../../components/sections/talentAuth/TalentOnboardingPanel.jsx';
 import { PersonalOverlayCards } from '../../components/sections/talentAuth/TalentPersonalInfoPanelContent.jsx';
 import parentPanelPhoto from '../../assets/hero/talent-parent-panel-bottom-left.webp';
@@ -135,7 +136,7 @@ const PhoneNumberInput = ({
           <span className="inline-flex size-5 shrink-0">
             <GhanaFlagRoundIcon />
           </span>
-          <ChevronDownIcon className="size-2 shrink-0 text-[#575755]" />
+          <AgArrowDown className="-mx-1 size-4 shrink-0 text-[#1c2a21]" />
           <span
             className={classNames('text-[14px] font-medium leading-6', prefixTextColor)}
             style={{ letterSpacing: '0.2px' }}
@@ -408,6 +409,7 @@ const OnboardingParentInfoPage = () => {
                   error={firstNameError}
                   verified={firstName.trim().length > 0 && !firstNameError}
                   leftIcon={<UserIcon />}
+                  leftIconClassName="text-brand-green"
                 />
                 <TextInput
                   id="parent-last-name"
@@ -421,8 +423,10 @@ const OnboardingParentInfoPage = () => {
                   error={lastNameError}
                   verified={lastName.trim().length > 0 && !lastNameError}
                   leftIcon={<UserIcon />}
+                  leftIconClassName="text-brand-green"
                 />
                 <Select
+                  chevronIcon={<AgArrowDown className="size-5 text-brand-green" />}
                   label="Relationship To You"
                   required
                   placeholder="Select Relationship"
@@ -432,7 +436,8 @@ const OnboardingParentInfoPage = () => {
                     setRelationship(v);
                     markTouched('relationship')();
                   }}
-                  leftIcon={<ParentIcon />}
+                  leftIcon={<Fi20Users />}
+                  leftIconClassName="text-brand-green"
                   error={relationshipError}
                   verified={Boolean(relationship)}
                 />
@@ -470,6 +475,7 @@ const OnboardingParentInfoPage = () => {
                   }
                   verified={isEmailFilled && isEmailValid}
                   leftIcon={<MailIcon />}
+                  leftIconClassName="text-brand-green"
                 />
               </div>
 

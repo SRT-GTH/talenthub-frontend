@@ -42,6 +42,7 @@ import otpSpotCertificate from '../../assets/talent-onboarding/otp-spot-certific
 import { GenzDoodleStar } from '../../components/shared/assets.jsx';
 import { classNames } from '../../utils/classNames.js';
 import { debug } from '../../utils/debug.js';
+import { AgArrowDown } from '../../components/sections/agency/onboarding/agencyOnboardingIcons.jsx';
 import StepEyebrow from '../../components/sections/talentAuth/StepEyebrow.jsx';
 
 import { LookLabel } from '../../components/sections/talentAuth/StepDialogParts.jsx';
@@ -191,7 +192,7 @@ const PhoneNumberInput = ({
           {...unavailableProps('Only Ghana (+233) numbers are supported for now')}
         >
           <span className="inline-flex size-5 shrink-0">{flag}</span>
-          <ChevronDownIcon className="size-2 shrink-0 text-[#575755]" />
+          <AgArrowDown className="-mx-1 size-4 shrink-0 text-[#1c2a21]" />
           <span
             className={classNames('text-[14px] font-medium leading-6', prefixTextColor)}
             style={{ letterSpacing: '0.2px' }}

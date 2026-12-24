@@ -26,6 +26,7 @@ import {
 import {
   ShieldCheckIcon,
   CloseIcon,
+  GradeIcon,
   MapIcon,
   MapPinIcon,
   SuccessCheckIcon,
@@ -34,6 +35,7 @@ import {
 } from '../../components/sections/talentAuth/talentIcons.jsx';
 import { useOnboarding } from '../../hooks/useOnboarding.js';
 import { debug } from '../../utils/debug.js';
+import { AgArrowDown } from '../../components/sections/agency/onboarding/agencyOnboardingIcons.jsx';
 import StepEyebrow from '../../components/sections/talentAuth/StepEyebrow.jsx';
 
 const log = debug('OnboardingEducationPage');
@@ -785,6 +787,7 @@ const OnboardingEducationPage = () => {
                 parent clears its descendants. */}
               <div className="grid w-full grid-cols-1 gap-x-4 gap-y-3 text-left md:grid-cols-2 md:px-5 max-md:gap-y-3">
                 <Select
+                  chevronIcon={<AgArrowDown className="size-5 text-brand-green" />}
                   asteriskClassName={TALENT_ASTERISK}
                   helperIcon={<AlertDiamondIcon className="size-4 shrink-0" />}
                   label="Education level"
@@ -801,6 +804,7 @@ const OnboardingEducationPage = () => {
                   searchable
                 />
                 <Select
+                  chevronIcon={<AgArrowDown className="size-5 text-brand-green" />}
                   asteriskClassName={TALENT_ASTERISK}
                   helperIcon={<AlertDiamondIcon className="size-4 shrink-0" />}
                   label={notStudying ? 'Highest level finished' : 'Grade/Year'}
@@ -809,7 +813,7 @@ const OnboardingEducationPage = () => {
                   options={availableGrades}
                   value={grade}
                   onChange={handleGradeChange}
-                  leftIcon={<MapIcon />}
+                  leftIcon={<GradeIcon />}
                   leftIconClassName="text-brand-green"
                   disabled={!level || SUB_JHS_LEVELS.has(level)}
                   helperText={gradeHelper}
@@ -879,6 +883,7 @@ const OnboardingEducationPage = () => {
                 </div>
                 {notStudying ? null : (
                   <Select
+                    chevronIcon={<AgArrowDown className="size-5 text-brand-green" />}
                     asteriskClassName={TALENT_ASTERISK}
                     helperIcon={<AlertDiamondIcon className="size-4 shrink-0" />}
                     label="Expected graduation"
@@ -901,6 +906,7 @@ const OnboardingEducationPage = () => {
                 {programmeKind(level) === 'select' && (
                   <div className="md:col-span-2">
                     <Select
+                      chevronIcon={<AgArrowDown className="size-5 text-brand-green" />}
                       label="Programme (optional)"
                       placeholder="Select your programme"
                       options={SHS_PROGRAMMES}
