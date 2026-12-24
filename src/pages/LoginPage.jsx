@@ -11,6 +11,7 @@ import { getApiErrorCode, getApiErrorMessage } from '../services/apiErrors.js';
 import {
   LOGIN_MODE,
   requestLoginOtp,
+  codeStepProps,
   resolveHomePath,
   signInNeedsReload,
 } from '../services/auth.api.js';
@@ -244,7 +245,7 @@ const LoginForm = ({ onAuthFailure, onClearAuthFailure }) => {
         log('2-step verification on: asking for the app code');
         setMfaStep({ identity, challengeId: d.challengeId });
       } else {
-        setOtpStep({ identity, maskedEmail: res?.maskedEmail || res?.data?.maskedEmail });
+        setOtpStep({ identity, ...codeStepProps(res) });
       }
     } catch (err) {
       const code = getApiErrorCode(err);
@@ -282,6 +283,8 @@ const LoginForm = ({ onAuthFailure, onClearAuthFailure }) => {
       <LoginOtpStep
         identity={otpStep.identity}
         maskedEmail={otpStep.maskedEmail}
+        maskedPhone={otpStep.maskedPhone}
+        requiresBothCodes={otpStep.requiresBothCodes}
         onBack={() => {
           setOtpStep(null);
           setPassword('');

@@ -274,7 +274,17 @@ const DialogStars = () => (
   </>
 );
 
-const OtpModal = ({ phone, email, onClose, onChangeContact, onVerified, onLockout }) => {
+// `bothCodes` (24 Dec 2026): the contact step sent the phone its own code (platform setting "both codes"), so a second row of
+// cells asks for it and verify-contact gets both.
+const OtpModal = ({
+  phone,
+  email,
+  bothCodes = false,
+  onClose,
+  onChangeContact,
+  onVerified,
+  onLockout,
+}) => {
   // Self-contained state machine for the OTP modal. Owns:
   //   - the 6-digit code being typed
   //   - the "wrong code" flash (`hasError`)
@@ -291,6 +301,8 @@ const OtpModal = ({ phone, email, onClose, onChangeContact, onVerified, onLockou
   // caption tone are all derived from the booleans below.
 
   const [code, setCode] = useState('');
+  const [smsCode, setSmsCode] = useState('');
+  const [needSms, setNeedSms] = useState(Boolean(bothCodes));
   const [hasError, setHasError] = useState(false);
   const [attemptsLeft, setAttemptsLeft] = useState(3);
   const [secondsLeft, setSecondsLeft] = useState(598); // 09:58
@@ -317,7 +329,13 @@ const OtpModal = ({ phone, email, onClose, onChangeContact, onVerified, onLockou
     setCode(next);
   };
 
-  const isComplete = code.length === 6;
+  const handleSmsCodeChange = (next) => {
+    if (isExpired) return;
+    if (hasError && next !== smsCode) setHasError(false);
+    setSmsCode(next);
+  };
+
+  const isComplete = code.length === 6 && (!needSms || smsCode.length === 6);
   const isInvalid = isComplete && hasError && !isExpired;
   const isReady = isComplete && !hasError && !isExpired;
 
@@ -327,12 +345,17 @@ const OtpModal = ({ phone, email, onClose, onChangeContact, onVerified, onLockou
     try {
       // Backend checks the code it emailed at the contact step
       // (staging accepts 123456 while the test bypass is on).
-      await verifyContactOtp(code);
+      await verifyContactOtp(code, needSms ? smsCode : undefined);
       log('otp verified by backend');
       onVerified();
     } catch (err) {
       const errCode = getApiErrorCode(err);
       log('otp rejected:', errCode, 'attempts before:', attemptsLeft);
+      // The backend wants the phone's own code too: show its cells, no attempt used.
+      if (errCode === 'SMS_OTP_REQUIRED') {
+        setNeedSms(true);
+        return;
+      }
       setHasError(true);
       if (errCode === 'OTP_EXPIRED') {
         setSecondsLeft(0);
@@ -351,13 +374,15 @@ const OtpModal = ({ phone, email, onClose, onChangeContact, onVerified, onLockou
     if (!isExpired && resendIn > 0) return;
     log('resend code requested');
     try {
-      await resendContactOtp();
+      const res = await resendContactOtp();
+      if (res?.contactCodes?.requiresBothCodes) setNeedSms(true);
     } catch (err) {
       const errCode = getApiErrorCode(err);
       log.error('resend failed:', errCode);
       if (errCode === 'OTP_RESEND_TOO_SOON') return;
     }
     setCode('');
+    setSmsCode('');
     setHasError(false);
     setAttemptsLeft(3);
     setSecondsLeft(598);
@@ -557,8 +582,22 @@ const OtpModal = ({ phone, email, onClose, onChangeContact, onVerified, onLockou
             autoFocus={!isExpired}
             cellGap={4}
             emptyPlaceholder="-"
+            label={needSms ? 'Code from your email' : undefined}
           />
         </div>
+        {needSms ? (
+          <div className="mt-4 flex justify-center" data-testid="otp-sms-cells">
+            <VerificationCode
+              length={6}
+              value={smsCode}
+              onChange={handleSmsCodeChange}
+              state={isExpired ? 'disabled' : isInvalid ? 'error' : undefined}
+              cellGap={4}
+              emptyPlaceholder="-"
+              label="Code from your phone (text message)"
+            />
+          </div>
+        ) : null}
 
         {/* Styled alert card — rendered for soft-error / hard-error /
             expired. Single-line for soft error; title + body for the
@@ -1032,6 +1071,7 @@ const OnboardingContactPage = () => {
   const [submitAttempted, setSubmitAttempted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showOtp, setShowOtp] = useState(false);
+  const [bothCodes, setBothCodes] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   // Surfaces the abandon-onboarding pop-up (Figma 2403:24060) when the
   // user burns through all 3 OTP attempts inside the modal.
@@ -1094,8 +1134,10 @@ const OnboardingContactPage = () => {
       phoneNumber: toGhanaE164(phone),
       ...(whatsapp ? { whatsappNumber: toGhanaE164(whatsapp) } : {}),
     })
-      .then(() => {
-        log('contact captured, verification code issued');
+      .then((res) => {
+        const codes = res?.contactCodes || res?.data?.contactCodes;
+        log('contact captured, verification code issued', codes?.channels || '');
+        setBothCodes(Boolean(codes?.requiresBothCodes));
         setShowOtp(true);
       })
       .catch((err) => setApiError(getApiErrorMessage(err)))
@@ -1282,6 +1324,7 @@ const OnboardingContactPage = () => {
         <OtpModal
           phone={phone}
           email={email}
+          bothCodes={bothCodes}
           onClose={() => setShowOtp(false)}
           onChangeContact={() => setShowOtp(false)}
           onVerified={handleVerified}

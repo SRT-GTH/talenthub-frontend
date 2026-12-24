@@ -21,13 +21,24 @@ const log = debug('InstitutionCodeDialog');
  * account). onSubmit resolves to true when it worked, 'wrong' for a wrong code (costs an attempt), or a message string for any other problem.
  * "Resend code" calls onResend(). At 0 attempts the boxes lock until a new code is requested.
  * Props: masked (the masked email the code went to), onSubmit, onResend, onClose, onChangeEmail.
+ * 24 Dec 2026: `bothCodes` — the platform setting "both codes" sent the phone its own code: a second row of boxes asks for it and
+ * onSubmit(code, smsCode) gets both. onSubmit may also resolve 'sms-required' (the backend asked for the phone's code) to show it.
  */
 
 const fmt = (s) =>
   `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 
-const InstitutionCodeDialog = ({ masked, onSubmit, onResend, onClose, onChangeEmail }) => {
+const InstitutionCodeDialog = ({
+  masked,
+  bothCodes = false,
+  onSubmit,
+  onResend,
+  onClose,
+  onChangeEmail,
+}) => {
   const [code, setCode] = useState('');
+  const [smsCode, setSmsCode] = useState('');
+  const [needSms, setNeedSms] = useState(Boolean(bothCodes));
   const [error, setError] = useState(false);
   const [problem, setProblem] = useState('');
   const [busy, setBusy] = useState(false);
@@ -44,7 +55,7 @@ const InstitutionCodeDialog = ({ masked, onSubmit, onResend, onClose, onChangeEm
   }, []);
 
   const locked = attempts <= 0;
-  const complete = code.length === 6;
+  const complete = code.length === 6 && (!needSms || smsCode.length === 6);
   const ready = complete && !error && !locked && !busy;
 
   const submit = async (e) => {
@@ -52,10 +63,14 @@ const InstitutionCodeDialog = ({ masked, onSubmit, onResend, onClose, onChangeEm
     if (!ready) return;
     setBusy(true);
     setProblem('');
-    const out = await onSubmit(code);
+    const out = await onSubmit(code, needSms ? smsCode : undefined);
     setBusy(false);
     if (out === true) {
       log('verified');
+      return;
+    }
+    if (out === 'sms-required') {
+      setNeedSms(true);
       return;
     }
     if (out === 'wrong') {
@@ -145,7 +160,25 @@ const InstitutionCodeDialog = ({ masked, onSubmit, onResend, onClose, onChangeEm
           }}
           error={error}
           disabled={locked}
+          label={needSms ? 'Code from your email' : undefined}
         />
+        {needSms ? (
+          <div className="flex flex-col items-center gap-[6px]" data-testid="institution-otp-sms">
+            <p className="m-0 font-sans text-[12px] font-semibold text-[#1c2a21]">
+              Code from your phone (text message)
+            </p>
+            <AgencyCodeBoxes
+              value={smsCode}
+              onChange={(v) => {
+                setSmsCode(v);
+                setError(false);
+              }}
+              error={error}
+              disabled={locked}
+              label="Code from your phone"
+            />
+          </div>
+        ) : null}
         <div className="flex flex-col items-center gap-[4px] font-sans text-[12px] leading-[14px] text-[#70706e]">
           <p className="m-0 flex items-center gap-[8px]">
             <span>Code expires in</span>

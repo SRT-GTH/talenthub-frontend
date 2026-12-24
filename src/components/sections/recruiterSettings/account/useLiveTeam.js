@@ -111,7 +111,9 @@ export const useLiveTeam = () => {
   return {
     ...state,
     reload,
-    invite: (email, role) => after(api.post('/recruiter/team/invites', { email, role })),
+    // `phone` (optional, 24 Dec 2026): the invite also goes by text.
+    invite: (email, role, phone) =>
+      after(api.post('/recruiter/team/invites', { email, role, ...(phone ? { phone } : {}) })),
     cancelInvite: (email) => after(api.post('/recruiter/team/invites/cancel', { email })),
     setRole: (entityId, role) =>
       after(api.put(`/recruiter/team/members/${entityId}/role`, { role })),

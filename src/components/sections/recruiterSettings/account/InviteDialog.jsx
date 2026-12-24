@@ -20,7 +20,8 @@ const DIALOG_BUTTON = '!h-[48px] !py-0';
  * ⚠️ ASSUMPTION: validation (well-formed address, not already on the team, a free seat) and its messages are not drawn.
  */
 // Live extras: roleOptions (Admin, Recruiter), body (the real organisation), hideAccess (per-job access isn't built),
-// footerNote (replaces the seats line; '' hides it), busy (while sending).
+// footerNote (replaces the seats line; '' hides it), busy (while sending), withPhone (24 Dec 2026: an optional phone number that
+// also gets the invite by text, in case the email doesn't arrive; onSend then carries `phone`).
 const InviteDialog = ({
   initialEmail = '',
   roleOpen = false,
@@ -34,8 +35,10 @@ const InviteDialog = ({
   hideAccess = false,
   footerNote,
   busy = false,
+  withPhone = false,
 }) => {
   const [email, setEmail] = useState(initialEmail);
+  const [phone, setPhone] = useState('');
   const [role, setRole] = useState(INVITE_DIALOG.defaultRole);
   const [access, setAccess] = useState('all');
   const [menuOpen, setMenuOpen] = useState(roleOpen);
@@ -50,7 +53,12 @@ const InviteDialog = ({
       : duplicate
         ? INVITE_DIALOG.errors.duplicate
         : '';
-  const canSend = EMAIL_OK.test(trimmed) && !duplicate && seatsLeft > 0;
+  const phoneDigits = phone.replace(/\D/g, '');
+  const phoneError =
+    withPhone && phone.trim() && (phoneDigits.length < 9 || phoneDigits.length > 15)
+      ? 'Use a phone number like 024 412 3456'
+      : '';
+  const canSend = EMAIL_OK.test(trimmed) && !duplicate && seatsLeft > 0 && !phoneError;
   log('render', { role, access, canSend, menuOpen, seatsLeft });
 
   const send = () => {
@@ -59,8 +67,13 @@ const InviteDialog = ({
       log('send blocked', { valid: EMAIL_OK.test(trimmed), duplicate, seatsLeft });
       return;
     }
-    log('send', { role, access });
-    onSend({ email: trimmed, role, access });
+    log('send', { role, access, withPhone: Boolean(phone.trim()) });
+    onSend({
+      email: trimmed,
+      role,
+      access,
+      ...(withPhone && phone.trim() ? { phone: phone.trim() } : {}),
+    });
   };
 
   return (
@@ -111,6 +124,23 @@ const InviteDialog = ({
           if (event.key === 'Enter') send();
         }}
       />
+      {withPhone ? (
+        <TextInput
+          label="Phone number"
+          optional
+          type="tel"
+          autoComplete="off"
+          placeholder="024 412 3456"
+          value={phone}
+          onChange={(event) => setPhone(event.target.value)}
+          error={phoneError || undefined}
+          helperText={
+            phoneError
+              ? undefined
+              : 'We’ll also text them the invite, in case the email doesn’t arrive.'
+          }
+        />
+      ) : null}
       <div className={menuOpen ? '' : 'pb-[23px]'}>
         <RoleSelect
           label={INVITE_DIALOG.roleLabel}

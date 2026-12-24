@@ -30,14 +30,23 @@ const slugify = (name) =>
 export const institutionSignupCheck = ({ gesNumber, email }) =>
   api.post('/institution-signup/check', { gesNumber, email }).then(body);
 
-/** POST /auth/contact-verification/send -> { challengeToken, maskedEmail } */
-export const sendInstitutionCode = ({ email, firstName }) =>
-  api.post('/auth/contact-verification/send', { email, firstName }).then((r) => r.data);
-
-/** POST /auth/contact-verification/verify -> { verificationToken } */
-export const verifyInstitutionCode = ({ challengeToken, otp }) =>
+/**
+ * POST /auth/contact-verification/send -> { challengeToken, maskedEmail, maskedPhone?, requiresBothCodes }
+ * 24 Dec 2026: with the contact phone the code also goes by text (or the phone gets its own code with "both codes").
+ */
+export const sendInstitutionCode = ({ email, firstName, phone }) =>
   api
-    .post('/auth/contact-verification/verify', { challengeToken, otp: String(otp) })
+    .post('/auth/contact-verification/send', { email, firstName, ...(phone ? { phone } : {}) })
+    .then((r) => r.data);
+
+/** POST /auth/contact-verification/verify { challengeToken, otp, smsOtp? } -> { verificationToken } */
+export const verifyInstitutionCode = ({ challengeToken, otp, smsOtp }) =>
+  api
+    .post('/auth/contact-verification/verify', {
+      challengeToken,
+      otp: String(otp),
+      ...(smsOtp ? { smsOtp: String(smsOtp) } : {}),
+    })
     .then((r) => r.data);
 
 /**

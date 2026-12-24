@@ -22,7 +22,8 @@ const log = debug('LoginSteps');
  * Pieces shared by every log-in screen (the main /login and the parent log-in):
  *   DangerAlertIcon  — 16px circle-bang glyph for field errors and the toast
  *   AuthErrorToast   — "Incorrect … Or Password" danger toast (panel on desktop, inline on phones)
- *   LoginOtpStep     — step 2: the 6-digit code emailed after a correct password
+ *   LoginOtpStep     — step 2: the 6-digit code sent after a correct password (email, and by text when the account has a
+ *                      phone; with the platform setting "both codes" the phone gets its own code and both are entered)
  */
 
 export const DangerAlertIcon = ({ className }) => (
@@ -88,23 +89,33 @@ export const AuthErrorToast = ({
 export const LoginOtpStep = ({
   identity,
   maskedEmail,
+  maskedPhone = '',
+  requiresBothCodes = false,
   onBack,
   accentClassName = 'text-brand-green',
 }) => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [code, setCode] = useState('');
+  // The phone's own code (24 Dec 2026): asked for when the login said so, or when verify-otp answers SMS_OTP_REQUIRED.
+  const [smsCode, setSmsCode] = useState('');
+  const [needSms, setNeedSms] = useState(Boolean(requiresBothCodes));
   const [isVerifying, setIsVerifying] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [isResending, setIsResending] = useState(false);
 
-  const verify = async (value) => {
+  const verify = async (value, smsValue = smsCode) => {
     if (isVerifying || String(value).length !== 6) return;
+    if (needSms && String(smsValue).length !== 6) return;
     setIsVerifying(true);
     setError('');
     try {
-      const { accessToken, user, mfaSetup } = await verifyLoginOtp({ identity, otp: value });
+      const { accessToken, user, mfaSetup } = await verifyLoginOtp({
+        identity,
+        otp: value,
+        smsOtp: needSms ? smsValue : undefined,
+      });
       if (!accessToken) throw new Error('No token returned');
       const home = await resolveHomePath(user);
       // `?next=` from a public page ("log in, then carry on"): followed only when it fits this account (utils/authNext.js).
@@ -118,12 +129,17 @@ export const LoginOtpStep = ({
     } catch (err) {
       log.error('verify failed:', getApiErrorCode(err));
       const apiCode = getApiErrorCode(err);
+      if (apiCode === 'SMS_OTP_REQUIRED') setNeedSms(true);
       setError(
         apiCode === 'INVALID_OTP'
-          ? 'That code is not correct. Please check it and try again.'
-          : apiCode === 'TOO_MANY_ATTEMPTS'
-            ? 'Too many attempts. Request a new code.'
-            : getApiErrorMessage(err)
+          ? needSms
+            ? 'One of the codes is not correct. Please check both and try again.'
+            : 'That code is not correct. Please check it and try again.'
+          : apiCode === 'SMS_OTP_REQUIRED'
+            ? 'Enter the code we texted to your phone as well.'
+            : apiCode === 'TOO_MANY_ATTEMPTS'
+              ? 'Too many attempts. Request a new code.'
+              : getApiErrorMessage(err)
       );
       setIsVerifying(false);
     }
@@ -134,8 +150,10 @@ export const LoginOtpStep = ({
     setIsResending(true);
     setError('');
     try {
-      await resendLoginOtp({ identity });
-      setNotice('A new code is on its way.');
+      const res = await resendLoginOtp({ identity });
+      const both = Boolean((res?.data || res || {}).requiresBothCodes);
+      if (both) setNeedSms(true);
+      setNotice(both ? 'New codes are on their way.' : 'A new code is on its way.');
     } catch (err) {
       setError(getApiErrorMessage(err));
     } finally {
@@ -151,12 +169,45 @@ export const LoginOtpStep = ({
           style={{ fontSize: 'clamp(2rem, 4vw, 4rem)', lineHeight: 1.1 }}
         >
           <span className="block text-black">Check your</span>
-          <span className={`block ${accentClassName}`}>email.</span>
+          <span className={`block ${accentClassName}`}>
+            {maskedPhone || needSms ? 'email and phone.' : 'email.'}
+          </span>
         </h1>
-        <p className="max-w-[380px] text-[14px] max-md:text-[13px] leading-[20px] tracking-[0.2px] text-[#737373]">
-          We sent a 6-digit code to{' '}
-          <span className="font-semibold text-content-primary">{maskedEmail || 'your email'}</span>.
-          Enter it below to finish logging in.
+        <p
+          data-testid="login-code-copy"
+          className="max-w-[380px] text-[14px] max-md:text-[13px] leading-[20px] tracking-[0.2px] text-[#737373]"
+        >
+          {needSms ? (
+            <>
+              We sent one 6-digit code to{' '}
+              <span className="font-semibold text-content-primary">
+                {maskedEmail || 'your email'}
+              </span>{' '}
+              and another by text to{' '}
+              <span className="font-semibold text-content-primary">
+                {maskedPhone || 'your phone'}
+              </span>
+              . Enter both below to finish logging in.
+            </>
+          ) : maskedPhone ? (
+            <>
+              We sent a 6-digit code to{' '}
+              <span className="font-semibold text-content-primary">
+                {maskedEmail || 'your email'}
+              </span>{' '}
+              and by text to{' '}
+              <span className="font-semibold text-content-primary">{maskedPhone}</span>. Enter it
+              below to finish logging in.
+            </>
+          ) : (
+            <>
+              We sent a 6-digit code to{' '}
+              <span className="font-semibold text-content-primary">
+                {maskedEmail || 'your email'}
+              </span>
+              . Enter it below to finish logging in.
+            </>
+          )}
         </p>
         <WavyDivider />
       </header>
@@ -168,18 +219,33 @@ export const LoginOtpStep = ({
           setCode(v);
           if (error) setError('');
         }}
-        onComplete={verify}
+        onComplete={(v) => verify(v)}
         autoFocus
-        label="Verification code"
-        error={error || undefined}
-        helperText={!error ? notice || 'The code expires in 15 minutes.' : undefined}
+        label={needSms ? 'Code from your email' : 'Verification code'}
+        error={(!needSms && error) || undefined}
+        helperText={!error && !needSms ? notice || 'The code expires in 15 minutes.' : undefined}
       />
+
+      {needSms ? (
+        <VerificationCode
+          length={6}
+          value={smsCode}
+          onChange={(v) => {
+            setSmsCode(v);
+            if (error) setError('');
+          }}
+          onComplete={(v) => verify(code, v)}
+          label="Code from your phone (text message)"
+          error={error || undefined}
+          helperText={!error ? notice || 'Both codes expire in 15 minutes.' : undefined}
+        />
+      ) : null}
 
       <Button
         type="button"
         variant="primary"
         size="lg"
-        disabled={code.length !== 6 || isVerifying}
+        disabled={code.length !== 6 || (needSms && smsCode.length !== 6) || isVerifying}
         state={isVerifying ? 'active' : undefined}
         leftIcon={isVerifying ? <LoadingSpinner stroke="#EBF1EC" /> : undefined}
         rightIcon={<ArrowRightIcon />}
