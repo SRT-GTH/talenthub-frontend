@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { classNames } from '../../../utils/classNames.js';
 import { debug } from '../../../utils/debug.js';
 import {
@@ -36,6 +36,13 @@ import {
   searchHelp as searchHelpTalent,
 } from './helpData.js';
 import iconSearch from '../../../assets/notifications/help/search.svg';
+import {
+  BUDDY_ROUTE,
+  FEE_ARTICLE_ID,
+  SUPPORT_PHONE,
+  helpArticle,
+  supportWhatsappUrl,
+} from './helpArticles.js';
 
 const log = debug('HelpSupportPage');
 
@@ -72,6 +79,21 @@ const CONTACT_ICONS = {
 
 const CARD = 'rounded-[20px] border border-solid border-[rgba(28,42,33,0.1)] bg-white';
 
+// A question's answer: its own text, or the help article it points to (the fee article opens as a page).
+const answerOf = (item) =>
+  item.answer ??
+  (typeof item.article === 'string' && item.article !== FEE_ARTICLE_ID
+    ? (helpArticle(item.article)?.answer ?? null)
+    : null);
+
+// "Report a problem" (talent): Contact support, started as a recruiter report, so it reaches the GTH team.
+const REPORT_A_RECRUITER = {
+  help: 'contact',
+  type: 'employer',
+  subject: 'Report a recruiter',
+  q: null,
+};
+
 const HelpSupportPage = ({ settings, data, requests, ContactView }) => {
   const [params] = useSearchParams();
   const help = settings?.help ?? null;
@@ -107,6 +129,7 @@ const HelpSupportPage = ({ settings, data, requests, ContactView }) => {
 
 /* The Help centre itself (HS-01), split out so the live requests hook only runs here. */
 const HelpCentre = ({ settings, help, q, openFaq, setOpenFaq, data, ownRequests }) => {
+  const navigate = useNavigate();
   const live = useMyRequests({ enabled: !ownRequests });
   const requests = ownRequests ?? live;
   const HS_COPY = data?.copy ?? HS_COPY_TALENT;
@@ -134,9 +157,11 @@ const HelpCentre = ({ settings, help, q, openFaq, setOpenFaq, data, ownRequests 
 
   const onFaq = (item) => {
     log('faq', item.id);
-    if (item.article) {
+    if (item.article === true) {
       settings.update({ help: 'article', q: null });
-    } else if (item.answer) {
+    } else if (item.article === FEE_ARTICLE_ID) {
+      settings.update({ help: 'article', id: FEE_ARTICLE_ID, q: null });
+    } else if (answerOf(item)) {
       setOpenFaq((cur) => (cur === item.id ? null : item.id));
     } else {
       // No answer text is drawn for this question: show it as a search in the Help pop-over.
@@ -177,7 +202,8 @@ const HelpCentre = ({ settings, help, q, openFaq, setOpenFaq, data, ownRequests 
                       aria-label={`${t.title}. ${t.hint}`}
                       onClick={() => {
                         log('topic', t.id);
-                        settings.update({ help: 'page', q: null });
+                        // Talent: the pop-over lists that topic's answers (`topic`).
+                        settings.update({ help: 'page', topic: data ? null : t.id, q: null });
                       }}
                       className={classNames(
                         CARD,
@@ -222,7 +248,8 @@ const HelpCentre = ({ settings, help, q, openFaq, setOpenFaq, data, ownRequests 
                 {HS_COPY.popularTitle}
               </h2>
               {HS_FAQ.map((item) => {
-                const open = item.answer && openFaq === item.id;
+                const answer = answerOf(item);
+                const open = answer && openFaq === item.id;
                 const Chevron = open ? HelpFaqChevronUpIcon : HelpFaqChevronDownIcon;
                 return (
                   <div
@@ -234,7 +261,7 @@ const HelpCentre = ({ settings, help, q, openFaq, setOpenFaq, data, ownRequests 
                   >
                     <button
                       type="button"
-                      aria-expanded={item.answer ? Boolean(open) : undefined}
+                      aria-expanded={answer ? Boolean(open) : undefined}
                       onClick={() => onFaq(item)}
                       className={classNames(
                         'flex w-full cursor-pointer items-center gap-[12px] text-left',
@@ -248,7 +275,7 @@ const HelpCentre = ({ settings, help, q, openFaq, setOpenFaq, data, ownRequests 
                     </button>
                     {open && (
                       <p className="m-0 font-sans text-[14px] leading-[1.5] text-[#595959]">
-                        {item.answer}
+                        {answer}
                       </p>
                     )}
                   </div>
@@ -268,7 +295,9 @@ const HelpCentre = ({ settings, help, q, openFaq, setOpenFaq, data, ownRequests 
                 <HelpButton
                   size="xl"
                   className="!px-[34px]"
-                  onClick={() => settings.update({ help: 'report', q: null })}
+                  onClick={() =>
+                    settings.update(data ? { help: 'report', q: null } : REPORT_A_RECRUITER)
+                  }
                 >
                   {HS_SAFETY.action}
                 </HelpButton>
@@ -299,17 +328,38 @@ const HelpCentre = ({ settings, help, q, openFaq, setOpenFaq, data, ownRequests 
               >
                 {HS_COPY.talkTitle}
               </h2>
-              {HS_CONTACTS.map((c) => {
+              {HS_CONTACTS.filter((c) =>
+                // WhatsApp and phone show only once a real number is configured (helpArticles.js).
+                c.id === 'call'
+                  ? Boolean(SUPPORT_PHONE)
+                  : c.id === 'whatsapp' && !data
+                    ? Boolean(supportWhatsappUrl())
+                    : true
+              ).map((c) => {
                 const Icon = CONTACT_ICONS[c.icon];
-                const href = c.id === 'call' ? 'tel:0302220000' : undefined;
+                const href =
+                  c.id === 'call'
+                    ? `tel:${SUPPORT_PHONE.replace(/[^0-9+]/g, '')}`
+                    : c.id === 'whatsapp' && !data
+                      ? supportWhatsappUrl()
+                      : undefined;
                 const Tag = href ? 'a' : 'button';
+                const hint = c.id === 'call' ? SUPPORT_PHONE : c.hint;
                 return (
                   <Tag
                     key={c.id}
                     {...(href ? { href } : { type: 'button' })}
+                    {...(href && c.id === 'whatsapp'
+                      ? { target: '_blank', rel: 'noopener noreferrer' }
+                      : {})}
                     onClick={() => {
                       log('contact', c.id);
-                      data?.onContact?.(c.id); // recruiter (add-only): routes a contact row; talent unchanged
+                      if (data) {
+                        data.onContact?.(c.id); // recruiter (add-only): routes a contact row
+                        return;
+                      }
+                      if (c.id === 'buddy') navigate(BUDDY_ROUTE);
+                      else if (c.id === 'email') settings.update({ help: 'contact', q: null });
                     }}
                     className={classNames(
                       'flex w-full cursor-pointer items-center gap-[12px] rounded-[14px] bg-[#f8f8f4] p-[12px] text-left no-underline',
@@ -323,7 +373,7 @@ const HelpCentre = ({ settings, help, q, openFaq, setOpenFaq, data, ownRequests 
                       <span className="font-sans text-[14.5px] font-semibold text-[#1c2a21]">
                         {c.title}
                       </span>
-                      <span className="font-sans text-[12.5px] text-[#595959]">{c.hint}</span>
+                      <span className="font-sans text-[12.5px] text-[#595959]">{hint}</span>
                     </span>
                     <HelpContactChevronRightIcon className="size-[18px] shrink-0" />
                   </Tag>

@@ -1,4 +1,4 @@
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { classNames } from '../../../utils/classNames.js';
 import { debug } from '../../../utils/debug.js';
 import { HelpMailInkIcon } from '../../shared/assets.jsx';
@@ -9,8 +9,17 @@ import {
   HP_DEFAULT_QUERY,
   HP_PAGE_ROWS,
   HP_POPULAR_ROWS,
+  HS_TOPICS,
   searchHelp,
 } from './helpData.js';
+import {
+  BUDDY_ROUTE,
+  helpPageFor,
+  pageArticleRows,
+  pageLabelFor,
+  supportWhatsappUrl,
+  topicArticleRows,
+} from './helpArticles.js';
 import iconClose from '../../../assets/notifications/help/close.svg';
 import iconSearch from '../../../assets/notifications/help/search.svg';
 import iconBulb from '../../../assets/notifications/help/bulb.svg';
@@ -89,17 +98,39 @@ const HelpPopoverFlow = ({ home, flow, q, pos, cardRef, close, data = TALENT_DAT
   const { copy, pageRows, popularRows, search: searchHelpFn, defaultQuery, helpRoute } = data;
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const [params] = useSearchParams();
   const onHelpPage = pathname === helpRoute;
+  const talent = data === TALENT_DATA;
+
+  // Talent "For this page": the page the pop-over is open on, or the Help centre topic it was opened from.
+  const topic = talent ? HS_TOPICS.find((t) => t.id === params.get('topic')) : null;
+  const helpPage = talent ? helpPageFor(pathname) : null;
+  const shownPageRows = !talent
+    ? pageRows
+    : topic
+      ? topicArticleRows(topic.id)
+      : pageArticleRows(helpPage);
+  const shownPageLabel = !talent
+    ? copy.pageLabel
+    : topic
+      ? `TOPIC · ${topic.title.toUpperCase()}`
+      : pageLabelFor(helpPage);
+  // Popular rows that "For this page" already lists aren't repeated.
+  const shownPopularRows = popularRows.filter(
+    (r) => !talent || !shownPageRows.some((p) => p.article && p.article === r.article)
+  );
+  const whatsapp = supportWhatsappUrl();
 
   const query = flow === 'page' ? '' : (q ?? defaultQuery[flow] ?? '');
   const results = flow === 'page' ? [] : searchHelpFn(query);
   const view = flow === 'page' ? 'page' : results.length > 0 ? 'results' : 'none';
   log('render', { flow, query, view, results: results.length });
 
-  const go = (state) => {
-    log('go', state);
-    if (onHelpPage) home.update({ help: state, q: null });
-    else navigate(`${helpRoute}?help=${state}`);
+  // `extra`: more query params for the Help centre state (an article `id`, a contact `subject`).
+  const go = (state, extra = {}) => {
+    log('go', state, extra);
+    if (onHelpPage) home.update({ help: state, q: null, topic: null, ...extra });
+    else navigate(`${helpRoute}?${new URLSearchParams({ help: state, ...extra })}`);
   };
 
   const onType = (value) => {
@@ -110,15 +141,33 @@ const HelpPopoverFlow = ({ home, flow, q, pos, cardRef, close, data = TALENT_DAT
     }
     const next = searchHelpFn(value).length > 0 ? 'searching' : 'none';
     log('branch: query', { value, next });
-    home.update({ help: next, q: value });
+    home.update({ help: next, q: value, topic: null });
   };
 
   const openRow = (row) => {
+    if (typeof row.article === 'string') {
+      go('article', { id: row.article });
+      return;
+    }
     if (row.article) {
       go('article');
       return;
     }
     log('row without a drawn article', row.title);
+  };
+
+  const askBuddy = () => {
+    if (data.onAsk) data.onAsk();
+    else if (talent) navigate(BUDDY_ROUTE);
+    else log('ask buddy');
+  };
+
+  // The guided tour (NU-02) lives on /home.
+  const replayTour = () => {
+    if (data.onReplay) data.onReplay();
+    else if (!talent) log('replay the tour');
+    else if (pathname !== '/home') navigate('/home?new=tour');
+    else home.update({ help: null, q: null, topic: null, new: 'tour' });
   };
 
   const onCentre = () => {
@@ -152,7 +201,11 @@ const HelpPopoverFlow = ({ home, flow, q, pos, cardRef, close, data = TALENT_DAT
               {copy.title}
             </h2>
             <p className="m-0 font-sans text-[13px] leading-[1.2] text-[#595959]">
-              {view === 'page' ? copy.subtitleDefault : copy.subtitleSearch}
+              {view !== 'page'
+                ? copy.subtitleSearch
+                : topic
+                  ? `Answers about ${topic.title.toLowerCase()}`
+                  : copy.subtitleDefault}
             </p>
           </div>
           <button
@@ -190,14 +243,14 @@ const HelpPopoverFlow = ({ home, flow, q, pos, cardRef, close, data = TALENT_DAT
         {view === 'page' && (
           <>
             <div className="flex w-full flex-col items-start gap-[8px]">
-              <span className={SECTION_LABEL}>{copy.pageLabel}</span>
-              {pageRows.map((r) => (
+              <span className={SECTION_LABEL}>{shownPageLabel}</span>
+              {shownPageRows.map((r) => (
                 <HelpRow key={r.id} icon={r.icon} title={r.title} onClick={() => openRow(r)} />
               ))}
             </div>
             <div className="flex w-full flex-col items-start gap-[8px]">
               <span className={SECTION_LABEL}>{copy.popularLabel}</span>
-              {popularRows.map((r) => (
+              {shownPopularRows.map((r) => (
                 <HelpRow key={r.id} icon={r.icon} title={r.title} onClick={() => openRow(r)} />
               ))}
             </div>
@@ -207,18 +260,23 @@ const HelpPopoverFlow = ({ home, flow, q, pos, cardRef, close, data = TALENT_DAT
                 size="md"
                 className="min-w-px flex-1"
                 icon={<img src={iconBulb} alt="" aria-hidden="true" className="size-[20px]" />}
-                onClick={() => (data.onAsk ? data.onAsk() : log('ask buddy'))}
+                onClick={askBuddy}
               >
                 {copy.buddy}
               </HelpButton>
-              <HelpButton
-                size="md"
-                className="min-w-px flex-1"
-                icon={<img src={iconWhatsapp} alt="" aria-hidden="true" className="size-[20px]" />}
-                onClick={() => log('whatsapp')}
-              >
-                {copy.whatsapp}
-              </HelpButton>
+              {/* Shown only once a WhatsApp support number is configured (helpArticles.js). */}
+              {whatsapp && (
+                <HelpButton
+                  size="md"
+                  className="min-w-px flex-1"
+                  icon={
+                    <img src={iconWhatsapp} alt="" aria-hidden="true" className="size-[20px]" />
+                  }
+                  onClick={() => window.open(whatsapp, '_blank', 'noopener,noreferrer')}
+                >
+                  {copy.whatsapp}
+                </HelpButton>
+              )}
             </div>
           </>
         )}
@@ -245,11 +303,7 @@ const HelpPopoverFlow = ({ home, flow, q, pos, cardRef, close, data = TALENT_DAT
               <span className="min-w-px flex-1 font-sans text-[13px] font-medium leading-[1.2] text-[#1c2a21]">
                 {copy.notFound}
               </span>
-              <HelpButton
-                tone="primary"
-                size="sm"
-                onClick={() => (data.onAsk ? data.onAsk() : log('ask buddy'))}
-              >
+              <HelpButton tone="primary" size="sm" onClick={askBuddy}>
                 {copy.buddy}
               </HelpButton>
             </div>
@@ -276,7 +330,7 @@ const HelpPopoverFlow = ({ home, flow, q, pos, cardRef, close, data = TALENT_DAT
                 size="md"
                 className="min-w-px flex-1"
                 icon={<img src={iconBulb} alt="" aria-hidden="true" className="size-[20px]" />}
-                onClick={() => (data.onAsk ? data.onAsk() : log('ask buddy'))}
+                onClick={askBuddy}
               >
                 {copy.buddy}
               </HelpButton>
@@ -284,14 +338,21 @@ const HelpPopoverFlow = ({ home, flow, q, pos, cardRef, close, data = TALENT_DAT
                 size="md"
                 className="min-w-px flex-1"
                 icon={<HelpMailInkIcon className="size-[20px]" />}
-                onClick={() => go('contact')}
+                onClick={() =>
+                  go('contact', query ? { subject: `Help with: ${query}`.slice(0, 120) } : {})
+                }
               >
                 {copy.contact}
               </HelpButton>
             </div>
             <button
               type="button"
-              onClick={() => log('suggest a help article')}
+              onClick={() =>
+                go('contact', {
+                  type: 'general',
+                  subject: `Help article idea: ${query}`.slice(0, 120),
+                })
+              }
               className={classNames(
                 'flex w-full cursor-pointer items-center justify-center font-sans text-[13px] font-semibold leading-[1.2] text-[#387440]',
                 FOCUS_RING
@@ -304,7 +365,7 @@ const HelpPopoverFlow = ({ home, flow, q, pos, cardRef, close, data = TALENT_DAT
 
         <Footer
           copy={copy}
-          onReplay={() => (data.onReplay ? data.onReplay() : log('replay the tour'))}
+          onReplay={replayTour}
           onShortcuts={() => home.update({ help: 'shortcuts', q: null })}
           onCentre={onCentre}
         />

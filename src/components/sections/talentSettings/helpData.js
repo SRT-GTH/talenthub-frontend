@@ -8,6 +8,14 @@
  * Swap this module for an API later; keep the shapes.
  */
 
+import {
+  FEE_ARTICLE_ID,
+  POPULAR_ARTICLES,
+  articleRows,
+  pageArticleRows,
+  searchArticles,
+} from './helpArticles.js';
+
 export const HELP_ROUTE = '/settings/help';
 
 /* ---- HS-01 Help and support page ---- */
@@ -42,14 +50,28 @@ export const HS_FAQ = [
     answer:
       'Fit scores show once your profile reaches Discoverable (3 of 9 stages). Finish Avatar, Interests and Personality and they appear on every role.',
   },
-  { id: 'hide-profile', question: 'How do I hide my profile from my employer?' },
-  { id: 'fee', question: 'A recruiter asked me to pay a fee. What do I do?', article: true },
-  { id: 'no-data', question: 'Can I use GTH without data?' },
+  // `article`: the help article that answers it (helpArticles.js). The fee article opens as its own page;
+  // the others open in place.
+  {
+    id: 'hide-profile',
+    question: 'How do I hide my profile from my employer?',
+    article: 'privacy.hide-from-my-employer',
+  },
+  {
+    id: 'fee',
+    question: 'A recruiter asked me to pay a fee. What do I do?',
+    article: FEE_ARTICLE_ID,
+  },
+  {
+    id: 'real-recruiter',
+    question: 'How do I know a recruiter is real?',
+    article: 'recruiters.is-it-real',
+  },
 ];
 
 export const HS_SAFETY = {
   title: 'GTH and real recruiters never ask you to pay',
-  body: 'If anyone asks for money, a fee or your MoMo PIN, report them from the chat.',
+  body: 'If anyone asks for money, a fee or your MoMo PIN, block them and tell GTH support.',
   action: 'Report a problem',
 };
 
@@ -98,70 +120,17 @@ export const HP_COPY = {
   noResultsBody: 'Try fewer words, or ask a person. Career Buddy can usually help straight away.',
 };
 
-// Link rows (title only). `icon` keys map to the row icons; `to` is a drawn destination.
-export const HP_PAGE_ROWS = [
-  { id: 'discoverable', icon: 'help', title: 'What does Discoverable mean?' },
-  { id: 'fit-score-worked', icon: 'help', title: 'How is my fit score worked out?' },
-  { id: 'hide-profile', icon: 'help', title: 'How do I hide my profile from my employer?' },
-];
+// Rows are help articles (helpArticles.js): `article` is the id each row opens. "For this page" follows
+// the page the pop-over is open on; these are the Home rows.
+export const HP_PAGE_ROWS = pageArticleRows('home');
 
-export const HP_POPULAR_ROWS = [
-  {
-    id: 'fee',
-    icon: 'shield',
-    title: 'A recruiter asked me to pay a fee. What do I do?',
-    article: true,
-  },
-  { id: 'no-data', icon: 'info', title: 'Can I use GTH without data?' },
-  { id: 'verify-skill', icon: 'verified', title: 'How do I verify a skill?' },
-];
-
-// Searchable corpus. Entries with `preview` + `category` are drawn as "Help result" rows (HP-02);
-// entries without are drawn in the article's RELATED / contact "Link" row style.
-export const HP_CORPUS = [
-  {
-    id: 'fee',
-    icon: 'shield',
-    title: 'A recruiter asked me to pay a fee. What do I do?',
-    preview: 'Never pay. Report the chat and we review it within 24 hours.',
-    category: 'Safety',
-    article: true,
-  },
-  {
-    id: 'gth-fees',
-    icon: 'info',
-    title: 'Are there fees to use Ghana Talent Hub?',
-    preview: 'GTH is free for talents. Premium never blocks your matches.',
-    category: 'Account',
-  },
-  {
-    id: 'course-fees',
-    icon: 'file',
-    title: 'Course fees and free learning paths',
-    preview: 'Most courses are free. Paid ones show the price up front.',
-    category: 'Learning',
-  },
-  ...HP_PAGE_ROWS.map((r) => ({ id: r.id, icon: 'help', title: r.title })),
-  { id: 'no-data', icon: 'info', title: 'Can I use GTH without data?' },
-  { id: 'verify-skill', icon: 'verified', title: 'How do I verify a skill?' },
-  { id: 'fake-job', icon: 'file', title: 'How to spot a fake job post' },
-  { id: 'block-report', icon: 'file', title: 'How do I block or report someone?' },
-  { id: 'after-report', icon: 'file', title: 'What happens after I report?' },
-  { id: 'fit-score', icon: 'help', title: 'Why can I not see my fit score?' },
-];
+export const HP_POPULAR_ROWS = articleRows(POPULAR_ARTICLES);
 
 // States as drawn (HP-02 query “fee”, HP-03 query “nss posting letter”).
 export const HP_DEFAULT_QUERY = { searching: 'fee', none: 'nss posting letter' };
 
-export const searchHelp = (query) => {
-  const q = query.trim().toLowerCase();
-  if (!q) return [];
-  const hits = HP_CORPUS.filter(
-    (i) => i.title.toLowerCase().includes(q) || i.preview?.toLowerCase().includes(q)
-  );
-  // Drawn results (with preview + category) first, then plain title links.
-  return [...hits.filter((h) => h.preview), ...hits.filter((h) => !h.preview)];
-};
+// Every help article, best match first (helpArticles.js searchArticles).
+export const searchHelp = (query) => searchArticles(query);
 
 /* ---- HP-08 Keyboard shortcuts ---- */
 export const SHORTCUTS_COPY = {
@@ -216,27 +185,20 @@ export const ARTICLE = {
       body: 'Even if they promise a refund or say the job will go to someone else.',
     },
     {
-      title: 'Report the chat',
-      body: 'Open the conversation, tap  ⋯  then Report. Pick “Asked me to pay money”.',
-    },
-    {
       title: 'Block them',
-      body: 'Blocking stops new messages. They won’t know you reported them.',
+      body: 'Go to Settings  ›  Profile and privacy  ›  Blocked recruiters and companies. They can’t find or open your profile, and they aren’t told.',
     },
     {
-      title: 'We review within 24 hours',
-      body: 'Our Accra team checks every report and tells you what we did in your inbox.',
+      title: 'Tell GTH support',
+      body: 'Use Report a problem on this page. Say who asked and what they said, and a person from the GTH team replies in the app.',
     },
   ],
   alreadyPaid:
     'Already paid? Call your mobile money provider straight away to try to reverse it, then report the chat so we can stop them reaching others.',
   helpful: { question: 'Was this helpful?', yes: 'Yes', no: 'No' },
   relatedLabel: 'RELATED',
-  related: [
-    'How to spot a fake job post',
-    'How do I block or report someone?',
-    'What happens after I report?',
-  ],
+  // Help article ids (helpArticles.js).
+  related: ['recruiters.is-it-real', 'privacy.block-someone', 'recruiters.message-requests'],
   stuck: {
     title: 'Still stuck?',
     body: 'Talk to Career Buddy or a real person.',
@@ -254,7 +216,7 @@ export const ARTICLE = {
 /* ---- HP-07 Report a problem (modal over the article) ---- */
 export const REPORT = {
   title: 'Report a problem',
-  subtitle: 'Kwame Asante · Product Analyst role · Hubtel',
+  subtitle: '',
   question: 'What happened?',
   options: [
     'Asked me to pay money',
@@ -264,7 +226,7 @@ export const REPORT = {
     'Something else',
   ],
   detailsLabel: 'Add details (optional)',
-  detailsValue: 'He said I must pay GHS 200 for “processing” before the interview.',
+  detailsValue: '',
   blockTitle: 'Also block this recruiter',
   blockBody: 'They won’t know you reported or blocked them.',
   cancel: 'Cancel',
@@ -304,7 +266,8 @@ export const CONTACT = {
   send: 'Send to support',
   beforeTitle: 'Before you send',
   beforeBody: 'These might answer it straight away:',
-  before: ['A recruiter asked me to pay a fee. What do I do?', 'How to spot a fake job post'],
+  // Help article ids (helpArticles.js).
+  before: [FEE_ARTICLE_ID, 'recruiters.is-it-real'],
 };
 
 /* ---- HP-06 Request sent (modal over the contact page) ---- */

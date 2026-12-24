@@ -1,0 +1,1653 @@
+[
+  {
+    "id": "account.change-password",
+    "domain": "account",
+    "title": "How do I change my password?",
+    "questions": [
+      "how do i change my password",
+      "what are the password rules",
+      "will changing my password log me out"
+    ],
+    "keywords": ["password", "rules", "change"],
+    "answer": "Change it in Settings under Security. Your new password needs at least 8 characters, including a number or symbol, and can't be your current one. Changing it logs you out on your other devices.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "account.hide-for-a-while",
+    "domain": "account",
+    "title": "Can I hide my profile for a while?",
+    "questions": [
+      "can i hide my profile for a while",
+      "how do i stop recruiters finding me",
+      "i want to take a break"
+    ],
+    "keywords": ["hide", "break", "while", "pause"],
+    "answer": "Turn on Pause my profile in Settings under Data and account. Recruiters can't find you until you unpause, and nothing on your profile changes.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "account.login-code",
+    "domain": "account",
+    "title": "Why do I need a code to log in?",
+    "questions": [
+      "why do i need a code to log in",
+      "i didn't get my login code",
+      "my code expired",
+      "too many wrong attempts",
+      "can i get the code by sms"
+    ],
+    "keywords": ["code", "otp", "expired", "attempts", "sms"],
+    "answer": "After your password, GTH emails a 6-digit code to finish logging in. It lasts 15 minutes; if it has expired or you've entered a wrong code 5 times, ask for a new one. Codes go to your email, not by SMS, so check your inbox and spam folder.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "account.sign-up",
+    "domain": "account",
+    "title": "How do I sign up?",
+    "questions": [
+      "how do i sign up",
+      "what do i need to register",
+      "how do i create an account",
+      "can i join from jhs"
+    ],
+    "keywords": ["sign", "register", "create", "account", "join"],
+    "answer": "Sign up with your date of birth, your education level and your contact details, including an email and phone number. If you're under 18 you also give a parent or guardian's email. Primary school pupils can't join yet.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "account.turn-account-back-on",
+    "domain": "account",
+    "title": "How do I turn my account back on?",
+    "questions": [
+      "how do i turn my account back on",
+      "i turned off my account by mistake",
+      "can i reactivate my account",
+      "what happens when i turn off my account"
+    ],
+    "keywords": ["reactivate", "back", "turned", "off", "mistake"],
+    "answer": "Just log in again with your email and password and your account turns back on, with your profile, applications, skills and messages as they were. While it's off, recruiters can't find or message you.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "applications.apply-twice",
+    "domain": "applications",
+    "title": "Can I apply to the same job twice?",
+    "questions": [
+      "can i apply to the same job twice",
+      "it says i have already applied",
+      "why can't i reapply"
+    ],
+    "keywords": ["twice", "already", "reapply", "again"],
+    "answer": "No, you can have only one active application per role. If you withdraw it, you can apply again while the role is still open.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "applications.check-status",
+    "domain": "applications",
+    "title": "How do I check my application status?",
+    "questions": [
+      "how do i check my application status",
+      "where can i see my applications",
+      "has the recruiter seen my application",
+      "what does my application status mean"
+    ],
+    "keywords": ["status", "track", "progress"],
+    "answer": "Your applications move through 5 steps: Sent, Seen, Shortlisted, Interview and Offer. Each one shows its status, such as \"Seen by\" the recruiter's name or \"Interview being arranged\". You also get application updates in the ways you chose in Settings > Notifications.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "applications.how-to-apply",
+    "domain": "applications",
+    "title": "How do I apply for a job on GTH?",
+    "questions": [
+      "how do i apply for a job on gth",
+      "do i need a cv to apply",
+      "how do i send my application",
+      "can i hide part of my profile when applying"
+    ],
+    "keywords": ["cv", "resume", "send", "hide"],
+    "answer": "Open the role and tap Apply: you apply with your GTH profile, so you don't need a CV. Before you send it you can hide some profile sections from that recruiter. A copy of your profile is saved with the application.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "applications.incomplete-profile",
+    "domain": "applications",
+    "title": "Can I apply with an incomplete profile?",
+    "questions": [
+      "can i apply with an incomplete profile",
+      "do i need to finish my profile before applying",
+      "why did i get a warning when i applied"
+    ],
+    "keywords": ["incomplete", "unfinished", "warning", "40"],
+    "answer": "Yes, you can still apply. If your profile is under 40% complete, you see a warning, because a fuller profile improves your chances.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "applications.not-selected",
+    "domain": "applications",
+    "title": "I was not selected. What should I do?",
+    "questions": [
+      "i was not selected what should i do",
+      "why was my application rejected",
+      "what does not this time mean",
+      "how do i do better next time"
+    ],
+    "keywords": ["rejected", "selected", "unsuccessful", "better"],
+    "answer": "\"Not this time\" means the recruiter did not move your application forward. Tap \"See what to boost\", or ask me to check your job readiness, to see which skills or profile sections would make your next application stronger.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "applications.respond-to-offer",
+    "domain": "applications",
+    "title": "How do I accept a job offer?",
+    "questions": [
+      "how do i accept a job offer",
+      "can i decline an offer",
+      "my offer expired",
+      "what does offer on the table mean"
+    ],
+    "keywords": ["offer", "accept", "decline", "expired"],
+    "answer": "When your application shows \"Offer on the table\", you can accept or decline it. Some offers have an end date, and after it you can no longer respond.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "applications.withdraw",
+    "domain": "applications",
+    "title": "Can I withdraw an application?",
+    "questions": [
+      "can i withdraw an application",
+      "how do i cancel my application",
+      "i applied by mistake",
+      "can i apply again after withdrawing"
+    ],
+    "keywords": ["withdraw", "cancel", "mistake"],
+    "answer": "Yes. Open the application and choose Withdraw. The recruiter is told you withdrew, and you can apply again while the role is still open.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "assessments.mbti-type",
+    "domain": "assessments",
+    "title": "What is my MBTI type?",
+    "questions": [
+      "what is my mbti type",
+      "can i take the myers briggs test",
+      "am i an intj",
+      "do you use 16 personalities"
+    ],
+    "keywords": ["mbti", "myers", "briggs", "intj"],
+    "answer": "GTH doesn't offer the MBTI test right now. The personality quiz uses the Big Five traits instead, and gives you one of 9 working-style archetypes.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "assessments.personality-vs-interests",
+    "domain": "assessments",
+    "title": "What is the difference between the personality quiz and the career interest quiz?",
+    "questions": [
+      "what is the difference between the personality quiz and the career interest quiz",
+      "which quiz should i take first",
+      "do i need both quizzes",
+      "what is riasec for"
+    ],
+    "keywords": ["difference", "both", "first", "riasec", "personality"],
+    "answer": "The personality quiz measures how you tend to work, using the Big Five traits. The career interest quiz finds the kinds of work you enjoy and gives you a Holland code, which Career Buddy uses to suggest careers. You need both to complete the Full assessment part of MyAssessment.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "assessments.psychometric-availability",
+    "domain": "assessments",
+    "title": "Can I take a numerical reasoning test?",
+    "questions": [
+      "can i take a numerical reasoning test",
+      "where is the aptitude test",
+      "can i take the logical reasoning test",
+      "do you have situational judgement tests"
+    ],
+    "keywords": ["numerical", "logical", "aptitude", "situational", "reasoning"],
+    "answer": "Not yet. Numerical reasoning, logical reasoning and situational judgement tests are planned but can't be taken right now. You can take the personality quiz and the career interest quiz today, and prove skills in Skills Lab.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "assessments.recruiters-see-results",
+    "domain": "assessments",
+    "title": "Do recruiters see my personality results?",
+    "questions": [
+      "do recruiters see my personality results",
+      "will employers see my quiz answers",
+      "what do recruiters see from my assessment",
+      "is my archetype public"
+    ],
+    "keywords": ["recruiters", "see", "answers", "archetype"],
+    "answer": "Yes, recruiters see your personality result, and your archetype shows as a badge on your recruiter card. You can add an optional note of up to 200 characters to give them context. Use \"Preview recruiter view\" on MyAssessment to check what they see.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "assessments.results-feel-wrong",
+    "domain": "assessments",
+    "title": "My personality result feels wrong",
+    "questions": [
+      "my personality result feels wrong",
+      "can i change my quiz result",
+      "i don't agree with my results",
+      "can i edit my personality"
+    ],
+    "keywords": ["wrong", "disagree", "change", "edit", "agree"],
+    "answer": "Results come from your answers, so they can't be edited. When I ask \"Are we spot on?\", tell me what doesn't fit: your comment is saved as feedback alongside the result. The personality stage also says you can retake the quiz any time.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "career-buddy.cancel-or-undo",
+    "domain": "career-buddy",
+    "title": "How do I stop Career Buddy saving something?",
+    "questions": [
+      "don't save that",
+      "how do i cancel",
+      "can i start over",
+      "is there an undo",
+      "i saved the wrong thing"
+    ],
+    "keywords": ["cancel", "undo", "start", "over", "wrong"],
+    "answer": "Before you confirm, say 'cancel' or 'don't save that' and nothing from that section is saved, or just tell Career Buddy which field to change. After saving there's no undo button, but you can change any section by telling Career Buddy what's wrong, for example 'edit my education'.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "career-buddy.change-style",
+    "domain": "career-buddy",
+    "title": "How do I switch to playful?",
+    "questions": [
+      "how do i switch to playful",
+      "what is focused mode",
+      "does playful change the answers",
+      "how do i change the look of the app"
+    ],
+    "keywords": ["playful", "focused", "style", "look", "appearance", "theme"],
+    "answer": "Use the style switch at the top of the screen to choose Focused (calmer and plainer) or Playful (brighter, with game-style touches). It only changes how the screens look; Career Buddy's answers stay the same. Your choice is remembered on the device you're using.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "career-buddy.check-a-skill",
+    "domain": "career-buddy",
+    "title": "Can you check my skills?",
+    "questions": [
+      "can you check my skills",
+      "how do i prove a skill",
+      "can i back up my skill",
+      "how do i get a skill validated"
+    ],
+    "keywords": ["prove", "validate", "evidence", "check", "skill"],
+    "answer": "Ask Career Buddy to check a skill and it asks you 3 questions about how you've used it. If your answers show you can do it, the skill gets 'conversationally validated' evidence on your profile. If not, nothing changes and nothing bad is recorded.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "career-buddy.come-back-to-section",
+    "domain": "career-buddy",
+    "title": "Can I skip a section and come back?",
+    "questions": [
+      "can i skip a section and come back",
+      "i don't want to do this section now",
+      "how do i put a section aside",
+      "how do i continue a section i started"
+    ],
+    "keywords": ["section", "aside", "come back", "continue", "now"],
+    "answer": "Tap 'Not now' or 'Do this later' and Career Buddy puts that section aside and suggests another. When you want to finish it, say 'continue my education' (or whichever section) or tap 'Continue with [section]'.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "career-buddy.dont-know-answer",
+    "domain": "career-buddy",
+    "title": "What if I don’t know the answer to a question?",
+    "questions": [
+      "i don't know the answer",
+      "can i skip this question",
+      "what if i don't have that information",
+      "i don't have a portfolio"
+    ],
+    "keywords": ["skip", "know", "information", "don't"],
+    "answer": "That's fine. Tap 'Skip this question' or just say 'skip' and Career Buddy will move on. You can add the answer later by telling me, for example 'add my portfolio'.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "career-buddy.find-old-chats",
+    "domain": "career-buddy",
+    "title": "Where are my old chats?",
+    "questions": [
+      "where are my old chats",
+      "how do i delete a chat",
+      "can i rename a chat",
+      "how do i find an old conversation",
+      "does a new chat delete my profile"
+    ],
+    "keywords": ["chats", "history", "rename", "pin", "conversation"],
+    "answer": "Open Your chats in Career Buddy to see past conversations by date. You can search, reopen, rename, pin or delete a chat, or start a new one. Starting a new chat or deleting one doesn't change your saved profile.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "career-buddy.leave-and-return",
+    "domain": "career-buddy",
+    "title": "How do I leave and come back later?",
+    "questions": [
+      "how do i leave and come back later",
+      "will i lose my progress if i close the chat",
+      "what does save and exit do",
+      "can i stop and continue tomorrow"
+    ],
+    "keywords": ["leave", "exit", "close", "lose", "progress", "tomorrow"],
+    "answer": "Tap Save & Exit at the top of Career Buddy. Your progress is kept, and you can choose a date for a reminder in the app and by email. When you come back, Career Buddy offers to continue where you stopped.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "career-buddy.past-practice",
+    "domain": "career-buddy",
+    "title": "Can I see my past practice interview?",
+    "questions": [
+      "can i see my past practice interview",
+      "how was my interview scored",
+      "review my last interview",
+      "where is my interview report"
+    ],
+    "keywords": ["review", "past", "scored", "report", "last"],
+    "answer": "Say 'review my past practice' and Career Buddy shows your last finished interview with its score out of 100. Open each question to see your answer, the feedback and a stronger way to say it. Answers are marked on what you say, not on grammar or accent.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "career-buddy.practice-vs-mock",
+    "domain": "career-buddy",
+    "title": "What is the difference between practice and mock interview?",
+    "questions": [
+      "what is the difference between practice and mock interview",
+      "which interview should i choose",
+      "how does the mock interview work",
+      "how many questions are in the interview"
+    ],
+    "keywords": ["practice", "mock", "difference", "questions"],
+    "answer": "A practice interview has 5 questions with a short tip after each answer. A mock interview is more realistic: 6 questions, no tips until the end, and up to 2 follow-up questions if an answer is vague. Both end with a report card and are open once you've finished SHS.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "career-buddy.side-question",
+    "domain": "career-buddy",
+    "title": "Can I ask something else in the middle?",
+    "questions": [
+      "can i ask something else in the middle",
+      "i got sidetracked",
+      "will you forget my section if i ask another question"
+    ],
+    "keywords": ["middle", "sidetracked", "forget", "interrupt"],
+    "answer": "Yes, ask anything. Career Buddy answers, then offers to get back to the section you were building, so nothing you've already told it is lost.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "career-buddy.stop-an-assessment",
+    "domain": "career-buddy",
+    "title": "Can I stop the personality test halfway?",
+    "questions": [
+      "can i stop the personality test halfway",
+      "can i finish the quiz later",
+      "can i retake the test",
+      "i want to do the assessment again"
+    ],
+    "keywords": ["halfway", "pause", "retake", "again", "quiz"],
+    "answer": "Yes. Tap 'Pause the quiz' and your answers so far are kept for later. To try an assessment again, say 'retake' or 'take it again'.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "career-buddy.talk-by-voice",
+    "domain": "career-buddy",
+    "title": "Can I talk instead of typing?",
+    "questions": [
+      "can i talk instead of typing",
+      "can career buddy speak",
+      "how do i change buddy's voice",
+      "voice call"
+    ],
+    "keywords": ["voice", "talk", "speak", "typing", "call"],
+    "answer": "Yes. Start a voice call in Career Buddy and speak; it replies out loud. You can choose one of three voices: Sol, Bruce or Tali.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "career-buddy.university-programmes",
+    "domain": "career-buddy",
+    "title": "What can I study at university?",
+    "questions": [
+      "what can i study at university",
+      "which programmes can i do with general arts",
+      "can i do nursing at ug with my electives",
+      "courses at knust for me"
+    ],
+    "keywords": ["university", "programmes", "knust", "ug", "ucc", "cut-off"],
+    "answer": "If you're in SHS or have finished, ask Career Buddy what you can study and it matches you to programmes at UG, KNUST and UCC using their entry requirements and last published cut-offs. Cut-offs change every year, so always check the university's official admissions page.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "career-buddy.what-buddy-wont-do",
+    "domain": "career-buddy",
+    "title": "What can't Career Buddy do?",
+    "questions": [
+      "what can't career buddy do",
+      "can you do my homework",
+      "can you write my essay for me",
+      "can you do my assignment",
+      "can you play a game with me",
+      "will you save things without asking me"
+    ],
+    "keywords": ["can't", "homework", "essay", "assignment", "game", "limits", "won't"],
+    "answer": "Career Buddy sticks to your profile, careers, learning and opportunities, so it won't help with unrelated things like homework or the weather. Skill games aren't available in chat yet. It never saves a profile section until you confirm it.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "career-buddy.why-locked",
+    "domain": "career-buddy",
+    "title": "Why is this locked?",
+    "questions": [
+      "why is this locked",
+      "why can't i see jobs",
+      "why can't i do interview practice yet",
+      "why do you need my target career"
+    ],
+    "keywords": ["locked", "unlock", "can't", "yet", "target"],
+    "answer": "Some modes depend on your stage. Jobs, internships and interview practice open after SHS; before that, Career Buddy helps you choose electives and explore careers. Readiness scores and learning paths need a career you're aiming for and at least 20% of your profile filled in.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "community.comment-and-like",
+    "domain": "community",
+    "title": "How do I comment on a post?",
+    "questions": [
+      "how do i comment on a post",
+      "why can't i comment",
+      "how do i like a post",
+      "can i reply to a comment"
+    ],
+    "keywords": ["comment", "comments", "like", "reply", "replies"],
+    "answer": "Only members can comment on and like posts, so join the community first. You can reply to a comment, and replies show under the comment they answer. Tap like again to remove your like.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "community.create-own",
+    "domain": "community",
+    "title": "Can I create my own community?",
+    "questions": [
+      "can i create my own community",
+      "how do i start a community",
+      "can i request a new community",
+      "there is no community for my interest"
+    ],
+    "keywords": ["create", "start", "request", "new", "own"],
+    "answer": "Creating or requesting your own community isn't available yet: communities are set up by the GTH team for now. A way for talents to request and start communities is planned.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "community.events-and-mentors",
+    "domain": "community",
+    "title": "Are there community events?",
+    "questions": [
+      "are there community events",
+      "can i find a mentor on gth",
+      "does gth have mentorship",
+      "are there challenges or hackathons"
+    ],
+    "keywords": ["events", "mentor", "mentorship", "challenges", "hackathons", "meetups"],
+    "answer": "Not yet. Community events, mentorship and challenges are planned but not available on GTH today. For now, you can join communities and ask questions there, and use Career Buddy for career guidance.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "community.how-to-join",
+    "domain": "community",
+    "title": "How do I join a community?",
+    "questions": [
+      "how do i join a community",
+      "how do i find a community",
+      "where are the communities",
+      "can i join more than one community",
+      "do i need approval to join a community"
+    ],
+    "keywords": ["join", "communities", "community", "find"],
+    "answer": "Open Community (Find your people), search or browse, and tap Join on a community's card or page. Joining needs no approval, you can join as many communities as you like, and the card then shows You're in.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "community.how-to-leave",
+    "domain": "community",
+    "title": "How do I leave a community?",
+    "questions": [
+      "how do i leave a community",
+      "how do i exit a community",
+      "what happens when i leave a community",
+      "can i rejoin a community"
+    ],
+    "keywords": ["leave", "exit", "rejoin", "quit"],
+    "answer": "Tap Joined on the community's card and choose Leave community. Your posts and comments stay, with your name on them, and you can rejoin any time without approval.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "community.how-to-mute",
+    "domain": "community",
+    "title": "How do I mute a community?",
+    "questions": [
+      "how do i mute a community",
+      "too many notifications from a community",
+      "how do i unmute a community",
+      "can i stop notifications without leaving"
+    ],
+    "keywords": ["mute", "unmute", "notifications", "quiet"],
+    "answer": "Tap Joined on the community's card and choose Mute notifications; choose Unmute notifications to undo it. For now, muting isn't saved to your account, so it may reset when you come back.",
+    "related": ["community.how-to-leave"],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "community.how-to-post",
+    "domain": "community",
+    "title": "How do I post in a community?",
+    "questions": [
+      "how do i post in a community",
+      "how do i share an update",
+      "can i ask a question in a community",
+      "can i share a link in a community",
+      "why can't i post"
+    ],
+    "keywords": ["post", "share", "tags", "link"],
+    "answer": "Join the community first, then create a post and pick its type: Update, Achievement, Question or Resource. You can add up to 10 tags and a link. Posts that don't seem to fit the community's purpose still go up, but a moderator checks them.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "community.how-to-report",
+    "domain": "community",
+    "title": "How do I report a post?",
+    "questions": [
+      "how do i report a post",
+      "someone posted a fake job",
+      "a post asked me to pay a fee",
+      "how do i report spam",
+      "will they know i reported them"
+    ],
+    "keywords": ["report", "spam", "scam", "fake", "harassment"],
+    "answer": "On the post, choose Report, pick a reason (Spam or scam, Harassment or hate, Misleading or false, Inappropriate content, or Something else) and add a note if you like. GTH's moderation team reviews it, and the person who wrote the post isn't told who reported it. Never pay a fee to apply for a job.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "community.safety-for-minors",
+    "domain": "community",
+    "title": "Is the community safe for under 18?",
+    "questions": [
+      "is the community safe for under 18",
+      "can people see where i live in a community",
+      "i am a minor can i join communities",
+      "who can see my details in a community"
+    ],
+    "keywords": ["minor", "minors", "location", "safe", "live"],
+    "answer": "Community member cards show your name, photo, school and top skills, and your town or region only if you're 18 or over. If you're under 18, your location is never shown. Anyone can report a post that feels unsafe, and GTH's moderation team reviews it.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "community.why-recommended",
+    "domain": "community",
+    "title": "Why was this community recommended to me?",
+    "questions": [
+      "why was this community recommended to me",
+      "how does picked for you work",
+      "why do i see these communities",
+      "why am i not seeing my school community"
+    ],
+    "keywords": ["picked", "recommended", "suggested", "reason"],
+    "answer": "Picked for you matches communities to your profile: your school counts most, then your career goals, interests, target industries, skills and location. Each card shows its strongest reason, such as Your school. A school community is only suggested to people whose profile names that school, so add your school to your education section to see it.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "entrepreneurship.funding",
+    "domain": "entrepreneurship",
+    "title": "Can GTH find me a grant for my business?",
+    "questions": [
+      "can gth find me a grant for my business",
+      "where can i get funding for my business",
+      "do you have startup grants",
+      "can you connect me to investors"
+    ],
+    "keywords": ["funding", "loan", "investor", "investors", "capital"],
+    "answer": "Career Buddy doesn't list grants or investors yet. The Ghana Enterprises Agency (GEA) business advisory centre in your district can link you to funding, and Career Buddy's entrepreneurship guidance gives you next steps for your business stage.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "entrepreneurship.next-steps-by-stage",
+    "domain": "entrepreneurship",
+    "title": "I already have customers. What next?",
+    "questions": [
+      "i already have customers what next",
+      "my business is making sales how do i grow",
+      "how do i scale my business",
+      "i am testing my business idea"
+    ],
+    "keywords": ["customers", "sales", "grow", "scale", "revenue"],
+    "answer": "Tell Career Buddy where your business is, for example 'I'm already making sales'. It matches your stage (just starting out, testing whether people will buy, making some sales, or ready to grow) and gives four next steps for it, such as building a founding team and applying to accelerator programmes once you have sales.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "entrepreneurship.register-business",
+    "domain": "entrepreneurship",
+    "title": "How do I register my business?",
+    "questions": [
+      "how do i register my business",
+      "where do i register a business in ghana",
+      "do i need a tin for my business",
+      "how do i make my business official"
+    ],
+    "keywords": ["register", "registration", "orc", "tin", "official"],
+    "answer": "Register your business name with the Office of the Registrar of Companies (ORC); it can be done online. Your Ghana Card number is your tax ID (TIN), so keep it handy for registration and any bank account. For free advice and training, visit the Ghana Enterprises Agency (GEA) business advisory centre in your district.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "ghana-education.above-cut-off",
+    "domain": "ghana-education",
+    "title": "Will I be rejected if my aggregate is above the cut-off?",
+    "questions": [
+      "will i be rejected if my aggregate is above the cut-off",
+      "what does a stretch mean",
+      "what does likely mean for a programme",
+      "my aggregate is higher than the cut-off can i still apply"
+    ],
+    "keywords": ["stretch", "likely", "rejected", "cutoff", "higher"],
+    "answer": "Career Buddy never says you're rejected. Likely means your aggregate is within the university's latest published cut-off; a stretch means it's up to 3 points above it; above the latest cut-off means further than that. Cut-offs change every year, so treat these as a guide, not a decision.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "ghana-education.already-in-shs",
+    "domain": "ghana-education",
+    "title": "I am in SHS. Can you help me choose electives?",
+    "questions": [
+      "i am in shs can you help me choose electives",
+      "i already chose my electives what next",
+      "where do my electives lead",
+      "what can i become with general science"
+    ],
+    "keywords": ["lead", "chose", "already", "shs"],
+    "answer": "If you're already in SHS, your electives are chosen, so Career Buddy shows where they lead instead: careers to explore from your programme and the subjects you enjoy, and the university programmes your electives open. After WASSCE, your results in these electives decide which programmes you can apply for.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "ghana-education.choosing-shs-schools",
+    "domain": "ghana-education",
+    "title": "How do I choose my SHS schools?",
+    "questions": [
+      "how do i choose my shs schools",
+      "which school should i choose for cssps",
+      "how does shs placement work",
+      "what aggregate do i need for a good school",
+      "when do i choose my senior high school"
+    ],
+    "keywords": ["cssps", "placement", "schools", "selection", "choices"],
+    "answer": "SHS places are given through the CSSPS (Computerised School Selection and Placement System), using the schools and programme you choose in JHS 3 and your BECE results. Popular schools fill up at very low aggregates and cut-offs change every year, so mix your choices: some ambitious, some safer. Career Buddy doesn't have school cut-offs, so check the official placement guidance for your year.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "ghana-education.early-jhs",
+    "domain": "ghana-education",
+    "title": "I am in JHS 1. Is it too early to choose electives?",
+    "questions": [
+      "i am in jhs 1 is it too early to choose electives",
+      "can i choose electives in jhs 2",
+      "when do i choose my shs programme",
+      "i am in basic 8 what should i do"
+    ],
+    "keywords": ["early", "basic", "jhs", "when"],
+    "answer": "You've got time: SHS school and programme choices are made in JHS 3, before the BECE. You can still ask Career Buddy for elective suggestions as an early look, and use the time to explore careers and find out what you enjoy.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "ghana-education.finished-exams",
+    "domain": "ghana-education",
+    "title": "I just finished BECE. What now?",
+    "questions": [
+      "i just finished bece what now",
+      "i have finished shs what should i do on gth",
+      "how do i change my education level",
+      "i have graduated how do i update my profile",
+      "i completed wassce"
+    ],
+    "keywords": ["finished", "completed", "graduated", "level", "update"],
+    "answer": "Tell Career Buddy 'edit my education' and update your level, so your guidance fits your new stage. After BECE, Career Buddy helps you choose SHS electives; after WASSCE, it can show university programmes for your electives, jobs and interview practice; at tertiary level and after, opportunity matching adds National Service placements.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "ghana-education.requirements-to-become",
+    "domain": "ghana-education",
+    "title": "What do I need to study medicine?",
+    "questions": [
+      "what do i need to study medicine",
+      "what grades do i need to become a nurse",
+      "how do i become a lawyer in ghana",
+      "which subjects do i need for engineering",
+      "what are the entry requirements for university"
+    ],
+    "keywords": ["requirements", "grades", "become", "entry", "admission", "qualify"],
+    "answer": "Ask Career Buddy, for example 'what do I need to study medicine?'. For most degrees in Ghana you need WASSCE credits (A1 to C6) in the four core subjects and in three electives that fit the programme, and universities rank applicants by aggregate. Cut-offs change every year, so check the university's admission requirements for the year you apply.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "ghana-education.tvet-learners",
+    "domain": "ghana-education",
+    "title": "I am in a technical school. Can I use GTH?",
+    "questions": [
+      "i am in a technical school can i use gth",
+      "is gth for vocational students",
+      "i am learning a trade can you help me",
+      "does gth support tvet"
+    ],
+    "keywords": ["tvet", "technical", "vocational", "trade", "apprentice"],
+    "answer": "Yes. GTH is open to technical and vocational (TVET) learners. You can build your profile, explore careers, get matched with jobs and practise for interviews, the same as other school leavers.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "ghana-education.university-programmes-for-me",
+    "domain": "ghana-education",
+    "title": "What can I study at university with my electives?",
+    "questions": [
+      "what can i study at university with my electives",
+      "which university programmes can i apply for",
+      "what courses can i do after wassce",
+      "show me programmes at knust",
+      "can i study nursing with my electives",
+      "do you have other universities"
+    ],
+    "keywords": ["university", "universities", "knust", "legon", "ucc", "degree"],
+    "answer": "Ask Career Buddy for university programmes for your electives. It checks programmes at the University of Ghana (UG), KNUST and the University of Cape Coast (UCC) against your SHS electives and, if you share them, your WASSCE grades, and shows up to five with what each one needs. Other universities and colleges aren't covered yet, and every cut-off comes with its year, so check the university's official admissions page before you apply.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "institutions.registered-by-my-school",
+    "domain": "institutions",
+    "title": "My school registered me. What do I do?",
+    "questions": [
+      "my school registered me what do i do",
+      "my school created my account",
+      "can my school see my profile"
+    ],
+    "keywords": ["school", "registered", "created"],
+    "answer": "If your school registered you, you'll get an invitation to set up your login. After that, log in and build your profile with Career Buddy; your school doesn't fill it in for you.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "journey.how-reach-discoverable",
+    "domain": "journey",
+    "title": "How do I become Discoverable?",
+    "questions": [
+      "how do i become discoverable",
+      "how do i reach top 20",
+      "how do i become top talent",
+      "how do i unlock the next milestone"
+    ],
+    "keywords": ["discoverable", "milestone", "unlock", "stages", "reach"],
+    "answer": "Finish journey stages: Discoverable needs 3 of the 9 stages, Top 20% needs 6 and Top Talent needs all 9. The stages can be done in any order, and your home page shows which stage to do next.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "journey.milestone-perks",
+    "domain": "journey",
+    "title": "What do I get for Top Talent?",
+    "questions": [
+      "what do i get for top talent",
+      "what are the benefits of top 20",
+      "what happens when i become discoverable",
+      "do milestones help me get jobs"
+    ],
+    "keywords": ["benefits", "perks", "rewards", "get"],
+    "answer": "Today a milestone shows your progress on your home page and journey. Extra perks shown in some journey designs, such as a higher place in recruiter search, exclusive roles and mentor introductions, are planned and not confirmed yet. A fuller profile still helps, because Career Buddy and recruiters have more to work with.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "journey.stage-not-done",
+    "domain": "journey",
+    "title": "Why is my stage not ticked?",
+    "questions": [
+      "why is my stage not ticked",
+      "i filled it but the stage is not done",
+      "why does my journey say 5 of 9",
+      "why is my pitch stage not complete"
+    ],
+    "keywords": ["ticked", "tick", "not done", "incomplete", "missing"],
+    "answer": "A stage only counts once that part of your profile has real content, for example at least one skill, one work entry or one certificate. The Pitch stage needs a video pitch or a written professional bio.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "learning.course-cost",
+    "domain": "learning",
+    "title": "Are the courses free?",
+    "questions": [
+      "are the courses free",
+      "do i have to pay for courses",
+      "how much do courses cost",
+      "are there free courses"
+    ],
+    "keywords": ["courses", "free", "paid", "fee"],
+    "answer": "Courses can be free or paid. Each course shows its price before you start, and the Free filter under Recommended shows only free ones.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "learning.course-helps-profile",
+    "domain": "learning",
+    "title": "Does finishing a course help my profile?",
+    "questions": [
+      "does finishing a course help my profile",
+      "do courses count as skill evidence",
+      "will my course improve my readiness score",
+      "why should i take courses"
+    ],
+    "keywords": ["evidence", "evidenced", "counts", "readiness"],
+    "answer": "Yes. When you finish a course, the skills it covers get training evidence, which counts more than skills you only listed yourself. Skills with real evidence count in full toward the skills part of your job readiness score.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "learning.download-certificate",
+    "domain": "learning",
+    "title": "How do I download my certificate?",
+    "questions": [
+      "how do i download my certificate",
+      "where are my course certificates",
+      "can i print my certificate",
+      "i finished a course where is my certificate"
+    ],
+    "keywords": ["certificate", "certificates", "download", "print"],
+    "answer": "When you finish every module of a course, it appears in the Certificates tab of My Learning with the course name and date. Downloading a certificate as a file isn't available yet.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "learning.earn-xp",
+    "domain": "learning",
+    "title": "How do I earn XP?",
+    "questions": [
+      "how do i earn xp",
+      "what are points for",
+      "how do i get more points",
+      "why did i get 10 xp"
+    ],
+    "keywords": ["xp", "points", "pts", "earn"],
+    "answer": "You earn XP by learning: 10 XP for each streak day, bonus XP for streak badges, and XP in Skills Lab labs (10 per correct answer plus a bonus when you pass). In the Focused style XP is shown as points (pts).",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "learning.get-learning-path",
+    "domain": "learning",
+    "title": "How do I get a learning path?",
+    "questions": [
+      "how do i get a learning path",
+      "why can't you make my learning path",
+      "what should i learn next for my career",
+      "build me a learning plan",
+      "what is in my learning path"
+    ],
+    "keywords": ["path", "plan", "learn", "steps", "next"],
+    "answer": "Ask Career Buddy for a learning path. It needs the career you're aiming for (you can name it in the same message) and a profile that's at least 20% complete. You get numbered steps toward that career, your current readiness score, and courses from My Learning that fit it, when there are any.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "learning.keep-streak",
+    "domain": "learning",
+    "title": "How do I keep my streak going?",
+    "questions": [
+      "how do i keep my streak going",
+      "what counts towards my streak",
+      "when does my streak reset",
+      "does chatting count for my streak"
+    ],
+    "keywords": ["streak", "keep", "counts", "reset", "midnight"],
+    "answer": "Do at least one learning action each day: finish a lesson, answer in a Skills Lab lab, play a Skills Lab game or complete an assessment. Days follow Ghana time and end at midnight.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "learning.missed-day",
+    "domain": "learning",
+    "title": "I missed a day. Did I lose my streak?",
+    "questions": [
+      "i missed a day did i lose my streak",
+      "my streak went back to zero",
+      "what happens if i miss a day",
+      "can i get my streak back"
+    ],
+    "keywords": ["missed", "lost", "zero", "back", "broke"],
+    "answer": "If you have a streak freeze, it is used automatically and your streak carries on. If you had no freeze and missed only yesterday, you can repair it by doing 2 learning actions today, for example 2 lessons. Otherwise a new streak starts, and your best streak is still shown.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "learning.no-courses-for-career",
+    "domain": "learning",
+    "title": "Why are there no courses for my career?",
+    "questions": [
+      "why are there no courses for my career",
+      "the learning hub has no courses for my career",
+      "there are not many courses",
+      "when will more courses be added"
+    ],
+    "keywords": ["catalogue", "added", "none", "more"],
+    "answer": "The course catalogue is still small, so it may not have courses for your career yet. When that happens, Career Buddy says so instead of suggesting unrelated courses, and your learning path still gives you steps to take.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "learning.save-course",
+    "domain": "learning",
+    "title": "How do I save a course for later?",
+    "questions": [
+      "how do i save a course for later",
+      "where are my saved courses",
+      "how do i remove a saved course",
+      "can i bookmark a course"
+    ],
+    "keywords": ["save", "saved", "bookmark", "later"],
+    "answer": "Tap Save for later on any course and it waits in the Saved tab of My Learning. You can start it from there or remove it, and if you change your mind straight away, tap Undo on the message that appears.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "learning.start-a-course",
+    "domain": "learning",
+    "title": "How do I start a course?",
+    "questions": [
+      "how do i start a course",
+      "how do i enrol in a course",
+      "where do i continue my course",
+      "how do i finish a course",
+      "how do i mark a module done"
+    ],
+    "keywords": ["enrol", "enroll", "module", "resume", "continue"],
+    "answer": "Open a course in My Learning and tap Start course to enrol. As you finish each module, mark it done; when the last module is done, the course is complete and shows under Certificates. Your next unfinished course waits at the top of the In progress tab, and some courses open on the provider's own site.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "learning.streak-rewards",
+    "domain": "learning",
+    "title": "What do I get for a long streak?",
+    "questions": [
+      "what do i get for a long streak",
+      "how do i earn streak freezes",
+      "what are streak badges",
+      "how many freezes can i have"
+    ],
+    "keywords": ["rewards", "badges", "freezes", "long"],
+    "answer": "You get 10 XP for every streak day, plus a badge and bonus XP at 3, 7, 15, 30, 60 and 100 days. You also earn a streak freeze for every 7 days in a row, and you can hold up to 2.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "opportunities.cant-apply",
+    "domain": "opportunities",
+    "title": "Why can't I apply to this job?",
+    "questions": [
+      "why can't i apply to this job",
+      "why is the apply button not working",
+      "it says this role is no longer taking applications",
+      "why am i not eligible"
+    ],
+    "keywords": ["eligible", "button", "closed", "deadline"],
+    "answer": "You can't apply when the role's deadline has passed, when the role needs a higher education level than yours, or when you are under 18 and the role is not an internship or training programme. You also can't apply twice to the same role unless you withdrew your first application.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "opportunities.how-match-works",
+    "domain": "opportunities",
+    "title": "How is my match score worked out?",
+    "questions": [
+      "how is my match score worked out",
+      "how is the fit score calculated",
+      "why is my match only 60",
+      "what makes a job a good match"
+    ],
+    "keywords": ["calculated", "fit", "percent"],
+    "answer": "Your match score compares a role with your profile: your career goal counts for 50 points, your skills for 35 and your interests for 15. A part with no information on either side is left out instead of giving free points. To raise your scores, add your target career and the skills the roles ask for.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "opportunities.jhs-and-jobs",
+    "domain": "opportunities",
+    "title": "Can JHS students find jobs on GTH?",
+    "questions": [
+      "can jhs students find jobs on gth",
+      "why don't i see jobs in jhs",
+      "i'm in jhs can i get an internship"
+    ],
+    "keywords": ["jhs", "junior"],
+    "answer": "Internships and jobs open up after SHS. If you are in JHS or just finished BECE, Career Buddy suggests SHS elective combinations that fit the careers you like instead.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "opportunities.job-alerts",
+    "domain": "opportunities",
+    "title": "Can I get alerts for new jobs?",
+    "questions": [
+      "can i get alerts for new jobs",
+      "how do i get notified about new matches",
+      "do match alerts work"
+    ],
+    "keywords": ["alerts", "notified", "notification"],
+    "answer": "Match alerts, where you pick a minimum match score, are planned but their settings are not saved yet. You can choose how GTH tells you about new matches in Settings > Notifications, on the New matches row.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "opportunities.save-a-job",
+    "domain": "opportunities",
+    "title": "How do I save a job for later?",
+    "questions": [
+      "how do i save a job for later",
+      "where are my saved jobs",
+      "can i bookmark a role",
+      "what happens to a saved job when it closes"
+    ],
+    "keywords": ["save", "later", "bookmark", "saved"],
+    "answer": "Save a role from its card or its details page, and find it again in the Saved tab on Job postings. A saved role stays in your list after it closes, but you can no longer apply to it.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "opportunities.under-18-roles",
+    "domain": "opportunities",
+    "title": "What can I apply to if I'm under 18?",
+    "questions": [
+      "what can i apply to if i'm under 18",
+      "can a 16 year old apply for jobs",
+      "why does it say adults only",
+      "can minors get internships"
+    ],
+    "keywords": ["minor", "16", "17", "adults"],
+    "answer": "If you are under 18, you can apply to internships and training programmes. Full-time jobs, government programmes and scholarship or international postings are open to adults only.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "opportunities.why-no-matches",
+    "domain": "opportunities",
+    "title": "Why don't I have any matches?",
+    "questions": [
+      "why don't i have any matches",
+      "why are there no jobs matched to me",
+      "why is my matched list empty",
+      "how do i get more matches"
+    ],
+    "keywords": ["matches", "empty", "none", "more"],
+    "answer": "A role is matched to you when your match score is 50% or more, and a role only gets a score if it fits your career goal or uses at least one of your skills. Add a target career and more skills to your profile to get more matches. Roles that need a higher education level, or that are for adults only if you are under 18, are not matched.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "parents.my-parent-opted-me-out",
+    "domain": "parents",
+    "title": "My parent opted me out. What now?",
+    "questions": [
+      "my parent opted me out what now",
+      "why is my account restricted",
+      "my guardian withdrew me",
+      "can i use gth again after my parent opted me out"
+    ],
+    "keywords": ["opted", "restricted", "withdrew", "guardian"],
+    "answer": "If a linked parent or guardian opts you out, your account is restricted and you're told. Talk to them: they can reverse the opt-out from their parent account, and your account works again.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "parents.parent-did-not-get-email",
+    "domain": "parents",
+    "title": "My parent didn’t get the email",
+    "questions": [
+      "my parent didn't get the email",
+      "where is the parent invite",
+      "how long does the parent link last"
+    ],
+    "keywords": ["email", "invite", "link", "received"],
+    "answer": "The invite goes to the parent email given when you signed up, so check that address and its spam folder. The link in it lasts 30 days.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "platform.guide-not-verdict",
+    "domain": "platform",
+    "title": "Will GTH decide my career for me?",
+    "questions": [
+      "will gth decide my career for me",
+      "what if the results say the wrong career",
+      "can my interests change",
+      "do i have to follow the suggestions"
+    ],
+    "keywords": ["decide", "verdict", "change", "wrong", "follow", "suggestions"],
+    "answer": "No. Career Buddy's suggestions are a guide, not a decision: you choose. Your interests and goals can change, and you can update them in your profile at any time so the suggestions change too.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "platform.why-gth-exists",
+    "domain": "platform",
+    "title": "Why was GTH created?",
+    "questions": [
+      "why was gth created",
+      "what problem does gth solve",
+      "why should i use talent hub",
+      "what is the goal of gth"
+    ],
+    "keywords": ["why", "problem", "goal", "mission", "purpose"],
+    "answer": "Many young Ghanaians choose SHS electives and careers with little guidance, and employers find it hard to see what graduates can really do. GTH was created to help you understand your strengths, make better school and career choices, and show employers more than a CV.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "privacy.block-someone",
+    "domain": "privacy",
+    "title": "How do I block a recruiter?",
+    "questions": [
+      "how do i block a recruiter",
+      "how do i block a company",
+      "will they know i blocked them",
+      "how do i unblock someone"
+    ],
+    "keywords": ["block", "unblock", "know"],
+    "answer": "Go to Settings > Profile and privacy > Blocked recruiters and companies, and block a recruiter or a whole company. They can't find or open your profile, and they are not told. You can unblock them from the same list.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "privacy.download-data",
+    "domain": "privacy",
+    "title": "How do I download my data?",
+    "questions": [
+      "how do i download my data",
+      "can i get a copy of my information",
+      "how do i export my profile",
+      "can i get a copy of my data",
+      "what data do you have about me"
+    ],
+    "keywords": ["download", "export", "copy"],
+    "answer": "Go to Settings > Data and account and choose Download my data. You get a copy of your account, profile, applications, community posts and comments, assessment results, notification settings and devices.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "privacy.hide-from-my-employer",
+    "domain": "privacy",
+    "title": "How do I hide my profile from my employer?",
+    "questions": [
+      "how do i hide my profile from my employer",
+      "i don't want my boss to see i'm job hunting",
+      "can i hide from my current company"
+    ],
+    "keywords": ["employer", "boss", "company", "current"],
+    "answer": "Go to Settings > Profile and privacy, and under \"Hide my profile from my current employer\" add your company's name. Recruiters at the companies you list (up to 10) won't see you in search or be able to open your profile.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "privacy.log-out-devices",
+    "domain": "privacy",
+    "title": "How do I log out of other devices?",
+    "questions": [
+      "how do i log out of other devices",
+      "someone else is logged in to my account",
+      "how do i see where i'm logged in",
+      "someone else is using my account",
+      "where am i logged in"
+    ],
+    "keywords": ["devices", "logged", "logout", "phone", "someone", "sessions"],
+    "answer": "Go to Settings > Security and sign-in to see every device logged in to your account. Log out any device you don't recognise, or tap \"Log out of all other devices\", then change your password.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "privacy.see-who-viewed",
+    "domain": "privacy",
+    "title": "Who viewed my profile?",
+    "questions": [
+      "who viewed my profile",
+      "can i see the names of people who viewed me",
+      "why can't i see recruiter names",
+      "how many recruiters looked at my profile"
+    ],
+    "keywords": ["viewed", "names", "views", "looked"],
+    "answer": "Your dashboard's Who's looking card shows how many people viewed your profile in the last 7 days and which companies they are from. Names are not shown; people who browse privately show as \"A recruiter\". Seeing names is planned for a paid tier and will never apply to talents under 18.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "privacy.stop-being-found",
+    "domain": "privacy",
+    "title": "How do I stop recruiters finding me?",
+    "questions": [
+      "how do i stop recruiters finding me",
+      "can i hide my profile for a while",
+      "how do i take a break from gth",
+      "will my applications still go through if i hide"
+    ],
+    "keywords": ["stop", "break", "pause", "hide"],
+    "answer": "You have two options. In Settings > Profile and privacy, choose \"Only roles I apply to\" or \"Hidden\" to stay out of recruiter search; or in Settings > Data and account, choose \"Pause my profile\" for a break. Either way, applications you send still go through.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "profile.cv-unreadable",
+    "domain": "profile",
+    "title": "Why can't you read my CV?",
+    "questions": [
+      "why can't you read my cv",
+      "my cv upload failed",
+      "cv unreadable error",
+      "can i upload a photo of my cv"
+    ],
+    "keywords": ["unreadable", "scanned", "photo", "failed", "error"],
+    "answer": "GTH can only read a CV that has real text in it. A scanned CV or a photo of a page has no text to read, so it fails. Save your CV as a PDF or DOCX from a word processor and try again, or add your details by chat or by hand instead.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "profile.cv-upload-how",
+    "domain": "profile",
+    "title": "How do I upload my CV?",
+    "questions": [
+      "how do i upload my cv",
+      "what file types can i upload for my cv",
+      "is there a size limit for my cv",
+      "will my cv be saved straight away"
+    ],
+    "keywords": ["cv", "resume", "pdf", "docx", "word"],
+    "answer": "Choose \"Upload my CV\" and pick a PDF or Word (DOCX) file up to 10 MB. GTH reads your roles, education, skills and certificates from it, then shows you what it found. Nothing is saved until you review it and choose what to keep.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "profile.pitch-without-video",
+    "domain": "profile",
+    "title": "Do I need a video for the pitch stage?",
+    "questions": [
+      "do i need a video for the pitch stage",
+      "i don't want to record a video",
+      "can i finish my profile without a video",
+      "can i write instead of recording"
+    ],
+    "keywords": ["without", "camera", "shy", "write", "bio"],
+    "answer": "No. The Pitch stage is also done when you write a professional bio, a short summary of who you are and what you do. A video is optional.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "profile.public-link-visitors",
+    "domain": "profile",
+    "title": "What can people see on my public link?",
+    "questions": [
+      "what can people see on my public link",
+      "can anyone see my profile without an account",
+      "can visitors download my cv",
+      "can people message me from my public link"
+    ],
+    "keywords": ["public", "link", "visitors", "logged", "download"],
+    "answer": "Anyone with your public link can open your public profile. Visitors who are not signed in don't see a match score, can't download your CV and don't see endorser names. To message you they need a GTH account.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "profile.see-recruiter-view",
+    "domain": "profile",
+    "title": "How do I see what recruiters see?",
+    "questions": [
+      "how do i see what recruiters see",
+      "how does my profile look to employers",
+      "can i preview my profile",
+      "what is hidden from recruiters"
+    ],
+    "keywords": ["preview", "recruiter", "look", "hidden", "employers"],
+    "answer": "Use \"Preview as recruiter\" on your home page or \"Preview recruiter view\" on MyAssessment. In that view your edit buttons, goals, pay hope, streak and who viewed you are hidden. You can switch to \"Public link\" to see what people without an account see.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "profile.video-pitch-how",
+    "domain": "profile",
+    "title": "How do I add a video pitch?",
+    "questions": [
+      "how do i add a video pitch",
+      "how long should my video pitch be",
+      "what video formats can i upload",
+      "can i delete my video pitch"
+    ],
+    "keywords": ["video", "pitch", "record", "mp4", "length"],
+    "answer": "In the Pitch stage you can record a video or upload one. It must be between 15 seconds and 2 minutes long, and uploads can be MP4, MOV or WebM up to 100 MB. You can remove it later if you change your mind.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "profile.ways-to-add-details",
+    "domain": "profile",
+    "title": "Can I fill my profile without chatting?",
+    "questions": [
+      "can i fill my profile without chatting",
+      "can i type my details myself",
+      "what are the ways to add my details",
+      "can i just upload my cv instead"
+    ],
+    "keywords": ["type", "manually", "form", "myself", "ways"],
+    "answer": "You can fill a stage in yourself, chat with Career Buddy and let it fill the form, or upload your CV and review what it finds. You can mix them: for example, upload a CV, add gigs by chat, then fix a date by hand.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "readiness.improve-score",
+    "domain": "readiness",
+    "title": "How do I improve my readiness score?",
+    "questions": [
+      "how do i improve my readiness score",
+      "how can i become job-ready",
+      "what should i do to raise my score",
+      "how do i get from getting there to job-ready"
+    ],
+    "keywords": ["improve", "raise", "increase", "boost"],
+    "answer": "Follow your next best step on the readiness card: it is the action that adds the most points. Common steps are adding proof of your skills, finishing your profile, taking the assessments, and getting practical experience such as an internship. Your score updates when your profile, courses or assessments change.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "readiness.not-showing",
+    "domain": "readiness",
+    "title": "Why can't I see my readiness score?",
+    "questions": [
+      "why can't i see my readiness score",
+      "why is my readiness card locked",
+      "it says stages away on readiness"
+    ],
+    "keywords": ["locked", "away", "missing", "see"],
+    "answer": "Your readiness score needs a target career and a profile that is at least 20% complete. On the dashboard, the readiness card fills in once you finish 6 of the 9 profile stages.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "readiness.other-career",
+    "domain": "readiness",
+    "title": "Can I check my readiness for another career?",
+    "questions": [
+      "can i check my readiness for another career",
+      "how ready am i for nursing",
+      "can i change my target career"
+    ],
+    "keywords": ["another", "different", "change", "career"],
+    "answer": "Yes. Your readiness score is worked out for one career at a time, so just name the career, for example \"how ready am I for nursing\", and I'll score it.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "recruiters.asked-to-pay",
+    "domain": "recruiters",
+    "title": "A recruiter asked me to pay a fee. What do I do?",
+    "questions": [
+      "a recruiter asked me to pay a fee",
+      "should i pay for an interview",
+      "a recruiter asked for my momo pin",
+      "i already paid a recruiter"
+    ],
+    "keywords": ["pay", "fee", "momo", "pin", "money"],
+    "answer": "Never pay. GTH and real recruiters never ask for money for interviews, training, uniforms or processing, or for your MoMo PIN. Block the recruiter and contact GTH support. If you already paid, call your mobile money provider straight away to try to reverse it.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "recruiters.is-it-real",
+    "domain": "recruiters",
+    "title": "How do I know a recruiter is real?",
+    "questions": [
+      "how do i know a recruiter is real",
+      "is this recruiter verified",
+      "how can i spot a fake job"
+    ],
+    "keywords": ["real", "fake", "scam", "verified"],
+    "answer": "Look for the verified badge: it means GTH staff checked the recruiter's company documents. GTH and real recruiters never ask you to pay or for your MoMo PIN. If someone does, don't pay, block them, and contact GTH support.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "recruiters.message-requests",
+    "domain": "recruiters",
+    "title": "Why is a recruiter message in requests?",
+    "questions": [
+      "why is a recruiter message in requests",
+      "how do i accept a message request",
+      "a recruiter messaged me what do i do"
+    ],
+    "keywords": ["request", "requests", "messaged", "message"],
+    "answer": "When a recruiter starts a conversation with you, it stays a message request until you accept it or reply. You can also decline it or block the conversation.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "recruiters.under-18-contact",
+    "domain": "recruiters",
+    "title": "Can recruiters contact me if I'm under 18?",
+    "questions": [
+      "can recruiters contact me if i'm under 18",
+      "can employers message my child",
+      "are minors shown to recruiters"
+    ],
+    "keywords": ["minor", "child", "contact", "under"],
+    "answer": "If you are under 18, you can apply only to internships and training programmes, and if your parent or guardian opts you out, recruiters no longer see you in their talent recommendations. GTH's planned rule is that recruiters can't contact under-18s for regular jobs, and contact for internships needs a parent or guardian's OK first.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "roles.account-types",
+    "domain": "roles",
+    "title": "What types of accounts are there?",
+    "questions": [
+      "what types of accounts are there",
+      "who uses gth",
+      "i am a teacher can i join",
+      "what is the difference between a talent and a recruiter"
+    ],
+    "keywords": ["types", "kinds", "teacher", "difference", "roles"],
+    "answer": "GTH has accounts for talents (students from JHS upward, graduates and job seekers), parents and guardians, recruiters and institutions such as schools. Talents build profiles with Career Buddy; parents follow their wards; recruiters look for talent and post opportunities; schools register their students.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "skills.change-evidence",
+    "domain": "skills",
+    "title": "Can I change my skill evidence?",
+    "questions": [
+      "can i change my skill evidence",
+      "can i delete a verified skill result",
+      "can i edit my skill level",
+      "why can't i edit my skill badge"
+    ],
+    "keywords": ["evidence", "change", "delete", "level", "edit"],
+    "answer": "You can always edit the skill itself: its name, your level and your years of experience. Evidence such as a lab pass or a chat check can't be edited or deleted, so recruiters can trust it. New evidence is added alongside the old.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "skills.choose-level",
+    "domain": "skills",
+    "title": "Which skill level should I pick?",
+    "questions": [
+      "which skill level should i pick",
+      "what is the difference between intermediate and advanced",
+      "am i a beginner or intermediate",
+      "what does expert mean"
+    ],
+    "keywords": ["level", "beginner", "intermediate", "advanced", "expert"],
+    "answer": "Pick Beginner if you're learning the basics, Intermediate if you use it regularly with some help, Advanced if you work on your own and solve hard problems, and Expert if you can teach it and set standards. Be honest: you can prove it later in Skills Lab.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "skills.evidence-and-readiness",
+    "domain": "skills",
+    "title": "Do verified skills help my readiness score?",
+    "questions": [
+      "do verified skills help my readiness score",
+      "does proving a skill raise my score",
+      "why should i validate my skills",
+      "do self reported skills count"
+    ],
+    "keywords": ["readiness", "count", "credit", "worth"],
+    "answer": "Yes. In the skills part of your readiness score, a self-reported skill earns 40% credit, a skill Career Buddy confirmed earns 70%, and a skill with real evidence, like a Skills Lab pass or a certificate, earns full credit. Only skills that matter for your target career count.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "skills.get-endorsed",
+    "domain": "skills",
+    "title": "How do I get endorsements?",
+    "questions": [
+      "how do i get endorsements",
+      "can someone endorse my skill",
+      "how do i endorse a friend",
+      "where are my endorsements"
+    ],
+    "keywords": ["endorse", "endorsement", "endorsements", "vouch"],
+    "answer": "Skill endorsements, where people you've worked with on GTH vouch for a skill, are planned but not available on your skills yet. For now, prove a skill in Skills Lab or in a short chat with Career Buddy.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "skills.hide-lab-score",
+    "domain": "skills",
+    "title": "Can I hide my lab score?",
+    "questions": [
+      "can i hide my lab score",
+      "can i choose which scores recruiters see",
+      "how do i remove a skills lab score from my profile"
+    ],
+    "keywords": ["hide", "score", "show", "remove"],
+    "answer": "Yes. A passed lab score shows on your profile by default, and you can choose to show or hide each verified score from Skills Lab.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "skills.how-verify",
+    "domain": "skills",
+    "title": "How do I get the verified badge?",
+    "questions": [
+      "how do i get the verified badge",
+      "how do i verify my skill",
+      "how do i prove my skills",
+      "how do i make my skills stronger"
+    ],
+    "keywords": ["verify", "verified", "badge", "prove", "evidence"],
+    "answer": "Pass a lab or a skill game for that skill in Skills Lab and it gets the Verified badge. You can also tell Career Buddy how you use a skill: a short chat can move it from Self-reported to AI-validated in chat.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "skills.lab-fail-retake",
+    "domain": "skills",
+    "title": "What happens if I fail a lab?",
+    "questions": [
+      "what happens if i fail a lab",
+      "can i retake a lab",
+      "will recruiters see that i failed",
+      "which score counts if i retake"
+    ],
+    "keywords": ["fail", "failed", "retake", "again", "best"],
+    "answer": "Failing a lab never shows on your profile; only passes do. You can retake any lab any time, and your best score counts. You still earn 5 XP for each correct answer when you don't pass.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "skills.validate-in-chat",
+    "domain": "skills",
+    "title": "How do I prove a skill with Career Buddy?",
+    "questions": [
+      "how do i prove a skill with career buddy",
+      "what happens in a skill validation chat",
+      "what questions will you ask about my skill",
+      "how long does skill validation take"
+    ],
+    "keywords": ["validate", "validation", "chat", "questions", "conversation"],
+    "answer": "I ask you 3 short questions, one at a time, about how you really use the skill, for example something you made and what you found tricky. Answer in your own words; there are no wrong answers. If your answers show real use, I mark the skill as AI-validated in chat.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "skills.validation-not-passed",
+    "domain": "skills",
+    "title": "What if Career Buddy can't validate my skill?",
+    "questions": [
+      "what if career buddy can't validate my skill",
+      "my skill was not validated",
+      "will a failed check show on my profile",
+      "can i stop the skill questions"
+    ],
+    "keywords": ["stop", "failed", "not validated", "vague"],
+    "answer": "Nothing bad happens. Your skill stays on your profile exactly as you entered it, with no negative label. You can stop the questions any time, try again later, or add stronger evidence such as a Skills Lab lab or a photo of your work.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  },
+  {
+    "id": "wallet.is-there-a-wallet",
+    "domain": "wallet",
+    "title": "Does GTH have a wallet?",
+    "questions": [
+      "does gth have a wallet",
+      "can i get paid through gth",
+      "can i receive money on gth",
+      "how do i use the digital wallet"
+    ],
+    "keywords": ["wallet", "paid", "payment", "receive"],
+    "answer": "Not yet. A Digital Talent Wallet is planned, for talents aged 18 and over to receive payments for internships and gigs, but it isn't available today.",
+    "related": [],
+    "reviewed": "2026-10-24"
+  }
+]
