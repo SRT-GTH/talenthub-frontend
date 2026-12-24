@@ -345,9 +345,10 @@ const HelpCentre = ({ settings, help, q, openFaq, setOpenFaq, data, ownRequests 
                 {HS_COPY.talkTitle}
               </h2>
               {HS_CONTACTS.filter((c) =>
-                // WhatsApp and phone show only once a real number is configured (helpArticles.js).
+                // Talent: WhatsApp and phone show only once a real number is configured (helpArticles.js).
+                // The recruiter set (`data`) keeps its drawn rows.
                 c.id === 'call'
-                  ? Boolean(SUPPORT_PHONE)
+                  ? Boolean(data || SUPPORT_PHONE)
                   : c.id === 'whatsapp' && !data
                     ? Boolean(supportWhatsappUrl())
                     : true
@@ -355,12 +356,12 @@ const HelpCentre = ({ settings, help, q, openFaq, setOpenFaq, data, ownRequests 
                 const Icon = CONTACT_ICONS[c.icon];
                 const href =
                   c.id === 'call'
-                    ? `tel:${SUPPORT_PHONE.replace(/[^0-9+]/g, '')}`
+                    ? `tel:${(SUPPORT_PHONE || c.hint).replace(/[^0-9+]/g, '')}`
                     : c.id === 'whatsapp' && !data
                       ? supportWhatsappUrl()
                       : undefined;
                 const Tag = href ? 'a' : 'button';
-                const hint = c.id === 'call' ? SUPPORT_PHONE : c.hint;
+                const hint = c.id === 'call' ? SUPPORT_PHONE || c.hint : c.hint;
                 return (
                   <Tag
                     key={c.id}
