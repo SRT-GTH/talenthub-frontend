@@ -29,7 +29,7 @@ const avatarSpotFor = (model) => {
   return { x: node.cx + 62, y: node.cy - 110 };
 };
 
-const Region = ({ region }) => (
+export const Region = ({ region }) => (
   <div
     className="absolute flex items-center gap-[8px] rounded-full border border-[#e7e7e7] bg-white/[.92] py-[8px] pl-[10px] pr-[14px] font-sans"
     style={{ left: region.x, top: region.y }}

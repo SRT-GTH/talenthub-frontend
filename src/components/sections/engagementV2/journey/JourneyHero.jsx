@@ -64,7 +64,7 @@ const ProgressCard = ({ model }) => {
             ? 'All 3 milestones unlocked'
             : `Next milestone: ${next.label} · ${next.at - done} ${next.at - done === 1 ? 'stage' : 'stages'} to go`}
         </span>
-        <div className="relative h-[34px] w-full max-w-[400px]">
+        <div className="relative h-[34px] w-full max-w-[400px] max-sm:h-[8px]">
           <div className="flex w-full gap-[5px]">
             {segs.map((i) => (
               <span
@@ -105,10 +105,10 @@ const ProgressCard = ({ model }) => {
 
 const JourneyHero = ({ model }) => (
   <section
-    className="border-0 bg-[linear-gradient(90deg,#ebf1ec_0%,#fffefc_55%,#faf4e8_100%)] px-[clamp(16px,3.7vw,64px)] pb-[clamp(12px,1.04vw,18px)] pt-[clamp(16px,1.39vw,24px)]"
+    className="border-0 bg-[linear-gradient(90deg,#ebf1ec_0%,#fffefc_55%,#faf4e8_100%)]"
     aria-label="Profile journey"
   >
-    <div className="mx-auto flex max-w-[1728px] flex-wrap items-start justify-between gap-x-[24px] gap-y-[20px]">
+    <div className="mx-auto flex max-w-[1728px] flex-wrap items-start justify-between gap-x-[24px] gap-y-[20px] pb-[clamp(12px,1.04vw,18px)] pl-[clamp(16px,3.7vw,64px)] pr-[clamp(16px,2.3vw,40px)] pt-[clamp(16px,1.39vw,24px)]">
       <div className="mt-[4px] flex max-w-[620px] flex-col gap-[10px]">
         <span className="flex items-center gap-[6px] font-sans text-[12px] font-semibold leading-[14px] tracking-[1.2px] text-[#387440]">
           <MapIcon className="size-[14px]" />
