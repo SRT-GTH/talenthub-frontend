@@ -1069,3 +1069,13 @@ Profile, invite dialog, invite sent, save popover, saved, overflow menu, add-to-
 ## [2026-11-06] build | Recruiter screening flow `/recruiter/job-screening` (Figma "Recruiter - Job Postings" JS-01 … JS-14)
 
 All 14 states are URL keys (header of `JobScreeningSection.jsx`, `wiki/recruiter-job-screening-flow.md`); whole-frame diff 2.3–5.1 %. Pipeline hand-off toast added to `ApplicationPipelineSection.jsx` (`?handoff=N`). e2e `recruiter-job-screening-flow.spec.js` 11/11 (JS-08 and the two toast checks re-run singly after slow-server timeouts).
+
+## [2026-12-24] fix | Public pages on real iPhones
+
+- **Cause:** pages under 430 wide were shrunk with CSS `zoom`. Safari sizes flex rows and container units differently inside `zoom`, so rows wrapped or left their boxes. Chrome's phone simulator does not show it.
+- `useFitZoom.js` is deleted; `LandingShell` and `ComingSoonPage` have a real phone layout. Do not bring page-wide `zoom` back. This replaces the "zoomed by vw/430" note in the older entry above.
+- Stage chips, audience tabs, stats, Skills Lab boxes and streak days are grids on phones.
+- `--font-sans` now lists `ui-rounded`, the name Safari needs for SF Pro Rounded.
+- Regex lookbehind (`(?<=`) stops a whole file loading on iOS before 16.4: replaced in three files. Do not use it.
+- The responsive test measured against `innerWidth`, which grows on phones and hid overflow; it now uses the real width.
+- Checked by eye in Playwright WebKit at 375 and 320 (some text pages at 375 only). Not yet checked on a physical iPhone.
