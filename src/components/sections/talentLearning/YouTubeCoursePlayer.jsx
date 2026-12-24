@@ -63,6 +63,15 @@ const embedSrc = (host, v) => {
   return `${host || 'https://www.youtube-nocookie.com'}/embed/${encodeURIComponent(v.videoId)}?${q}`;
 };
 
+// The same video on youtube.com, for browsers that block YouTube frames on other sites altogether.
+const watchUrl = (v, playlistId) => {
+  const q = new URLSearchParams({ v: v.videoId });
+  if (playlistId) q.set('list', playlistId);
+  const start = Math.floor(v.lastPosition || 0);
+  if (start > 0) q.set('t', `${start}s`);
+  return `https://www.youtube.com/watch?${q}`;
+};
+
 const mins = (sec) => {
   const m = Math.round((Number(sec) || 0) / 60);
   return m < 1 ? '<1 min' : `${m} min`;
@@ -227,14 +236,29 @@ const YouTubeCoursePlayer = ({ courseId, player, onProgress }) => {
           <div ref={holder} className="absolute inset-0 size-full" data-testid="yt-player" />
         )}
       </div>
+      {embedOnly && (
+        <a
+          href={watchUrl(video, player?.playlistId)}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-testid="yt-watch-on-youtube"
+          className={classNames(
+            'inline-flex w-fit items-center gap-[8px] rounded-[12px] border border-solid border-[rgba(28,42,33,0.16)] bg-white px-[16px] py-[10px] text-[14px] font-semibold text-[#1c2a21] no-underline hover:bg-[#f8f8f4]',
+            FOCUS
+          )}
+        >
+          Watch this video on YouTube
+          <span aria-hidden="true">↗</span>
+        </a>
+      )}
       <p
         className="m-0 text-[12.5px] leading-[1.4] text-[#737373]"
         role={embedOnly ? 'status' : undefined}
       >
         {embedOnly ? (
           <>
-            This browser blocked YouTube’s player controls, so GTH can’t count your watch time here.
-            Allow youtube.com for this site to have it count, or say when you’ve finished.
+            Your browser is blocking YouTube’s player on this page, so GTH can’t count your watch
+            time. If the video doesn’t show, watch it on YouTube, then say when you’ve finished.
             {playlistUrl && (
               <>
                 {' '}
