@@ -1,6 +1,7 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { classNames } from '../../../utils/classNames.js';
 import { debug } from '../../../utils/debug.js';
+import { closeOtherNavPopups } from '../../../utils/navPopups.js';
 import CommunityIcon from '../community/CommunityIcon.jsx';
 import { icons } from '../community/communityIcons.js';
 import {
@@ -173,16 +174,36 @@ const TalentA11yMenu = ({ home }) => {
   const profileMode = Boolean(home.profileA11y);
   const open = profileMode ? Boolean(home.ax) : Boolean(home.a11yMode);
   const panelId = 'talent-a11y-panel';
+  const wrapRef = useRef(null);
   log('render', { open });
 
+  // A click outside the trigger and the panel closes it, like the bar's other pop-ups.
+  useEffect(() => {
+    if (!open || profileMode) return undefined;
+    const onDown = (event) => {
+      if (wrapRef.current?.contains(event.target)) return;
+      log('outside click -> close panel');
+      home.update({ a11y: false });
+    };
+    document.addEventListener('mousedown', onDown);
+    return () => document.removeEventListener('mousedown', onDown);
+  }, [open, profileMode, home]);
+
   return (
-    <div className="relative max-lg:hidden">
+    <div ref={wrapRef} className="relative max-lg:hidden">
       <button
         type="button"
         onClick={() => {
           log('toggle a11y mode ->', !open, profileMode ? '(profile panel)' : '');
-          if (profileMode) home.update({ ax: open ? null : 'panel' });
-          else home.update({ a11y: !open });
+          // Opening closes the bar's other pop-ups (utils/navPopups.js); the recruiter bar's `home.update` reads `a11y` only.
+          if (profileMode)
+            home.update(
+              open ? { ax: null } : { ...closeOtherNavPopups('talent', 'ax'), ax: 'panel' }
+            );
+          else
+            home.update(
+              open ? { a11y: false } : { ...closeOtherNavPopups('talent', 'a11y'), a11y: true }
+            );
         }}
         aria-label="Accessibility mode"
         aria-pressed={open}

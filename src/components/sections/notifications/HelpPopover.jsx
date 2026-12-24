@@ -173,9 +173,19 @@ const HelpPopover = ({ home, anchorRef }) => {
     const onKey = (e) => {
       if (e.key === 'Escape') close();
     };
+    // A click outside the card and its "?" button closes it (no full-screen backdrop, so the click still reaches
+    // another top-bar button).
+    const onDown = (e) => {
+      if (ref.current?.contains(e.target) || anchorRef?.current?.contains(e.target)) return;
+      close();
+    };
     document.addEventListener('keydown', onKey);
+    document.addEventListener('mousedown', onDown);
     ref.current?.focus();
-    return () => document.removeEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('mousedown', onDown);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
@@ -213,6 +223,7 @@ const HelpPopover = ({ home, anchorRef }) => {
         q={flowQuery}
         pos={pos}
         cardRef={ref}
+        anchorRef={anchorRef}
         close={close}
       />
     );
@@ -220,7 +231,6 @@ const HelpPopover = ({ home, anchorRef }) => {
 
   return (
     <>
-      <div aria-hidden="true" className="fixed inset-0 z-40 max-lg:hidden" onMouseDown={close} />
       <div
         ref={ref}
         role="dialog"
