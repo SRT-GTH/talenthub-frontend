@@ -5,7 +5,7 @@
 - **Fixed most widely:** bundled font on public and admin, page backgrounds, live figures in share / download / print, phone and tablet overlaps, reasons on controls that cannot work.
 - **Parent home loading note:** a signed-in parent opening `/parent?state=loading` could read the sample names "Abena and Elliot". The names now live in `parentLoadingText.js` behind sample mode, and `session-sample.test.mjs` checks that rule.
 - **Shared, opt-in:** `DashboardPageBackground` `variant="plain"`, `BarRow` `valueWidth="wide"`. **Shared for all:** `TrendChart` label spacing, `StackedBar` shows shares from 5 %.
-- **New mocked specs:** `public-data-live` (7), `admin-agency-figma` (8). Nothing was run against a real backend.
+- **New mocked specs:** `public-data-live` (7), `admin-agency-figma` (10). Nothing was run against a real backend.
 
 ## [2026-12-23] fix | Institution bulk onboarding against Figma, approval rule, mocked tests
 
