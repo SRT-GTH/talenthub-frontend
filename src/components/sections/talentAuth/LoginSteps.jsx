@@ -91,6 +91,7 @@ export const LoginOtpStep = ({
   maskedEmail,
   maskedPhone = '',
   requiresBothCodes = false,
+  smsFallback = false,
   onBack,
   accentClassName = 'text-brand-green',
 }) => {
@@ -102,7 +103,9 @@ export const LoginOtpStep = ({
   const [needSms, setNeedSms] = useState(Boolean(requiresBothCodes));
   const [isVerifying, setIsVerifying] = useState(false);
   const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
+  const [notice, setNotice] = useState(
+    smsFallback ? 'We couldn’t text your phone just now, so enter the code we emailed you.' : ''
+  );
   const [isResending, setIsResending] = useState(false);
 
   const verify = async (value, smsValue = smsCode) => {
@@ -151,9 +154,16 @@ export const LoginOtpStep = ({
     setError('');
     try {
       const res = await resendLoginOtp({ identity });
-      const both = Boolean((res?.data || res || {}).requiresBothCodes);
+      const r = res?.data || res || {};
+      const both = Boolean(r.requiresBothCodes);
       if (both) setNeedSms(true);
-      setNotice(both ? 'New codes are on their way.' : 'A new code is on its way.');
+      setNotice(
+        r.smsFallback
+          ? 'We couldn’t text your phone just now, so enter the new code we emailed you.'
+          : both
+            ? 'New codes are on their way.'
+            : 'A new code is on its way.'
+      );
     } catch (err) {
       setError(getApiErrorMessage(err));
     } finally {
@@ -195,9 +205,9 @@ export const LoginOtpStep = ({
               <span className="font-semibold text-content-primary">
                 {maskedEmail || 'your email'}
               </span>{' '}
-              and by text to{' '}
-              <span className="font-semibold text-content-primary">{maskedPhone}</span>. Enter it
-              below to finish logging in.
+              and another by text to{' '}
+              <span className="font-semibold text-content-primary">{maskedPhone}</span>. Enter
+              either one below to finish logging in.
             </>
           ) : (
             <>

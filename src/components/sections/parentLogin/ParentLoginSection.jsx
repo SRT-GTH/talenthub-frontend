@@ -252,6 +252,7 @@ const ParentLoginSection = () => {
             maskedEmail={otpStep.maskedEmail}
             maskedPhone={otpStep.maskedPhone}
             requiresBothCodes={otpStep.requiresBothCodes}
+            smsFallback={otpStep.smsFallback}
             accentClassName="text-[#c8951a]"
             onBack={() => setOtpStep(null)}
           />

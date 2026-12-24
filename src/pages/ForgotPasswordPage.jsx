@@ -26,8 +26,8 @@ const log = debug('ForgotPasswordPage');
  * Flow: email or phone number -> POST /auth/request-password-reset. The backend
  * always answers the same way, so the confirmation never says whether an account
  * exists. 24 Dec 2026: the same /reset-password?token=… link (60 min) goes by
- * email AND by text message to the account's phone, so a mail outage doesn't
- * lock anyone out, and an account with only a phone number can reset too.
+ * email AND, when the account's phone was confirmed with a code, by text, so a
+ * mail outage doesn't lock anyone out.
  * Resend is offered after 60s.
  * A failed request (network / 5xx) keeps the form and shows a role=status note.
  */
@@ -196,15 +196,17 @@ const ForgotPasswordPage = () => {
               <p data-testid="reset-sent-copy">
                 If an account uses{' '}
                 <span className="font-semibold text-content-primary">{sent.shown}</span>, we&apos;ve
-                sent it a link to reset your password, and texted the same link to the phone number
-                on the account. The link expires in 60 minutes.
+                sent it a link to reset your password, and texted the same link to the
+                account&apos;s phone if that number has been confirmed. The link expires in 60
+                minutes.
               </p>
             ) : (
               <p data-testid="reset-sent-copy">
                 If an account uses{' '}
-                <span className="font-semibold text-content-primary">{sent.shown}</span>, we&apos;ve
-                texted it a link to reset your password, and emailed the same link to the
-                account&apos;s email address. The link expires in 60 minutes.
+                <span className="font-semibold text-content-primary">{sent.shown}</span> and that
+                number has been confirmed, we&apos;ve texted it a link to reset your password.
+                We&apos;ve also emailed the same link to the account&apos;s email address. The link
+                expires in 60 minutes.
               </p>
             )}
           </ResetHeader>
@@ -278,7 +280,9 @@ const ForgotPasswordPage = () => {
           }}
           error={fieldError || undefined}
           helperText={
-            fieldError ? undefined : 'The link goes to your email and, by text, to your phone.'
+            fieldError
+              ? undefined
+              : 'The link goes to your email and, by text, to your confirmed phone.'
           }
           leftIcon={<MailIcon />}
           leftIconClassName="text-brand-green"

@@ -285,6 +285,7 @@ const LoginForm = ({ onAuthFailure, onClearAuthFailure }) => {
         maskedEmail={otpStep.maskedEmail}
         maskedPhone={otpStep.maskedPhone}
         requiresBothCodes={otpStep.requiresBothCodes}
+        smsFallback={otpStep.smsFallback}
         onBack={() => {
           setOtpStep(null);
           setPassword('');

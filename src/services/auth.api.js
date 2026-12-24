@@ -122,6 +122,8 @@ export const codeStepProps = (res) => {
     maskedEmail: d.maskedEmail || '',
     maskedPhone: d.maskedPhone || '',
     requiresBothCodes: Boolean(d.requiresBothCodes),
+    // The text couldn't be sent, so only the emailed code counts this time.
+    smsFallback: Boolean(d.smsFallback),
   };
 };
 
