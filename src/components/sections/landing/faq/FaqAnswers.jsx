@@ -26,8 +26,8 @@ const Categories = ({ active, onSelect }) => (
     className={classNames(
       'flex items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
       // phones / tablets: the pill row sticks under the fixed nav (72 / 88px) while the answers scroll (product owner, 2026-11-14)
-      'sticky top-[72px] z-20 -mx-5 bg-[#fbf3e4]/95 px-5 py-3 shadow-[0_6px_12px_-8px_rgba(28,42,33,0.25)] backdrop-blur-md md:top-[88px] md:-mx-10 md:px-10',
-      'xl:mx-0 xl:shadow-none xl:backdrop-blur-none',
+      'sticky top-[72px] z-20 -mx-5 bg-[#fbf3e4]/95 px-5 py-3 shadow-[0_6px_12px_-8px_rgba(28,42,33,0.25)] md:top-[88px] md:-mx-10 md:px-10',
+      'xl:mx-0 xl:shadow-none',
       'xl:sticky xl:top-[124px] xl:h-fit xl:w-[320px] xl:shrink-0 xl:flex-col xl:items-stretch xl:gap-4 xl:overflow-visible xl:rounded-[26px] xl:border-[1.4px] xl:border-[#1c2a21]/[.32] xl:bg-[#fffdf7] xl:p-5',
       'xl:shadow-[5px_5px_0_rgba(28,42,33,0.2),0_10px_24px_rgba(28,42,33,0.06)]'
     )}

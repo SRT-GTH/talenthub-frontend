@@ -26,9 +26,9 @@ const log = debug('ParentWelcomePanelContent');
  * Figma 2894:72783 — white card, icon above text.
  * Inset within panel (739×973): top=529px (54.4%), right=56px (7.6%),
  * width=181px (24.5%). Layout: icon (#faf4e8, 26×26, rounded-6) above
- * "WARD STATUS" + "Active : {wardName} Mensah" text, all flex-col centered vertically.
+ * "WARD STATUS" + "Active : Kofi Mensah" text, all flex-col centered vertically.
  */
-export const WardStatusCard = ({ wardName = 'Kofi' }) => {
+export const WardStatusCard = ({ status = 'Active : Kofi Mensah' }) => {
   log('render WardStatusCard');
   return (
     <div
@@ -65,7 +65,7 @@ export const WardStatusCard = ({ wardName = 'Kofi' }) => {
             className="font-sans font-semibold"
             style={{ fontSize: 12, lineHeight: 'normal', color: '#967014' }}
           >
-            Active : {wardName} Mensah
+            {status}
           </p>
         </div>
       </div>
@@ -101,13 +101,7 @@ export const WELCOME_PHOTO_CARDS = [
 // Welcome screen: WardStatusCard (top-right) + FlagCorrectionsOverlay (bottom-left).
 // Flag corrections position: left=10.7% (79/739), top=80.9% (787/973).
 
-export const WelcomeOverlayCards = () => (
-  <>
-    <SignupActiveBadge />
-    <WardStatusCard />
-    <FlagCorrectionsOverlay className="top-[80.9%] left-[10.7%]" />
-  </>
-);
+export const WelcomeOverlayCards = () => <SignupOverlayCards />;
 
 // ── SignupActiveBadge ─────────────────────────────────────────────────────
 /*
@@ -153,10 +147,16 @@ export const SignupActiveBadge = () => {
 // (top-right) + FlagCorrectionsOverlay (bottom-left).
 // Uses the same WELCOME_PHOTO_CARDS single-large-photo config.
 
-export const SignupOverlayCards = ({ wardName = 'Kofi' }) => (
+// `status` and `active` come from the real ward in the invited flow (no "Active" pill while access is paused).
+
+export const SignupOverlayCards = ({
+  wardName = 'Kofi',
+  status = `Active : ${wardName} Mensah`,
+  active = true,
+}) => (
   <>
-    <SignupActiveBadge />
-    <WardStatusCard wardName={wardName} />
+    {active && <SignupActiveBadge />}
+    <WardStatusCard status={status} />
     <FlagCorrectionsOverlay className="top-[80.9%] left-[10.7%]" wardName={wardName} />
   </>
 );

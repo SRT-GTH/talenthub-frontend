@@ -56,7 +56,8 @@ const VARIANTS = {
   amber: {
     container: 'px-4 py-1 rounded-[8px] bg-white border-[#eedeb8]',
     dot: 'bg-[#eedeb8] border-[#c8951a] shadow-[0_0_4px_#f5c451]',
-    activeLabel: 'font-normal text-[#c8951a] leading-[18px]',
+    activeLabel: 'font-normal text-[#8a6100] leading-[18px]',
+    index: 'font-heading font-semibold text-[15px] leading-none text-[#6b6b6b]',
   },
   // Institution bulk wizard (Figma 2968:24734 and later): compact white pill, upright 15px number, green label.
   step: {

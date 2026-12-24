@@ -14,15 +14,10 @@ import {
 import ParentTutorialModal from '../components/sections/parentLogin/ParentTutorialModal.jsx';
 import SuccessPanelContent from '../components/sections/parentLogin/ParentSuccessPanelContent.jsx';
 import WardInvitePanelContent from '../components/sections/parentLogin/ParentInvitePanelContent.jsx';
-import WardInviteStepsPanelContent from '../components/sections/parentLogin/ParentInviteStepsPanelContent.jsx';
-import WardLinkPanelContent from '../components/sections/parentLogin/ParentInviteLinkPanelContent.jsx';
-import WardConsentPanelContent from '../components/sections/parentLogin/ParentInviteConsentPanelContent.jsx';
-import {
-  WARD_INVITE_STEP_PANELS,
-  INVITED_STEPS,
-  SELF_SERVE_STEPS,
-} from '../constants/parentFlows.js';
+import { INVITED_STEPS, INVITED_STEP_PATHS, SELF_SERVE_STEPS } from '../constants/parentFlows.js';
+import { useWardDisplay } from '../services/parentInvite.api.js';
 import useScopedRoundedFont from '../hooks/useScopedRoundedFont.js';
+import { showSample } from '../utils/sampleMode.js';
 import { debug } from '../utils/debug.js';
 
 const log = debug('ParentOnboardingLayout');
@@ -59,14 +54,11 @@ const PARENT_STEP_PATHS = [
 const ParentOnboardingLayout = () => {
   useScopedRoundedFont('data-parent-ui'); // Figma draws the parent sign-up and login in SF Pro Rounded
   const { pathname, key: locationKey, state: navState, search } = useLocation();
-  // Path A Watch Tutorial overlay (video + stepper). Flow B panels never show the
-  // button, so the state is only ever set from the Flow A photo panel below.
+  // Watch Tutorial overlay (video + stepper), opened from the photo panel.
   const [tutorialOpen, setTutorialOpen] = useState(false);
   const isLogin = pathname.includes('parent-login');
   const isWelcome = pathname.includes('parent-welcome');
-  // Flow B (ward-invited): the bare welcome has no breadcrumb + ward-invite
-  // panel; its step screens (parent-invited-*) show the breadcrumb + the
-  // step-list panel.
+  // Flow B (ward-invited): same screens as A, with the ward from the notice link; its welcome has no breadcrumb.
   const isInvited = pathname.includes('parent-invited');
   const isInvitedWelcome = pathname.endsWith('parent-invited');
   const isInvitedStep = isInvited && !isInvitedWelcome;
@@ -77,29 +69,39 @@ const ParentOnboardingLayout = () => {
     isDone &&
     (Boolean(navState?.noAccount) || new URLSearchParams(search).get('state') === 'no-account');
   // Full-width steps that render no right panel (mirrors institution layout).
-  const showRightPanel = !pathname.includes('parent-review');
+  const showRightPanel = !/parent-review|parent-invited-consent/.test(pathname);
 
-  // Flow B step screens drive the breadcrumb from their per-step config; Flow A
-  // steps derive it from PARENT_STEP_PATHS.
-  const invitedPanel = isInvitedStep
-    ? WARD_INVITE_STEP_PANELS[pathname.replace('/onboarding/', '')]
-    : null;
-  const stepIndex = PARENT_STEP_PATHS.findIndex((p) => pathname.startsWith(p));
-  const currentStep = invitedPanel ? invitedPanel.currentStep : stepIndex >= 0 ? stepIndex : 0;
+  // Both flows end on the same Done page; the invited one has its own steps.
+  const invitedDone = isDone && Boolean(navState?.invited);
+  const stepPaths = isInvited ? INVITED_STEP_PATHS : PARENT_STEP_PATHS;
+  const stepNames = isInvited || invitedDone ? INVITED_STEPS : SELF_SERVE_STEPS;
+  const currentStep = isDone
+    ? stepNames.length - 1
+    : Math.max(
+        0,
+        stepPaths.findIndex((p) => pathname.startsWith(p))
+      );
   // Terminal "done" step reads as fully complete (100%); others scale by index.
-  const completionPercent = isDone
-    ? 100
-    : invitedPanel
-      ? invitedPanel.percent
-      : Math.round((currentStep / PARENT_STEP_PATHS.length) * 100);
+  const completionPercent = isDone ? 100 : Math.round((currentStep / stepNames.length) * 100);
 
   log('mount', { pathname, isLogin, isWelcome, isSignupStep, currentStep, completionPercent });
 
   const photoCards = isLogin ? LOGIN_PHOTO_CARDS : WELCOME_PHOTO_CARDS;
   // Figma uses the ward 'Abena' throughout the Link Ward step (Kofi elsewhere).
   const wardName = pathname.includes('parent-link-ward') ? 'Abena' : 'Kofi';
+  const invitedWard = useWardDisplay();
   const overlayContent = isLogin ? (
     <LoginOverlayCards />
+  ) : isInvited ? (
+    <SignupOverlayCards
+      wardName={invitedWard.firstName}
+      status={
+        invitedWard.status
+          ? `${invitedWard.statusLabel} : ${invitedWard.fullName}`
+          : invitedWard.fullName
+      }
+      active={invitedWard.status === 'active'}
+    />
   ) : isSignupStep ? (
     <SignupOverlayCards wardName={wardName} />
   ) : (
@@ -114,8 +116,8 @@ const ParentOnboardingLayout = () => {
         <ParentOnboardingBreadcrumb
           currentStep={currentStep}
           completionPercent={completionPercent}
-          steps={isInvited ? INVITED_STEPS : SELF_SERVE_STEPS}
-          large={!isInvited}
+          steps={stepNames}
+          large
         />
       )}
 
@@ -167,26 +169,21 @@ const ParentOnboardingLayout = () => {
         </div>
 
         {/* ── Right decorative panel — single component, props per route.
-            Hidden on full-width steps (e.g. parent-review); simple variant on
-            the success/done step (trophy + stat cards) and the ward-invited
-            Flow B welcome (ward-invite cards); photo panel everywhere else. ── */}
+            Hidden on the full-width review steps; simple variant on the
+            success/done step (trophy + stat cards) and when no account was made;
+            photo panel everywhere else. ── */}
         {showRightPanel &&
           (isDone && !noAccount ? (
-            <ParentLoginRightPanel variant="simple" centerContent={<SuccessPanelContent />} />
-          ) : isInvitedStep ? (
             <ParentLoginRightPanel
               variant="simple"
               centerContent={
-                invitedPanel?.panel === 'link' ? (
-                  <WardLinkPanelContent />
-                ) : invitedPanel?.panel === 'consent' ? (
-                  <WardConsentPanelContent />
-                ) : (
-                  <WardInviteStepsPanelContent {...(invitedPanel ?? {})} />
-                )
+                <SuccessPanelContent
+                  steps={stepNames.length}
+                  linked={invitedDone || showSample()}
+                />
               }
             />
-          ) : isInvitedWelcome || noAccount ? (
+          ) : noAccount ? (
             <ParentLoginRightPanel variant="simple" centerContent={<WardInvitePanelContent />} />
           ) : (
             <ParentLoginRightPanel

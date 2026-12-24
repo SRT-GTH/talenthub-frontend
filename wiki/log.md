@@ -1,3 +1,12 @@
+## [2026-12-24] fix | Sign-up right panels, invited-parent pages, code pop-up
+
+- **School, agency and staff sign-in:** the page is one screen high from 1024px up; only the form column scrolls. The green panel is the shared `SplitPanel` on `SplitPageLayout`: its photos and cards sit on one stage that shrinks as a whole, so positions never change (Gubli's rule: the right panel is never part of the scroll area). Covered by `split-panel.spec.js`.
+- **Invited parent (flow B):** the seven pages now draw the finished parent screens with the real ward from the notice link; the old draft pages, their step-list panels and the "Parent / Guardian" pill are gone. No Back buttons, as drawn. No code is sent on the contact step (create-account does not ask for one). Covered by `parent-invited-mocked.spec.js`; the live `parent-invited.spec.js` has the new field names but was **not run**.
+- **Parent Done:** no made-up ward. Invited parents see their ward and only what the link says; self-serve parents see no ward card until one is linked. Sample ward on sample pages only.
+- **Parent date of birth:** dashes are added while typing (`utils/dobInput.js`, shared with the talent page); impossible and future dates are refused.
+- **Talent code pop-up:** a wrong code says "That code isn't right" on every try (Figma `2403:23779`); it said "Maximum attempts reached" with one try left. Covered by `talent-code.spec.js`.
+- **Recruiter Done:** no stray comma when there is no name.
+
 ## [2026-12-23] fix | Agency, admin and public screens re-checked against Figma after the merge
 
 - ✅ VERIFIED by eye: 415 frames listed (108 public, 192 admin, 115 agency); 8 have no route (superseded v1 pages and design boards), the other 407 were put beside their export. Verdicts: `D:/talenthub-figma/aap/frames.json`; summaries in `public-data.md`, `admin.md`, `agency.md`.
@@ -1087,3 +1096,8 @@ All 14 states are URL keys (header of `JobScreeningSection.jsx`, `wiki/recruiter
 - **Upload dialog:** problems by type with tips, a failed-rows file that uploads again unchanged, formula-safe downloads, inline fixes for contact and full name now reach the server.
 - **Found:** the download icon was invisible: its export has an empty `clipPath`, which hides everything inside. Fixed for that icon. Twelve more have the same fault (`messagesIcons.jsx` 2, `ProgressIcons.jsx` 1, `rosterIcons.jsx` 9) and are not fixed.
 - Tests: mocked only. Live specs rewritten, not run. Details in `institution.md`.
+
+## [2026-12-24] fix | White page on iPhone; taken email said early
+
+- **White page while scrolling:** the public pages drew 16 glows (500 to 700px) with CSS `blur()`, which iPhone Safari redraws while scrolling. They now use `landing/shared/Glow.jsx`, a radial gradient of the same shape (compared before and after on eight pages at 375 and 1440: largest colour difference 4 of 255). Do not use CSS `blur()` for large glows. The fixed top bar has a live blur only from xl. Likely cause, not proven on a physical iPhone.
+- **Parent sign-up:** an email or phone that already has an account is said on the Contact step (`parentSignup.api.js`, `parent-email-taken.spec.js`, mocked).

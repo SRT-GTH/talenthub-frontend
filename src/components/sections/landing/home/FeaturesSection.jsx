@@ -1,3 +1,4 @@
+import Glow from '../shared/Glow.jsx';
 import { useEffect } from 'react';
 import { debug } from '../../../../utils/debug.js';
 import { LpCheckIcon, LpShieldIcon } from './LpAIcons.jsx';
@@ -114,8 +115,20 @@ const FeaturesSection = () => {
       aria-labelledby="lp-features-heading"
       className="relative isolate overflow-hidden bg-[#14301a]"
     >
-      <div className="pointer-events-none absolute -top-[200px] right-[-172px] -z-10 size-[700px] rounded-full bg-[#84cc16]/[0.16] blur-[100px] xl:right-[-172px]" />
-      <div className="pointer-events-none absolute -left-[200px] top-[900px] -z-10 size-[600px] rounded-full bg-[#c8951a]/[0.18] blur-[100px]" />
+      <Glow
+        size={700}
+        blur={100}
+        rgb="132,204,22"
+        alpha={0.16}
+        className="-top-[200px] right-[-172px] -z-10 xl:right-[-172px]"
+      />
+      <Glow
+        size={600}
+        blur={100}
+        rgb="200,149,26"
+        alpha={0.18}
+        className="-left-[200px] top-[900px] -z-10"
+      />
       <DotGrid color="rgba(255,255,255,0.07)" className="-z-10" />
 
       <div className="mx-auto flex w-full max-w-[1728px] flex-col items-center gap-6 px-5 py-14 md:px-10 md:py-[72px] xl:px-24 xl:pb-[120px] xl:pt-[110px]">

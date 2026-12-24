@@ -8,7 +8,10 @@ const log = debug('parentSignup.api');
  * Self-serve parent sign-up (flow A, /onboarding/parent-welcome … /parent-done).
  *
  *   Identity, Verification -> saveSignupDraft() (sessionStorage, this tab only)
- *   Contact   -> sendContactCode():   POST /auth/contact-verification/send { email, firstName }
+ *   Contact   -> sendContactCode():   POST /recruiter/signup/send-code { email, firstName, phone }
+ *                                      (refuses a taken email or phone, then emails the same code as
+ *                                      /auth/contact-verification/send, which checks nothing: parents only
+ *                                      heard "account exists" on the last step. Nothing recruiter is created.)
  *                                      -> { challengeToken, maskedEmail, expiresInSeconds }
  *                verifyContactCode(): POST /auth/contact-verification/verify { challengeToken, otp }
  *                                      -> { verified, verificationToken }
@@ -65,15 +68,16 @@ export const hasSignupPassword = () => Boolean(passwordInMemory);
 
 const fail = (code, message) => Object.assign(new Error(message), { code });
 
-/** Emails a 6-digit code to the parent. Keeps the challenge in the draft. */
-export const sendContactCode = async ({ email, firstName }) => {
+/** Emails a 6-digit code to the parent. Throws EMAIL_EXISTS / PHONE_EXISTS before any code goes out. */
+export const sendContactCode = async ({ email, firstName, phone }) => {
   const clean = String(email || '')
     .trim()
     .toLowerCase();
   log('send code →', clean.replace(/^(.).*@/, '$1***@'));
-  const { data } = await api.post('/auth/contact-verification/send', {
+  const { data } = await api.post('/recruiter/signup/send-code', {
     email: clean,
     firstName: firstName || readDraft().firstName || undefined,
+    phone: toGhanaE164(phone || readDraft().phone) || undefined,
   });
   saveSignupDraft({ challengeToken: data?.challengeToken, verificationToken: null });
   log('code sent; expires in', data?.expiresInSeconds, 's');

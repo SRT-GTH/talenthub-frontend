@@ -1,3 +1,4 @@
+import Glow from '../shared/Glow.jsx';
 import AccentText from '../shared/AccentText.jsx';
 import Button from '../../../ui/Button.jsx';
 import { ArrowRightIcon } from '../../../shared/assets.jsx';
@@ -125,7 +126,13 @@ const FaqHelp = () => {
   log('render');
   return (
     <section className="relative isolate overflow-hidden bg-[#14301a] px-5 py-14 md:px-10 md:py-[72px] xl:px-24 xl:py-[100px]">
-      <div className="pointer-events-none absolute -right-[72px] -top-[100px] -z-10 size-[600px] rounded-full bg-[#84cc16]/15 blur-[200px]" />
+      <Glow
+        size={600}
+        blur={200}
+        rgb="132,204,22"
+        alpha={0.15}
+        className="-right-[72px] -top-[100px] -z-10"
+      />
       <div className="mx-auto flex w-full max-w-[1536px] flex-col items-center gap-10">
         <header className="flex flex-col items-center gap-3 text-center">
           <span className="inline-flex items-center rounded-full border border-[#1c2a21] bg-[#ffd86b] px-3 py-[5px] font-sans text-[13px] font-semibold leading-[15.5px] text-[#1c2a21]">

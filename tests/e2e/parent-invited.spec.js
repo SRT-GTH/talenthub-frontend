@@ -42,16 +42,14 @@ async function completeSignUp(page, ward, email) {
   // Identity: the parent name the ward gave is pre-filled.
   await page.waitForURL('**/onboarding/parent-invited-identity');
   const [first, ...rest] = ward.parentName.split(' ');
-  await expect(page.getByPlaceholder('e.g. Abena')).toHaveValue(first);
-  await expect(page.getByPlaceholder('e.g. Mensah')).toHaveValue(rest.join(' '));
-  const main = page.locator('main');
-  await main.getByRole('button', { name: 'Father', exact: true }).click();
-  await main.getByRole('button', { name: 'Male', exact: true }).click();
-  await page.getByPlaceholder('Day').fill('4');
-  await pickOption(page, 'Month', 'April');
-  await page.getByPlaceholder('Year').fill('1980');
-  await main.getByRole('button', { name: /Ghanaian/ }).click();
+  await expect(page.getByPlaceholder('Enter your first name')).toHaveValue(first);
+  await expect(page.getByPlaceholder('Enter your last name')).toHaveValue(rest.join(' '));
+  await pickOption(page, 'Select your relationship', 'Father');
+  await pickOption(page, 'Select your Gender', 'Male');
+  await pickOption(page, 'Select your Nationality', 'Ghanaian');
+  await page.getByPlaceholder('DD-MM-YYYY').pressSequentially('04041980');
   await page.locator('form button[type="submit"]').last().click();
+  await page.getByRole('dialog').getByRole('button').last().click();
 
   // Ghana Card step only when VITE_PARENT_ID_VERIFICATION=true (it is optional:
   // skip it). Run the spec with the same value the app is built with.
@@ -69,14 +67,16 @@ async function completeSignUp(page, ward, email) {
     .first()
     .pressSequentially(uniquePhone('24'), { delay: 40 });
   await page.getByTestId('parent-email').fill(email);
-  await page.locator('form button[type="submit"]').last().click();
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
 
   await page.waitForURL('**/onboarding/parent-invited-security');
-  await page.getByPlaceholder('Create a password').fill('Parent@1234');
-  await page.getByPlaceholder('Repeat your password').fill('Parent@1234');
+  await expect(page.getByPlaceholder('Create a password')).toHaveCount(2);
+  for (const i of [0, 1])
+    await page.getByPlaceholder('Create a password').nth(i).fill('Parent@1234');
+  await page.locator('main button[type="submit"]').click();
   await page
-    .getByRole('button', { name: /^continue/i })
-    .last()
+    .getByRole('dialog')
+    .getByRole('button', { name: /continue to link ward/i })
     .click();
 
   // Link ward: the real ward from the token.
@@ -86,16 +86,10 @@ async function completeSignUp(page, ward, email) {
   await page.getByRole('button', { name: /confirm & continue/i }).click();
 
   await page.waitForURL('**/onboarding/parent-invited-consent');
-  await expect(
-    page.getByText(`${ward.wardName}'s account is already active`, { exact: false })
-  ).toBeVisible();
-  for (const text of [
-    'I understand my ward has immediate platform access.',
-    'I have read and accept the Parent Rights Policy.',
-    'I consent to Ghana Talent Hub processing my data.',
-  ]) {
-    await page.getByRole('checkbox').filter({ hasText: text }).click();
-  }
+  await expect(page.locator('main')).toContainText(ward.wardName);
+  await expect(page.getByRole('checkbox')).toHaveCount(3);
+  for (const i of [0, 1, 2])
+    await page.getByRole('checkbox').nth(i).setChecked(true, { force: true });
   const created = page.waitForResponse((r) => r.url().includes('/parent-ward/create-account'), {
     timeout: 90_000,
   });
@@ -118,7 +112,7 @@ test('invited parent with the invited email: account, link, signed in', async ({
   await expect(page.getByTestId('invite-ward-name')).toHaveText(ward.wardName, { timeout: 90_000 });
   // The token is dropped from the address bar once the invite has loaded.
   await expect(page).toHaveURL(/\/onboarding\/parent-invited$/);
-  await expect(page.getByText(`Active — ${ward.wardName}`)).toBeVisible();
+  await expect(page.getByText(`Active : ${ward.wardName}`)).toBeVisible();
   await page.getByTestId('create-parent-account').click();
 
   const res = await completeSignUp(page, ward, ward.parentEmail);

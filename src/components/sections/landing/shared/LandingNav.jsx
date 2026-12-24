@@ -145,7 +145,8 @@ const LandingNav = () => {
         className={classNames(
           'inset-x-0 top-0 z-30 w-full',
           'fixed transition-[background-color,box-shadow] duration-300',
-          scrolled && 'bg-[#0f2414]/90 shadow-[0_8px_24px_rgba(15,36,20,0.25)] backdrop-blur-md',
+          scrolled &&
+            'bg-[#0f2414]/95 shadow-[0_8px_24px_rgba(15,36,20,0.25)] xl:bg-[#0f2414]/90 xl:backdrop-blur-md',
           'h-[72px] md:h-[88px] xl:h-[104px]'
         )}
       >

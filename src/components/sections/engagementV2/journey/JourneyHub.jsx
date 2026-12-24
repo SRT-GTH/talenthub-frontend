@@ -38,7 +38,8 @@ const JourneyHub = ({ defaults, children = null }) => {
       ? s.milestone
       : 0;
   const wide = useMediaQuery('(min-width: 1024px)');
-  const twoCol = useMediaQuery('(min-width: 1280px)');
+  // Side by side as drawn (Figma 7640:13290); below 1180px the map alone fills the row, so it never stops short of the edge.
+  const twoCol = useMediaQuery('(min-width: 1180px)');
   const phone = !useMediaQuery('(min-width: 768px)');
 
   useEffect(() => {

@@ -283,8 +283,7 @@ const OtpModal = ({ phone, email, onClose, onChangeContact, onVerified, onLockou
   //     outline, expired helper row, resend becomes the primary action
   //   - the 59s resend cooldown (`resendIn`)
   //   - attempts remaining — counted down on every wrong submission;
-  //     when it hits 1 the modal outline escalates from sage to red
-  //     (Figma 2403:31233); at 0 we fire `onLockout` so the parent can
+  //     at 0 we fire `onLockout` so the parent can
   //     surface the abandon-onboarding pop-up (Figma 2403:24060)
   //
   // Cells render via VerificationCode's existing `state` / `error` props —
@@ -365,22 +364,17 @@ const OtpModal = ({ phone, email, onClose, onChangeContact, onVerified, onLockou
     setResendIn(59);
   };
 
-  // Outline color tiers — sage default → red on escalated error
-  // (≤1 attempt left + error showing) → amber on expired. Mirrors Figma
-  // frames 2403:22869 (default) / 2403:23779 (soft error) /
-  // 2403:31233 (escalated error) / 2403:31758 (expired).
-  const outlineColor = isExpired
-    ? '#C8951A'
-    : hasError && attemptsLeft <= 1
-      ? '#C0392B'
-      : '#C1D4C4';
+  // Every wrong code gets the full "That code was wrong" look (Figma 2403:23779, drawn with 2 attempts left); running out
+  // of attempts opens the lockout pop-up instead. Outline: sage → red (wrong) → amber (expired, 2403:31758).
+  const isWrong = hasError && !isExpired;
+  const outlineColor = isExpired ? '#C8951A' : isWrong ? '#C0392B' : '#C1D4C4';
 
   // Resend is "ready" (clickable green) when either expired OR cooldown 0.
   const resendReady = isExpired || resendIn === 0;
 
   // Bottom caption — counts attempts; on error/expired it appends
   // " before lockout" and turns red.
-  const showLockoutWarning = (hasError && attemptsLeft <= 1) || isExpired;
+  const showLockoutWarning = isWrong || isExpired;
   const attemptsLabel = `${attemptsLeft} attempt${
     attemptsLeft === 1 ? '' : 's'
   } remaining${showLockoutWarning ? ' before lockout' : ''}`;
@@ -390,24 +384,23 @@ const OtpModal = ({ phone, email, onClose, onChangeContact, onVerified, onLockou
   const verifyCopy = <LookLabel focused="Verify & Continue" playful="Verify & keep going" />;
   const ctaCopy = isReady
     ? verifyCopy
-    : isComplete && hasError && attemptsLeft <= 1
+    : isComplete && isWrong
       ? 'Re-Enter All 6 Digits To Continue'
       : isComplete
         ? 'Verify & Continue'
         : 'Enter all 6 digits to continue';
 
   // Hero chip swaps icon + tint based on modal state.
-  //   default / soft-error → brand-green-light + message bubble
-  //   escalated error      → pink (#f9ebea) + message bubble (red)
+  //   default → brand-green-light + message bubble
+  //   wrong   → pink (#f9ebea) + message bubble (red)
   //   expired              → cream (#faf4e8) + clock (amber)
-  const isHardError = !isExpired && hasError && attemptsLeft <= 1;
   const heroVariant = isExpired
     ? {
         bg: '#faf4e8',
         color: '#B8712A',
         icon: <ClockIcon className="size-7" />,
       }
-    : hasError && attemptsLeft <= 1
+    : isWrong
       ? {
           bg: '#f9ebea',
           color: '#C0392B',
@@ -426,7 +419,7 @@ const OtpModal = ({ phone, email, onClose, onChangeContact, onVerified, onLockou
     <>
       That code has <span style={{ color: '#B8712A' }}>expired.</span>
     </>
-  ) : hasError && attemptsLeft <= 1 ? (
+  ) : isWrong ? (
     <>
       That code was <span className="text-danger">wrong.</span>
     </>
@@ -450,7 +443,7 @@ const OtpModal = ({ phone, email, onClose, onChangeContact, onVerified, onLockou
         title: 'This code has expired — request a new one to continue',
         body: 'Codes are valid for 10 minutes. A fresh code will be sent to the same phone and email.',
       }
-    : hasError && attemptsLeft <= 1
+    : isWrong
       ? {
           bg: '#f9ebea',
           border: '#ebc2bd',
@@ -458,10 +451,10 @@ const OtpModal = ({ phone, email, onClose, onChangeContact, onVerified, onLockou
           iconColor: '#7B241C',
           titleColor: '#7B241C',
           bodyColor: '#A93226',
-          title: 'Maximum attempts reached',
-          body: 'You entered an incorrect code 3 times. A 15-minute cooldown has been applied.',
+          title: 'That code isn’t right, double-check and try again',
+          body: 'Check for typos or request a new code below if you can’t find it.',
         }
-      : null; // Figma 8027:207212: soft error = red cells only, no alert card
+      : null;
 
   return (
     <div
@@ -480,7 +473,7 @@ const OtpModal = ({ phone, email, onClose, onChangeContact, onVerified, onLockou
             '0 32px 80px rgba(0,0,0,0.14), 0 4px 0 rgba(0,0,0,0.06), 0 0 0 1px rgba(0,0,0,0.04)',
         }}
       >
-        <DialogSticker>Check your phone</DialogSticker>
+        <DialogSticker>{isWrong ? 'Oops!' : 'Check your phone'}</DialogSticker>
         <DialogStars />
 
         {/* Close */}
@@ -497,7 +490,7 @@ const OtpModal = ({ phone, email, onClose, onChangeContact, onVerified, onLockou
             pink on hard-error / cream + clock on expired). */}
         <div className="flex flex-col items-center gap-3 text-center">
           {/* Playful swaps the hero tile for a spot illustration: phone-and-messages (also when expired), or the
-              wrong-code character once the attempts run out. The card outline still carries the state colour. */}
+              wrong-code character after a wrong code. The card outline still carries the state colour. */}
           <span
             className={classNames(
               'flex size-16 items-center justify-center rounded-[10px]',
@@ -508,7 +501,7 @@ const OtpModal = ({ phone, email, onClose, onChangeContact, onVerified, onLockou
             {heroVariant.icon}
           </span>
           <img
-            src={isHardError ? otpSpotWrong : otpSpotPhone}
+            src={isWrong ? otpSpotWrong : otpSpotPhone}
             alt=""
             aria-hidden="true"
             className="hidden size-24 playful:block max-sm:size-20"

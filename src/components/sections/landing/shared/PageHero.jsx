@@ -1,3 +1,4 @@
+import Glow from './Glow.jsx';
 import { Link } from 'react-router-dom';
 import { ArrowRightIcon, FiDoodleStar } from '../../../shared/assets.jsx';
 import { LANDING_ROUTES } from '../../../../constants/landingRoutes.js';
@@ -41,9 +42,19 @@ const PageHero = ({
         className
       )}
     >
-      <div className="pointer-events-none absolute -top-[120px] left-[6px] -z-10 size-[600px] rounded-full bg-[#84cc16]/20 blur-[90px] md:left-[228px] xl:left-[calc(100%-578px)]" />
-      <div
-        className="pointer-events-none absolute -left-[160px] -z-10 size-[520px] rounded-full bg-[#c8951a]/[0.22] blur-[90px]"
+      <Glow
+        size={600}
+        blur={90}
+        rgb="132,204,22"
+        alpha={0.2}
+        className="-top-[120px] left-[6px] -z-10 md:left-[228px] xl:left-[calc(100%-578px)]"
+      />
+      <Glow
+        size={520}
+        blur={90}
+        rgb="200,149,26"
+        alpha={0.22}
+        className="-left-[160px] -z-10"
         style={{ top: goldGlowY }}
       />
       <div

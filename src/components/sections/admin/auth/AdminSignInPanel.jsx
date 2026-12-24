@@ -1,14 +1,15 @@
 import photoGold from '../../../../assets/admin/staff-panel-photo-gold.webp';
 import photoGreen from '../../../../assets/admin/staff-panel-photo-green.webp';
 import photoPink from '../../../../assets/admin/staff-panel-photo-pink.webp';
-import bgGrid from '../../../../assets/hero/institution-panel-bg-grid.webp';
 import { AdminShieldCheckIcon } from '../adminIcons.jsx';
 import { showSample } from '../../../../utils/sampleMode.js';
+import SplitPanel from '../../../shared/SplitPanel.jsx';
+import { splitPx as cq } from '../../../../utils/splitPanel.js';
 
 /*
  * AdminSignInPanel — the green right panel of the staff sign-in, rebuilt from the Figma node geometry (7.0.1a "Frame 150" 8640:415409, 739 x 973; the same
  * composition as the agency sign-up panel). No rotation: the photo frames are plain squares. Everything is positioned in panel px / 739 as `cqw`
- * (1 % of the panel width), so the composition scales with the column; the stage is anchored top-left and the aside clips.
+ * (1 % of the panel width), on the shared SplitPanel stage: it scales as one picture with the panel's width and height.
  * Layers: bg #387440 · ellipse #f7efdd 50 % (618,-210 · 473 · blur 200) · ellipse #f9ebea 50 % (-170,723 · 473 · blur 300) · grid (383,572 · 358 x 405 · rot 180)
  * · photo gold (403,303 · 288) · pink (79,59 · 332) · green (3,570 · 332) · "Immutable audit trail" chip (462,223) · "Least privilege" card (25,356) ·
  * "Today in your queue" card (439,685, 248 wide: SLA ring, stats, dual-approval strip).
@@ -16,7 +17,6 @@ import { showSample } from '../../../../utils/sampleMode.js';
  * demo and preview pages only (ADR-08 / ADR-15, AD38-05).
  */
 
-const cq = (px) => `${((px / 739) * 100).toFixed(4)}cqw`;
 const SHADOW = `0 ${cq(10)} ${cq(17)} rgba(27,36,44,0.14), 0 ${cq(2)} ${cq(2)} rgba(27,36,44,0.05)`;
 
 const PHOTOS = [
@@ -64,48 +64,7 @@ const Photo = ({ p }) => (
 );
 
 const AdminSignInPanel = () => (
-  <aside
-    aria-label="About staff access"
-    className="relative hidden shrink-0 self-stretch overflow-hidden bg-[#387440] lg:block"
-    style={{ width: 'clamp(360px, 42.77vw, 739px)', containerType: 'inline-size' }}
-  >
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-      <div
-        className="absolute rounded-full"
-        style={{
-          left: cq(618),
-          top: cq(-210),
-          width: cq(473),
-          height: cq(473),
-          backgroundColor: 'color-mix(in srgb, #F7EFDD 50%, transparent)',
-          filter: `blur(${cq(100)})`,
-        }}
-      />
-      <div
-        className="absolute rounded-full"
-        style={{
-          left: cq(-170),
-          top: cq(723),
-          width: cq(473),
-          height: cq(473),
-          backgroundColor: 'color-mix(in srgb, #F9EBEA 50%, transparent)',
-          filter: `blur(${cq(150)})`,
-        }}
-      />
-      <img
-        src={bgGrid}
-        alt=""
-        draggable={false}
-        className="absolute block max-w-none object-cover"
-        style={{
-          left: cq(383),
-          top: cq(572),
-          width: cq(358),
-          height: cq(405),
-          transform: 'rotate(180deg)',
-        }}
-      />
-    </div>
+  <SplitPanel label="About staff access" refHeight={973} glowTop={723}>
     {PHOTOS.map((p) => (
       <Photo key={p.src} p={p} />
     ))}
@@ -130,10 +89,7 @@ const AdminSignInPanel = () => (
         className="shrink-0 text-[#387440]"
         style={{ width: cq(14), height: cq(14) }}
       />
-      <span
-        className="font-semibold whitespace-nowrap text-[#387440]"
-        style={{ fontSize: `max(10px, ${cq(14)})` }}
-      >
+      <span className="font-semibold whitespace-nowrap text-[#387440]" style={{ fontSize: cq(14) }}>
         Immutable audit trail
       </span>
     </div>
@@ -161,13 +117,13 @@ const AdminSignInPanel = () => (
       <span className="flex min-w-0 flex-col" style={{ gap: cq(2) }}>
         <span
           className="font-bold whitespace-nowrap text-[#595959]"
-          style={{ fontSize: `max(9px, ${cq(12)})`, lineHeight: 1.25 }}
+          style={{ fontSize: cq(12), lineHeight: 1.25 }}
         >
           Least privilege
         </span>
         <span
           className="whitespace-nowrap text-[#595959]"
-          style={{ fontSize: `max(8px, ${cq(10)})`, lineHeight: 1.25 }}
+          style={{ fontSize: cq(10), lineHeight: 1.25 }}
         >
           You only see what your role allows
         </span>
@@ -175,7 +131,7 @@ const AdminSignInPanel = () => (
     </div>
 
     {showSample() ? <QueueCard /> : null}
-  </aside>
+  </SplitPanel>
 );
 
 /* "Today in your queue" (sample counts: demo and preview pages only). */
@@ -208,31 +164,28 @@ const QueueCard = () => (
         >
           <span
             className="font-semibold text-[#387440]"
-            style={{ fontSize: `max(8px, ${cq(19)})`, lineHeight: 1.1, marginTop: cq(-4) }}
+            style={{ fontSize: cq(19), lineHeight: 1.1, marginTop: cq(-4) }}
           >
             92
           </span>
           <span
             className="absolute font-bold text-[#babab7]"
-            style={{ fontSize: `max(5px, ${cq(7)})`, bottom: cq(8) }}
+            style={{ fontSize: cq(7), bottom: cq(8) }}
           >
             SLA
           </span>
         </span>
         <span className="flex min-w-0 flex-col" style={{ gap: cq(2) }}>
-          <span className="font-medium text-[#babab7]" style={{ fontSize: `max(7px, ${cq(10)})` }}>
+          <span className="font-medium text-[#babab7]" style={{ fontSize: cq(10) }}>
             Today in your queue
           </span>
-          <span
-            className="font-bold whitespace-nowrap text-[#1c2a21]"
-            style={{ fontSize: `max(9px, ${cq(14)})` }}
-          >
+          <span className="font-bold whitespace-nowrap text-[#1c2a21]" style={{ fontSize: cq(14) }}>
             Trust &amp; Safety
           </span>
           <span
             className="inline-flex w-fit items-center bg-[#f8f8f4] font-bold text-[#575755]"
             style={{
-              fontSize: `max(6px, ${cq(9)})`,
+              fontSize: cq(9),
               padding: `${cq(3)} ${cq(9)}`,
               border: '1px solid #c6c6c3',
               borderRadius: cq(4),
@@ -243,10 +196,7 @@ const QueueCard = () => (
         </span>
       </div>
       <div className="flex flex-col" style={{ gap: cq(4) }}>
-        <span
-          className="flex items-center justify-between font-bold"
-          style={{ fontSize: `max(6px, ${cq(9)})` }}
-        >
+        <span className="flex items-center justify-between font-bold" style={{ fontSize: cq(9) }}>
           <span className="text-[#babab7]">SLA met</span>
           <span className="text-[#387440]">92%</span>
         </span>
@@ -270,14 +220,11 @@ const QueueCard = () => (
           >
             <span
               className="font-semibold text-[#1c2a21]"
-              style={{ fontSize: `max(8px, ${cq(14)})`, lineHeight: 1.2 }}
+              style={{ fontSize: cq(14), lineHeight: 1.2 }}
             >
               {s.value}
             </span>
-            <span
-              className="font-bold text-[#babab7] uppercase"
-              style={{ fontSize: `max(5px, ${cq(6.5)})` }}
-            >
+            <span className="font-bold text-[#babab7] uppercase" style={{ fontSize: cq(6.5) }}>
               {s.label}
             </span>
           </span>
@@ -296,10 +243,7 @@ const QueueCard = () => (
           className="shrink-0 rounded-full bg-[#387440]"
           style={{ width: cq(6), height: cq(6) }}
         />
-        <span
-          className="font-bold whitespace-nowrap text-[#387440]"
-          style={{ fontSize: `max(6px, ${cq(10)})` }}
-        >
+        <span className="font-bold whitespace-nowrap text-[#387440]" style={{ fontSize: cq(10) }}>
           2 dual approvals waiting for you
         </span>
       </span>

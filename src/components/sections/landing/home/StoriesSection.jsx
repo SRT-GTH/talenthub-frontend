@@ -1,3 +1,4 @@
+import Glow from '../shared/Glow.jsx';
 import { useEffect } from 'react';
 import { debug } from '../../../../utils/debug.js';
 import { AccentTitle, CARD_SHADOW, Chip, SectionHead, Sticker } from './LpBParts.jsx';
@@ -17,9 +18,12 @@ const StoriesSection = () => {
 
   return (
     <section id="stories" className="relative overflow-hidden bg-[#fbf3e4]">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute left-[6px] top-[-200px] size-[700px] rounded-full bg-[#ffd86b]/35 blur-[100px] md:left-[-200px]"
+      <Glow
+        size={700}
+        blur={100}
+        rgb="255,216,107"
+        alpha={0.35}
+        className="left-[6px] top-[-200px] md:left-[-200px]"
       />
       <div className="relative mx-auto flex max-w-[1728px] flex-col items-center gap-5 px-5 py-14 md:gap-10 md:px-10 md:py-[72px] xl:px-24 xl:pb-[120px] xl:pt-[110px]">
         <SectionHead

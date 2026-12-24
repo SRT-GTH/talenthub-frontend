@@ -1,3 +1,4 @@
+import Glow from '../shared/Glow.jsx';
 import { useEffect } from 'react';
 import { AFTER_PROFILE_CARDS, POP_SHADOW } from './HowItWorksData.js';
 import AccentText from '../shared/AccentText.jsx';
@@ -12,7 +13,13 @@ const AfterProfileSection = () => {
   }, []);
   return (
     <section className="relative isolate overflow-hidden bg-[#14301a] px-5 py-14 md:px-10 md:py-[72px] xl:px-24 xl:py-[100px]">
-      <div className="pointer-events-none absolute -right-[100px] -top-[100px] -z-10 size-[600px] rounded-full bg-[#84cc16]/15 blur-[200px]" />
+      <Glow
+        size={600}
+        blur={200}
+        rgb="132,204,22"
+        alpha={0.15}
+        className="-right-[100px] -top-[100px] -z-10"
+      />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle,rgba(255,255,255,0.08)_1px,transparent_1.5px)] bg-[length:40px_40px]"

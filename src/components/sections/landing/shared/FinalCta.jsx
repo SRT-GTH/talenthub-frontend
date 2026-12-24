@@ -1,3 +1,4 @@
+import Glow from './Glow.jsx';
 import { Link } from 'react-router-dom';
 import Button from '../../../ui/Button.jsx';
 import { ArrowRightIcon } from '../../../shared/assets.jsx';
@@ -34,7 +35,13 @@ const FinalCta = ({ photo = false }) => {
             <div className="absolute inset-0 hidden bg-[linear-gradient(90deg,rgba(20,48,26,.72)_0%,rgba(20,48,26,.9)_50%,rgba(20,48,26,.62)_100%)] xl:block" />
           </>
         ) : null}
-        <div className="absolute left-[6px] top-[200px] size-[500px] rounded-full bg-[#84cc16]/25 blur-[80px] md:left-[35%] xl:-bottom-[150px] xl:left-auto xl:right-[8%] xl:top-auto" />
+        <Glow
+          size={500}
+          blur={80}
+          rgb="132,204,22"
+          alpha={0.25}
+          className="left-[6px] top-[200px] md:left-[35%] xl:-bottom-[150px] xl:left-auto xl:right-[8%] xl:top-auto"
+        />
 
         <span
           // tablet: anchored to the right edge (Figma 834 frame has it ~3px from the edge). It was left 84.6%, which pushed the

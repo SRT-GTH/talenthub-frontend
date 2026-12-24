@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
+import Captions from '../../ui/Captions.jsx';
 import StickyActionBar from '../../ui/form/StickyActionBar.jsx';
 import { Link, useNavigate } from 'react-router-dom';
 import { useMediaQuery } from '../../../hooks/useMediaQuery.js';
@@ -32,40 +33,6 @@ const log = debug('ParentContactSection');
  *   3. Enter correct code → SuccessModal ("You're Verified")
  *   4. "Continue To Security" → /onboarding/parent-security (Step 4)
  */
-
-// ── Caption badge ──────────────────────────────────────────────────────────
-const ContactCaptionBadge = () => (
-  <div
-    className="inline-flex items-center gap-[4px] rounded-[8px] border bg-white max-md:px-3! max-md:py-0.5! max-md:self-start"
-    style={{ borderColor: '#eedeb8', padding: '4px 16px' }}
-  >
-    <span
-      aria-hidden="true"
-      className="shrink-0 rounded-full"
-      style={{
-        width: 8,
-        height: 8,
-        backgroundColor: '#eedeb8',
-        border: '1.5px solid #c8951a',
-        boxShadow: '0px 0px 4px 0px #f5c451',
-      }}
-    />
-    <span className="flex items-center gap-2">
-      <span
-        className="font-heading font-semibold"
-        style={{ fontSize: 15, color: '#6b6b6b', lineHeight: 'normal' }}
-      >
-        03
-      </span>
-      <span
-        className="font-sans"
-        style={{ fontSize: 12, color: '#8a6100', letterSpacing: '0.2px', lineHeight: '18px' }}
-      >
-        Contact Information
-      </span>
-    </span>
-  </div>
-);
 
 // ── Icons ──────────────────────────────────────────────────────────────────
 
@@ -817,28 +784,42 @@ const SuccessModal = ({ phone, email, onClose, onContinue }) => {
 };
 
 // ── Main component ─────────────────────────────────────────────────────────
-const ParentContactSection = () => {
+/*
+ * `invited` (ParentInviteContactSection) draws the same fields without the code step: the notice link already proves the
+ * address, and another address is confirmed at first login, so no code is sent and the copy does not promise one.
+ *   invited = { draft, emailHelp, onSubmit({ phone, whatsapp, email }) }
+ */
+const ParentContactSection = ({ step = '03', invited }) => {
   log('mount');
   const navigate = useNavigate();
 
   // Coming back to this step keeps what was typed (sign-up draft in this tab).
-  const [phone, setPhone] = useState(() => getSignupDraft().phone || '');
-  const [whatsapp, setWhatsapp] = useState(() => getSignupDraft().whatsapp || '');
-  const [email, setEmail] = useState(() => getSignupDraft().email || '');
+  const [phone, setPhone] = useState(() => (invited?.draft ?? getSignupDraft()).phone || '');
+  const [whatsapp, setWhatsapp] = useState(
+    () => (invited?.draft ?? getSignupDraft()).whatsapp || ''
+  );
+  const [email, setEmail] = useState(() => (invited?.draft ?? getSignupDraft()).email || '');
   const [showOtpModal, setShowOtpModal] = useState(false);
   const [verified, setVerified] = useState(false);
   // "Send Verification Code" emails a real code (POST /auth/contact-verification/send).
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState('');
+  // An email or phone that already has an account is said on its own field, before any code is sent.
+  const [taken, setTaken] = useState({});
   const [codeExpiry, setCodeExpiry] = useState(600);
 
-  const isFormReady = phone.trim().length >= 7 && email.trim().includes('@');
+  const isFormReady = phone.trim().length >= 7 && /^\S+@\S+\.\S+$/.test(email.trim());
 
   const handleSend = async () => {
     if (!isFormReady || sending) return;
+    if (invited) {
+      invited.onSubmit({ phone: phone.trim(), whatsapp: whatsapp.trim(), email: email.trim() });
+      return;
+    }
     log('send verification code clicked — phone:', maskPhone(phone), 'email:', maskEmail(email));
     setSending(true);
     setSendError('');
+    setTaken({});
     saveSignupDraft({
       phone: phone.trim(),
       whatsapp: whatsapp.trim(),
@@ -846,12 +827,16 @@ const ParentContactSection = () => {
       contactVerified: false,
     });
     try {
-      const { expiresInSeconds } = await sendContactCode({ email });
+      const { expiresInSeconds } = await sendContactCode({ email, phone });
       if (expiresInSeconds) setCodeExpiry(expiresInSeconds);
       setShowOtpModal(true);
     } catch (err) {
-      log.error('send code failed:', getApiErrorCode(err));
-      setSendError(getApiErrorMessage(err, 'We could not send the code. Please try again.'));
+      const code = getApiErrorCode(err);
+      log.error('send code failed:', code);
+      const message = getApiErrorMessage(err, 'We could not send the code. Please try again.');
+      if (code === 'EMAIL_EXISTS') setTaken({ email: message });
+      else if (code === 'PHONE_EXISTS') setTaken({ phone: message });
+      else setSendError(message);
     } finally {
       setSending(false);
     }
@@ -872,7 +857,12 @@ const ParentContactSection = () => {
     <div className="flex flex-1 md:min-h-full items-start justify-center overflow-y-auto max-md:overflow-visible px-6 py-12 md:py-20 max-md:px-4 max-md:py-4">
       <div className="md:my-auto xl:relative xl:top-[12px] flex w-full max-w-[762px] flex-col items-center gap-6 max-md:gap-3">
         {/* Step badge */}
-        <ContactCaptionBadge />
+        <Captions
+          variant="amber"
+          items={[{ index: step, label: 'Contact Information' }]}
+          currentIndex={0}
+          className="max-md:self-start max-md:px-3 max-md:py-0.5"
+        />
 
         {/* Headline */}
         <h1
@@ -896,8 +886,9 @@ const ParentContactSection = () => {
             letterSpacing: '0.2px',
           }}
         >
-          We&apos;ll send a quick code to confirm it&apos;s really you — keeping your account secure
-          and your ward&apos;s profile protected.
+          {invited
+            ? 'Tell us how to reach you about your ward. Your contact details are encrypted and protected.'
+            : "We'll send a quick code to confirm it's really you — keeping your account secure and your ward's profile protected."}
         </p>
 
         <div className="flex w-full justify-center md:mb-[-8px]">
@@ -914,12 +905,14 @@ const ParentContactSection = () => {
             <PhoneInput
               label="Phone Number"
               required
-              labelTrailing="SMS verification"
+              labelTrailing={invited ? undefined : 'SMS verification'}
               value={phone}
               onChange={(e) => {
                 log('phone changed:', e.target.value);
                 setPhone(e.target.value);
+                setTaken({});
               }}
+              error={taken.phone}
               placeholder="23 533 4567"
             />
           </div>
@@ -946,19 +939,25 @@ const ParentContactSection = () => {
             <TextInput
               label="Email Address"
               required
-              labelTrailing="Email verification"
+              labelTrailing={invited ? undefined : 'Email verification'}
               labelTrailingClassName="text-[#595959]"
               leftIcon={<MailIcon />}
               leftIconClassName="text-brand-green"
               type="email"
               placeholder="you@example.com"
               helperIcon={<AlertDiamondIcon className="size-4 shrink-0" />}
-              helperText="Important updates, job matches, and your verification code will be sent here"
+              helperText={
+                invited?.emailHelp ??
+                'Important updates, job matches, and your verification code will be sent here'
+              }
+              data-testid="parent-email"
               value={email}
               onChange={(e) => {
                 log('email changed:', e.target.value);
                 setEmail(e.target.value);
+                setTaken({});
               }}
+              error={taken.email}
             />
           </div>
         </div>
@@ -987,7 +986,7 @@ const ParentContactSection = () => {
               }}
             >
               {sending && <LoadingSpinner stroke="#FEF1E7" />}
-              Send Verification Code
+              {invited ? 'Continue' : 'Send Verification Code'}
               <ArrowRightIcon />
             </button>
           </StickyActionBar>

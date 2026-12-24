@@ -84,6 +84,8 @@ Needs a **public (no login) jobs endpoint**, which does not exist yet. It should
 **Gaps:**
 
 - [x] **Parent flow A (no invite)** is live since 2026-11-28 (`parentSignup.api.js`): contact code (`/auth/contact-verification/send|verify`), account (`/auth/register`, `entityType: 'parent'`), then the parent login (two-step). ✅ VERIFIED in a full staging run (`tests/e2e/parent-signup.spec.js`). Still simulated:
+  - **Taken email found too late:** `/auth/contact-verification/send` does not check for an existing account, so a parent only heard "account exists" on the last step. Since 2026-12-24 the Contact step calls `/recruiter/signup/send-code` (checks email and phone, then sends the same code). **Wanted:** the same check in `/auth/contact-verification/send`, for parents and schools.
+  - **False "already exists":** `/auth/register` also refuses when the part before the @ matches someone's username (ama@gmail.com blocks ama@yahoo.com), because `username` defaults to it. The early check cannot see this. **Wanted:** make the default username unique instead of refusing.
   - **Verification upload:** the Ghana Card and photo are not sent; no pre-account upload endpoint. The review says "Not uploaded yet". (`ParentVerificationSection.jsx`)
   - **Link ward (A):** shows the sample ward "Abena"; `/parent/link-ward`, `/parent/search-ward` and `/parent/wards/search` are all 404 (a lookup of wards whose registration named this parent, before the account exists). (`ParentLinkWardSection.jsx`)
   - **Done (A):** shows a sample ward with "WARD_AUTO_LINKED".

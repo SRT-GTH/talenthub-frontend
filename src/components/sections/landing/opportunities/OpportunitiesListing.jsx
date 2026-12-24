@@ -86,7 +86,7 @@ const OpportunitiesListing = ({ state, update, id }) => {
         </aside>
 
         <div className="flex w-full min-w-0 flex-1 flex-col gap-4">
-          <div className="sticky top-[72px] z-20 -mx-5 flex items-center gap-2 bg-[#fbf6ea]/95 px-5 py-3 shadow-[0_6px_12px_-8px_rgba(28,42,33,0.25)] backdrop-blur-md md:top-[88px] md:-mx-10 md:px-10 xl:hidden">
+          <div className="sticky top-[72px] z-20 -mx-5 flex items-center gap-2 bg-[#fbf6ea]/95 px-5 py-3 shadow-[0_6px_12px_-8px_rgba(28,42,33,0.25)] md:top-[88px] md:-mx-10 md:px-10 xl:hidden">
             <button
               type="button"
               onClick={() => update({ filters: '1' })}

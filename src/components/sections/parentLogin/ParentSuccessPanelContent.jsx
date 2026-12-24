@@ -63,7 +63,8 @@ const StatCard = ({ value, label }) => (
   </div>
 );
 
-const SuccessPanelContent = () => {
+/* `steps`: how many steps this parent went through. `linked`: a ward is linked already (not yet after a self-serve sign-up). */
+const SuccessPanelContent = ({ steps = 7, linked = true }) => {
   log('render');
   return (
     <div className="flex w-full max-w-[300px] flex-col items-center text-center">
@@ -98,8 +99,8 @@ const SuccessPanelContent = () => {
 
       {/* Stat cards — Figma 2952:96863 / 96866 / 96869 */}
       <div className="mt-[24px] flex w-full items-stretch gap-[10px]">
-        <StatCard value="7" label="Steps done" />
-        <StatCard value="1" label="Ward linked" />
+        <StatCard value={steps} label="Steps done" />
+        <StatCard value={linked ? 1 : 0} label="Ward linked" />
         <StatCard value="100%" label="Complete" />
       </div>
     </div>

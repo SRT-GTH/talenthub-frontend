@@ -238,7 +238,7 @@ const RecruiterDonePage = () => {
               >
                 Welcome to
                 <br />
-                Ghana Talent Hub, {s.firstName}.
+                Ghana Talent Hub{s.firstName ? `, ${s.firstName}` : ''}.
               </h1>
               <p className="m-0 max-w-[420px] text-[14px] leading-6 text-white/60">
                 Your account is live.{' '}

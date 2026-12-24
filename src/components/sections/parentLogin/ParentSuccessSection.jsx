@@ -7,6 +7,7 @@ import { ArrowRightIcon } from '../../shared/assets.jsx';
 import ClampText from '../../ui/ClampText.jsx';
 import TagRow from '../../ui/TagRow.jsx';
 import StickyActionBar from '../../ui/form/StickyActionBar.jsx';
+import { showSample } from '../../../utils/sampleMode.js';
 import { debug } from '../../../utils/debug.js';
 
 const log = debug('ParentSuccessSection');
@@ -152,6 +153,13 @@ const NextStepCard = ({ icon, iconBg, iconShadow, iconColor, title, desc, dimmed
   </div>
 );
 
+const SAMPLE_WARD = {
+  firstName: 'Kofi',
+  possessive: "Kofi's",
+  fullName: 'Kofi Mensah',
+  facts: ['Age 16', '🇬🇭 Ghanaian', 'Achimota'],
+};
+
 // ── Main component ──────────────────────────────────────────────────────────
 
 const ParentSuccessSection = () => {
@@ -161,11 +169,16 @@ const ParentSuccessSection = () => {
   const [searchParams] = useSearchParams();
   const live = useWardDisplay();
   const [optOutOpen, setOptOutOpen] = useState(false);
-  // Invited flow: the real ward. Flow A (still a static demo) keeps its sample.
+  // Invited flow: the real ward, with only what the notice link tells us. Self-serve: no ward is linked yet, so none is
+  // named; the Figma sample shows on sample pages only (ADR-15).
   const invited = Boolean(state?.invited || getInvite()?.invite);
   const ward = invited
-    ? live
-    : { firstName: 'Kofi', possessive: "Kofi's", fullName: 'Kofi Mensah', school: 'Achimota' };
+    ? { ...live, facts: live.school === '—' ? [] : [live.school] }
+    : showSample()
+      ? SAMPLE_WARD
+      : null;
+  const first = ward?.firstName ?? 'your ward';
+  const whose = ward?.possessive ?? "your ward's";
   // Invited flow: signed in only when the parent used the email the notice went to.
   // Self-serve flow: /auth/register returns no session, so the parent always logs in next.
   const needsLogin = state?.loggedIn === false;
@@ -240,83 +253,77 @@ const ParentSuccessSection = () => {
             className="max-w-[420px] font-sans max-md:text-[14px]!"
             style={{ fontSize: 13, color: '#70706e', lineHeight: '22.1px' }}
           >
-            You&apos;re now connected to {ward.possessive} journey on Ghana Talent Hub. You can
-            review their profile, flag anything that needs correcting, and opt-out at any time.
+            {ward
+              ? `You're now connected to ${ward.possessive} journey on Ghana Talent Hub. You can review their profile, flag anything that needs correcting, and opt-out at any time.`
+              : 'Log in and link your ward to review their profile, flag anything that needs correcting, and opt-out at any time.'}
           </p>
 
           {/* Audit chips — Figma 2952:96789 */}
           <div className="w-full min-w-0">
             <TagRow
               className="items-center justify-center"
-              items={['PARENT_ACCOUNT_CREATED', 'WARD_AUTO_LINKED']}
+              items={['PARENT_ACCOUNT_CREATED', ...(ward ? ['WARD_AUTO_LINKED'] : [])]}
               renderItem={(label) => <AuditChip key={label} label={label} />}
             />
           </div>
         </div>
 
         {/* ── Ward confirmed card — Figma 2952:96798 ── */}
-        <div
-          className="flex w-full items-center justify-between rounded-[16px] border-2 bg-white px-[20px] py-[20px] max-md:gap-3 max-md:rounded-none max-md:border-x-0 max-md:border-y max-md:bg-transparent max-md:px-0 max-md:py-2.5 max-md:shadow-none!"
-          style={{
-            borderColor: '#c1d4c4',
-            boxShadow: '0px 3px 0px 0px #c1d4c4, 0px 8px 24px 0px rgba(56,116,64,0.07)',
-          }}
-        >
-          <div className="flex min-w-0 items-center gap-[14px] max-md:gap-3">
-            {/* Green avatar badge */}
-            <span
-              className="flex size-[52px] shrink-0 items-center justify-center rounded-[26px] max-md:size-10 max-md:shadow-none!"
-              style={{ backgroundColor: '#387440', boxShadow: '0px 3px 0px #2a5730' }}
-            >
-              <Check size={24} color="#ffffff" stroke={2.4} />
-            </span>
-            <div className="flex flex-col gap-[3px]">
-              <p
-                className="font-sans font-bold"
-                style={{ fontSize: 16, color: '#111', lineHeight: 'normal' }}
+        {ward && (
+          <div
+            className="flex w-full items-center justify-between rounded-[16px] border-2 bg-white px-[20px] py-[20px] max-md:gap-3 max-md:rounded-none max-md:border-x-0 max-md:border-y max-md:bg-transparent max-md:px-0 max-md:py-2.5 max-md:shadow-none!"
+            style={{
+              borderColor: '#c1d4c4',
+              boxShadow: '0px 3px 0px 0px #c1d4c4, 0px 8px 24px 0px rgba(56,116,64,0.07)',
+            }}
+          >
+            <div className="flex min-w-0 items-center gap-[14px] max-md:gap-3">
+              {/* Green avatar badge */}
+              <span
+                className="flex size-[52px] shrink-0 items-center justify-center rounded-[26px] max-md:size-10 max-md:shadow-none!"
+                style={{ backgroundColor: '#387440', boxShadow: '0px 3px 0px #2a5730' }}
               >
-                <span data-testid="done-ward-name">{ward.fullName}</span>
-              </p>
-              <div
-                className="flex flex-wrap items-center gap-x-[6px] gap-y-0.5"
-                style={{ color: '#70706e' }}
-              >
-                <PersonMini />
-                <span
-                  className="font-sans font-semibold"
-                  style={{ fontSize: 'var(--fs-11)', lineHeight: 'normal' }}
+                <Check size={24} color="#ffffff" stroke={2.4} />
+              </span>
+              <div className="flex flex-col gap-[3px]">
+                <p
+                  className="font-sans font-bold"
+                  style={{ fontSize: 16, color: '#111', lineHeight: 'normal' }}
                 >
-                  Age 16
-                </span>
-                <span
-                  className="font-sans font-semibold"
-                  style={{ fontSize: 'var(--fs-11)', lineHeight: 'normal' }}
+                  <span data-testid="done-ward-name">{ward.fullName}</span>
+                </p>
+                <div
+                  className="flex flex-wrap items-center gap-x-[6px] gap-y-0.5"
+                  style={{ color: '#70706e' }}
                 >
-                  🇬🇭 Ghanaian
-                </span>
-                <span
-                  className="font-sans font-semibold"
-                  style={{ fontSize: 'var(--fs-11)', lineHeight: 'normal' }}
-                >
-                  {ward.school}
-                </span>
+                  {ward.facts.length > 0 && <PersonMini />}
+                  {ward.facts.map((fact) => (
+                    <span
+                      key={fact}
+                      className="font-sans font-semibold"
+                      style={{ fontSize: 'var(--fs-11)', lineHeight: 'normal' }}
+                    >
+                      {fact}
+                    </span>
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
-          {/* Linked badge */}
-          <span
-            className="flex shrink-0 items-center gap-[6px] rounded-full px-[12px] py-[6px] max-md:px-2.5 max-md:py-1 max-md:shadow-none!"
-            style={{ backgroundColor: '#387440', boxShadow: '0px 3px 0px #2a5730' }}
-          >
-            <Check size={11} color="#ffffff" stroke={2.6} />
+            {/* Linked badge */}
             <span
-              className="font-sans font-bold text-white"
-              style={{ fontSize: 'var(--fs-11)', lineHeight: 'normal' }}
+              className="flex shrink-0 items-center gap-[6px] rounded-full px-[12px] py-[6px] max-md:px-2.5 max-md:py-1 max-md:shadow-none!"
+              style={{ backgroundColor: '#387440', boxShadow: '0px 3px 0px #2a5730' }}
             >
-              Linked
+              <Check size={11} color="#ffffff" stroke={2.6} />
+              <span
+                className="font-sans font-bold text-white"
+                style={{ fontSize: 'var(--fs-11)', lineHeight: 'normal' }}
+              >
+                Linked
+              </span>
             </span>
-          </span>
-        </div>
+          </div>
+        )}
 
         {/* ── Next steps — Figma 2952:96814 ── */}
         <span
@@ -332,8 +339,8 @@ const ParentSuccessSection = () => {
             iconBg="#faf4e8"
             iconShadow="#eedeb8"
             iconColor="#c8951a"
-            title={`Review ${ward.possessive} profile`}
-            desc={`See everything ${ward.firstName} has shared on the platform — assessments, profile info, and activity.`}
+            title={`Review ${whose} profile`}
+            desc={`See everything ${first} has shared on the platform — assessments, profile info, and activity.`}
           />
           <NextStepCard
             icon={<FlagGlyph />}
@@ -341,7 +348,7 @@ const ParentSuccessSection = () => {
             iconShadow="#c1d4c4"
             iconColor="#387440"
             title="Flag something for correction"
-            desc={`If anything on ${ward.possessive} profile looks wrong, you can flag it. ${ward.firstName} will be notified to review and correct it.`}
+            desc={`If anything on ${whose} profile looks wrong, you can flag it. ${ward ? first : 'They'} will be notified to review and correct it.`}
           />
           <NextStepCard
             icon={<PinGlyph />}
@@ -349,7 +356,7 @@ const ParentSuccessSection = () => {
             iconShadow="#babab7"
             iconColor="#ffffff"
             title="Opt-out location"
-            desc={`If you ever want to remove ${ward.possessive} access, go to Dashboard → Settings → Opt-out Ward.`}
+            desc={`If you ever want to remove ${whose} access, go to Dashboard → Settings → Opt-out Ward.`}
             dimmed
           />
         </div>
@@ -375,7 +382,7 @@ const ParentSuccessSection = () => {
               borderBottom: '1px solid rgba(192,57,43,0.25)',
             }}
           >
-            Opt-out {ward.firstName} instead
+            Opt-out {first} instead
           </a>
         </div>
 

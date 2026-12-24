@@ -1,3 +1,4 @@
+import Glow from '../shared/Glow.jsx';
 import PsSectionHead from './PsSectionHead.jsx';
 import { SAFETY } from './ParentsSchoolsData.js';
 import { FlagGlyph, LockGlyph, ShieldGlyph, UserCheckGlyph } from './ParentsSchoolsIcons.jsx';
@@ -23,7 +24,13 @@ const SafetySection = () => {
       id="child-safety"
       className="relative isolate overflow-hidden bg-[#14301a] px-5 py-14 md:px-10 md:py-[72px] xl:px-24 xl:py-[100px]"
     >
-      <div className="pointer-events-none absolute -left-[200px] top-0 -z-10 size-[600px] rounded-full bg-[#c8951a]/[0.18] blur-[200px]" />
+      <Glow
+        size={600}
+        blur={200}
+        rgb="200,149,26"
+        alpha={0.18}
+        className="-left-[200px] top-0 -z-10"
+      />
       <div className="mx-auto flex max-w-[1536px] flex-col gap-5 md:gap-10">
         <PsSectionHead
           dark

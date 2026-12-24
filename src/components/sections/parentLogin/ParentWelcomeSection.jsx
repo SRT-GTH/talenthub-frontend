@@ -9,6 +9,7 @@ import ParentOptOutModal from './ParentOptOutModal.jsx';
 import ParentOptOutNoLinkModal from './ParentOptOutNoLinkModal.jsx';
 import { getInvite } from '../../../services/parentInvite.api.js';
 import { clearSignup } from '../../../services/parentSignup.api.js';
+import { showSample } from '../../../utils/sampleMode.js';
 import { debug } from '../../../utils/debug.js';
 
 const log = debug('ParentWelcomeSection');
@@ -123,11 +124,17 @@ const PRIMARY_TEXT_GRADIENT = {
 
 // ── main component ────────────────────────────────────────────────────────────
 
-const ParentWelcomeSection = () => {
+/*
+ * `invited` (ParentInviteWelcomeSection) fills the same screen from the parent's own notice link:
+ *   { toastBody, status, onCreate, onOptOut, createDisabled, optOutDisabled }
+ * Without it, the drawn ward (Kofi) is announced on sample pages only: a real visitor here has no ward we know of.
+ */
+const ParentWelcomeSection = ({ invited }) => {
   log('mount');
 
   const navigate = useNavigate();
-  const [toastVisible, setToastVisible] = useState(true);
+  const [toastDismissed, setToastDismissed] = useState(false);
+  const toastVisible = !toastDismissed && (invited ? Boolean(invited.toastBody) : showSample());
   const [searchParams] = useSearchParams();
   const [optOutOpen, setOptOutOpen] = useState(false);
   // No invite link open in this tab: the dialog that says where the opt-out link is (`?state=opt-out` opens it).
@@ -142,7 +149,7 @@ const ParentWelcomeSection = () => {
 
   log('toast visible:', toastVisible, 'branch:', isTabletUp ? 'toast' : 'inline-notice');
 
-  const wardBody = (
+  const wardBody = invited?.toastBody ?? (
     <>
       <strong style={{ fontWeight: 600, color: '#2a5730' }}>Kofi Mensah (16)</strong> provided your
       contact. Your details have been pre-filled below. Create your account to review their profile.
@@ -156,7 +163,7 @@ const ParentWelcomeSection = () => {
         {!isTabletUp && toastVisible && (
           <ParentInlineNotice
             title="Your ward registered on Ghana Talent Hub"
-            onDismiss={() => setToastVisible(false)}
+            onDismiss={() => setToastDismissed(true)}
           >
             {wardBody}
           </ParentInlineNotice>
@@ -259,12 +266,13 @@ const ParentWelcomeSection = () => {
           className="flex w-full flex-col gap-4 md:mt-[47px] max-md:gap-2"
           style={{ maxWidth: 542 }}
         >
+          {invited?.status}
           {/* Primary CTA — "Create My Parent Account" */}
           {/* Figma 2865:44285 — bg #387440, shelf #224626, full-width */}
           <button
             type="button"
             className="flex w-full items-center justify-center gap-2 rounded-[14px] px-[40px] py-[16px] font-sans font-bold transition-all
-              hover:drop-shadow-[0_5px_0_#224626] active:translate-y-1 active:drop-shadow-none max-md:h-11 max-md:rounded-[10px] max-md:px-4 max-md:py-0 max-md:text-[14px]! max-md:leading-5! max-md:shadow-none! max-md:hover:drop-shadow-none"
+              hover:drop-shadow-[0_5px_0_#224626] active:translate-y-1 active:drop-shadow-none max-md:h-11 max-md:rounded-[10px] max-md:px-4 max-md:py-0 max-md:text-[14px]! max-md:leading-5! max-md:shadow-none! max-md:hover:drop-shadow-none disabled:cursor-not-allowed disabled:opacity-50"
             style={{
               backgroundColor: creating ? '#2d5d33' : '#387440',
               border: '2px solid #2a5730',
@@ -274,10 +282,15 @@ const ParentWelcomeSection = () => {
               lineHeight: '22px',
               cursor: creating ? 'progress' : undefined,
             }}
-            disabled={creating}
+            disabled={creating || invited?.createDisabled}
+            data-testid="create-parent-account"
             aria-busy={creating || undefined}
             onClick={() => {
               if (creating) return;
+              if (invited) {
+                invited.onCreate();
+                return;
+              }
               log('create account CTA clicked — loading, then next Path A step');
               setCreating(true);
               // A new sign-up starts from an empty draft (a finished one may still be in this tab).
@@ -299,7 +312,7 @@ const ParentWelcomeSection = () => {
           <button
             type="button"
             className="flex w-full items-center justify-center gap-2 rounded-[14px] px-[40px] py-[16px] font-sans font-bold transition-all
-              hover:drop-shadow-[0_5px_0_rgba(17,17,17,0.25)] active:translate-y-1 active:drop-shadow-none max-md:h-9 max-md:rounded-[10px] max-md:px-4 max-md:py-0 max-md:text-[14px]! max-md:leading-5! max-md:shadow-none! max-md:hover:drop-shadow-none"
+              hover:drop-shadow-[0_5px_0_rgba(17,17,17,0.25)] active:translate-y-1 active:drop-shadow-none max-md:h-9 max-md:rounded-[10px] max-md:px-4 max-md:py-0 max-md:text-[14px]! max-md:leading-5! max-md:shadow-none! max-md:hover:drop-shadow-none disabled:cursor-not-allowed disabled:opacity-50"
             style={{
               backgroundColor: '#faf4e8',
               border: '1px solid rgba(17,17,17,0.3)',
@@ -309,7 +322,13 @@ const ParentWelcomeSection = () => {
               lineHeight: '22px',
               color: '#575755',
             }}
+            disabled={invited?.optOutDisabled}
+            data-testid="open-opt-out"
             onClick={() => {
+              if (invited) {
+                invited.onOptOut();
+                return;
+              }
               // ⚠️ ASSUMPTION (no Figma link): opting a ward out without an account needs the
               // ward token from the notification email. With that invite already open in this tab,
               // use its opt-out dialog; otherwise a dialog says where the email link is.
@@ -357,10 +376,10 @@ const ParentWelcomeSection = () => {
           className="max-w-[650px]"
           title="Your ward registered on Ghana Talent Hub"
           body={wardBody}
-          duration={8000}
+          duration={invited ? 0 : 8000}
           onDismiss={() => {
             log('toast dismissed');
-            setToastVisible(false);
+            setToastDismissed(true);
           }}
         />
       )}

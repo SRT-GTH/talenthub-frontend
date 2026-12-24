@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Button from '../../ui/Button.jsx';
+import Captions from '../../ui/Captions.jsx';
 import StickyActionBar from '../../ui/form/StickyActionBar.jsx';
 import ParentVerificationUploadCard from './ParentVerificationUploadCard.jsx';
 import WavyDivider from '../../shared/WavyDivider.jsx';
@@ -20,43 +21,6 @@ const log = debug('ParentVerificationSection');
  * On CTA click → navigate to /onboarding/parent-contact (Step 3).
  * Route: /onboarding/parent-verification
  */
-
-// ── Caption badge ─────────────────────────────────────────────────────────
-/*
- * Figma 2926:91640 — white pill: amber dot + "02" italic grey + "Parent Verification" amber.
- */
-const VerificationCaptionBadge = () => (
-  <div
-    className="inline-flex items-center gap-[4px] rounded-[8px] border bg-white max-md:px-3! max-md:py-0.5! max-md:self-start"
-    style={{ borderColor: '#eedeb8', padding: '4px 16px' }}
-  >
-    <span
-      aria-hidden="true"
-      className="shrink-0 rounded-full"
-      style={{
-        width: 8,
-        height: 8,
-        backgroundColor: '#eedeb8',
-        border: '1.5px solid #c8951a',
-        boxShadow: '0px 0px 4px 0px #f5c451',
-      }}
-    />
-    <span className="flex items-center gap-2">
-      <span
-        className="font-heading font-semibold"
-        style={{ fontSize: 15, color: '#6b6b6b', lineHeight: 'normal' }}
-      >
-        02
-      </span>
-      <span
-        className="font-sans"
-        style={{ fontSize: 12, color: '#8a6100', letterSpacing: '0.2px', lineHeight: '18px' }}
-      >
-        Parent Verification
-      </span>
-    </span>
-  </div>
-);
 
 // ── Icons — exact paths from Figma (2931:91905 and 2931:91961) ────────────
 /*
@@ -108,7 +72,7 @@ const ProfileIcon = () => (
 
 // ── Main component ────────────────────────────────────────────────────────
 
-const ParentVerificationSection = () => {
+const ParentVerificationSection = ({ nextPath = '/onboarding/parent-contact' }) => {
   log('mount');
 
   const navigate = useNavigate();
@@ -124,24 +88,29 @@ const ParentVerificationSection = () => {
     // Ghana Card image or profile photo before the account exists (the talent upload-photo
     // call needs a talent onboarding session), and no NIA check. Flow B hides this step
     // for the same reason (constants/parentFlows.js PARENT_ID_VERIFICATION).
-    log('continue clicked — navigating to parent-contact step', {
+    log('continue clicked — navigating to the contact step', {
       hasGhanaCard: !!ghanaCardFile,
       hasProfilePhoto: !!profilePhotoFile,
     });
-    navigate('/onboarding/parent-contact');
+    navigate(nextPath);
   };
 
   const handleSkip = (e) => {
     e.preventDefault();
     log('skip clicked — continuing without verification');
-    navigate('/onboarding/parent-contact');
+    navigate(nextPath);
   };
 
   return (
     <div className="flex flex-1 md:min-h-full items-start justify-center overflow-y-auto max-md:overflow-visible px-6 py-12 md:py-20 max-md:px-4 max-md:py-4">
       <div className="md:my-auto xl:relative xl:top-[-8px] flex w-full max-w-[762px] flex-col items-center gap-6 max-md:gap-3">
         {/* Step badge */}
-        <VerificationCaptionBadge />
+        <Captions
+          variant="amber"
+          items={[{ index: '02', label: 'Parent Verification' }]}
+          currentIndex={0}
+          className="max-md:self-start max-md:px-3 max-md:py-0.5"
+        />
 
         {/* Headline */}
         <h1

@@ -4,6 +4,7 @@ import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import Button from '../../ui/Button.jsx';
+import Captions from '../../ui/Captions.jsx';
 import StickyActionBar from '../../ui/form/StickyActionBar.jsx';
 import WavyDivider from '../../shared/WavyDivider.jsx';
 import TextInput from '../../ui/form/TextInput.jsx';
@@ -18,6 +19,7 @@ import {
 } from '../../shared/assets.jsx';
 import ParentIdentityCapturedModal from './ParentIdentityCapturedModal.jsx';
 import { getSignupDraft, saveSignupDraft } from '../../../services/parentSignup.api.js';
+import { shapeDob } from '../../../utils/dobInput.js';
 import { debug } from '../../../utils/debug.js';
 import { AlertDiamondIcon } from '../talentAuth/talentIcons.jsx';
 import { AgArrowDown } from '../agency/onboarding/agencyOnboardingIcons.jsx';
@@ -41,6 +43,13 @@ const log = debug('ParentIdentitySection');
 
 // ── zod schema ────────────────────────────────────────────────────────────
 
+// "31-02-1980" and dates still to come are not a date of birth.
+const isPastDate = (raw) => {
+  const [d, m, y] = raw.split('-').map(Number);
+  const date = new Date(Date.UTC(y, m - 1, d));
+  return date.getUTCDate() === d && date.getUTCMonth() === m - 1 && date.getTime() < Date.now();
+};
+
 const schema = z.object({
   firstName: z.string().min(1, 'First name is required'),
   middleName: z.string().optional().or(z.literal('')),
@@ -51,7 +60,8 @@ const schema = z.object({
   dateOfBirth: z
     .string()
     .min(1, 'Date of birth is required')
-    .regex(/^\d{2}-\d{2}-\d{4}$/, 'Format must be DD-MM-YYYY'),
+    .regex(/^\d{2}-\d{2}-\d{4}$/, 'Format must be DD-MM-YYYY')
+    .refine(isPastDate, 'Enter a real date of birth'),
 });
 
 // ── static data ───────────────────────────────────────────────────────────
@@ -96,47 +106,21 @@ const NATIONALITIES = [
   'Other',
 ];
 
-// ── caption badge ─────────────────────────────────────────────────────────
-/*
- * Figma 2901:85292 — white pill with amber dot, "03" italic grey, "Parent Identity" amber.
- * Unique amber styling differs from institution Captions component — built inline.
- */
-const IdentityCaptionBadge = () => (
-  <div
-    className="inline-flex items-center gap-[4px] rounded-[8px] border bg-white max-md:px-3! max-md:py-0.5! max-md:self-start"
-    style={{ borderColor: '#eedeb8', padding: '4px 16px' }}
-  >
-    <span
-      aria-hidden="true"
-      className="shrink-0 rounded-full"
-      style={{
-        width: 8,
-        height: 8,
-        backgroundColor: '#eedeb8',
-        border: '1.5px solid #c8951a',
-        boxShadow: '0px 0px 4px 0px #f5c451',
-      }}
-    />
-    <span className="flex items-center gap-2">
-      <span
-        className="font-heading font-semibold"
-        style={{ fontSize: 15, color: '#6b6b6b', lineHeight: 'normal' }}
-      >
-        03
-      </span>
-      <span
-        className="font-sans"
-        style={{ fontSize: 12, color: '#8a6100', letterSpacing: '0.2px', lineHeight: '18px' }}
-      >
-        Parent Identity
-      </span>
-    </span>
-  </div>
-);
-
 // ── main component ────────────────────────────────────────────────────────
 
-const ParentIdentitySection = () => {
+/*
+ * The invited flow (ParentInviteIdentitySection) draws this same step: it passes its own saved answers, where to save them,
+ * its option lists and the next page. Without props this is the self-serve step.
+ */
+const ParentIdentitySection = ({
+  step = '03',
+  getDraft = getSignupDraft,
+  saveDraft = saveSignupDraft,
+  relationships = RELATIONSHIPS,
+  genders = GENDERS,
+  nextPath,
+  nextLabel,
+}) => {
   log('mount');
 
   const [showModal, setShowModal] = useState(false);
@@ -146,12 +130,13 @@ const ParentIdentitySection = () => {
     register,
     control,
     handleSubmit,
+    setValue,
     formState: { errors, isSubmitting, isValid },
   } = useForm({
     resolver: zodResolver(schema),
     // Coming back to this step keeps what was typed (draft in this tab).
     defaultValues: (() => {
-      const d = getSignupDraft();
+      const d = getDraft();
       return {
         firstName: d.firstName || '',
         middleName: d.middleName || '',
@@ -176,7 +161,7 @@ const ParentIdentitySection = () => {
     });
     // Nothing is sent yet: /auth/register takes these details with the account on the review
     // step (services/parentSignup.api.js). Kept in this tab until then.
-    saveSignupDraft({
+    saveDraft({
       firstName: data.firstName.trim(),
       middleName: data.middleName?.trim() || '',
       lastName: data.lastName.trim(),
@@ -199,7 +184,12 @@ const ParentIdentitySection = () => {
       <div className="flex flex-1 md:min-h-full items-start justify-center overflow-y-auto max-md:overflow-visible px-6 py-12 md:py-20 max-md:px-4 max-md:py-4">
         <div className="md:my-auto xl:relative xl:top-[-3px] flex w-full max-w-[762px] flex-col items-center gap-6 max-md:gap-3">
           {/* Step badge — "03 · Parent Identity" (Figma 2901:85292) */}
-          <IdentityCaptionBadge />
+          <Captions
+            variant="amber"
+            items={[{ index: step, label: 'Parent Identity' }]}
+            currentIndex={0}
+            className="max-md:self-start max-md:px-3 max-md:py-0.5"
+          />
 
           {/* Headline (Figma 2901:81409) */}
           <h1
@@ -283,7 +273,7 @@ const ParentIdentitySection = () => {
                       label="Relationship"
                       required
                       placeholder="Select your relationship"
-                      options={RELATIONSHIPS}
+                      options={relationships}
                       value={field.value}
                       onChange={(val) => {
                         log('relationship changed to:', val);
@@ -311,7 +301,7 @@ const ParentIdentitySection = () => {
                       label="Gender"
                       required
                       placeholder="Select your Gender"
-                      options={GENDERS}
+                      options={genders}
                       value={field.value}
                       onChange={(val) => {
                         log('gender changed to:', val);
@@ -358,7 +348,14 @@ const ParentIdentitySection = () => {
               helperIcon={<AlertDiamondIcon className="size-4 shrink-0" />}
               helperText="Enter your day, month, then year — we'll route you to the right experience."
               error={errors.dateOfBirth?.message}
-              {...register('dateOfBirth')}
+              inputMode="numeric"
+              {...register('dateOfBirth', {
+                // The dashes are added while typing, so "04041980" works too.
+                onChange: (e) =>
+                  setValue('dateOfBirth', shapeDob(e.target.value), {
+                    shouldValidate: true,
+                  }),
+              })}
             />
 
             {/* CTA */}
@@ -398,6 +395,8 @@ const ParentIdentitySection = () => {
       {showModal && submittedData && (
         <ParentIdentityCapturedModal
           data={submittedData}
+          nextPath={nextPath}
+          nextLabel={nextLabel}
           onClose={() => {
             log('modal closed');
             setShowModal(false);

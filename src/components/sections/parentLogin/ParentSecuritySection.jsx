@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { passwordError } from '../recruiterOnboarding/profile/profileValidation.js';
 import PasswordInput from '../../ui/form/PasswordInput.jsx';
 import Button from '../../ui/Button.jsx';
+import Captions from '../../ui/Captions.jsx';
 import StickyActionBar from '../../ui/form/StickyActionBar.jsx';
 import WavyDivider from '../../shared/WavyDivider.jsx';
 import { ArrowRightIcon, CloseIcon, LockIcon, ShieldIcon } from '../../shared/assets.jsx';
@@ -43,44 +44,6 @@ const schema = z
     message: 'Passwords do not match',
     path: ['retypePassword'],
   });
-
-// ── Step badge ─────────────────────────────────────────────────────────────
-/*
- * Figma 2938:32743 — white pill: amber dot + "04" italic grey + "Security" amber.
- * Identical structure to steps 02 / 03.
- */
-const SecurityCaptionBadge = () => (
-  <div
-    className="inline-flex items-center gap-[4px] rounded-[8px] border bg-white max-md:px-3! max-md:py-0.5! max-md:self-start"
-    style={{ borderColor: '#eedeb8', padding: '4px 16px' }}
-  >
-    <span
-      aria-hidden="true"
-      className="shrink-0 rounded-full"
-      style={{
-        width: 8,
-        height: 8,
-        backgroundColor: '#eedeb8',
-        border: '1.5px solid #c8951a',
-        boxShadow: '0px 0px 4px 0px #f5c451',
-      }}
-    />
-    <span className="flex items-center gap-2">
-      <span
-        className="font-heading font-semibold"
-        style={{ fontSize: 15, color: '#6b6b6b', lineHeight: 'normal' }}
-      >
-        04
-      </span>
-      <span
-        className="font-sans"
-        style={{ fontSize: 12, color: '#8a6100', letterSpacing: '0.2px', lineHeight: '18px' }}
-      >
-        Security
-      </span>
-    </span>
-  </div>
-);
 
 // ── Check icon for modal ───────────────────────────────────────────────────
 /*
@@ -293,7 +256,11 @@ const PasswordCapturedModal = ({ onClose, onContinue }) => {
 
 // ── Main component ────────────────────────────────────────────────────────
 
-const ParentSecuritySection = () => {
+const ParentSecuritySection = ({
+  step = '04',
+  savePassword = setSignupPassword,
+  nextPath = '/onboarding/parent-link-ward',
+}) => {
   log('mount');
 
   const navigate = useNavigate();
@@ -312,7 +279,7 @@ const ParentSecuritySection = () => {
   const onSubmit = async (data) => {
     log('submit — creating password', { length: data.password.length });
     // Kept in memory only; /auth/register sends it with the account on the review step.
-    setSignupPassword(data.password);
+    savePassword(data.password);
     log('password held for sign-up — showing modal');
     setShowModal(true);
   };
@@ -326,7 +293,12 @@ const ParentSecuritySection = () => {
       <div className="flex flex-1 md:min-h-full items-start justify-center overflow-y-auto max-md:overflow-visible px-6 py-12 md:py-20 max-md:px-4 max-md:py-4">
         <div className="md:my-auto xl:relative xl:top-[-6px] flex w-full max-w-[762px] flex-col items-center gap-6 max-md:gap-3">
           {/* Step badge — Figma 2938:32743 */}
-          <SecurityCaptionBadge />
+          <Captions
+            variant="amber"
+            items={[{ index: step, label: 'Security' }]}
+            currentIndex={0}
+            className="max-md:self-start max-md:px-3 max-md:py-0.5"
+          />
 
           {/* Headline — Figma 2938:32752 */}
           {/* "Create a strong " regular black + italic amber "password" */}
@@ -430,7 +402,7 @@ const ParentSecuritySection = () => {
           onContinue={() => {
             log('navigating to parent-link-ward');
             setShowModal(false);
-            navigate('/onboarding/parent-link-ward');
+            navigate(nextPath);
           }}
         />
       )}
