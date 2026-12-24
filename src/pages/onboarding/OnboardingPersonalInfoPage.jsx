@@ -89,16 +89,19 @@ const ProfilePhotoField = ({ file, previewUrl, onChange, rejected }) => {
 
   return (
     <div className="flex flex-col gap-2">
-      <label
-        htmlFor="onboarding-profile-photo"
-        className="inline-flex items-baseline gap-px text-[14px] font-medium leading-6 text-[#111111]"
-        style={{ letterSpacing: '0.2px' }}
-      >
-        Profile Photo
-        <span aria-hidden="true" className="text-[14px] font-semibold text-brand-green">
-          *
+      {/* Optional (24 Dec): a talent can sign up without a photo and add one later from their profile (DEF-01-1). */}
+      <div className="flex w-full items-center justify-between">
+        <label
+          htmlFor="onboarding-profile-photo"
+          className="inline-flex items-baseline gap-px text-[14px] font-medium leading-6 text-[#111111]"
+          style={{ letterSpacing: '0.2px' }}
+        >
+          Profile Photo
+        </label>
+        <span className="font-sans text-[12px] leading-[18px] tracking-[0.2px] text-brand-green">
+          Optional
         </span>
-      </label>
+      </div>
 
       <div className="flex items-center gap-4">
         {/* Round slot (72px, as drawn): mint dashed circle with an upload arrow until a photo is picked, then the
@@ -342,7 +345,6 @@ const OnboardingPersonalInfoPage = () => {
 
   const isValid = useMemo(
     () =>
-      Boolean(profilePhoto) &&
       firstName.trim().length > 0 &&
       lastName.trim().length > 0 &&
       gender !== '' &&
@@ -350,7 +352,7 @@ const OnboardingPersonalInfoPage = () => {
       ghanaCardId.trim().length > 0 &&
       password.length >= 8 &&
       passwordsMatch,
-    [profilePhoto, firstName, lastName, gender, nationality, ghanaCardId, password, passwordsMatch]
+    [firstName, lastName, gender, nationality, ghanaCardId, password, passwordsMatch]
   );
 
   // Figma frame 2374:14410 keeps the CTA label constant once the user
@@ -433,7 +435,8 @@ const OnboardingPersonalInfoPage = () => {
     },
     {
       label: 'Profile Picture',
-      value: '__uploaded__',
+      // The photo is optional: without one the summary says so instead of "Uploaded".
+      value: profilePhoto ? '__uploaded__' : 'Not added — you can add one later',
       icon: <SummaryPhotoIcon />,
     },
   ];
