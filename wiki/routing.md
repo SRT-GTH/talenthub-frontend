@@ -32,22 +32,9 @@ Parent route `/onboarding/talent/*`. DOB captured on the dob step propagates via
 | `/onboarding/talent/parent-info`   | `OnboardingParentInfoPage`   |
 | `/onboarding/talent/review`        | `OnboardingReviewPage`       |
 
-### Institution onboarding — `MainLayout` → `InstitutionOnboardingLayout`
+### Old institution sign-up — redirects only (2026-12-24)
 
-Flow order: guidelines → your-institution → contact → activate → template-guide → template → upload → validate → confirm → report. Breadcrumb `STEP_PATHS` has 8 entries (your-institution → report); `template-guide` maps to step "Template".
-
-| Path                                       | Element                          | Notes                       |
-| ------------------------------------------ | -------------------------------- | --------------------------- |
-| `/onboarding/institution/guidelines`       | `InstitutionGuidelinesPage`      | splash, no breadcrumb       |
-| `/onboarding/institution/your-institution` | `InstitutionYourInstitutionPage` |                             |
-| `/onboarding/institution/contact`          | `InstitutionContactPage`         |                             |
-| `/onboarding/institution/activate`         | `InstitutionActivatePage`        | full-width (no right panel) |
-| `/onboarding/institution/template-guide`   | `InstitutionTemplateGuidePage`   |                             |
-| `/onboarding/institution/template`         | `InstitutionTemplatePage`        | full-width                  |
-| `/onboarding/institution/upload`           | `InstitutionUploadPage`          |                             |
-| `/onboarding/institution/validate`         | `InstitutionValidatePage`        | full-width                  |
-| `/onboarding/institution/confirm`          | `InstitutionConfirmPage`         | full-width                  |
-| `/onboarding/institution/report`           | `InstitutionReportPage`          | full-width                  |
+`/onboarding/institution/*` → `OldInstitutionRedirect` (`App.jsx`): sign-up steps → `/institution/sign-up`, template and upload steps → `/institution/students?modal=upload`. See `institution.md`.
 
 ### Parent portal — `MainLayout` → `ParentOnboardingLayout`
 
@@ -137,12 +124,11 @@ Wrapped in `AvatarSelectionProvider` so picks survive navigation.
 
 ## Layout shells `✅ VERIFIED`
 
-| Shell                         | Path                                         | Behaviour                                                                                                                                                                                                                                                                                                                                                     |
-| ----------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `MainLayout`                  | `src/layout/MainLayout.jsx`                  | Swaps `OnboardingNavbar` (no footer) vs `Navbar`+`Footer` via `ONBOARDING_CHROME_PATHS` (`/onboarding/`, `/login`, `/get-started`). Institution + parent paths get a **fixed viewport shell** (`h-screen overflow-hidden`, only the form column scrolls); others page-scroll. `getLayoutFamily()` is the fade-in key so provider state survives step changes. |
-| `InstitutionOnboardingLayout` | `src/layout/InstitutionOnboardingLayout.jsx` | 8-step breadcrumb (hidden on guidelines), bg glow ellipses, scrollable `<Outlet />` column (`no-scrollbar`), `InstitutionRightPanel` hidden on activate/template/validate/confirm/report.                                                                                                                                                                     |
-| `ParentOnboardingLayout`      | `src/layout/ParentOnboardingLayout.jsx`      | Parent mirror: `ParentOnboardingBreadcrumb` on step routes, `ParentLoginRightPanel` with per-route content (login/welcome/signup/done/invited variants); panel hidden on parent-review.                                                                                                                                                                       |
-| `AvatarFlowLayout`            | `src/layout/AvatarFlowLayout.jsx`            | Thin shell wrapping `<Outlet />` in `AvatarSelectionProvider`; no chrome.                                                                                                                                                                                                                                                                                     |
+| Shell                    | Path                                    | Behaviour                                                                                                                                                                                                                                                                                                                                                     |
+| ------------------------ | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `MainLayout`             | `src/layout/MainLayout.jsx`             | Swaps `OnboardingNavbar` (no footer) vs `Navbar`+`Footer` via `ONBOARDING_CHROME_PATHS` (`/onboarding/`, `/login`, `/get-started`). Institution + parent paths get a **fixed viewport shell** (`h-screen overflow-hidden`, only the form column scrolls); others page-scroll. `getLayoutFamily()` is the fade-in key so provider state survives step changes. |
+| `ParentOnboardingLayout` | `src/layout/ParentOnboardingLayout.jsx` | Parent mirror: `ParentOnboardingBreadcrumb` on step routes, `ParentLoginRightPanel` with per-route content (login/welcome/signup/done/invited variants); panel hidden on parent-review.                                                                                                                                                                       |
+| `AvatarFlowLayout`       | `src/layout/AvatarFlowLayout.jsx`       | Thin shell wrapping `<Outlet />` in `AvatarSelectionProvider`; no chrome.                                                                                                                                                                                                                                                                                     |
 
 ## Context-aware nav auth CTA `✅ VERIFIED`
 
@@ -229,7 +215,6 @@ Shell: `TalentOnboardingLayout` + `OnboardingProvider` + `RecruiterOnboardingPro
 | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | `/login`                                                                                      | Live: two-step login via `auth.api` (password, then emailed code).                               |
 | `/onboarding/talent/*`                                                                        | Live: session-based onboarding via `onboarding.api` (incl. photo upload, live review, activate). |
-| `/onboarding/institution/*`                                                                   | Live: registration + bulk upload via `institution.api` / `institutionBulk`.                      |
 | `/onboarding/parent-*`                                                                        | Static (live version on unmerged branch `feat/parent-invited-flow`).                             |
 | everything else (engagement, profile filling, Career Buddy, Skills Lab, community, recruiter) | Static mock data.                                                                                |
 
