@@ -804,6 +804,8 @@ const ParentContactSection = ({ step = '03', invited }) => {
   // "Send Verification Code" emails a real code (POST /auth/contact-verification/send).
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState('');
+  // An email or phone that already has an account is said on its own field, before any code is sent.
+  const [taken, setTaken] = useState({});
   const [codeExpiry, setCodeExpiry] = useState(600);
 
   const isFormReady = phone.trim().length >= 7 && /^\S+@\S+\.\S+$/.test(email.trim());
@@ -817,6 +819,7 @@ const ParentContactSection = ({ step = '03', invited }) => {
     log('send verification code clicked — phone:', maskPhone(phone), 'email:', maskEmail(email));
     setSending(true);
     setSendError('');
+    setTaken({});
     saveSignupDraft({
       phone: phone.trim(),
       whatsapp: whatsapp.trim(),
@@ -824,12 +827,16 @@ const ParentContactSection = ({ step = '03', invited }) => {
       contactVerified: false,
     });
     try {
-      const { expiresInSeconds } = await sendContactCode({ email });
+      const { expiresInSeconds } = await sendContactCode({ email, phone });
       if (expiresInSeconds) setCodeExpiry(expiresInSeconds);
       setShowOtpModal(true);
     } catch (err) {
-      log.error('send code failed:', getApiErrorCode(err));
-      setSendError(getApiErrorMessage(err, 'We could not send the code. Please try again.'));
+      const code = getApiErrorCode(err);
+      log.error('send code failed:', code);
+      const message = getApiErrorMessage(err, 'We could not send the code. Please try again.');
+      if (code === 'EMAIL_EXISTS') setTaken({ email: message });
+      else if (code === 'PHONE_EXISTS') setTaken({ phone: message });
+      else setSendError(message);
     } finally {
       setSending(false);
     }
@@ -903,7 +910,9 @@ const ParentContactSection = ({ step = '03', invited }) => {
               onChange={(e) => {
                 log('phone changed:', e.target.value);
                 setPhone(e.target.value);
+                setTaken({});
               }}
+              error={taken.phone}
               placeholder="23 533 4567"
             />
           </div>
@@ -946,7 +955,9 @@ const ParentContactSection = ({ step = '03', invited }) => {
               onChange={(e) => {
                 log('email changed:', e.target.value);
                 setEmail(e.target.value);
+                setTaken({});
               }}
+              error={taken.email}
             />
           </div>
         </div>

@@ -1096,3 +1096,8 @@ All 14 states are URL keys (header of `JobScreeningSection.jsx`, `wiki/recruiter
 - **Upload dialog:** problems by type with tips, a failed-rows file that uploads again unchanged, formula-safe downloads, inline fixes for contact and full name now reach the server.
 - **Found:** the download icon was invisible: its export has an empty `clipPath`, which hides everything inside. Fixed for that icon. Twelve more have the same fault (`messagesIcons.jsx` 2, `ProgressIcons.jsx` 1, `rosterIcons.jsx` 9) and are not fixed.
 - Tests: mocked only. Live specs rewritten, not run. Details in `institution.md`.
+
+## [2026-12-24] fix | White page on iPhone; taken email said early
+
+- **White page while scrolling:** the public pages drew 16 glows (500 to 700px) with CSS `blur()`, which iPhone Safari redraws while scrolling. They now use `landing/shared/Glow.jsx`, a radial gradient of the same shape (compared before and after on eight pages at 375 and 1440: largest colour difference 4 of 255). Do not use CSS `blur()` for large glows. The fixed top bar has a live blur only from xl. Likely cause, not proven on a physical iPhone.
+- **Parent sign-up:** an email or phone that already has an account is said on the Contact step (`parentSignup.api.js`, `parent-email-taken.spec.js`, mocked).
