@@ -3,7 +3,7 @@ import { at } from './reportLayout.js';
 
 /*
  * ReportBarRow — "GTH Report · Bar row" (Figma 8896:125): label (12/14, 600 when emphasised) · track (#ebf1ec, radius 4) with a bar ·
- * value (12/14 600). Placed by its Figma coordinates. Props: label, value (count → formatCount), bar (px of the bar), left, top,
+ * value (12/14 600, right-aligned in 80px). Placed by its Figma coordinates. Props: label, value (count → formatCount), bar (px of the bar), left, top,
  * labelWidth (172), trackWidth (330), barHeight (8), strong (first row: darker bar #2a5730 and semibold label).
  */
 
@@ -32,8 +32,8 @@ const ReportBarRow = ({
       />
     </span>
     <span
-      className="font-sans text-[12px] leading-[14px] font-semibold text-[#1c2a21]"
-      style={at(labelWidth + trackWidth, 0)}
+      className="font-sans text-[12px] leading-[14px] text-right font-semibold text-[#1c2a21]"
+      style={at(labelWidth + trackWidth, 0, 80)}
     >
       {formatCount(value)}
     </span>

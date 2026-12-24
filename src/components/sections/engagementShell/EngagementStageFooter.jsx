@@ -41,7 +41,7 @@ const EngagementStageFooter = ({
               log('skip');
               onSkip?.();
             }}
-            className="min-h-[24px] cursor-pointer border-0 bg-transparent p-0 font-sans text-[15px] font-semibold leading-[18px] text-[#1c2a21] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green"
+            className="min-h-[24px] cursor-pointer border-0 bg-transparent p-0 font-sans text-[15px] font-semibold leading-[18px] text-[#1c2a21] underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green"
           >
             {skipLabel}
           </button>

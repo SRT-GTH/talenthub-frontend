@@ -351,6 +351,29 @@ const JobPostingsSection = () => {
     setSearchParams(next);
   };
 
+  // The card menu closes on Esc and on a click anywhere outside it (it only closed through its own trigger before).
+  useEffect(() => {
+    if (!openMenuId) return undefined;
+    const close = () => {
+      log('branch: card menu closed by Esc / outside click');
+      updateUrl({ menu: null, menuKind: null, menuItem: null });
+    };
+    const onKey = (event) => {
+      if (event.key === 'Escape') close();
+    };
+    const onPointer = (event) => {
+      if (event.target.closest?.('[role="menu"], [aria-label^="Options for"]')) return;
+      close();
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('mousedown', onPointer);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('mousedown', onPointer);
+    };
+    // updateUrl closes over searchParams; re-bind whenever the URL changes.
+  }, [openMenuId, searchParams]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const postings = useMemo(
     () =>
       (isLive ? live.postings : [...(published ? [NEW_POSTING] : []), ...POSTINGS])
@@ -399,10 +422,17 @@ const JobPostingsSection = () => {
   };
 
   const closeDialog = () => updateUrl({ modal: null, posting: null });
-  const modalKind = searchParams.get('modal');
+  const requestedModal = searchParams.get('modal');
   const modalPosting =
     postings.find((p) => p.id === searchParams.get('posting')) ??
     (isLive ? { id: '', title: '', totalApplicants: '0', awaiting: '0' } : postings[0]);
+  // Signed in, a posting dialog for a posting this account does not have (a stale or typed link) stays closed instead of opening blank.
+  const modalKind =
+    isLive &&
+    ['pause', 'close-applicants', 'delete-draft', 'save-template'].includes(requestedModal) &&
+    !modalPosting.id
+      ? null
+      : requestedModal;
   const toastKind = searchParams.get('toast');
   const toast = isLive
     ? liveToast(toastKind, postings.find((p) => p.id === searchParams.get('posting')) || lastActed)

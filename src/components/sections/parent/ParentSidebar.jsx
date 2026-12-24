@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
 import { classNames } from '../../../utils/classNames.js';
 import { debug } from '../../../utils/debug.js';
-import { NAV_MAIN, NAV_SECONDARY, careerHome } from './data/parentCoreData.js';
+import { NAV_MAIN, NAV_SECONDARY } from './data/parentCoreData.js';
+import { useParentCareer } from './switch/useParentCareer.js';
 import { NO_CAREER } from './switch/switchData.js';
 import useParentChrome from './live/useParentChrome.js';
 import { PARENT_NAV_ICONS as ICONS } from './chrome/parentNavIcons.js';
@@ -40,6 +41,7 @@ const Badge = ({ count, gradient }) => (
 const NavItem = ({ item, active, badge }) => (
   <Link
     to={item.to}
+    onClick={item.onClick}
     aria-current={active ? 'page' : undefined}
     className={classNames(
       'flex items-center gap-[11px] rounded-[10px] px-[12px] py-[10px] no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]',
@@ -88,7 +90,9 @@ const Stat = ({ value, label }) => (
     <span className="font-sans text-[14px] leading-[24px] font-semibold tracking-[0.2px] text-[#387440]">
       {value}
     </span>
-    <span className="font-sans text-[10px] leading-[normal] font-normal text-[#999]">{label}</span>
+    <span className="font-sans text-[12px] leading-[normal] font-normal text-[#6b6b6b]">
+      {label}
+    </span>
   </span>
 );
 
@@ -105,7 +109,9 @@ const ParentSidebar = ({
   const chrome = useParentChrome(state);
   const s = chrome.sidebar;
   const PARENT = chrome.parent;
-  if (chrome.live && !chrome.loading) career = PARENT.hasCareerProfile ? 'talent' : 'none';
+  const space = useParentCareer();
+  const { careerLink, switching } = space;
+  if (chrome.live && !chrome.loading) career = space.career;
   const noteTo = chrome.live
     ? s.noteTo || '/parent'
     : state === 'none'
@@ -122,7 +128,7 @@ const ParentSidebar = ({
     >
       <div
         ref={cardRef}
-        className="flex w-[279px] shrink-0 flex-col items-center gap-[16px] rounded-[16px] border-[1.4px] border-solid border-[#e1eae2] bg-white py-[19px]"
+        className="flex w-[279px] shrink-0 flex-col items-center gap-[16px] rounded-[16px] bg-white py-[16px] shadow-[inset_0_0_0_1.4px_#e1eae2]"
       >
         <span className="relative block size-[62px] shrink-0 overflow-clip rounded-[31px]">
           <img
@@ -140,7 +146,7 @@ const ParentSidebar = ({
             {PARENT.verified ? (
               <span className="flex h-[18px] items-center gap-[3px] rounded-[4px] bg-[#eaeffb] py-[2px] pr-[7px] pl-[6px]">
                 <img src={verifiedIcon} alt="" className="size-[8px]" />
-                <span className="font-sans text-[10px] leading-[20px] font-semibold tracking-[0.2px] text-[#244a9f]">
+                <span className="font-sans text-[11px] leading-[20px] font-semibold tracking-[0.2px] text-[#244a9f]">
                   Verified
                 </span>
               </span>
@@ -159,7 +165,7 @@ const ParentSidebar = ({
               <img src={switchChevron} alt="" className="size-[16px]" />
             )}
           </div>
-          <span className="font-sans text-[12px] leading-[18px] font-normal tracking-[0.2px] whitespace-nowrap text-[#babab7]">
+          <span className="font-sans text-[12px] leading-[18px] font-normal tracking-[0.2px] whitespace-nowrap text-[#6b6b6b]">
             {s.role}
           </span>
           {onSwitch && career === 'talent' ? (
@@ -170,25 +176,25 @@ const ParentSidebar = ({
               className="flex cursor-pointer items-center gap-[5px] border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
             >
               <img src={dot} alt="" className="size-[4px]" />
-              <span className="font-sans text-[10px] leading-[16px] font-semibold tracking-[0.2px] whitespace-nowrap text-[#387440]">
+              <span className="font-sans text-[11px] leading-[16px] font-semibold tracking-[0.2px] whitespace-nowrap text-[#387440]">
                 Parent view · tap to switch
               </span>
             </button>
           ) : (
             <span className="flex items-center gap-[5px]">
               <img src={dot} alt="" className="size-[4px]" />
-              <span className="font-sans text-[10px] leading-[16px] font-semibold tracking-[0.2px] whitespace-nowrap text-[#387440]">
+              <span className="font-sans text-[11px] leading-[16px] font-semibold tracking-[0.2px] whitespace-nowrap text-[#387440]">
                 {career === 'none' ? NO_CAREER.pill : 'Parent view · tap to switch'}
               </span>
             </span>
           )}
         </div>
-        <div className="flex w-[239px] flex-col justify-center gap-[6px] border-t border-solid border-[#fefefe]">
+        <div className="flex w-[239px] flex-col justify-center gap-[6px] shadow-[inset_0_1px_0_#fefefe]">
           <div className="flex items-center justify-between whitespace-nowrap">
             <span className="font-sans text-[12px] leading-[20px] font-semibold tracking-[0.2px] text-[#1c2a21]">
               This week
             </span>
-            <span className="font-sans text-[10px] leading-[16px] font-semibold tracking-[0.2px] text-[#babab7]">
+            <span className="font-sans text-[11px] leading-[16px] font-semibold tracking-[0.2px] text-[#6b6b6b]">
               {s.doneText}
             </span>
           </div>
@@ -205,13 +211,13 @@ const ParentSidebar = ({
             <Link
               to={noteTo}
               onClick={() => log('sidebar note')}
-              className="font-sans text-[10px] leading-[16px] font-normal tracking-[0.2px] whitespace-nowrap text-[#70706e] no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
+              className="font-sans text-[12px] leading-[16px] font-normal tracking-[0.2px] whitespace-nowrap text-[#70706e] no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
             >
               {s.note}
             </Link>
           ) : null}
         </div>
-        <div className="flex w-[257px] items-center justify-center gap-[4px] rounded-[10px] border border-solid border-[#faf4e8] bg-[#ebf1ec] py-[10px]">
+        <div className="flex w-[257px] items-center justify-center gap-[4px] rounded-[10px] bg-[#ebf1ec] py-[10px] shadow-[inset_0_0_0_1px_#faf4e8]">
           {s.stats.map((st, i) => (
             <span key={st.label} className="flex items-center gap-[4px]">
               {i > 0 ? <span className="h-[28px] w-px bg-[#ebf1ec]" aria-hidden="true" /> : null}
@@ -237,7 +243,7 @@ const ParentSidebar = ({
             {NAV_SECONDARY.map((it) => (
               <NavItem
                 key={it.id}
-                item={it.id === 'career' ? { ...it, to: careerHome(chrome.live) } : it}
+                item={it.id === 'career' ? { ...it, ...careerLink } : it}
                 active={it.id === active}
               />
             ))}
@@ -252,7 +258,7 @@ const ParentSidebar = ({
               {career === 'none' ? NO_CAREER.cardTitle : 'You’re also a talent'}
             </span>
           </span>
-          <span className="font-mono text-[10px] leading-[16px] tracking-[0.2px] text-[#32683a]">
+          <span className="font-mono text-[12px] leading-[16px] tracking-[0.2px] text-[#32683a]">
             {career === 'none' ? NO_CAREER.cardLine : PARENT.talentLine || 'My career'}
           </span>
           {career === 'none' ? (
@@ -268,7 +274,8 @@ const ParentSidebar = ({
             </button>
           ) : (
             <Link
-              to={careerHome(chrome.live)}
+              {...careerLink}
+              aria-busy={switching || undefined}
               className="flex h-[36px] items-center justify-center gap-[6px] rounded-[14px] border-2 border-solid border-[rgba(28,42,33,0.3)] bg-white px-[12px] font-sans text-[13px] leading-[24px] font-bold tracking-[0.1px] whitespace-nowrap text-[#1c2a21] no-underline shadow-[0_4px_0_rgba(17,17,17,0.25)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
             >
               Switch to My career

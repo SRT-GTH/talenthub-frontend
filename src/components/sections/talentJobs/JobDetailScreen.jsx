@@ -705,7 +705,7 @@ const RecruiterCard = ({ view }) => {
           {COPY.hiring}
         </span>
         <div className="flex items-center gap-[12px]">
-          <span className="flex size-[44px] shrink-0 items-center justify-center rounded-full border border-solid border-[rgba(28,42,33,0.12)] bg-white text-[#1c2a21] playful:border-[1.2px] playful:border-[#1c2a21]">
+          <span className="flex size-[44px] shrink-0 items-center justify-center rounded-full border-[1.2px] border-solid border-[#1c2a21] bg-white text-[#1c2a21]">
             <JobDetailLockCardIcon className="size-[18px]" />
           </span>
           <p className="m-0 font-sans text-[13.5px] leading-[1.4] text-[#595959] max-lg:text-[14px]">

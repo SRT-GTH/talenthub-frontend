@@ -58,8 +58,9 @@ export const LOCATIONS = [
   {
     value: 'Accra, Greater Accra',
     label: 'Accra, Greater Accra',
-    // Figma: "City · 1,240 talents nearby", a sample count with no API behind it (ADR-15).
-    description: 'City',
+    // Figma demo frame: "City · 1,240 talents nearby". Sample count with no API behind it, so signed-in
+    // recruiters get LIVE_LOCATIONS (below) without it (ADR-15).
+    description: 'City · 1,240 talents nearby',
   },
   { value: 'Airport City, Accra', label: 'Airport City, Accra', description: 'Area' },
   { value: 'Tema, Greater Accra', label: 'Tema, Greater Accra', description: 'City' },

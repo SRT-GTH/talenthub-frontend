@@ -3,7 +3,7 @@ import { debug } from '../../../../../utils/debug.js';
 import DialogCard, { DialogCloseButton } from '../../../../ui/DialogCard.jsx';
 import ParentButton from '../../ParentButton.jsx';
 import ParentTextField from '../../ParentTextField.jsx';
-import shield from '../../../../../assets/parent/link-shield-red.svg';
+import shield from '../../../../../assets/parent/wallets-limits-shield.svg';
 import { LIMITS_DIALOG as C } from '../data/walletsData.js';
 
 const log = debug('LimitsDialog');
@@ -37,7 +37,14 @@ const LimitsDialog = ({ ward, limits, initial, onClose, onSave }) => {
   };
 
   return (
-    <DialogCard label={title} onClose={onClose} width={520} gap={16} className="items-start">
+    <DialogCard
+      label={title}
+      onClose={onClose}
+      width={520}
+      gap={16}
+      lift={15}
+      className="items-start"
+    >
       <div className="flex w-full items-start justify-between gap-[16px]">
         <h2 className="m-0 text-[24px] leading-[normal] font-semibold text-[#1c2a21]">{title}</h2>
         <DialogCloseButton onClose={onClose} />
@@ -82,7 +89,7 @@ const LimitsDialog = ({ ward, limits, initial, onClose, onSave }) => {
         <img src={shield} alt="" aria-hidden="true" className="size-[18px] shrink-0" />
         <p className="m-0 text-[12.5px] leading-[18px] font-medium text-[#575755]">{C.info}</p>
       </div>
-      <div className="flex w-full flex-wrap items-center justify-end gap-[12px]">
+      <div className="flex w-full flex-wrap items-center justify-end gap-[12px] pt-[10px] pb-[10px]">
         <ParentButton variant="secondary" onClick={onClose}>
           {C.cancel}
         </ParentButton>

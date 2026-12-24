@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { classNames } from '../../../../utils/classNames.js';
 import { REGIONS } from '../regionsList.js';
 import { digestRegionsLabel } from './data/shareData.js';
+import CaretGlyph from '../ui/CaretGlyph.jsx';
 
 /*
  * DigestRegionsField — the "Regions of interest" field of the digest form (Figma 8504:2620): a select-like button showing
@@ -56,12 +57,7 @@ const DigestRegionsField = ({ value, onChange }) => {
         className={FIELD}
       >
         <span className="min-w-0 flex-1 truncate">{digestRegionsLabel(value)}</span>
-        <span
-          aria-hidden="true"
-          className="font-sans text-[13px] leading-[16px] font-medium text-[#595959]"
-        >
-          ▾
-        </span>
+        <CaretGlyph className="text-[#595959]" />
       </button>
       {open ? (
         <div

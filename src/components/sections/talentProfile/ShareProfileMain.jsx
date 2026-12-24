@@ -121,8 +121,11 @@ const ShareProfileMain = ({
               <span className="text-[14px] font-semibold text-white">{SHARE_MAIN.toast.title}</span>
               <span className="text-[12px] text-[#bfbfbf]">{SHARE_MAIN.toast.body}</span>
             </span>
-            <span className="shrink-0 rounded-full bg-brand-green-light px-[10px] py-[5px] text-[11px] max-lg:text-[12px] font-bold whitespace-nowrap text-[#1f4d26]">
-              {SHARE_MAIN.toast.sticker}
+            <span className="shrink-0 rounded-full bg-brand-green-light px-[10px] py-[5px] text-[11px] max-lg:text-[12px] font-bold whitespace-nowrap text-[#1f4d26] playful:-rotate-3 playful:border-[1.2px] playful:border-solid playful:border-[#1c2a21] playful:bg-[#ffd86b] playful:text-[#1c2a21] playful:shadow-[2px_2px_0_#1c2a21]">
+              <span className="playful:hidden">{SHARE_MAIN.toast.sticker}</span>
+              <span className="hidden playful:inline">
+                {SHARE_MAIN.toast.sticker.replace('pts', 'XP')}
+              </span>
             </span>
           </ShareToast>
         ) : null
@@ -227,7 +230,7 @@ const ShareProfileMain = ({
             FOCUS_RING
           )}
         >
-          <span className="flex h-[112px] w-[64px] shrink-0 flex-col items-center gap-[4px] overflow-hidden rounded-[10px] border-[1.5px] border-solid border-[#1c2a21] bg-brand-green p-[8px] playful:h-[118px] playful:w-[75px]">
+          <span className="flex h-[112px] w-[64px] shrink-0 flex-col items-center gap-[4px] overflow-hidden rounded-[10px] border-[1.5px] border-solid border-[#1c2a21] bg-brand-green p-[8px] playful:h-[118px] playful:w-[75px] playful:rotate-[6deg]">
             <span className="flex size-[36px] shrink-0 items-center justify-center overflow-hidden rounded-[18px] bg-brand-green">
               <TalentSidebarProfileAvatarIllustration className="h-[40.645px] w-[40.065px] shrink-0" />
             </span>
@@ -290,9 +293,10 @@ const ShareProfileMain = ({
             aria-haspopup="listbox"
             aria-expanded="false"
             aria-labelledby="share-who-label share-who-value"
-            onClick={() => log('dropdown clicked — options are not drawn in Figma')}
+            aria-disabled="true"
+            title="Other sharing options aren’t available yet"
             className={classNames(
-              'flex shrink-0 cursor-pointer items-center gap-[6px] rounded-[10px] border border-[#ccc] bg-white px-[12px] py-[8px]',
+              'flex shrink-0 cursor-not-allowed items-center gap-[6px] rounded-[10px] border border-[#ccc] bg-white px-[12px] py-[8px]',
               FOCUS_RING
             )}
           >

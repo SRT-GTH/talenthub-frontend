@@ -47,7 +47,7 @@ const MilestoneShared = () => {
         </span>
       </div>
 
-      <section className="flex flex-col gap-[16px] rounded-[24px] border border-solid border-[#e7e7e7] bg-white p-[clamp(20px,2.31vw,32px)] font-sans shadow-[0_5px_17px_rgba(28,42,33,0.03)]">
+      <section className="flex flex-col gap-[20px] rounded-[24px] border border-solid border-[#e7e7e7] bg-white p-[clamp(20px,2.31vw,32px)] font-sans shadow-[0_5px_17px_rgba(28,42,33,0.03)]">
         <div className="flex items-center gap-[20px] max-sm:flex-col max-sm:items-start">
           <img src={MILESTONE.spot} alt="" className="size-[112px] shrink-0" />
           <div className="flex min-w-0 flex-col gap-[6px]">
@@ -61,7 +61,7 @@ const MilestoneShared = () => {
           </div>
         </div>
 
-        <div className="flex items-center gap-[12px] rounded-[16px] bg-[#f8f8f4] p-[18px]">
+        <div className="-mt-[3px] flex items-center gap-[12px] rounded-[16px] bg-[#f8f8f4] p-[18px]">
           <img
             src={MILESTONE.photo}
             alt=""
@@ -76,14 +76,14 @@ const MilestoneShared = () => {
 
         <p
           id="reaction-label"
-          className="m-0 text-[13px] leading-[16px] font-semibold text-[#1c2a21]"
+          className="m-0 -mt-[4px] text-[13px] leading-[16px] font-semibold text-[#1c2a21]"
         >
           {MILESTONE.reactionsLabel}
         </p>
         <div
           role="radiogroup"
           aria-labelledby="reaction-label"
-          className="flex flex-wrap gap-[8px]"
+          className="-mt-[4px] flex flex-wrap gap-[8px]"
         >
           {MILESTONE.reactions.map((r) => {
             const selected = r.id === chosen.id;
@@ -131,7 +131,7 @@ const MilestoneShared = () => {
           />
         ) : null}
 
-        <div className="flex flex-wrap items-center gap-[12px] pt-[4px]">
+        <div className="flex flex-wrap items-center gap-[12px] pt-[9px] pb-[7px]">
           <ParentButton variant="secondary" to={MILESTONE.viewTo}>
             {MILESTONE.view}
           </ParentButton>

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { classNames } from '../../../../utils/classNames.js';
+import { yearGroupLabel } from './rosterLevels.js';
 import { Roster20EyeIcon, RosterArrowIcon, RosterTickIcon } from './rosterIcons.jsx';
 
 /*
@@ -22,7 +23,7 @@ const InstitutionRosterRow = ({
   className,
 }) => {
   const dark = s.linked && s.pill && s.pillTone !== 'plain';
-  const subLine = [`Form ${s.form}`, s.programme, s.linked ? 'Ghana Card verified' : s.note]
+  const subLine = [yearGroupLabel(s), s.programme, s.linked ? 'Ghana Card verified' : s.note]
     .filter(Boolean)
     .join(' · ');
   return (

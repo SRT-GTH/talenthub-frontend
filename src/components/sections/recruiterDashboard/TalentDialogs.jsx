@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Select from '../../ui/form/Select.jsx';
 import Button from '../../ui/Button.jsx';
 import Modal from '../../ui/Modal.jsx';
 import Textarea from '../../ui/form/Textarea.jsx';
@@ -70,21 +71,14 @@ export const InviteDialog = ({ talent, onCancel, onConfirm }) => {
             </span>
           </div>
 
-          <div className="flex flex-col gap-[8px]">
-            <span className="font-sans text-[14px] leading-[24px] font-medium tracking-[0.2px] text-[#111]">
-              {INVITE_DIALOG.roleLabel}
-              <span className="ml-[3px] font-semibold text-[#2e8b57]">*</span>
-            </span>
-            <div className="flex min-h-[46px] items-center gap-[10px] rounded-[10px] border border-solid border-[#dbded9] bg-[#fffefc] px-[14px] font-sans text-[14px] leading-[24px] text-[#111]">
-              <img
-                src={dashIcons.inviteRoleFieldBriefcase}
-                alt=""
-                aria-hidden="true"
-                className="size-[14px]"
-              />
-              {INVITE_DIALOG.role}
-            </div>
-          </div>
+          {/* Figma draws the role as a select (caret); there is one open role to invite for, so it is the only option. */}
+          <Select
+            label={INVITE_DIALOG.roleLabel}
+            required
+            options={[INVITE_DIALOG.role]}
+            value={INVITE_DIALOG.role}
+            onChange={() => {}}
+          />
 
           <Textarea
             label={INVITE_DIALOG.messageLabel}
@@ -126,17 +120,29 @@ export const InviteDialog = ({ talent, onCancel, onConfirm }) => {
         </div>
 
         <div className="flex justify-end gap-[12px]">
-          <Button variant="tertiary" onClick={onCancel}>
+          <Button
+            variant="tertiary"
+            size="sm"
+            className="!py-[11px] !text-[14px] !leading-[22px] !font-medium"
+            onClick={onCancel}
+          >
             {INVITE_DIALOG.cancel}
           </Button>
-          <Button variant="primary" onClick={() => onConfirm({ message })}>
-            <img
-              src={dashIcons.inviteDialogConfirmSend}
-              alt=""
-              aria-hidden="true"
-              className="size-[16px]"
-            />
-            {INVITE_DIALOG.confirm}
+          <Button
+            variant="primary"
+            size="sm"
+            className="!py-[11px] !text-[14px] !leading-[22px] !font-medium"
+            onClick={() => onConfirm({ message })}
+          >
+            <span className="inline-flex items-center gap-2">
+              <img
+                src={dashIcons.inviteDialogConfirmSend}
+                alt=""
+                aria-hidden="true"
+                className="size-[16px] shrink-0"
+              />
+              {INVITE_DIALOG.confirm}
+            </span>
           </Button>
         </div>
       </div>

@@ -722,7 +722,11 @@ const NotificationsScreen = ({ home, feed: sharedFeed }) => {
                 </div>
               </div>
               <div className="flex gap-[8px]">
-                <NotifButton size="sm" tone="primary" onClick={() => log('add to calendar')}>
+                <NotifButton
+                  size="sm"
+                  tone="primary"
+                  unavailable="Calendar sync isn’t available yet"
+                >
                   {COMING_UP.primary}
                 </NotifButton>
                 <NotifButton

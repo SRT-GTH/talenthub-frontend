@@ -104,7 +104,7 @@ const CodeLine = (props) => {
         aria-hidden="true"
         className={classNames(
           'w-[18px] shrink-0 text-[15px] leading-[20px] whitespace-pre',
-          lit ? 'text-[#1c2a21]' : 'text-[#595959] opacity-70'
+          lit ? 'text-[#1c2a21]' : 'text-[#c3c3c3]'
         )}
         style={{ fontFamily: MONO }}
       >
@@ -282,7 +282,10 @@ const Feedback = ({ ok, title, body, gain, combo }) => {
           </p>
         </div>
         {ok ? (
-          <div className="hidden shrink-0 flex-col items-center gap-[6px] playful:flex">
+          <div
+            data-eng-sticker="stack"
+            className="hidden shrink-0 flex-col items-center gap-[6px] playful:flex"
+          >
             {live ? null : (
               <span className="inline-flex items-center rounded-full border-[1.5px] border-solid border-[#1c2a21] bg-[#ffd86b] px-[11px] py-[5px] font-sans text-[11px] leading-[13px] font-bold text-[#1c2a21] max-lg:text-[12px]">
                 +{gain} XP

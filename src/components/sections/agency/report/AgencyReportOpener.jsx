@@ -30,7 +30,7 @@ const AgencyReportOpener = ({ pages }) => {
       />
       <p
         aria-hidden="true"
-        className="m-0 font-heading text-[84px] leading-[81px] font-extralight tracking-[-1.68px] text-white"
+        className="m-0 font-heading text-[84px] leading-[81px] font-extralight tracking-[-1.68px] text-[#6b6b6b]"
         style={at(428, 52)}
       >
         {D.photoHeadline[0]}

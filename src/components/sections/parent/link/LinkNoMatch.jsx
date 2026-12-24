@@ -1,3 +1,4 @@
+import { UNAVAILABLE_CLASS, unavailableProps } from '../../../../utils/unavailable.js';
 import { debug } from '../../../../utils/debug.js';
 import ParentButton from '../ParentButton.jsx';
 import spotSearch from '../../../../assets/parent/spot-search.svg';
@@ -22,10 +23,10 @@ const LinkNoMatch = ({ name, dob, onInvite, onHaveCode }) => (
     </p>
     <div className="flex flex-wrap items-center justify-center gap-[10px]">
       <ParentButton
-        onClick={() => {
-          log('invite by SMS (no screen drawn)');
-          onInvite?.();
-        }}
+        className={onInvite ? '' : UNAVAILABLE_CLASS}
+        {...(onInvite
+          ? { onClick: () => onInvite() }
+          : unavailableProps('Invite by SMS is not available yet: there is no invite service.'))}
       >
         {NO_MATCH_COPY.invite}
       </ParentButton>

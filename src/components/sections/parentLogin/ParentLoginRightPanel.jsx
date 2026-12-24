@@ -12,6 +12,7 @@ const ParentLoginRightPanel = (props) => (
   <OnboardingPanel
     bgColor="#967014"
     ellipseColor="#F9EBEA"
+    panelWidth="clamp(360px, 42.77vw, 739px)"
     tutorialAriaLabel="Watch parent onboarding tutorial"
     {...props}
   />

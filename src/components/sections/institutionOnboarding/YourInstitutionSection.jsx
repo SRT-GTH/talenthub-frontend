@@ -1,12 +1,9 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import Button from '../../ui/Button.jsx';
 import StickyActionBar from '../../ui/form/StickyActionBar.jsx';
-import WavyDivider from '../../shared/WavyDivider.jsx';
-import Captions from '../../ui/Captions.jsx';
 import TextInput from '../../ui/form/TextInput.jsx';
 import Select from '../../ui/form/Select.jsx';
 import {
@@ -15,8 +12,10 @@ import {
   PersonIcon,
   LocationIcon,
   MapPinIconTwo,
+  ShareAlertDiamondIcon,
 } from '../../shared/assets.jsx';
 import IdentityCapturedModal from './IdentityCapturedModal.jsx';
+import { CTA_CLASS, LoginInstead, StepHead } from './onboardingParts.jsx';
 import { useAdminAreas } from '../../../hooks/useAdminAreas.js';
 import { debug } from '../../../utils/debug.js';
 import { getInstitutionDraft, saveInstitutionDraft } from '../../../services/institution.api.js';
@@ -37,7 +36,7 @@ const log = debug('YourInstitutionSection');
  *   Row 2 — full:  Institution Type
  *   Row 3 — 2-col: Region  |  District (disabled until Region selected)
  *
- * On valid submit → 600ms loading state → IdentityCapturedModal opens.
+ * The button is grey until the form is valid (Figma 2972:71456), then green. On valid submit → IdentityCapturedModal opens.
  * "Continue To Contact Details" in the modal → /onboarding/institution/contact.
  *
  * Route: /onboarding/institution/your-institution
@@ -85,7 +84,7 @@ const YourInstitutionSection = () => {
     handleSubmit,
     watch,
     setValue,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, isValid },
   } = useForm({
     resolver: zodResolver(schema),
     // Pre-fill from the draft when the user comes back to edit.
@@ -100,15 +99,7 @@ const YourInstitutionSection = () => {
     mode: 'onTouched' /* validate after first blur, then on every change */,
   });
 
-  // Cascade: reset district whenever region changes.
   const selectedRegion = watch('region');
-
-  useEffect(() => {
-    if (selectedRegion) {
-      log('region changed to:', selectedRegion, '— resetting district');
-      setValue('district', '', { shouldValidate: false, shouldDirty: false });
-    }
-  }, [selectedRegion, setValue]);
 
   // Regions and districts (canonical names) from the location API.
   const { regionOptions: REGION_OPTIONS, districtOptions: areaDistricts } =
@@ -117,7 +108,7 @@ const YourInstitutionSection = () => {
 
   log('districtOptions count:', districtOptions.length, 'for region:', selectedRegion);
 
-  // Submit: short delay to show loading state, then open modal.
+  // Submit: keep the answers in the draft, then open the modal.
   const onSubmit = async (data) => {
     log('form submit — data:', {
       legalName: data.legalName,
@@ -138,47 +129,34 @@ const YourInstitutionSection = () => {
 
   return (
     /* flex-1 fills the space beside InstitutionRightPanel in InstitutionOnboardingLayout */
-    <div className="flex flex-1 items-start justify-center px-6 py-12 md:py-20 max-md:px-4 max-md:py-4">
-      <div className="flex w-full max-w-[762px] items-center flex-col gap-6 max-md:gap-3">
-        {/* Step badge — "01 · Institution Setup" caption (Figma 2972:72238) */}
-        <Captions
-          items={[{ index: '01', label: 'Institution Setup' }]}
-          currentIndex={0}
-          className="max-md:self-start max-md:px-2.5 max-md:py-0.5"
-        />
-
-        {/* Headline — Instrument Serif, clamp 2rem→4rem (Figma 2972:72229) */}
-        <h1
-          className="font-heading font-semibold max-w-[554px] text-center text-black max-md:self-start max-md:text-left max-md:text-[24px]! max-md:leading-tight!"
-          style={{
-            fontSize: 'clamp(2rem, 4.4vw, 4rem)',
-            lineHeight: 1.094,
-            letterSpacing: '-0.64px',
-          }}
+    <div className="flex flex-1 items-start justify-center px-6 py-12 md:py-16 max-md:px-4 max-md:py-4">
+      <div className="flex w-full max-w-[698px] flex-col items-center gap-[18px] max-md:gap-3">
+        <StepHead
+          index="01"
+          label="Institution Setup"
+          title={
+            <>
+              Tell us about your <span className="text-brand-green">institution.</span>
+            </>
+          }
         >
-          Tell us about your <span className="text-brand-green">institution.</span>
-        </h1>
-
-        <p className="m-0 max-w-[554px] text-center font-sans text-[16px] leading-6 text-[#737373] max-md:self-start max-md:text-left">
           This builds your trusted identity on GTH seen by schools, companies, and opportunities
           matched to you. All fields marked with * are required.
-        </p>
-
-        <WavyDivider />
+        </StepHead>
 
         {/* ── Form ── */}
         <form
           onSubmit={handleSubmit(onSubmit, onError)}
           noValidate
-          className="flex  w-full flex-col gap-4 max-md:gap-3"
+          className="flex w-full flex-col gap-2 max-md:gap-3"
         >
           {/* Row 1: Legal Name + Trading Name — 2-col grid */}
-          <div className="grid  w-full grid-cols-1 gap-4 max-md:gap-3 sm:grid-cols-2">
+          <div className="grid w-full grid-cols-1 gap-4 max-md:gap-3 sm:grid-cols-2">
             <TextInput
               leftIcon={<PersonIcon className="text-brand-green" />}
               label="Legal Institution Name"
               required
-              placeholder="e.g. Accra Technical College"
+              placeholder="Enter the name of your institution"
               error={errors.legalName?.message}
               autoComplete="organization"
               {...register('legalName')}
@@ -187,7 +165,7 @@ const YourInstitutionSection = () => {
               leftIcon={<PersonIcon className="text-brand-green" />}
               label="Trading / Common Name"
               labelTrailing="Optional"
-              placeholder="e.g. ATC (if different)"
+              placeholder="Enter your Institution"
               error={errors.tradingName?.message}
               autoComplete="off"
               {...register('tradingName')}
@@ -205,7 +183,7 @@ const YourInstitutionSection = () => {
                   leftIcon={<PersonIcon className="text-brand-green" />}
                   label="Institution Type"
                   required
-                  placeholder="Select institution type"
+                  placeholder="Select your institution"
                   options={INSTITUTION_TYPES}
                   value={field.value}
                   onChange={(val) => {
@@ -236,6 +214,10 @@ const YourInstitutionSection = () => {
                     value={field.value}
                     onChange={(val) => {
                       log('region changed to:', val);
+                      // A new region empties the district; a saved draft keeps both.
+                      if (val !== field.value) {
+                        setValue('district', '', { shouldValidate: isValid, shouldDirty: false });
+                      }
                       field.onChange(val);
                     }}
                     error={errors.region?.message}
@@ -261,7 +243,9 @@ const YourInstitutionSection = () => {
                     leftIcon={<MapPinIconTwo className="text-brand-green" />}
                     label="District"
                     required
-                    placeholder={isDisabled ? 'Select a region first' : 'Select District'}
+                    placeholder="Select District"
+                    helperText={isDisabled ? 'Select a region first' : undefined}
+                    helperIcon={isDisabled ? <ShareAlertDiamondIcon /> : undefined}
                     options={districtOptions}
                     value={field.value}
                     onChange={(val) => {
@@ -283,29 +267,18 @@ const YourInstitutionSection = () => {
               type="submit"
               variant="primary"
               size="lg"
-              disabled={isSubmitting}
+              disabled={!isValid || isSubmitting}
+              state={isSubmitting ? 'active' : undefined}
               leftIcon={isSubmitting ? <LoadingSpinner stroke="#FEF1E7" /> : undefined}
-              rightIcon={!isSubmitting ? <ArrowRightIcon /> : undefined}
-              className="mt-2 w-full max-md:mt-0"
+              rightIcon={<ArrowRightIcon />}
+              className={`mt-[clamp(24px,10vh,112px)] max-md:mt-0 ${CTA_CLASS}`}
               aria-busy={isSubmitting}
             >
-              {isSubmitting ? 'Saving…' : 'Save & Continue'}
+              Fill In Your Institutional Details
             </Button>
           </StickyActionBar>
 
-          {/* Already-have-account link */}
-          <div className="flex items-center justify-center gap-2 text-[14px] leading-6 max-md:text-[13px] max-md:leading-5">
-            <span className="text-content-helper" style={{ letterSpacing: '0.2px' }}>
-              Already Have an account?
-            </span>
-            <Link
-              to="/login"
-              className="font-semibold text-brand-green underline-offset-2 hover:underline relative max-md:before:absolute max-md:before:-inset-x-1 max-md:before:-inset-y-2.5 max-md:before:content-['']"
-              style={{ letterSpacing: '0.1px' }}
-            >
-              Log in Instead
-            </Link>
-          </div>
+          <LoginInstead />
         </form>
       </div>
 

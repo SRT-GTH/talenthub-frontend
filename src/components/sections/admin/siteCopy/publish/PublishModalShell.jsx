@@ -22,9 +22,14 @@ const PublishModalShell = ({ label, title, tone = 'green', icon, onClose, narrow
       label={label ?? title}
       onClose={onClose}
       scrimClassName="bg-[#1c2a21]/55"
-      panelClassName={`shrink-0 ${narrow ? 'w-[min(520px,calc(100vw-24px))]' : 'w-[min(560px,calc(100vw-24px))]'} min-[1280px]:[@media(min-height:900px)]:-translate-y-[5.7vh]`}
+      sheetOnPhone
+      panelClassName={`shrink-0 ${narrow ? 'w-[min(520px,calc(100vw-24px))]' : 'w-[min(560px,calc(100vw-24px))]'} max-sm:!my-0 max-sm:!w-screen min-[1280px]:[@media(min-height:900px)]:-translate-y-[5.7vh]`}
     >
-      <div className="flex flex-col gap-[16px] rounded-[24px] border border-solid border-[#1c2a21]/10 bg-white p-[clamp(18px,5vw,28px)] shadow-[0_1px_2px_rgba(28,42,33,0.04),0_2px_8px_rgba(28,42,33,0.04)]">
+      <div className="flex flex-col gap-[16px] rounded-[24px] border max-sm:rounded-b-none max-sm:border-x-0 max-sm:border-b-0 border-solid border-[#1c2a21]/10 bg-white p-[clamp(18px,5vw,28px)] shadow-[0_1px_2px_rgba(28,42,33,0.04),0_2px_8px_rgba(28,42,33,0.04)]">
+        <span
+          aria-hidden="true"
+          className="-mt-[8px] hidden h-[5px] w-[44px] self-center rounded-full bg-[#e7e7e7] max-sm:block"
+        />
         <div className="flex min-h-[44px] items-center gap-[12px]">
           <span
             className={classNames(

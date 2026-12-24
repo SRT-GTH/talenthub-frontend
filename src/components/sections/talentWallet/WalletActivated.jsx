@@ -13,11 +13,13 @@ const log = debug('WalletActivated');
  * The page behind is the empty wallet home — Figma draws only the "GHS 0.00 · Available balance" card there. Prototype: "Go to my wallet"
  * navigates back (the wallet home); "Later" has no interaction and just closes the dialog.
  */
-export const WalletEmptyHome = () => (
+export const WalletEmptyHome = ({ wallet }) => (
   <section
     aria-label="Available balance"
     className={classNames(
-      'flex flex-col gap-[14px] whitespace-nowrap rounded-[26px] bg-white px-[clamp(16px,1.4vw,24px)] py-[22px] lg:max-w-[965px]',
+      'flex flex-col gap-[14px] whitespace-nowrap rounded-[26px] bg-white px-[clamp(16px,1.4vw,24px)] py-[22px]',
+      // The open-sidebar frames cap the card; the collapsed twins draw it full width.
+      wallet.rail !== 'collapsed' && 'lg:max-w-[965px]',
       HERO_CARD
     )}
   >

@@ -79,7 +79,8 @@ export const ORG_VALUES = {
   office: 'Airport City, Accra',
   about: 'We build payments and savings tools for small businesses across West Africa.',
 };
-// ⚠️ ASSUMPTION: only "Technology · Fintech" and "50–200 people" are drawn; the other options complete the two dropdowns.
+// Owner decision 2026-12-20: size bands follow this code (11–49, 50–200), not the user stories (11-50, 51-200); Figma draws "50–200 people".
+// ⚠️ ASSUMPTION: only "Technology · Fintech" is drawn; the other industries complete the dropdown.
 export const ORG_INDUSTRIES = [
   { value: 'technology-fintech', label: 'Technology · Fintech' },
   { value: 'technology-software', label: 'Technology · Software' },

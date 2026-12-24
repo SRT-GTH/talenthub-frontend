@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { debug } from '../../../../utils/debug.js';
+import { fetchSavedCriteria } from '../../../../services/recruiterScreening.api.js';
 import Select from '../../../ui/form/Select.jsx';
 import { ArrowheadDownIcon } from '../../../shared/assets.jsx';
 import PipelineToast from '../../applicationPipeline/actions/PipelineToast.jsx';
@@ -66,6 +67,21 @@ const HiringTab = ({ settings }) => {
 
 const HiringForm = ({ settings, hiring }) => {
   const live = hiring.status === 'live';
+  // Signed in: the screening list is the recruiter's own saved criteria (never the sample names) plus "No screening".
+  const [savedCriteria, setSavedCriteria] = useState(null);
+  useEffect(() => {
+    if (!live) return undefined;
+    let alive = true;
+    fetchSavedCriteria()
+      .then((rows) => alive && setSavedCriteria(rows))
+      .catch(() => alive && setSavedCriteria([]));
+    return () => {
+      alive = false;
+    };
+  }, [live]);
+  const screeningOptions = live
+    ? [...(savedCriteria || []).map((c) => c?.name).filter(Boolean), 'No screening']
+    : SCREENING_OPTIONS;
   const savedToast = settings.get('toast') === 'saved';
   const [saved, setSaved] = useState(() =>
     live ? hiring.settings : savedToast ? withClosedOff(HIRING_DEFAULTS) : HIRING_DEFAULTS
@@ -161,7 +177,7 @@ const HiringForm = ({ settings, hiring }) => {
             label={COPY.defaults.screening}
             value={draft.screening}
             placeholder="Choose screening"
-            options={withValue(draft.screening, SCREENING_OPTIONS)}
+            options={withValue(draft.screening, screeningOptions)}
             onChange={(screening) => patch({ screening })}
           />
         </div>

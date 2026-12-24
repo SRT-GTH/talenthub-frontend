@@ -13,6 +13,7 @@ import {
   registerPlatformValue,
   shortDate,
 } from '../../../../services/admin.api.js';
+import CaretGlyph from '../../publicData/ui/CaretGlyph.jsx';
 
 const log = debug('PlatformValuesTab');
 
@@ -238,12 +239,10 @@ const PlatformValuesTab = ({ session }) => {
                     onClick={() => toggle(d.domain)}
                     className="flex w-full cursor-pointer flex-wrap items-center gap-[10px] rounded-[14px] border-0 bg-transparent px-[14px] py-[12px] text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
                   >
-                    <span
-                      aria-hidden="true"
-                      className="w-[12px] font-sans text-[12px] text-[#737373]"
-                    >
-                      {isOpen ? '▾' : '▸'}
-                    </span>
+                    <CaretGlyph
+                      direction={isOpen ? 'down' : 'right'}
+                      className="w-[12px] text-[#737373]"
+                    />
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="font-sans text-[15px] leading-[20px] font-semibold text-[#1c2a21]">
                         {humanize(d.domain)}

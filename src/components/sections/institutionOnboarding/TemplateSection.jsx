@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import Button from '../../ui/Button.jsx';
 import StickyActionBar from '../../ui/form/StickyActionBar.jsx';
-import WavyDivider from '../../shared/WavyDivider.jsx';
-import Captions from '../../ui/Captions.jsx';
 import TagRow from '../../ui/TagRow.jsx';
 import { ArrowRightIcon } from '../../shared/assets.jsx';
+import downloadIcon from '../../../assets/institution/onboarding/bulk-download-icon.svg';
+import excelIcon from '../../../assets/institution/onboarding/bulk-excel-icon.svg';
+import tipIcon from '../../../assets/institution/onboarding/bulk-tip-icon.svg';
+import { StepHead } from './onboardingParts.jsx';
 import { debug } from '../../../utils/debug.js';
 import {
   TEMPLATE_COLUMNS,
@@ -43,17 +45,9 @@ const log = debug('TemplateSection');
  * Copy rule: ALL text comes verbatim from Figma MCP — never invented.
  */
 
-// ── Download icon (20×20) ─────────────────────────────────────────────────
+// Figma 3010:40860, the download row's 20px icon.
 const DownloadIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-    <path
-      d="M10 3.5v8m0 0L7.5 9M10 11.5L12.5 9M4.5 15v1a1 1 0 001 1h9a1 1 0 001-1v-1"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
+  <img src={downloadIcon} alt="" aria-hidden="true" className="size-5" draggable={false} />
 );
 
 // ── Legend swatch + label ─────────────────────────────────────────────────
@@ -74,7 +68,7 @@ const LegendItem = ({ swatchClass, star = false, label }) => (
       />
     )}
     <span
-      className="font-sans font-normal text-[#959592]"
+      className="font-sans font-normal text-[#6b6b6b]"
       style={{ fontSize: '12px', letterSpacing: '0.2px' }}
     >
       {label}
@@ -213,7 +207,7 @@ const HeaderCell = ({ col }) => (
     className="relative h-[38px] bg-[#387440] border border-[rgba(255,255,255,0.2)] p-0 font-normal"
   >
     <div className="flex flex-wrap items-center gap-x-[3px] gap-y-0 px-[7.5px] pt-[10px]">
-      <span className="font-sans font-semibold text-[10px] max-lg:text-[12px] text-white leading-none whitespace-nowrap tracking-[0.2px]">
+      <span className="font-sans font-semibold text-[11px] max-lg:text-[12px] text-white leading-none whitespace-nowrap tracking-[0.2px]">
         {col.label}
       </span>
       {col.star && (
@@ -228,7 +222,7 @@ const HeaderCell = ({ col }) => (
         <span
           className={[
             'inline-flex items-center rounded-[2px] px-[4px] h-[13px]',
-            'font-sans font-normal text-[9px] max-lg:text-[12px] text-white leading-none whitespace-nowrap',
+            'font-sans font-normal text-[10px] max-lg:text-[12px] text-white leading-none whitespace-nowrap',
             col.subTagType === 'amber' ? 'bg-[rgba(200,149,26,0.3)]' : 'bg-[rgba(255,255,255,0.2)]',
           ].join(' ')}
         >
@@ -276,42 +270,21 @@ const TemplateSection = () => {
 
   return (
     <div className="flex flex-1 items-start justify-center px-4 py-10 md:py-16 lg:px-8 max-md:py-4">
-      <div className="flex w-full max-w-[897px] flex-col items-center gap-6 max-md:gap-3">
-        {/* ── Step badge ── */}
-        <Captions
-          items={[{ index: '04', label: 'Bulk Upload' }]}
-          currentIndex={0}
-          className="max-md:self-start max-md:px-2.5 max-md:py-0.5"
-        />
-
-        {/* ── Headline (Figma: 3002:39084) ── */}
-        <h1
-          className="font-heading font-semibold text-center text-black max-md:self-start max-md:text-left max-md:text-[24px]! max-md:leading-tight!"
-          style={{
-            fontSize: 'clamp(2rem, 4.4vw, 4rem)',
-            lineHeight: 1.094,
-            letterSpacing: '-0.64px',
-          }}
+      <div className="flex w-full max-w-[1423px] flex-col items-center gap-3 max-md:gap-3">
+        <StepHead
+          index="04"
+          label="Bulk Upload"
+          titleClassName="max-w-[420px]"
+          ledeClassName="max-w-[520px]"
+          title={
+            <>
+              Start with the <span className="text-brand-green">template.</span>
+            </>
+          }
         >
-          Start with the <span className="text-brand-green">template.</span>
-        </h1>
-
-        {/* ── Subtitle (Figma: 3002:39086) — verbatim ── */}
-        <p
-          className="font-sans font-normal text-center text-[#737373] max-md:text-left max-md:text-[14px]! max-md:leading-5!"
-          style={{
-            fontSize: 'clamp(0.875rem, 1vw, 1rem)',
-            lineHeight: '24px',
-            letterSpacing: '0.2px',
-            maxWidth: '520px',
-            whiteSpace: 'pre-wrap',
-          }}
-        >
-          {`Download the official GTH template, fill in students offline, then upload it. Don't create your own  column names must match.`}
-        </p>
-
-        {/* ── Wavy divider ── */}
-        <WavyDivider />
+          Download the official GTH template, fill in students offline, then upload it. Don&apos;t
+          create your own: column names must match.
+        </StepHead>
 
         {/* ── Legend ── */}
         {/* Phones/tablets: single-line TagRow with "+N" overflow; desktop keeps the wrapped row below. */}
@@ -322,7 +295,7 @@ const TemplateSection = () => {
           />
         </div>
         <div
-          className="hidden flex-wrap items-center justify-center gap-x-6 gap-y-2 lg:flex"
+          className="hidden w-full flex-wrap items-center justify-start gap-x-4 gap-y-2 lg:flex"
           role="list"
           aria-label="Column colour legend"
         >
@@ -338,12 +311,8 @@ const TemplateSection = () => {
           aria-label="GTH student upload template — preview"
         >
           {/* Title bar */}
-          <div className="relative flex h-[30px] items-center bg-[#387440] px-3">
-            <div className="mr-3 flex shrink-0 items-center gap-[5px]" aria-hidden="true">
-              <span className="inline-block size-[10px] rounded-full bg-white/30" />
-              <span className="inline-block size-[10px] rounded-full bg-white/30" />
-              <span className="inline-block size-[10px] rounded-full bg-white/30" />
-            </div>
+          <div className="relative flex h-8 items-center bg-[#387440] px-3">
+            <img src={excelIcon} alt="" aria-hidden="true" className="mr-2.5 size-[14px]" />
             <span className="min-w-0 truncate font-sans font-semibold text-[12px] text-white tracking-[0.1px] leading-none">
               GTH_Student_Upload_Template.xlsx — Excel
             </span>
@@ -359,14 +328,14 @@ const TemplateSection = () => {
           </div>
 
           {/* Ribbon */}
-          <div className="flex h-[32px] max-md:h-7 items-end bg-white border-b border-[#d0d0d0] px-3 gap-5">
-            <span className="pb-1.5 font-sans font-bold text-[12px] text-[#217346] tracking-[0.2px]">
+          <div className="flex h-[34px] items-center bg-white border-b border-[#d0d0d0] px-3 gap-5">
+            <span className="rounded-[3px] border border-[#d0d0d0] px-3 py-1 font-sans text-[12px] font-bold leading-none text-[#217346]">
               Home
             </span>
             {['Insert', 'Data', 'Review'].map((tab) => (
               <span
                 key={tab}
-                className="pb-1.5 font-sans font-normal text-[10px] max-lg:text-[12px] text-[#444] tracking-[0.2px]"
+                className="font-sans font-normal text-[12px] text-[#444] tracking-[0.2px]"
               >
                 {tab}
               </span>
@@ -385,7 +354,7 @@ const TemplateSection = () => {
                 fx
               </span>
             </div>
-            <span className="ml-3 font-sans font-medium text-[10px] max-lg:text-[12px] text-[#222] tracking-[0.2px]">
+            <span className="ml-3 font-sans font-medium text-[12px] text-[#222] tracking-[0.2px]">
               First Name
             </span>
           </div>
@@ -399,7 +368,7 @@ const TemplateSection = () => {
           >
             <table
               className="border-collapse table-fixed"
-              style={{ width: TABLE_W, minWidth: TABLE_W }}
+              style={{ width: '100%', minWidth: TABLE_W }}
               aria-label="Student data preview table"
             >
               <colgroup>
@@ -425,7 +394,7 @@ const TemplateSection = () => {
                     <tr key={i} className={i >= 5 ? 'max-md:hidden' : undefined}>
                       {/* Row number */}
                       <td className="h-[23px] border border-[#d0d0d0] bg-[#f3f3f3] p-0 text-center">
-                        <span className="font-sans font-normal text-[10px] max-lg:text-[12px] text-[#666]">
+                        <span className="font-sans font-normal text-[11px] max-lg:text-[12px] text-[#666]">
                           {i + 2}
                         </span>
                       </td>
@@ -462,24 +431,12 @@ const TemplateSection = () => {
           </div>
 
           {/* Tips row */}
-          <div className="flex flex-wrap items-center justify-around gap-x-2 gap-y-1.5 border-t border-[#e0e0e0] bg-[#f9f9f9] px-4 py-2 max-md:flex-col max-md:items-start max-md:gap-y-1 max-md:px-3">
+          <div className="flex flex-wrap items-center justify-start gap-x-16 gap-y-1.5 border-t border-[#e0e0e0] bg-[#f9f9f9] px-4 py-2 max-md:flex-col max-md:items-start max-md:gap-y-1 max-md:px-3">
             {TIPS.map((tip) => (
               <span key={tip.label} className="inline-flex items-center gap-1.5">
+                <img src={tipIcon} alt="" aria-hidden="true" className="size-[11px]" />
                 <span
-                  className="inline-flex size-[11px] shrink-0 items-center justify-center rounded-full border border-[#387440] text-[#387440]"
-                  aria-hidden="true"
-                >
-                  <svg width="7" height="7" viewBox="0 0 7 7" fill="none">
-                    <path
-                      d="M3.5 2.5v2M3.5 5.3h.01"
-                      stroke="currentColor"
-                      strokeWidth="1"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                </span>
-                <span
-                  className="font-sans text-[11px] max-lg:text-[12px] text-[#70706e]"
+                  className="font-sans text-[12px] text-[#6b6b6b]"
                   style={{ letterSpacing: '0.1px' }}
                 >
                   <span className="font-normal">{tip.label} </span>
@@ -500,7 +457,7 @@ const TemplateSection = () => {
             log('download link clicked');
             downloadTemplate();
           }}
-          className="flex w-full items-center justify-center gap-2 rounded-[8px] border-b border-[#387440] px-[34px] py-4 max-md:h-10 max-md:px-4 max-md:py-0 text-[#387440] transition-opacity duration-100 hover:opacity-80"
+          className="flex w-full items-center justify-center gap-2 rounded-[8px] border-b border-[#387440] px-[34px] py-[10px] max-md:h-10 max-md:px-4 max-md:py-0 text-[#387440] transition-opacity duration-100 hover:opacity-80"
           style={{ boxShadow: '0px 2px 0px 0px rgba(17,17,17,0.2)' }}
           aria-label={`Download ${TEMPLATE_FILENAME}`}
           data-testid="download-template"
@@ -521,25 +478,11 @@ const TemplateSection = () => {
             size="lg"
             rightIcon={<ArrowRightIcon />}
             onClick={handleContinue}
-            className="w-full"
+            className="w-full md:mt-10"
           >
             I have my file ready
           </Button>
         </StickyActionBar>
-
-        {/* ── Already-have-account footer link ── */}
-        <div className="flex items-center justify-center gap-2 text-[14px] leading-6 max-md:text-[13px] max-md:leading-5">
-          <span className="text-content-helper" style={{ letterSpacing: '0.2px' }}>
-            Already Have an account?
-          </span>
-          <Link
-            to="/login"
-            className="font-semibold text-brand-green underline-offset-2 hover:underline relative max-md:before:absolute max-md:before:-inset-x-1 max-md:before:-inset-y-2.5 max-md:before:content-['']"
-            style={{ letterSpacing: '0.1px' }}
-          >
-            Log in Instead
-          </Link>
-        </div>
       </div>
     </div>
   );

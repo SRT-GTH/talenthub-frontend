@@ -27,7 +27,7 @@ export const WARDS = {
     status: 'active',
     listLine: '16 · SHS 2 · Achimota School · linked automatically 2 Sep',
     action: 'Open →',
-    tabCounts: { flags: 2, evaluations: 1 },
+    tabCounts: { flags: 2, evaluations: 1, crew: 6 },
     kpis: [
       { value: '72%', label: 'Profile complete', note: '8 of 9 stages' },
       { value: '2 of 4', label: 'Assessments', note: 'Personality, Skills Lab' },
@@ -164,6 +164,7 @@ export const WARD_TABS = [
   { id: 'flags', label: 'Flags', routed: true, count: 'flags' },
   { id: 'evaluations', label: 'Evaluations', routed: true, count: 'evaluations' },
   { id: 'wallet', label: 'Wallet', routed: true },
-  { id: 'crew', label: 'Crew', routed: true },
+  // The Crew count shows only while its tab is open (PW-16 10105:3241); the other ward frames draw "Crew" without one.
+  { id: 'crew', label: 'Crew', routed: true, count: 'crew', countWhenActive: true },
   { id: 'activity', label: 'Activity', routed: true },
 ];

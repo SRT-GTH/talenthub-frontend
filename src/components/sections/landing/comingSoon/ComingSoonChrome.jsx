@@ -31,7 +31,7 @@ export const ComingSoonTopBar = () => {
  */
 export const ComingSoonBottom = () => (
   <footer className="relative z-10 flex flex-col items-center gap-6 px-5 md:px-10">
-    <div className="flex w-full max-w-[980px] flex-col gap-3 rounded-[100px] border border-white bg-white/[0.06] px-5 py-[14px] md:flex-row md:items-center md:gap-4 md:rounded-full">
+    <div className="flex w-full max-w-[980px] flex-col gap-3 rounded-[24px] border border-white bg-white/[0.06] px-5 py-[14px] md:flex-row md:items-center md:gap-4 md:rounded-full">
       <span className="shrink-0 whitespace-nowrap font-sans text-[13px] font-bold leading-[15.5px] text-[#ffd86b]">
         {CS_PROGRESS.label}
       </span>

@@ -172,7 +172,7 @@ const ProgressCard = ({ played, gamesById }) => {
           {Math.min(played.length, UNLOCK_AT)} / {UNLOCK_AT}
         </span>
       </div>
-      <div className="flex items-center gap-[12px]">
+      <div className="flex flex-wrap items-center gap-[12px]">
         {[0, 1, 2].map((i) =>
           slots[i] ? (
             <img
@@ -367,7 +367,9 @@ const ArcadeHub = ({ played, filter, onFilter, onPlay, onFeatured, onSuggest }) 
             <button
               type="button"
               onClick={onSuggest}
-              className="inline-flex h-[32px] cursor-pointer items-center rounded-full border border-solid border-[#e1eae2] bg-white px-[14px] font-sans text-[13px] leading-[16px] font-semibold text-[#595959] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
+              disabled={!onSuggest}
+              title={onSuggest ? undefined : 'Suggesting a game is not available yet'}
+              className="inline-flex h-[32px] cursor-pointer items-center rounded-full disabled:cursor-not-allowed border border-solid border-[#e1eae2] bg-white px-[14px] font-sans text-[13px] leading-[16px] font-semibold text-[#595959] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
             >
               {HUB.suggest.action}
             </button>

@@ -1,6 +1,8 @@
 import { useEffect, useId, useRef } from 'react';
 import { classNames } from '../../../../utils/classNames.js';
 import { debug } from '../../../../utils/debug.js';
+import { AgencyLockIcon } from '../agencyIcons.jsx';
+import { DemandCheckIcon } from '../demand/demandIcons.jsx';
 
 const log = debug('ViewByMenu');
 
@@ -126,7 +128,7 @@ const ViewByMenu = ({
                   buttonRef.current?.focus();
                 }}
                 className={classNames(
-                  'flex min-h-[32px] w-full flex-col items-start justify-center rounded-[8px] px-[10px] py-[6px] text-left text-[14px] leading-[17px] focus-visible:outline-2 focus-visible:outline-[#387440]',
+                  'relative flex min-h-[32px] w-full flex-col items-start justify-center rounded-[8px] px-[10px] py-[6px] text-left text-[14px] leading-[17px] focus-visible:outline-2 focus-visible:outline-[#387440]',
                   o.locked ? 'cursor-not-allowed' : 'cursor-pointer',
                   o.id === current.id
                     ? 'bg-[#ebf1ec] font-semibold text-[#387440]'
@@ -146,6 +148,12 @@ const ViewByMenu = ({
                   >
                     {o.note}
                   </span>
+                ) : null}
+                {o.id === current.id ? (
+                  <DemandCheckIcon className="absolute top-1/2 right-[10px] size-[18px] -translate-y-1/2 text-[#387440]" />
+                ) : null}
+                {o.locked ? (
+                  <AgencyLockIcon className="absolute top-1/2 right-[10px] size-[16px] -translate-y-1/2 text-[#575755]" />
                 ) : null}
               </button>
             </li>

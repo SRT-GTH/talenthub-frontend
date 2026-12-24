@@ -538,7 +538,10 @@ export const BadgesCard = ({ preview = false }) => {
  * "See all" links and pencils move to the matching tab via `profile.update({ tab })`; About's pencil
  * opens the in-place editor (`edit=about`).
  */
-const ProfileOverviewTab = ({ profile }) => {
+// `editor` (P-08): the About editor takes the About card's place; every other card stays, faded and out of reach.
+const DIMMED = 'flex flex-col gap-[clamp(14px,1.16vw,20px)] opacity-45';
+
+const ProfileOverviewTab = ({ profile, editor }) => {
   useEffect(() => {
     log('mount', { tab: profile?.tab });
   }, [profile?.tab]);
@@ -554,19 +557,21 @@ const ProfileOverviewTab = ({ profile }) => {
       rightLabel={AX_RAIL_LABEL}
       left={
         <>
-          <AboutCard go={go} reading={profile?.ax === 'aloud'} />
-          <SkillsCard go={go} />
-          <ExperienceCard go={go} />
-          <PortfolioCard go={go} />
+          {editor ?? <AboutCard go={go} reading={profile?.ax === 'aloud'} />}
+          <div className={editor ? DIMMED : 'contents'} inert={Boolean(editor)}>
+            <SkillsCard go={go} />
+            <ExperienceCard go={go} />
+            <PortfolioCard go={go} />
+          </div>
         </>
       }
       right={
-        <>
+        <div className={editor ? DIMMED : 'contents'} inert={Boolean(editor)}>
           <StrengthCard go={go} />
           <ViewsCard />
           <GoalCard go={go} />
           <BadgesCard />
-        </>
+        </div>
       }
     />
   );

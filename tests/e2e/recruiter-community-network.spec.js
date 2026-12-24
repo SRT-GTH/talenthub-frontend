@@ -67,7 +67,7 @@ test('RC-NW01 discover: Clubs | My network switch, invitations preview, six peop
     'You both build dashboards with Python.',
     'Tip from Hiring Assistant',
     'Recruiters who host events and answer questions get 3× more replies to invites.',
-    '2 of 4 done · +20 pts each',
+    '2 of 4 done',
     'Add your company page',
     'Link up with 5 people',
     'Mentors and hiring partners',
@@ -279,7 +279,7 @@ test('RC-NW10 under-18 talent: hidden from recruiters, explained, nothing to lin
     'Classmates on GTH',
     'Shared with your parent',
     'This view is what a 15-year-old talent sees. Recruiters can’t see, connect with or message under-18 talent.',
-    '1 of 4 done · +20 pts each',
+    '1 of 4 done',
     'Follow 1 hiring partner',
   ]);
   expect(errors).toEqual([]);
@@ -302,9 +302,10 @@ test('RC-NW11 empty (new talent): Start your network, three ways in, four people
     'A few people to start with',
     'Network · 0',
     'Following · 0',
-    '0 of 4 done · +20 pts each',
-    'Start with 3 people you already know. Classmates say yes most often.',
   ]);
+  // The recruiter frame has no right rail: the empty card runs the full width.
+  const body = norm(await page.locator('body').innerText());
+  expect(body).not.toContain('0 of 4 done');
   await page.getByRole('button', { name: /Join a club/ }).click();
   await expect(page).toHaveURL(/\/recruiter\/community$/);
   expect(errors).toEqual([]);

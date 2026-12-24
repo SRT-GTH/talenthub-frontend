@@ -18,7 +18,7 @@ import FilterSelect from '../../ui/FilterSelect.jsx';
 import DashboardShell from '../dashboard/DashboardShell.jsx';
 import ActiveJobsWidget from './ActiveJobsWidget.jsx';
 import DashHero from './DashHero.jsx';
-import DashboardSkeleton from './DashboardSkeleton.jsx';
+import DashboardSkeleton, { WorkspaceSidebarSkeleton } from './DashboardSkeleton.jsx';
 import FeedbackWidget from './FeedbackWidget.jsx';
 import OrgLinkCard from './OrgLinkCard.jsx';
 import OrgSwitcher from './OrgSwitcher.jsx';
@@ -26,6 +26,7 @@ import PipelineWidget from './PipelineWidget.jsx';
 import SkillsWidget from './SkillsWidget.jsx';
 import TalentsWidget from './TalentsWidget.jsx';
 import VerificationWidget from './VerificationWidget.jsx';
+import { liveDocs } from './liveKybDocs.js';
 import WorkspaceSidebar from './WorkspaceSidebar.jsx';
 import { CloseJobDialog, PauseJobDialog } from './JobDialogs.jsx';
 import { InviteDialog } from './TalentDialogs.jsx';
@@ -56,6 +57,7 @@ import {
   FEEDBACK,
   FEEDBACK_TOASTS,
   NOTIFICATIONS_PANEL,
+  VERIFICATION,
 } from './recruiterDashboardData.js';
 import { EditHomeBanner, EditHomeTray, HomeCardChrome } from '../talentHome/EditHomePanel.jsx';
 import { useRecruiterHomeLayout } from './recruiterHomeLayout.js';
@@ -280,7 +282,10 @@ const RecruiterDashboardSection = () => {
 
   const feedbackCandidate =
     FEEDBACK.pending.find((item) => item.id === get('candidate', 'elena')) ?? FEEDBACK.pending[0];
-  const feedbackInitial = get('draft') === 'short' ? { rating: 4, text: 'Good interview.' } : {};
+  const feedbackInitial =
+    get('draft') === 'short' && !isLive
+      ? { rating: 4, levels: { Communication: 'Strong' }, text: 'Good interview.' }
+      : {};
 
   const handlePaused = () => {
     log('branch: job paused', dialogJob.id);
@@ -631,7 +636,11 @@ const RecruiterDashboardSection = () => {
         onA11y: (open) => set({ panel: open ? 'a11y' : '' }),
       }}
       renderSidebar={({ collapsed, onToggle }) =>
-        collapsed ? null : <WorkspaceSidebar onToggle={onToggle} />
+        collapsed ? null : loading ? (
+          <WorkspaceSidebarSkeleton />
+        ) : (
+          <WorkspaceSidebar onToggle={onToggle} />
+        )
       }
     >
       <div className="flex w-full flex-col gap-[16px] py-[28px] pl-[clamp(16px,2.3vw,40px)] pr-[clamp(16px,3.24vw,56px)] max-md:gap-[12px] max-md:py-[12px]">
@@ -641,6 +650,16 @@ const RecruiterDashboardSection = () => {
           <DashboardSkeleton org={org.name} />
         ) : (
           <>
+            {editing && !noOrg ? <EditHomeBanner home={editHome} layout={layout} /> : null}
+
+            <DashHero
+              data={hero}
+              summary={isLive ? hero.summary : noOrg ? HERO.noOrg : HERO.summary(org.name)}
+              onQuickAction={(id) => go(`quick action ${id}`, QUICK_ACTION_TARGETS[id])}
+              onCustomize={customize}
+            />
+
+            {/* D06: Figma draws the read-only notice under the hero, above the cards. */}
             {pending ? (
               <Callout
                 icon={dashIcons.clockPendingBanner}
@@ -665,20 +684,17 @@ const RecruiterDashboardSection = () => {
               </Callout>
             ) : null}
 
-            {editing && !noOrg ? <EditHomeBanner home={editHome} layout={layout} /> : null}
-
-            <DashHero
-              data={hero}
-              summary={isLive ? hero.summary : noOrg ? HERO.noOrg : HERO.summary(org.name)}
-              onQuickAction={(id) => go(`quick action ${id}`, QUICK_ACTION_TARGETS[id])}
-              onCustomize={customize}
-            />
-
             {noOrg ? (
               <OrgLinkCard
                 onRequest={() => go('request affiliation', AFFILIATION_TARGETS.request)}
                 onCreate={() => go('create organisation', AFFILIATION_TARGETS.create)}
-                onFreelancer={() => go('continue as freelancer', AFFILIATION_TARGETS.freelancer)}
+                // Signed in with no organisation the recruiter is already a freelancer: the next step is posting under their own name. The demo keeps the type step.
+                onFreelancer={() =>
+                  go(
+                    'continue as freelancer',
+                    isLive ? QUICK_ACTION_TARGETS.post : AFFILIATION_TARGETS.freelancer
+                  )
+                }
               />
             ) : (
               <>
@@ -751,6 +767,16 @@ const RecruiterDashboardSection = () => {
               : undefined
           }
           defaultType={isLive ? shell.kyb?.missing?.[0]?.label : undefined}
+          // Radio rows with the document statuses: signed in, only what the backend reports; demo, the drawn three (D51).
+          documents={
+            isLive
+              ? shell.kyb
+                ? liveDocs(shell.kyb).filter((d) => KYB_TYPE_IDS[d.label])
+                : null
+              : ['tin', 'licence', 'registration'].map((id) =>
+                  VERIFICATION.documents.find((d) => d.id === id)
+                )
+          }
         />
       ) : null}
 

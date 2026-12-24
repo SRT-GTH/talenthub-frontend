@@ -12,8 +12,12 @@ import { Select, TextInput } from '../../components/ui/form';
 import { adminError, exportReport, generateReport, humanize } from '../../services/admin.api.js';
 import { downloadExport } from '../../components/sections/admin/audit/adminAuditModel.js';
 import { debug } from '../../utils/debug.js';
+import { UNAVAILABLE_CLASS, unavailableProps } from '../../utils/unavailable.js';
 
 const log = debug('AdminReportsPage');
+
+const PDF_REASON =
+  'The reporting service can’t make a PDF yet. Export a report as CSV from the report builder.';
 
 /*
  * AdminReportsPage — /admin/reports/* (Figma 7.3.1-7.3.2) on POST /api/admin/reports/generate and /export:
@@ -87,6 +91,7 @@ const HealthReport = () => {
         headline: fmt(last),
         delta: `+${fmt(byMonth[months[months.length - 1]])} this month`,
         ...niceMax(last),
+        xLabelEvery: 2,
         showEndLabel: false,
       });
       const signups = months.map((k) => ({ label: monthLabel(k), value: byMonth[k] }));
@@ -99,6 +104,7 @@ const HealthReport = () => {
         headline: fmt(signups[signups.length - 1].value),
         delta: 'this month',
         ...niceMax(Math.max(...signups.map((s) => s.value))),
+        xLabelEvery: 2,
         current: true,
         showEndLabel: false,
       });
@@ -120,6 +126,7 @@ const HealthReport = () => {
         headline: fmt(s[s.length - 1].value),
         delta: 'this month',
         ...niceMax(Math.max(...s.map((x) => x.value))),
+        xLabelEvery: 2,
         showEndLabel: false,
       });
     }
@@ -152,6 +159,11 @@ const HealthReport = () => {
       <AgencyPageHero
         title="Platform health report"
         subtitle="Monthly figures from the reporting service. Aggregated, no personal data."
+        actions={
+          <AgencyButton {...unavailableProps(PDF_REASON)} className={UNAVAILABLE_CLASS}>
+            Download PDF
+          </AgencyButton>
+        }
       />
       <nav
         aria-label="Breadcrumb"
@@ -159,7 +171,7 @@ const HealthReport = () => {
       >
         <Link
           to="/admin/reports"
-          className="font-semibold text-[#387440] no-underline hover:underline"
+          className="inline-flex items-center font-semibold text-[#387440] no-underline hover:underline"
         >
           Reports
         </Link>

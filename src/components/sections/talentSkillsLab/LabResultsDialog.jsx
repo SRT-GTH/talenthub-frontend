@@ -237,7 +237,7 @@ const LabResultsDialog = ({ result, onClose, onSecondary, onPrimary, onRefresher
             </p>
             <h2
               id={titleId}
-              className="m-0 font-sans text-[clamp(30px,2.55vw,44px)] leading-[1.2] font-semibold text-[#1c2a21] playful:font-heading"
+              className="m-0 font-sans text-[clamp(28px,2.15vw,37px)] leading-[1.2] font-semibold text-[#1c2a21] playful:font-heading sm:-mx-[16px]"
             >
               {result.heading.map(([text, accent], i) => (
                 <span key={i} className={accent ? 'text-[#387440]' : undefined}>

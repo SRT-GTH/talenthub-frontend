@@ -2,6 +2,12 @@
 
 Figma file `Bin8roWL8sloyc36IgFMuT`, canvas `3641:6671`. Sections: **Buddy thinking states** `8988:509558` (10 frames), **Playful / Focused · CHAT HISTORY & NEW CHAT** `9086:71498` / `9086:77035` (CH-01…08, NC-01/02), **BUDDY SETTINGS** `9098:524060` (CS-01…03). Read through the Figma REST API on 2026-10-21. ✅ VERIFIED (values read from node JSON); 🔶 LIKELY for pixel parity: the new screens were checked by eye against Figma exports, not by the numeric diff used for the Wallet.
 
+## Re-compare 2026-12-23 `✅ VERIFIED`
+
+- Match cards follow Figma's light "Buddy match card" (`opportunityGuidance/OpportunityMatchCard.jsx`). The tier chip boundaries (75 strong, 50 good) are our assumption `⚠️ ASSUMPTION`.
+- Frames `?cb=new-chat` draws (the older "What are we working on today?" screen) are superseded by the NC-01 new-chat start, which New Chat opens.
+- Focused talent threads use `plainBotBubbles`; Playful keeps the grey bubble.
+
 ## Update 2026-10-23 (re-check against the current Figma)
 
 All 36 frames of the thinking / history / new-chat / settings sections were compared with the Figma node text and a pixel diff (Focused 3.7–5.0 %, Playful 3–12 % — the Playful excess is the page behind the chat: demo data in the right panel). Fixed:

@@ -210,8 +210,8 @@ export const NOTIF_MATRIX = {
     },
     {
       id: 'community',
-      title: 'Community replies',
-      desc: 'Replies and mentions in Community.',
+      title: 'Club replies',
+      desc: 'Replies and mentions in Club.',
       on: [true, false, false, false],
     },
     {

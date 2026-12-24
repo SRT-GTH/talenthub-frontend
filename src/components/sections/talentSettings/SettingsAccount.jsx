@@ -14,6 +14,7 @@ import {
 } from './talentSettingsAData.js';
 import { SettingsACard, SettingsALink, SettingsARow } from './SettingsAUi.jsx';
 import { settingsError } from '../../../services/settings.api.js';
+import { UNAVAILABLE_CLASS, unavailableProps } from '../../../utils/unavailable.js';
 
 const log = debug('SettingsAccount');
 
@@ -321,14 +322,21 @@ const SettingsAccountDemo = ({ settings }) => {
             first={i === 0 ? false : true}
           >
             {row.link ? (
-              <SettingsALink onClick={() => log('change account type')}>{row.link}</SettingsALink>
+              <SettingsALink
+                className={UNAVAILABLE_CLASS}
+                {...unavailableProps('Changing your account type isn’t available yet')}
+              >
+                {row.link}
+              </SettingsALink>
             ) : null}
             {row.button ? (
               <Button
                 variant="tertiary"
                 size="lg"
-                className="shrink-0"
-                onClick={() => log('change avatar')}
+                className={classNames('shrink-0', UNAVAILABLE_CLASS)}
+                {...unavailableProps(
+                  'This is a sample screen. Sign in to add or change your photo'
+                )}
               >
                 {row.button}
               </Button>
@@ -341,7 +349,8 @@ const SettingsAccountDemo = ({ settings }) => {
         <Button variant="tertiary" size="lg" onClick={cancel}>
           {ACCOUNT_ACTIONS.cancel}
         </Button>
-        <Button variant="primary" size="sm" onClick={save}>
+        {/* The inline message under the email field says why saving is off. */}
+        <Button variant="primary" size="sm" disabled={emailInvalid} onClick={save}>
           {ACCOUNT_ACTIONS.save}
         </Button>
       </div>

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { classNames } from '../../../utils/classNames.js';
-import { NAV_MAIN, NAV_SECONDARY, careerHome } from './data/parentCoreData.js';
+import { NAV_MAIN, NAV_SECONDARY } from './data/parentCoreData.js';
+import { useParentCareer } from './switch/useParentCareer.js';
 import useParentChrome from './live/useParentChrome.js';
 import { PARENT_NAV_ICONS as ICONS } from './chrome/parentNavIcons.js';
 import ParentSidebarToggle from './ParentSidebarToggle.jsx';
@@ -16,6 +17,7 @@ import ParentSidebarToggle from './ParentSidebarToggle.jsx';
 const Tile = ({ item, active, dot, tall = true }) => (
   <Link
     to={item.to}
+    onClick={item.onClick}
     aria-label={item.label}
     aria-current={active ? 'page' : undefined}
     className={classNames(
@@ -42,6 +44,7 @@ const ParentRailCollapsed = ({
   className,
 }) => {
   const chrome = useParentChrome(state);
+  const { careerLink } = useParentCareer();
   const badges = chrome.sidebar.badges;
   const emma = chrome.parent.photo;
   return (
@@ -88,7 +91,7 @@ const ParentRailCollapsed = ({
           {NAV_SECONDARY.map((item) => (
             <Tile
               key={item.id}
-              item={item.id === 'career' ? { ...item, to: careerHome(chrome.live) } : item}
+              item={item.id === 'career' ? { ...item, ...careerLink } : item}
               active={item.id === active}
               tall={item.id !== 'career'}
             />
@@ -97,7 +100,7 @@ const ParentRailCollapsed = ({
       </nav>
 
       <Link
-        to={careerHome(chrome.live)}
+        {...careerLink}
         aria-label="Switch to My career"
         className="mt-auto flex h-[60px] w-[64px] shrink-0 items-center justify-center rounded-[12px] border border-solid border-neutral bg-white no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green"
       >

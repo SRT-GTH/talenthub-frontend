@@ -6,6 +6,10 @@ import { test, expect } from '@playwright/test';
  */
 test.use({ baseURL: 'http://127.0.0.1:5199', viewport: { width: 1440, height: 900 } });
 test.describe.configure({ retries: 1 });
+// Figma sample data only shows in demo mode (WP-R2-02): a signed-out visit is otherwise sent to sign in.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('gth:demo', '1'));
+});
 
 const go = async (page, url) => {
   await page.goto(url, { waitUntil: 'domcontentloaded' });
@@ -96,7 +100,7 @@ test('SR-26 delete needs the typed word (in the URL), then logs out', async ({ p
   await go(page, '/recruiter/settings?tab=security&modal=delete-account&confirm=DELETE');
   await page.getByRole('dialog').getByRole('button', { name: 'Delete account' }).click();
   await expect(page).toHaveURL(/state=logged-out/);
-  await expect(page.getByRole('heading', { name: 'You’re logged out, Joel.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'You’re logged out.' })).toBeVisible();
 });
 
 test('SR-17 / SR-18 language and data, export toast', async ({ page }) => {
@@ -134,7 +138,6 @@ test('SR-14 profile menu, SR-16 log out, SR-27 logged out', async ({ page }) => 
     'Kwame Asante',
     'k.asante89@silverrocktech.com',
     'Profile 100%',
-    'Top Recruiter',
     'View my recruiter profile',
     'Preview as talent',
     'View applicants',
@@ -142,7 +145,6 @@ test('SR-14 profile menu, SR-16 log out, SR-27 logged out', async ({ page }) => 
     'Help and support',
     'Send feedback',
     'Invite a friend',
-    '+50pts',
     'Keyboard: ↑ ↓ to move, Esc to close',
   ])
     await expect(menu.getByText(t, { exact: true })).toBeVisible();
@@ -157,7 +159,7 @@ test('SR-14 profile menu, SR-16 log out, SR-27 logged out', async ({ page }) => 
   await expect(page).toHaveURL(/modal=logout/);
   const dlg = page.getByRole('dialog', { name: 'Log out of GTH?' });
   await expect(
-    dlg.getByText('Your hiring streak and drafts are saved. Candidates can still message you.')
+    dlg.getByText('Your drafts are saved. Candidates can still message you.')
   ).toBeVisible();
   await dlg.getByRole('button', { name: 'Stay' }).click();
   await expect(page).not.toHaveURL(/modal=logout/);
@@ -169,8 +171,8 @@ test('SR-14 profile menu, SR-16 log out, SR-27 logged out', async ({ page }) => 
   await page.getByRole('menuitem', { name: 'Log out' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Log out' }).click();
   await expect(page).toHaveURL(/state=logged-out/);
-  await expect(page.getByText('Your drafts, notes and hiring streak are saved.')).toBeVisible();
-  await expect(page.getByText('Not Joel? Use a different account')).toBeVisible();
+  await expect(page.getByText('Your drafts and notes are saved.')).toBeVisible();
+  await expect(page.getByText('Use a different account')).toBeVisible();
   await expect(
     page.getByText('On a shared computer? Close this browser window too.')
   ).toBeVisible();

@@ -559,3 +559,32 @@ export const ClockIcon = ({ className }) => (
     />
   </svg>
 );
+
+export const SparklesIcon = ({ className }) => (
+  <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
+    <path
+      d="M24 6L27.6 16.4L38 20L27.6 23.6L24 34L20.4 23.6L10 20L20.4 16.4L24 6Z"
+      fill="#387440"
+    />
+    <path
+      d="M24 6L27.6 16.4L38 20L27.6 23.6L24 34L20.4 23.6L10 20L20.4 16.4L24 6ZM38 31L39.4 34.6L43 36L39.4 37.4L38 41L36.6 37.4L33 36L36.6 34.6L38 31Z"
+      stroke="#387440"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+export const SoundOnIcon = ({ className }) => (
+  <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+    <path d="M6.667 5.666v4.667L10.333 8 6.667 5.666Z" fill="#387440" />
+    <path
+      d="M14 8a6 6 0 1 1-12 0 6 6 0 0 1 12 0ZM6.667 5.666v4.667L10.333 8 6.667 5.666Z"
+      stroke="#387440"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);

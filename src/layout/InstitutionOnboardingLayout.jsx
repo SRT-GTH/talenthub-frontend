@@ -5,6 +5,7 @@ import InstitutionOnboardingBreadcrumb from '../components/shared/InstitutionOnb
 import pageEllipseTl from '../assets/hero/page-ellipse-tl.svg';
 import pageEllipseBr from '../assets/hero/page-ellipse-br.svg';
 import pageEllipseCenter from '../assets/hero/page-ellipse-center.svg';
+import useScopedRoundedFont from '../hooks/useScopedRoundedFont.js';
 import { debug } from '../utils/debug.js';
 
 const log = debug('InstitutionOnboardingLayout');
@@ -48,6 +49,8 @@ const STEP_PATHS = [
 
 const InstitutionOnboardingLayout = () => {
   const { pathname, key: locationKey } = useLocation();
+  // Figma sets these frames in SF Pro Rounded, like the parent sign-up.
+  useScopedRoundedFont('data-parent-ui');
 
   // Guidelines page is a splash screen — no breadcrumb, no WatchTutorial.
   const showBreadcrumb = !pathname.endsWith('/guidelines');
@@ -97,8 +100,9 @@ const InstitutionOnboardingLayout = () => {
           aria-hidden="true"
           className="pointer-events-none absolute"
           style={{
-            left: '-95px' /* px — Figma 2971:65353 frame-relative */,
-            top: '-178px' /* px */,
+            left: '-110px',
+            // Figma measures from the frame top, browser bar and navbar included.
+            top: showBreadcrumb ? '-379px' : '-321px',
             width: '571px',
             height: '571px',
             zIndex: -1,
@@ -123,7 +127,7 @@ const InstitutionOnboardingLayout = () => {
           className="pointer-events-none absolute"
           style={{
             left: 'calc(83.33% - 16px)' /* % — Figma 2971:65353 */,
-            top: '610px' /* px */,
+            top: showBreadcrumb ? '409px' : '467px',
             width: '571px',
             height: '571px',
             zIndex: -1,
@@ -143,30 +147,32 @@ const InstitutionOnboardingLayout = () => {
         </div>
 
         {/* 2971:65358 — gold/orange glow, centre-left (opacity 0.1 in the SVG) */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute"
-          style={{
-            left: 'calc(33.33% + 100px)' /* % + px — Figma 2971:65353 */,
-            top: 'calc(50% - 200px)' /* % + px — vertical centre offset */,
-            transform: 'translateY(-50%)',
-            width: '473px',
-            height: '473px',
-            zIndex: -1,
-          }}
-        >
-          <img
-            src={pageEllipseCenter}
-            alt=""
-            className="absolute block max-w-none"
+        {!showBreadcrumb && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute"
             style={{
-              inset: '-42.28%',
-              width: 'calc(100% + 84.56%)',
-              height: 'calc(100% + 84.56%)',
+              left: 'calc(33.33% + 100px)' /* % + px — Figma 2971:65353 */,
+              top: 'calc(50% - 200px)' /* % + px — vertical centre offset */,
+              transform: 'translateY(-50%)',
+              width: '473px',
+              height: '473px',
+              zIndex: -1,
             }}
-            draggable={false}
-          />
-        </div>
+          >
+            <img
+              src={pageEllipseCenter}
+              alt=""
+              className="absolute block max-w-none"
+              style={{
+                inset: '-42.28%',
+                width: 'calc(100% + 84.56%)',
+                height: 'calc(100% + 84.56%)',
+              }}
+              draggable={false}
+            />
+          </div>
+        )}
 
         {/* ── Left content — rendered by the child route via Outlet.
             Viewport-bounded scroll container: only the form column scrolls

@@ -9,10 +9,10 @@ const log = debug('TwoStepSettingsRow');
 
 /*
  * TwoStepSettingsRow — the "2-step verification" row of Settings › Security and sign-in (live pages): On / Off and "Manage" or "Set up",
- * both opening /security/2-step (which comes back here). Hidden while 2-step isn't available yet and the account doesn't have it.
+ * both opening /security/2-step (which comes back here). Hidden while 2-step isn't available yet and the account doesn't have it, unless `showUnavailable` (parent Settings), which draws it disabled with the reason.
  */
 
-const TwoStepSettingsRow = () => {
+const TwoStepSettingsRow = ({ showUnavailable = false }) => {
   const { pathname, search } = useLocation();
   const [status, setStatus] = useState(null);
 
@@ -26,7 +26,22 @@ const TwoStepSettingsRow = () => {
     };
   }, []);
 
-  if (!status || (!status.available && !status.enabled)) return null;
+  if (!status) return null;
+  if (!status.available && !status.enabled) {
+    if (!showUnavailable) return null;
+    // Parent Settings: the row stays visible, disabled, with the reason (a control is never hidden).
+    return (
+      <SettingRow
+        title="2-step verification"
+        description="Not available yet. Two-step verification isn’t switched on for accounts at the moment, so there is nothing to set up."
+        control={
+          <Button variant="tertiary" size="lg" disabled>
+            Set up
+          </Button>
+        }
+      />
+    );
+  }
   const on = Boolean(status.enabled);
   return (
     <SettingRow

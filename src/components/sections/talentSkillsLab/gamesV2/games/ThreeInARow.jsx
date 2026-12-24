@@ -106,6 +106,7 @@ const ThreeInARowView = ({ m }) => {
     <GameV2Shell
       name="Three in a Row"
       subtitleLead={`Strategic thinking · ${total} games against Kwaku`}
+      rankedNote="Ranked"
       progress={progress}
       footer={footer}
       timeUp={{ summary: `You have won ${wins} of ${total} games against Kwaku so far.` }}

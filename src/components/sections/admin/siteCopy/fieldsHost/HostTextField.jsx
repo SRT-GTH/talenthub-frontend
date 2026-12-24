@@ -1,17 +1,15 @@
 import { useId } from 'react';
 import { classNames } from '../../../../../utils/classNames.js';
-import { debug } from '../../../../../utils/debug.js';
+import { unavailableProps } from '../../../../../utils/unavailable.js';
 import { CopyLabelIcon } from '../siteCopyIcons.jsx';
 import { LinkIcon } from '../fields/FieldsIcons.jsx';
-
-const log = debug('HostTextField');
 
 /*
  * HostTextField — a text field of the demo editor behind the image / video fields (Figma "field · Headline | Supporting line | Section title"): label 14 / 600 with the
  * counter "23 / 60" (12.5 / 600 #575755) on the right, then a #e7e7e7 box (r12, 14 padding). `variant`: 'headline' (20 / 28 600, one line), 'section-title' (15 / 22),
  * 'rich' (the Supporting line: a format toolbar B · I · • · 1. · link · Insert name above the 15 / 22 text). Real editing of text fields belongs to the editor
  * page of builder B1; here the boxes are plain inputs so the page behind the image / video fields behaves.
- * ⚠️ ASSUMPTION: the toolbar buttons of the rich variant only log (no rich text in this demo page); the counter counts characters.
+ * ⚠️ ASSUMPTION: the toolbar buttons of the rich variant are visibly unavailable (no rich text in this demo page); the counter counts characters.
  * Props: label, value, onChange(text), max, variant, canEdit.
  */
 const TOOLS = [
@@ -79,7 +77,11 @@ const HostTextField = ({
                 type="button"
                 aria-label={t.label}
                 disabled={!canEdit}
-                onClick={() => log('format (no rich text in this demo)', t.id)}
+                {...unavailableProps(
+                  canEdit
+                    ? 'Formatting works in the section editor, not on this sample page.'
+                    : null
+                )}
                 className="inline-flex min-h-[27px] min-w-[24px] cursor-pointer items-center justify-center rounded-[8px] border-0 bg-transparent px-[10px] py-[5px] text-inherit hover:bg-white focus-visible:outline-2 focus-visible:outline-[#387440]"
               >
                 {t.node}
@@ -89,7 +91,9 @@ const HostTextField = ({
             <button
               type="button"
               disabled={!canEdit}
-              onClick={() => log('insert name (no rich text in this demo)')}
+              {...unavailableProps(
+                canEdit ? 'Formatting works in the section editor, not on this sample page.' : null
+              )}
               className="inline-flex min-h-[26px] cursor-pointer items-center gap-[6px] rounded-[8px] border-0 bg-transparent px-[10px] py-[5px] text-[13px] leading-[16px] font-semibold text-[#2a5730] hover:bg-white focus-visible:outline-2 focus-visible:outline-[#387440]"
             >
               <CopyLabelIcon className="size-[16px]" />

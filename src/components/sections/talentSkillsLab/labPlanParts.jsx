@@ -67,12 +67,12 @@ const BAR = {
   gold: {
     cls: 'border border-solid border-[rgba(200,149,26,0.5)] bg-[rgba(200,149,26,0.16)] text-[#785910]',
   },
-  green: { cls: 'border border-solid border-[#387440] bg-[#387440] text-[#2a5730]' },
-  // Figma draws the preview/done label #387440 on the #387440 bar (same colour), so it is not legible; kept exact.
+  // Labels on the solid green bars are white.
+  green: { cls: 'border border-solid border-[#387440] bg-[#387440] text-white' },
   done: {
-    cls: 'border border-solid border-[#387440] bg-[#387440] text-[#387440] playful:border-[1.5px]',
+    cls: 'border border-solid border-[#387440] bg-[#387440] text-white playful:border-[1.5px]',
   },
-  preview: { cls: 'bg-[#387440] text-[#387440]', dashed: '#387440' },
+  preview: { cls: 'bg-[#387440] text-white', dashed: '#387440' },
   wrong: { cls: 'bg-[rgba(192,57,43,0.12)] text-[#902b20]', dashed: '#c0392b' },
 };
 
@@ -125,6 +125,7 @@ export const PlanChart = ({ days, rows, label = 'Plan' }) => (
   <div
     role="group"
     aria-label={label}
+    data-eng-card=""
     className="overflow-x-auto rounded-[20px] border border-solid border-[#e7e7e7] bg-white px-[clamp(12px,1.16vw,20px)] py-[16px]"
   >
     <div className="min-w-[600px]">
@@ -171,7 +172,10 @@ const MONO = {
 };
 
 export const RiceTable = ({ columns, rows }) => (
-  <div className="overflow-x-auto rounded-[20px] border border-solid border-[#e7e7e7] bg-white px-[clamp(12px,1.16vw,20px)] py-[8px]">
+  <div
+    data-eng-card=""
+    className="overflow-x-auto rounded-[20px] border border-solid border-[#e7e7e7] bg-white px-[clamp(12px,1.16vw,20px)] py-[8px]"
+  >
     <div role="table" aria-label="RICE scores" className="max-lg:min-w-[480px]">
       <div role="row" className={classNames(TABLE_COLS, 'gap-x-[8px] py-[12px] lg:gap-x-0')}>
         {columns.map((c) => (

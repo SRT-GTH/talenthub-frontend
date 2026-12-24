@@ -61,7 +61,7 @@ const Lead = ({ lead, dim }) => {
       />
     );
   }
-  const Icon = TILE_ICONS[lead.icon];
+  const Icon = TILE_ICONS[lead.icon] ?? AdminWarningIcon;
   return (
     <span
       aria-hidden="true"
@@ -81,7 +81,7 @@ const QueueRow = ({ row, layout = 'list', pinned = false, onButton, onSave }) =>
   return (
     <li
       className={classNames(
-        'flex flex-wrap items-center gap-x-[14px] gap-y-[8px]',
+        'flex flex-wrap items-center gap-x-[14px] gap-y-[8px] md:max-xl:justify-end',
         layout === 'cards'
           ? 'rounded-[18px] border border-solid border-[#e1eae2] bg-white p-[16px]'
           : 'px-[18px] py-[14px] pr-[20px]',

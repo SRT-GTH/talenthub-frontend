@@ -24,7 +24,7 @@ const InterestsFooter = ({ variant, disabled = false, onSkip, onBack, onContinue
         <button
           type="button"
           onClick={onSkip}
-          className={`min-h-[24px] cursor-pointer border-0 bg-transparent p-0 font-sans text-[15px] font-semibold leading-[18px] text-[#1c2a21] ${FOCUS_RING}`}
+          className={`min-h-[24px] cursor-pointer border-0 bg-transparent p-0 font-sans text-[15px] font-semibold leading-[18px] text-[#1c2a21] underline ${FOCUS_RING}`}
         >
           Skip for now
         </button>

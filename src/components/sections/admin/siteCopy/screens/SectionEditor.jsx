@@ -65,7 +65,10 @@ const sectionIdOf = (ctx) => {
 };
 
 const SectionEditorBody = ({ ctx, data, session, sectionId, item, preset }) => {
-  const section = useMemo(() => resolveSection(sectionId, item), [sectionId, item]);
+  const section = useMemo(
+    () => resolveSection(sectionId, item, { drawn: Boolean(preset) }),
+    [sectionId, item, preset]
+  );
   const readOnly = !session.copy?.edit;
   const editor = useSectionEditor({ section, preset, readOnly });
   const [query, setQuery] = useState('');

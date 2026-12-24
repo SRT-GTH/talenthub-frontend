@@ -7,6 +7,7 @@ import { PARENT_PAGE_TEXT } from '../../../../copy/portals/parentCopy.js';
 import { ParentSkeleton as Sk } from '../states/ParentHomeLoading.jsx';
 import ParentStateCard from '../states/ParentStateCard.jsx';
 import spotWard from '../../../../assets/parent/spot-ward.svg';
+import offlineWarning from '../../../../assets/parent/2-0-warning.svg';
 
 const log = debug('WardsAll');
 
@@ -20,7 +21,14 @@ const log = debug('WardsAll');
  * Live loading / error rows (no Figma frame for this page): the PD-05 shimmer rows and a "Try again" row, as the home's PD-05 / PD-06.
  * Legend wraps to a column below 1024px; rows wrap their chip under the text on phones.
  */
-const WardRow = ({ ward, last }) => {
+// PW-08b (Figma 10052:3090): a link request nobody accepted in 14 days. ⚠️ ASSUMPTION: demo only (`?state=expired`); the API has no expiry, so a signed-in list never shows it.
+const EXPIRED = {
+  title: (w) => `${w.firstName}’s link request expired`,
+  body: 'Children can decline or ignore a request. You can send a new one, or ask him for a link code.',
+  line: (w) => `Request expired 31 Oct · ${w.firstName} didn’t accept within 14 days`,
+};
+
+const WardRow = ({ ward, last, expired }) => {
   const pending = ward.status === 'pending';
   const opted = Boolean(ward.optedOut);
   const linkCls =
@@ -42,10 +50,12 @@ const WardRow = ({ ward, last }) => {
         <p className="m-0 font-sans text-[15px] font-semibold text-[#1c2a21]">
           {ward.name} · {ward.relation}
         </p>
-        <p className="m-0 font-sans text-[13px] text-[#575755]">{ward.listLine}</p>
+        <p className="m-0 font-sans text-[13px] text-[#575755]">
+          {pending && expired ? EXPIRED.line(ward) : ward.listLine}
+        </p>
       </div>
       <WardChip tone={pending ? 'pending' : opted ? 'opted' : 'active'}>
-        {pending ? 'Pending link' : opted ? 'Opted out' : 'Active'}
+        {pending ? (expired ? 'Expired' : 'Pending link') : opted ? 'Opted out' : 'Active'}
       </WardChip>
       {pending ? (
         // Resend = the "Request sent" screen of Link a ward (the home card's "Remind Kwesi" goes there too).
@@ -99,17 +109,19 @@ const WardsAll = ({
   status = 'ready',
   error,
   onRetry,
+  expired = false,
+  showLegend = true,
 }) => {
   const list = wards.filter((w) => !hide.includes(w.id));
   log('render', { wards: list.length, status });
   return (
-    <div className="mx-auto flex w-full max-w-[1329px] flex-col gap-[24px] pt-[clamp(0px,0.7vw,12px)]">
+    <div className="mx-auto flex w-full max-w-[1329px] flex-col gap-[24px]">
       <div className="flex flex-wrap items-center justify-between gap-x-[24px] gap-y-[16px]">
         <div className="flex min-w-0 flex-col gap-[3px]">
           <h1 className="m-0 font-sans text-[clamp(26px,1.97vw,34px)] leading-[1.2] font-semibold tracking-[-0.68px] text-[#1c2a21]">
             {PARENT_PAGE_TEXT.wards.title}
           </h1>
-          <p className="m-0 font-sans text-[16px] leading-[24px] tracking-[0.2px] text-[#999]">
+          <p className="m-0 font-sans text-[16px] leading-[24px] tracking-[0.2px] text-[#6b6b6b]">
             {PARENT_PAGE_TEXT.wards.subtitle}
           </p>
         </div>
@@ -125,6 +137,26 @@ const WardsAll = ({
       </div>
 
       <div className="flex flex-col gap-[20px]">
+        {expired && status === 'ready'
+          ? list
+              .filter((w) => w.status === 'pending')
+              .slice(0, 1)
+              .map((w) => (
+                <div
+                  key={w.id}
+                  role="status"
+                  className="flex items-start gap-[12px] rounded-[16px] bg-[#faf4e8] p-[16px]"
+                >
+                  <img src={offlineWarning} alt="" className="mt-[2px] size-[20px] shrink-0" />
+                  <div className="flex min-w-0 flex-col gap-[2px] leading-normal">
+                    <p className="m-0 font-sans text-[14px] font-semibold text-[#1c2a21]">
+                      {EXPIRED.title(w)}
+                    </p>
+                    <p className="m-0 font-sans text-[12.5px] text-[#575755]">{EXPIRED.body}</p>
+                  </div>
+                </div>
+              ))
+          : null}
         {status === 'error' ? (
           <ParentStateCard
             role="alert"
@@ -179,28 +211,30 @@ const WardsAll = ({
               </>
             ) : null}
             {list.map((w, i) => (
-              <WardRow key={w.id} ward={w} last={i === list.length - 1} />
+              <WardRow key={w.id} ward={w} last={i === list.length - 1} expired={expired} />
             ))}
           </ul>
         )}
 
-        <section
-          aria-label="Ward statuses"
-          className="grid grid-cols-1 gap-[20px] rounded-[24px] bg-[#ebf1ec] p-[22px] lg:min-h-[100px] lg:grid-cols-3 lg:items-center lg:gap-[clamp(24px,6.5vw,112px)]"
-        >
-          {STATUS_LEGEND.map((s) => (
-            <div key={s.id} className="flex flex-col items-start gap-[6px]">
-              <WardChip
-                tone={s.id === 'opted' ? 'opted' : s.id === 'pending' ? 'pending' : 'active'}
-              >
-                {s.chip}
-              </WardChip>
-              <p className="m-0 max-w-[360px] font-sans text-[13px] leading-normal text-[#575755]">
-                {s.text}
-              </p>
-            </div>
-          ))}
-        </section>
+        {showLegend ? (
+          <section
+            aria-label="Ward statuses"
+            className="grid grid-cols-1 gap-[20px] rounded-[24px] bg-[#ebf1ec] p-[22px] lg:min-h-[100px] lg:grid-cols-3 lg:items-center lg:gap-[clamp(24px,6.5vw,112px)]"
+          >
+            {STATUS_LEGEND.map((s) => (
+              <div key={s.id} className="flex flex-col items-start gap-[6px]">
+                <WardChip
+                  tone={s.id === 'opted' ? 'opted' : s.id === 'pending' ? 'pending' : 'active'}
+                >
+                  {s.chip}
+                </WardChip>
+                <p className="m-0 max-w-[360px] font-sans text-[13px] leading-normal text-[#575755]">
+                  {s.text}
+                </p>
+              </div>
+            ))}
+          </section>
+        ) : null}
       </div>
     </div>
   );

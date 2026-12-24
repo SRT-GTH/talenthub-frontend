@@ -25,12 +25,23 @@ const PRIMARY_GRADIENT = {
   color: 'transparent',
 };
 
-const NotifButton = ({ tone = 'secondary', size = 'xs', icon, onClick, className, children }) => {
+// `unavailable` is the reason a drawn action cannot work yet: the pill keeps its look, says why, and does nothing.
+const NotifButton = ({
+  tone = 'secondary',
+  size = 'xs',
+  icon,
+  onClick,
+  unavailable,
+  className,
+  children,
+}) => {
   const primary = tone === 'primary';
   return (
     <button
       type="button"
-      onClick={onClick}
+      onClick={unavailable ? undefined : onClick}
+      aria-disabled={unavailable ? true : undefined}
+      title={unavailable}
       className={classNames(
         'inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap border-b-2 border-l-2 border-r-2 border-t border-solid font-sans font-bold leading-[24px] tracking-[0.1px] transition-transform active:translate-y-[2px]',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green',
@@ -38,6 +49,7 @@ const NotifButton = ({ tone = 'secondary', size = 'xs', icon, onClick, className
           ? 'rounded-[10px] border-[#2a5730] bg-[#387440] shadow-[0_4px_0_#224626]'
           : 'rounded-[14px] border-[rgba(28,42,33,0.3)] bg-white text-[#1c2a21] shadow-[0_4px_0_rgba(17,17,17,0.25)]',
         SIZES[size],
+        unavailable && '!cursor-not-allowed active:!translate-y-0',
         className
       )}
     >

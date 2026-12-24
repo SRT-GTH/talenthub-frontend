@@ -54,3 +54,9 @@ There is still **one** talent home. `?as=emma` makes `useTalentHomeState` show t
 ## Figma re-check 2026-11-29 (parent-fig-3, focused 1728 wide, `framecmp`) ✅ VERIFIED
 
 PD-02 3.5, PD-04 4.4, PN-02 5.0, TC-01 5.3, TC-02 4.5 (%). TC-01 / TC-02 are the talent home, the rest is the 52 px browser strip of the frame and live-looking sample data; no parent-specific difference. Click-through: switch menu rows, "Start with Career Buddy" (`/home?as=emma&new=welcome`), "Back to Parent view" and "Parent view · 4 to review" all navigate.
+
+## Live switching (2026-12-23)
+
+Real accounts switch through `services/spaces.api.js`: `useSpaces()` lists the roles (GET /users/me/entities), `switchToSpace` calls PUT /users/me/entities/switch, stores the new access token and the stored profile's entityType / entityId, clears the talent-home cache and opens the new home with a full page load (so every in-memory store starts empty). While it runs `isSwitchingSpace()` stops SignInGate and the parent shell's NOT_A_PARENT redirect from bouncing. A failure keeps the old token and page and shows `<SpaceSwitchToast>`.
+Switch controls show only when the account holds both roles: parent sidebar card, rail, top bar, phone More sheet, profile menu, bell panel (one "My career" row), talent sidebar chevron and link, top-bar chip, profile menu and phone menu (Parent view / Recruiter view rows), "You're in My career" banner (once, after a switch). Signed out / `?demo=1` / `?as=emma` keep the samples. Tests: tests/e2e/space-switch-live.spec.js (mocked). Gaps: wiki/backend-integration-gaps.md.
+Figma talent file: the profile menu `GTH · Profile menu` 7837:222573 draws no switch row; the only switch designs are the parent-file frames TC-01 / TC-02 (talent home of a parent who is also a talent).

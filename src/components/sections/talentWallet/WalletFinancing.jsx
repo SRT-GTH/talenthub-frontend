@@ -38,6 +38,7 @@ import {
   TxRow,
   WalletButton,
 } from './walletUi.jsx';
+import { UNAVAILABLE_CLASS, unavailableProps } from '../../../utils/unavailable.js';
 
 const log = debug('WalletFinancing');
 
@@ -97,7 +98,7 @@ const Landing = ({ wallet }) => {
             <WalletButton tone="primary" onClick={() => wallet.update({ stage: 'apply' })}>
               {l.apply}
             </WalletButton>
-            <WalletButton onClick={() => log('how it works (no screen is drawn)')}>
+            <WalletButton unavailable="The financing guide isn’t available yet">
               {l.how}
             </WalletButton>
           </div>
@@ -106,7 +107,7 @@ const Landing = ({ wallet }) => {
           title={l.courses.title}
           sticker={l.courses.sticker}
           link={l.courses.link}
-          onLink={() => log('from your matches (no screen is drawn)')}
+          linkUnavailable="Courses from your matches aren’t available yet"
         />
         <section
           aria-label={l.courses.title}
@@ -237,7 +238,7 @@ const Apply = ({ wallet }) => {
         <div className="flex flex-wrap items-center justify-between gap-[12px]">
           <p className="m-0 font-sans text-[13px] leading-[1.2] text-[#575755]">{a.agree}</p>
           <div className="flex flex-wrap gap-[12px]">
-            <WalletButton onClick={() => log('save for later (no destination in the prototype)')}>
+            <WalletButton unavailable="Saving an application for later isn’t available yet">
               {a.save}
             </WalletButton>
             <WalletButton
@@ -294,9 +295,7 @@ const Received = ({ wallet }) => {
           ))}
         </div>
         <div>
-          <WalletButton
-            onClick={() => log('withdraw application (no destination in the prototype)')}
-          >
+          <WalletButton unavailable="Withdrawing an application isn’t available yet">
             {r.withdraw}
           </WalletButton>
         </div>
@@ -335,7 +334,7 @@ const Offer = ({ wallet }) => {
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-[12px]">
-          <GreenLink onClick={() => log('read the loan agreement (mock, nothing is downloaded)')}>
+          <GreenLink unavailable="The loan agreement isn’t available to read yet">
             {o.agreement}
           </GreenLink>
           <div className="flex flex-wrap gap-[12px]">
@@ -416,10 +415,11 @@ const Declined = ({ wallet }) => {
           <p className="m-0 font-sans text-[14px] font-medium leading-[1.2]">{d.other.text}</p>
           <button
             type="button"
-            onClick={() => log('see scholarships (no screen is drawn)')}
+            {...unavailableProps('Scholarships aren’t available yet')}
             className={classNames(
               'min-h-[24px] w-fit cursor-pointer whitespace-nowrap border-0 bg-transparent p-0 font-sans text-[14px] font-semibold leading-[1.2] text-white',
-              FOCUS_RING
+              FOCUS_RING,
+              UNAVAILABLE_CLASS
             )}
           >
             {d.other.link}
@@ -456,13 +456,13 @@ const Loan = ({ wallet }) => {
             ))}
           </div>
           <div className="flex flex-wrap gap-[12px]">
-            <WalletButton tone="primary" onClick={() => log('pay early (no screen is drawn)')}>
+            <WalletButton tone="primary" unavailable="Paying early isn’t available yet">
               {l.actions.early}
             </WalletButton>
-            <WalletButton onClick={() => log('change repayment plan (no screen is drawn)')}>
+            <WalletButton unavailable="Changing your plan isn’t available yet">
               {l.actions.change}
             </WalletButton>
-            <WalletButton onClick={() => log('pause payments (no screen is drawn)')}>
+            <WalletButton unavailable="Pausing payments isn’t available yet">
               {l.actions.pause}
             </WalletButton>
           </div>
@@ -471,7 +471,7 @@ const Loan = ({ wallet }) => {
           title={l.activity.title}
           sticker={l.activity.sticker}
           link={l.activity.link}
-          onLink={() => log('statement (mock)')}
+          linkUnavailable="Loan statements aren’t available yet"
         />
         <section
           aria-label={l.activity.title}

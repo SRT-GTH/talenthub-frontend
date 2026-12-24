@@ -827,7 +827,9 @@ export const DEFAULT_WIDTHS = [320, 375, 768, 1024, 1440];
  * @param {{ width: number }} arg
  */
 export const probe = ({ width }) => {
-  const W = window.innerWidth;
+  // The emulated width, not window.innerWidth: on phones the browser widens its viewport to fit content that is too
+  // wide, so innerWidth would hide the very overflow this looks for.
+  const W = width;
   const de = document.documentElement;
   const SKIP_TAGS = new Set([
     'SCRIPT',

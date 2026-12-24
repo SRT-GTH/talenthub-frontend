@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import ApiErrorNote from '../../shared/ApiErrorNote.jsx';
 import { getApiErrorMessage } from '../../../services/apiErrors.js';
 import { getBulkState, submitBulkUpload } from '../../../services/institutionBulk.js';
-import Captions from '../../ui/Captions.jsx';
+import Button from '../../ui/Button.jsx';
 import StickyActionBar from '../../ui/form/StickyActionBar.jsx';
-import WavyDivider from '../../shared/WavyDivider.jsx';
-import { ArrowRightIcon, ArrowLeftIcon } from '../../shared/assets.jsx';
+import { ArrowRightIcon, LoadingSpinner } from '../../shared/assets.jsx';
+import { BackButton, CTA_CLASS, StepHead } from './onboardingParts.jsx';
 import { debug } from '../../../utils/debug.js';
 
 const log = debug('ConfirmSection');
@@ -94,7 +94,7 @@ const ConfirmStatCard = ({
       {/* Outer label */}
       <span
         className="font-sans font-medium self-start pl-[9px] max-md:self-center max-md:pl-0"
-        style={{ fontSize: 'var(--fs-10)', lineHeight: '16px', color: labelColor }}
+        style={{ fontSize: '12px', lineHeight: '16px', letterSpacing: '0.2px', color: labelColor }}
       >
         {label}
       </span>
@@ -113,7 +113,7 @@ const ConfirmStatCard = ({
           </span>
           <span
             className="font-sans font-normal text-center max-md:hidden"
-            style={{ fontSize: 'var(--fs-10)', lineHeight: '16px', color: subLabelColor }}
+            style={{ fontSize: '12px', lineHeight: '16px', color: subLabelColor }}
           >
             {subLabel}
           </span>
@@ -197,52 +197,25 @@ const ConfirmSection = () => {
   }
 
   return (
-    <div className="flex flex-1 flex-col items-center py-[88px] px-6 max-md:px-4 max-md:py-4">
+    <div className="flex flex-1 flex-col items-center py-16 px-6 max-md:px-4 max-md:py-4">
       {/* ── Content column: max-w=897px centred ── */}
       <div className="w-full max-w-[897px] flex flex-col gap-[40px] max-md:gap-3">
         {/* ── Upper block: header + stats + checklist — gap=16 ── */}
         <div className="flex flex-col gap-[16px] max-md:gap-3">
           {/* ── Header block: caption + headline + subtitle + divider ── */}
-          <div className="flex flex-col items-center gap-[8px] max-md:items-start">
-            {/* Caption badge — Figma 3040:71914 "07 | Confirm Accounts" */}
-            <Captions
-              items={[{ index: '07', label: 'Confirm Accounts' }]}
-              currentIndex={0}
-              className="max-md:px-2.5 max-md:py-0.5"
-            />
-
-            {/* Headline — Figma 3040:71923
-                Instrument Serif fs=64 lh=70 ls=-0.64px CENTER
-                styleTable[73]: "submit?" (indices 9–15) → italic #387440 */}
-            <h1
-              className="text-center font-heading font-semibold text-black max-md:text-left max-md:text-[24px]! max-md:leading-tight!"
-              style={{
-                fontSize: 'clamp(2rem, 4.4vw, 4rem)',
-                lineHeight: 1.094,
-                letterSpacing: '-0.64px',
-              }}
-            >
-              Ready to <span className="text-brand-green">submit?</span>
-            </h1>
-
-            {/* Subtitle — Figma 3040:71925 verbatim
-                SF Pro Rounded 400 fs=16 lh=24 ls=0.2 #737373 CENTER max-w=536px */}
-            <p
-              className="font-sans font-normal text-center text-[#737373] max-md:text-left max-md:text-[14px]! max-md:leading-5!"
-              style={{
-                fontSize: 'clamp(0.875rem, 1vw, 1rem)',
-                lineHeight: '24px',
-                letterSpacing: '0.2px',
-                maxWidth: '536px',
-              }}
-            >
-              This is your final check before accounts are created. Review the breakdown below, then
-              confirm.
-            </p>
-
-            {/* WavyDivider — Figma 3040:71926 "Line 1" (200×0) */}
-            <WavyDivider />
-          </div>
+          <StepHead
+            index="07"
+            label="Confirm Accounts"
+            ledeClassName="max-w-[536px]"
+            title={
+              <>
+                Ready to <span className="text-brand-green">submit?</span>
+              </>
+            }
+          >
+            This is your final check before accounts are created. Review the breakdown below, then
+            confirm.
+          </StepHead>
 
           {/* ── Stat cards — Figma "File summary" 897×98 HORIZONTAL gap=38 ──
                4 cards with colour-coded outer fills, value, sub-label, outer label */}
@@ -292,7 +265,7 @@ const ConfirmSection = () => {
                 outer fill: #faf4e8  value: #967014  sub: #967014  label: #967014 */}
             <ConfirmStatCard
               value={minorsNoContact}
-              subLabel="Skipped until a parent email is added"
+              subLabel="Skipped: no parent email"
               label="Minors No Parent Contact"
               outerFill="#faf4e8"
               valueColor="#967014"
@@ -319,8 +292,8 @@ const ConfirmSection = () => {
                 style={{ height: '35px', borderBottom: '1px solid rgba(0,0,0,0.08)' }}
               >
                 <span
-                  className="font-sans font-bold text-[#70706e]"
-                  style={{ fontSize: 'var(--fs-10)', lineHeight: '14px', letterSpacing: '0.2px' }}
+                  className="font-sans font-bold uppercase text-[#70706e]"
+                  style={{ fontSize: 'var(--fs-11)', lineHeight: '14px', letterSpacing: '0.2px' }}
                 >
                   What happens when you click Submit
                 </span>
@@ -328,14 +301,17 @@ const ConfirmSection = () => {
 
               {/* 4 action items — Figma HorizontalBorder rows (875×42 within 890) */}
               <div role="list">
-                <ChecklistItem number={1} text={`${validRows} student accounts are created`} />
+                <ChecklistItem
+                  number={1}
+                  text={`${validRows} student account${validRows === 1 ? ' is' : 's are'} created`}
+                />
                 <ChecklistItem
                   number={2}
                   text="Each student gets an email invite to set a password and sign in"
                 />
                 <ChecklistItem
                   number={3}
-                  text={`${smsCount} parents of minors are emailed an opt-out notice`}
+                  text={`${smsCount} parent${smsCount === 1 ? ' of a minor is' : 's of minors are'} emailed an opt-out notice`}
                 />
                 <ChecklistItem
                   number={4}
@@ -372,75 +348,49 @@ const ConfirmSection = () => {
                   className="font-sans font-normal max-md:text-[13px]! max-md:leading-[18px]!"
                   style={{ fontSize: '12px', lineHeight: '18px', color: '#967014' }}
                 >
-                  Once submitted, accounts are created immediately. You can cancel within 5 seconds
-                  of clicking Submit if you spot an error.
+                  {/* Figma promises a 5 second cancel. There is none: Submit starts the job at once. */}
+                  Once submitted, accounts are created immediately and you cannot cancel. Go back
+                  now if you spot an error.
                 </p>
               </div>
             </div>
           </div>
         </div>
 
+        <ApiErrorNote message={apiError} className="max-w-none" />
+
         {/* ── CTA row — Figma Frame 360 (882×56, gap=19 HORIZONTAL) ── */}
         <div className="flex items-center gap-[19px] w-full max-md:contents">
           {/* Back button — Figma 3040:72002 "Frame 9 instance"
                128×56, fill=#ffffff, stroke=#111111@2px, r=14
                [left-arrow] "Back" (fs=16 fw=700 #575755) */}
-          <button
-            type="button"
-            onClick={handleBack}
-            className={[
-              'flex items-center justify-center gap-[8px]',
-              'h-[56px] w-[128px] shrink-0',
-              'rounded-[14px] border-2 border-[#111111] bg-white',
-              'font-sans font-bold text-[16px] leading-6 text-[#575755]',
-              // Phones: secondary action becomes a small centred text link above the pinned CTA.
-              "relative max-md:h-auto max-md:w-auto max-md:self-center max-md:gap-1 max-md:rounded-none max-md:border-0 max-md:bg-transparent max-md:text-[13px] max-md:font-semibold max-md:leading-5 max-md:text-brand-green max-md:underline max-md:underline-offset-2 max-md:before:absolute max-md:before:-inset-x-3 max-md:before:-inset-y-3 max-md:before:content-['']",
-              'transition-opacity duration-100 hover:opacity-80',
-              'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]',
-            ].join(' ')}
-          >
-            <ArrowLeftIcon className="size-[20px] shrink-0 max-md:size-4" />
+          <BackButton onClick={handleBack} disabled={isSubmitting}>
             Back
-          </button>
+          </BackButton>
 
           {/* Submit And Create N Accounts — Figma 3040:72011 "Frame 9 instance"
                734×56 (flex-1), fill=#387440, stroke=#2a5730@2px, r=14
                Text: "Submit And Create N Accounts" (white) + right arrow */}
-          <ApiErrorNote message={apiError} className="max-md:order-first" />
           <StickyActionBar bleed={16}>
-            <button
+            <Button
               type="button"
               onClick={handleSubmit}
               disabled={isSubmitting || !validRows}
+              state={isSubmitting ? 'active' : undefined}
+              aria-busy={isSubmitting || undefined}
+              title={
+                validRows
+                  ? undefined
+                  : 'No valid rows to submit. Go back and upload a corrected file.'
+              }
               data-testid="submit-bulk"
-              className={[
-                'flex flex-1 items-center justify-center gap-[8px] max-md:w-full max-md:flex-none',
-                'h-[56px]',
-                'rounded-[14px] border-2 border-[#2a5730] bg-[#387440]',
-                'font-sans font-bold text-[16px] leading-6 text-white',
-                'transition-opacity duration-100 hover:opacity-90',
-                'disabled:cursor-not-allowed disabled:opacity-50',
-                'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2a5730]',
-              ].join(' ')}
+              leftIcon={isSubmitting ? <LoadingSpinner stroke="#FEF1E7" /> : undefined}
+              rightIcon={<ArrowRightIcon />}
+              className={`md:flex-1 ${CTA_CLASS}`}
             >
-              {isSubmitting ? 'Creating accounts…' : `Submit And Create ${validRows} Accounts`}
-              <ArrowRightIcon />
-            </button>
+              Submit And Create {validRows} Account{validRows === 1 ? '' : 's'}
+            </Button>
           </StickyActionBar>
-        </div>
-
-        {/* ── Footer link — consistent with other onboarding steps ── */}
-        <div className="flex items-center justify-center gap-2 text-[14px] leading-6 max-md:text-[13px] max-md:leading-5">
-          <span className="text-content-helper" style={{ letterSpacing: '0.2px' }}>
-            Already Have an account?
-          </span>
-          <Link
-            to="/login"
-            className="font-semibold text-brand-green underline-offset-2 hover:underline relative max-md:before:absolute max-md:before:-inset-x-1 max-md:before:-inset-y-2.5 max-md:before:content-['']"
-            style={{ letterSpacing: '0.1px' }}
-          >
-            Log in Instead
-          </Link>
         </div>
       </div>
     </div>

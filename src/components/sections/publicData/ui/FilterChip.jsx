@@ -1,4 +1,5 @@
 import { classNames } from '../../../../utils/classNames.js';
+import CaretGlyph from './CaretGlyph.jsx';
 
 /*
  * FilterChip — Figma "T8 · Filter chip" (component 8482:43; default 8487:345991 "Region ▾" 82x35, "Education level" 131x35, "Interest" 85x35,
@@ -65,14 +66,7 @@ const FilterChip = ({
       )}
     >
       {label}
-      {!active && (
-        <span
-          aria-hidden="true"
-          className="text-[length:var(--fs-11)] leading-[13px] font-bold text-[#595959]"
-        >
-          ▾
-        </span>
-      )}
+      {!active && <CaretGlyph className="text-[#595959]" />}
     </button>
     {active && (
       <button

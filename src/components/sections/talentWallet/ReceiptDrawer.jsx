@@ -12,6 +12,8 @@ import { FOCUS_RING } from '../talentSettings/helpUi.jsx';
 import { BARCODE_WIDTHS, RECEIPTS, RECEIPT_COPY, TRANSACTIONS } from './walletData.js';
 import { HEADING, WalletButton } from './walletUi.jsx';
 import { useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { withDemoFlag } from '../talentHome/talentShellData.js';
 
 const log = debug('ReceiptDrawer');
 
@@ -33,6 +35,7 @@ const Barcode = () => (
  */
 const ReceiptDrawer = ({ txId, wallet }) => {
   const uid = useId();
+  const navigate = useNavigate();
   const ref = useRef(null);
   const tx = TRANSACTIONS.find((t) => t.id === txId && t.hasReceipt);
   const close = () => {
@@ -161,19 +164,19 @@ const ReceiptDrawer = ({ txId, wallet }) => {
           {RECEIPT_COPY.legal}
         </p>
         <div className="flex flex-wrap justify-end gap-[12px]">
-          <WalletButton
-            tone="primary"
-            onClick={() => log('download PDF (mock, nothing is downloaded)')}
-          >
+          <WalletButton tone="primary" unavailable="Receipt PDFs aren’t available yet">
             {RECEIPT_COPY.actions.download}
           </WalletButton>
-          <WalletButton onClick={() => log('share receipt (mock)')}>
+          <WalletButton unavailable="Sharing receipts isn’t available yet">
             {RECEIPT_COPY.actions.share}
           </WalletButton>
         </div>
         <button
           type="button"
-          onClick={() => log('report a problem (no screen is drawn for it)')}
+          onClick={() => {
+            log('report a problem -> contact support');
+            navigate(withDemoFlag('/settings/help?help=contact'));
+          }}
           className={classNames(
             'min-h-[24px] w-fit cursor-pointer border-0 bg-transparent p-0 text-left font-sans text-[13px] font-semibold leading-[1.2] text-[#387440]',
             FOCUS_RING

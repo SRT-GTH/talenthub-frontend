@@ -50,7 +50,7 @@ const PageHero = ({
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[610px] bg-[radial-gradient(circle_at_20px_20px,rgba(255,255,255,0.08)_1px,transparent_1.5px)] bg-[length:40px_40px]"
       />
-      <FiDoodleStar className="pointer-events-none absolute right-[6px] top-[266px] size-[26px] text-[#ffd86b] md:top-[320px] xl:left-[calc(50%+436px)] xl:right-auto" />
+      <FiDoodleStar className="pointer-events-none absolute right-[6px] top-[266px] size-[26px] max-[429px]:hidden text-[#ffd86b] md:top-[320px] xl:left-[calc(50%+436px)] xl:right-auto" />
 
       <div className="mx-auto flex w-full max-w-[1728px] flex-col xl:flex-row xl:items-start xl:justify-between">
         <div
@@ -63,7 +63,10 @@ const PageHero = ({
             aria-label="Breadcrumb"
             className="flex h-[17px] items-center gap-2 font-sans text-[14px] font-medium leading-[17px]"
           >
-            <Link to={LANDING_ROUTES.home} className="text-white no-underline">
+            <Link
+              to={LANDING_ROUTES.home}
+              className="inline-flex items-center text-white no-underline"
+            >
               Home
             </Link>
             <span className="flex size-3 items-center text-white/60 [&>svg]:size-3">

@@ -24,6 +24,12 @@ import { useInstitutionSession } from '../../components/sections/institution/use
 import PageLoader from '../../components/ui/gthLoader/PageLoader.jsx';
 import { formatRosterCount } from '../../components/sections/institution/roster/rosterFormat.js';
 import {
+  buildTabs,
+  groupOf,
+  levelsPresent,
+} from '../../components/sections/institution/roster/rosterLevels.js';
+import { loadUploadRules } from '../../components/sections/institution/roster/rosterTemplate.js';
+import {
   rosterActions,
   rosterCounts,
   useRosterStore,
@@ -42,7 +48,8 @@ const log = debug('InstitutionStudentsPage');
  *   state=checking | review | errors  (with modal=upload)        the CSV flow step (11.2.2g, h, d); no state = the file / mapping step (11.2.2c)
  *   student=<id>                                                 who the remove / transfer dialog is about
  *   filter=linked | not-linked                                   the filter chips (11.2.2k = not-linked)
- *   form=1 | 2 | 3 | graduates                                   the class tab (default: the first class with students)
+ *   form=<tab id>                                                the class tab: 1 | 2 | 3 | graduates, or <level>~<year group> once students have an education level (default: the first tab with students)
+ *   level=<level key>                                             the Level filter (shown with more than one education level on the roster)
  *   q=<text>  sort=surname-az | surname-za | profile  view=cards  page=<n>
  * Aggregate student data mode (ADR-14, session.studentData.aggregate): no named roster. The page shows InstitutionAggregateView (totals by
  * year group, programme, level and age; groups under 5 hidden) with Upload / Add one / Remind everyone / Ask guardians; /students/:id says
@@ -75,12 +82,20 @@ const InstitutionStudentsPage = () => {
   const { studentId } = useParams();
   const { params, update, modal, state } = data;
   const isNew = /\/students\/new\/?$/.test(pathname);
-  const tabs = store.counts.tabs;
   const empty = store.loaded && !store.students.length;
-  const firstTab = ['1', '2', '3', 'graduates'].find((t) => tabs[t] > 0) || '1';
-  const formTab = ['1', '2', '3', 'graduates'].includes(params.get('form'))
-    ? params.get('form')
-    : firstTab;
+  // levels and year groups (ADR-11): the tabs are the year groups on the roster; the Level filter narrows them
+  const [rules, setRules] = useState(null);
+  useEffect(() => {
+    loadUploadRules().then(setRules);
+  }, []);
+  const allTabs = useMemo(() => buildTabs(store.students, rules), [store.students, rules]);
+  const levelOptions = useMemo(() => levelsPresent(allTabs), [allTabs]);
+  const levelParam = levelOptions.some((l) => l.key === params.get('level'))
+    ? params.get('level')
+    : '';
+  const tabs = levelParam ? allTabs.filter((t) => t.level === levelParam) : allTabs;
+  const firstTab = (tabs.find((t) => t.count > 0) || tabs[0] || { id: '1' }).id;
+  const formTab = tabs.some((t) => t.id === params.get('form')) ? params.get('form') : firstTab;
   const filter = ['linked', 'not-linked'].includes(data.filter) ? data.filter : 'all';
   const view = params.get('view') === 'cards' ? 'cards' : 'list';
   const sortParam = params.get('sort');
@@ -92,8 +107,11 @@ const InstitutionStudentsPage = () => {
   const [busy, setBusy] = useState(false);
 
   const counts = useMemo(
-    () => (empty ? ZERO : rosterCounts(store, formTab)),
-    [empty, store, formTab]
+    () =>
+      empty
+        ? ZERO
+        : { ...rosterCounts(store, formTab), all: tabs.find((t) => t.id === formTab)?.count || 0 },
+    [empty, store, formTab, tabs]
   );
 
   useEffect(() => {
@@ -104,7 +122,8 @@ const InstitutionStudentsPage = () => {
     if (empty) return [];
     let list = store.students.filter(
       (s) =>
-        s.form === formTab && (filter === 'all' || (filter === 'linked' ? s.linked : !s.linked))
+        groupOf(s).id === formTab &&
+        (filter === 'all' || (filter === 'linked' ? s.linked : !s.linked))
     );
     if (q.trim()) list = list.filter((s) => MATCH(s, q));
     if (sortParam) list = [...list].sort(SORTERS[sortParam] ?? SORTERS['surname-az']);
@@ -221,7 +240,10 @@ const InstitutionStudentsPage = () => {
         className="rounded-[20px] border border-solid border-[#e6e6e6] bg-white p-[24px]"
       >
         <p className="m-0 font-sans text-[15px] text-[#1c2a21]">
-          We couldn’t load your students. {store.error}
+          {store.errorCode === 'STUDENT_DATA_AGGREGATE_ONLY'
+            ? 'Student names are not shown for your institution. '
+            : 'We couldn’t load your students. '}
+          {store.error}
         </p>
         <button
           type="button"
@@ -273,7 +295,7 @@ const InstitutionStudentsPage = () => {
         </header>
         <div className="flex flex-col gap-[18px]">
           <InstitutionRosterTabs
-            counts={counts.tabs}
+            tabs={tabs}
             current={formTab}
             onChange={(id) => set({ form: id === firstTab ? null : id, filter: null })}
           />
@@ -288,6 +310,9 @@ const InstitutionStudentsPage = () => {
             q={q}
             onQ={(v) => set({ q: v })}
             onAdd={openAdd}
+            levels={levelOptions}
+            level={levelParam}
+            onLevel={(v) => set({ level: v || null, form: null, filter: null })}
           />
           {empty ? (
             <InstitutionRosterEmpty onUpload={() => open('upload')} onAdd={openAdd} />

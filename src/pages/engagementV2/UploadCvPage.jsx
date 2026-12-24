@@ -400,7 +400,7 @@ const DemoUploadCv = () => {
   const [file, setFile] = useState(MOCK_FILE);
   const [unsupported, setUnsupported] = useState(null);
   const [result, setResult] = useState(createMockParseResult);
-  const [choice, setChoice] = useState('photo');
+  const [choice, setChoice] = useState('chat');
   const [shareCv, setShareCv] = useState(false);
   const [added, setAdded] = useState(0);
   // true once a real file was picked: the bars then move by themselves; direct URLs show the drawn percentages.

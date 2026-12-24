@@ -23,7 +23,7 @@ const SeeAllRoles = ({ total }) => {
         log('see all roles ->', OPPORTUNITIES_ROUTE);
         navigate(OPPORTUNITIES_ROUTE);
       }}
-      className={`min-h-[24px] cursor-pointer border-0 bg-transparent p-0 font-sans text-[13px] font-semibold leading-[16px] text-[#387440] max-lg:text-[12px] ${FOCUS_RING}`}
+      className={`min-h-[24px] cursor-pointer border-0 bg-transparent p-0 font-sans text-[13px] font-semibold leading-[16px] text-[#387440] underline max-lg:text-[12px] ${FOCUS_RING}`}
     >
       {total ? `See all ${total} in Opportunities` : 'Open Opportunities'}
     </button>
@@ -179,7 +179,7 @@ const AreasList = ({ areas, openId, onToggleOpen, onAddSpecific, onRemoveSpecifi
         log('add another area');
         onAddArea();
       }}
-      className={`flex min-h-[68px] w-full cursor-pointer items-center justify-center gap-2 rounded-[20px] border-[1px] border-solid border-[#387440] bg-[#ebf1ec] px-5 py-6 font-sans text-[15px] font-semibold leading-[18px] text-[#387440] playful:border-[1.5px] ${FOCUS_RING}`}
+      className={`flex min-h-[68px] w-full cursor-pointer items-center justify-center gap-2 rounded-[20px] border border-dashed border-[#387440] bg-[#ebf1ec] px-5 py-6 font-sans text-[15px] font-semibold leading-[18px] text-[#387440] playful:border-[1.5px] ${FOCUS_RING}`}
     >
       <span className="text-[18px]">
         <Icons.PlusIcon />

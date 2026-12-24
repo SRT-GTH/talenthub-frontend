@@ -110,8 +110,6 @@ const InstitutionAccreditationPage = () => {
       <InstitutionAccredHeader
         listView={listView}
         name={session.admin.name}
-        done={view?.done ?? 0}
-        total={view?.total ?? 4}
         onChangeMode={() => data.update({ view: data.view === 'list' && !hasDocs ? null : 'list' })}
       />
       <main className="flex min-h-0 flex-1 flex-col" aria-label="Accreditation documents">

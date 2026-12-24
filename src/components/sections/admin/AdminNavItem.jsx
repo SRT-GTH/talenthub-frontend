@@ -72,8 +72,8 @@ const AdminNavItem = ({
       {!rail && badge ? (
         <span
           className={classNames(
-            'inline-flex h-[18px] min-w-[19px] items-center justify-center rounded-full px-[6px] font-sans text-[10px] leading-[12px] font-medium text-white max-lg:text-[12px]',
-            GRADIENT
+            'inline-flex h-[18px] min-w-[19px] items-center justify-center rounded-full px-[6px] font-sans text-[10px] leading-[12px] font-medium max-lg:text-[12px]',
+            active ? 'bg-white text-[#387440]' : classNames('text-white', GRADIENT)
           )}
         >
           {badge}

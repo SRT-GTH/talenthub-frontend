@@ -73,7 +73,7 @@ const Tile = ({ item, rank, selected, onToggle, disabled }) => {
       <span
         aria-hidden="true"
         className={classNames(
-          'inline-flex size-[56px] items-center justify-center rounded-[17px] border border-solid border-[rgba(28,42,33,0.12)] playful:border-[1.2px] playful:border-[#1c2a21]',
+          'inline-flex size-[56px] items-center justify-center rounded-[17px] border-[1.2px] border-solid border-[#1c2a21]',
           selected ? 'bg-white' : 'bg-[#f8f8f4]'
         )}
       >

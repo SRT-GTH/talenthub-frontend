@@ -282,7 +282,7 @@ export const PitchFooter = ({
         <button
           type="button"
           onClick={onSkip}
-          className="min-h-[24px] cursor-pointer border-0 bg-transparent p-0 font-sans text-[15px] leading-[18px] font-semibold text-[#1c2a21] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green"
+          className="min-h-[24px] cursor-pointer border-0 bg-transparent p-0 font-sans text-[15px] leading-[18px] font-semibold text-[#1c2a21] underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green"
         >
           {skipLabel}
         </button>

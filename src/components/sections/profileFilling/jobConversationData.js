@@ -313,7 +313,9 @@ function linesToList(text, demoList, demoText) {
     .filter((s) => s.length > 3);
   if (bullets.length >= 2) return bullets;
   const parts = raw
-    .split(/(?<=[.!?])\s+|;\s*|,\s*(?:and\s+)?|\s+and\s+(?=[a-z]+\s)/i)
+    // mark sentence ends first: a lookbehind here stops the whole file loading on iOS before 16.4
+    .replace(/([.!?])\s+/g, '$1\uE000')
+    .split(/\uE000|;\s*|,\s*(?:and\s+)?|\s+and\s+(?=[a-z]+\s)/i)
     .map((s) => s.replace(/[.\s]+$/, '').trim())
     .filter((s) => s.length > 3);
   const list = parts.length >= 2 ? parts : [raw.replace(/[.\s]+$/, '')];

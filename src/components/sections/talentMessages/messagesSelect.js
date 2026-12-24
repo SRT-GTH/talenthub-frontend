@@ -67,6 +67,12 @@ export const buildInbox = ({ store, messages, desktop, live = null }) => {
       time = conv.acceptedRow.time;
       preview = conv.acceptedRow.preview ?? preview;
     }
+    // T-MSG-09: once the interview is confirmed her row shows the last bubble of the thread.
+    if (!live && conv.id === 'interview' && messages.state === 'confirmed') {
+      const last = conv.thread.at(-1);
+      preview = last.text;
+      time = last.time;
+    }
     if (sent) {
       preview = `You: ${sent.text}`;
       time = sent.time;

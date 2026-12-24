@@ -151,7 +151,7 @@ export const SHORTCUTS_COPY = {
       label: 'GO TO',
       rows: [
         { label: 'Home', keys: ['G', 'H'] },
-        { label: 'Job postings', keys: ['G', 'J'] },
+        { label: 'Opportunities', keys: ['G', 'J'] },
         { label: 'Messages', keys: ['G', 'M'] },
         { label: 'Skills Lab', keys: ['G', 'S'] },
       ],

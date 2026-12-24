@@ -13,6 +13,25 @@ const Card = ({ className, children }) => (
   </div>
 );
 
+/* The left rail while an organisation switch loads (Figma "Sidebar · loading" inside 10050:61097): a profile card (72px
+   photo, two text lines, a 64px block), one 44px bar and seven 20px menu lines. */
+export const WorkspaceSidebarSkeleton = () => (
+  <div aria-hidden="true" className="flex w-[280px] shrink-0 flex-col gap-[12px] max-lg:hidden">
+    <Card className="flex flex-col items-center gap-[12px] !p-[24px]">
+      <SkeletonBlock className="size-[72px] rounded-full" />
+      <SkeletonBlock className="h-[14px] w-[140px] rounded-[8px]" />
+      <SkeletonBlock className="h-[10px] w-[180px] rounded-[8px]" />
+      <SkeletonBlock className="h-[64px] w-full rounded-[14px]" />
+    </Card>
+    <SkeletonBlock className="h-[44px] w-full rounded-[12px]" />
+    <div className="flex flex-col gap-[12px]">
+      {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+        <SkeletonBlock key={i} className="h-[20px] w-[220px] rounded-[6px]" />
+      ))}
+    </div>
+  </div>
+);
+
 const DashboardSkeleton = ({ org }) => (
   <div aria-busy="true" className="flex flex-col gap-[16px]">
     <p role="status" className="sr-only">

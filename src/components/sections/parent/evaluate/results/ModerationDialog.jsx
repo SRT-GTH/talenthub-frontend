@@ -20,6 +20,7 @@ const ModerationDialog = ({ onClose }) => (
     onClose={onClose}
     width={540}
     gap={16}
+    lift={66}
     className="items-start"
   >
     <div className="flex w-full items-start justify-between">

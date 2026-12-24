@@ -14,7 +14,7 @@ const log = debug('OptOutDialog');
  * with four reason chips (Privacy concerns · Safety concerns · Too young · Other), an optional note ("Anything else? (optional)", up to 500 characters, only GTH safety staff see it), the red confirmation row
  * (#f9ebea, r12, p14: a 20px #c0392b checkbox + "I understand Abena will be told her access is paused.") and "Keep access" (secondary) + "Opt out Abena" (secondary with a red #c0392b label).
  * Props: ward ({ firstName, pronoun, possessive }), initial ({ reason, note, ack }) — frame seeds for the URL, onClose, onConfirm({ reasonId, reasonLabel, note }).
- * ⚠️ ASSUMPTION: the reason is optional (none is selected at first; the banner then leaves "reason:" out), "Opt out" stays disabled until the box is ticked, and the unticked box is a white box with a red line.
+ * Owner decision 2026-12-20: the reason stays optional (the user stories say required); none is selected at first and the banner then leaves "reason:" out. ⚠️ ASSUMPTION: "Opt out" stays disabled until the box is ticked, and the unticked box is a white box with a red line.
  */
 const OptOutDialog = ({ ward, initial, onClose, onConfirm }) => {
   const copy = OPT_OUT_COPY.optOut;

@@ -84,7 +84,7 @@ const WelcomeBackBadge = () => (
     />
     <span
       className="font-sans font-normal text-[12px] leading-[18px]"
-      style={{ color: '#c8951a', letterSpacing: '0.4px' }}
+      style={{ color: '#8a6100', letterSpacing: '0.2px' }}
     >
       WELCOME BACK
     </span>
@@ -96,29 +96,16 @@ const WelcomeBackBadge = () => (
  * "New to Ghana Talent Hub?" — Figma 2884:64959 divider area.
  */
 const DividerRow = ({ text }) => (
-  <div className="flex items-center gap-3 w-full">
+  <div className="flex items-center gap-3 w-full md:my-[-8px]">
     <hr className="flex-1 border-t border-[#e0e0e0]" />
     <span
-      className="font-sans font-semibold text-neutral-dark shrink-0 text-center"
+      className="font-sans font-semibold text-[#6b6b6b] shrink-0 text-center"
       style={{ fontSize: 12, lineHeight: '18px', letterSpacing: '0.2px' }}
     >
       {text}
     </span>
     <hr className="flex-1 border-t border-[#e0e0e0]" />
   </div>
-);
-
-// Arrow SVG for the "Set up your account" button — from Figma small arrow
-const ArrowRightSmIcon = () => (
-  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-    <path
-      d="M2.5 6h7M6.5 3.5 9 6l-2.5 2.5"
-      stroke="currentColor"
-      strokeWidth="1.4"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
 );
 
 /*
@@ -278,7 +265,7 @@ const ParentLoginSection = () => {
   return (
     /* flex-1: fills the Outlet slot in ParentOnboardingLayout */
     <div className="flex flex-1 md:min-h-full items-start justify-center overflow-y-auto max-md:overflow-visible px-6 py-12 md:py-16 lg:py-20 max-md:px-4 max-md:py-4">
-      <div className="md:my-auto flex w-full max-w-[698px] items-center flex-col gap-6 max-md:gap-3">
+      <div className="md:my-auto xl:relative xl:top-[9px] flex w-full max-w-[698px] items-center flex-col gap-6 max-md:gap-3">
         {/* Added-as-parent notice: navbar-row toast on lg+, inline notice below */}
         {toastVisible &&
           (isTabletUp ? (
@@ -309,11 +296,11 @@ const ParentLoginSection = () => {
         {/* Headline — Figma 2884:64946, Bricolage Grotesque 600 64px, upright */}
         {/* "Ghana Talent Hub." → gold #c8951a, on its own line */}
         <h1
-          className="font-heading font-semibold text-center text-[#1c2a21] max-md:self-stretch max-md:text-left max-md:text-[24px]! max-md:leading-tight!"
+          className="font-heading font-semibold text-center text-[#1c2a21] md:my-[-12px] max-md:self-stretch max-md:text-left max-md:text-[24px]! max-md:leading-tight!"
           style={{
-            fontSize: 'clamp(2rem, 4.4vw, 4rem)',
-            lineHeight: 0.92,
-            letterSpacing: '-0.045em',
+            fontSize: 'clamp(2rem, 3.125vw, 3.375rem)',
+            lineHeight: 1.1,
+            letterSpacing: '-0.01em',
           }}
         >
           Log in to
@@ -323,14 +310,14 @@ const ParentLoginSection = () => {
 
         {/* Subtitle — Figma 2884:64948, SF Pro Rounded 16px #737373 */}
         <p
-          className="font-sans font-normal text-center text-[16px] leading-6 max-md:self-stretch max-md:text-left max-md:text-[14px] max-md:leading-5"
+          className="font-sans font-normal text-center text-[16px] leading-6 md:mb-[-8px] md:max-w-[482px] max-md:self-stretch max-md:text-left max-md:text-[14px] max-md:leading-5"
           style={{ color: '#737373', letterSpacing: '0.2px' }}
         >
           Log in to review Kofi&apos;s profile, manage their access, or update your settings. New
           here?{' '}
           <button
             type="button"
-            className="font-normal text-brand-green underline hover:no-underline focus-visible:no-underline relative max-md:before:absolute max-md:before:-inset-x-1 max-md:before:-inset-y-2.5 max-md:before:content-['']"
+            className="font-semibold text-brand-green underline hover:no-underline focus-visible:no-underline relative max-md:before:absolute max-md:before:-inset-x-1 max-md:before:-inset-y-2.5 max-md:before:content-['']"
             onClick={() => {
               log('create account clicked → parent-welcome');
               navigate('/onboarding/parent-welcome');
@@ -347,7 +334,7 @@ const ParentLoginSection = () => {
         <form
           onSubmit={handleSubmit(onSubmit, onError)}
           noValidate
-          className="flex flex-1 w-full flex-col gap-4 max-md:gap-3"
+          className="flex flex-1 w-full flex-col gap-4 max-md:gap-3 md:gap-[7px]"
         >
           {/* Email / Phone input — Figma 2884:64952 */}
           <TextInput
@@ -369,7 +356,7 @@ const ParentLoginSection = () => {
             labelTrailing={
               <button
                 type="button"
-                className="font-semibold hover:underline focus-visible:underline relative max-md:before:absolute max-md:before:-inset-x-1 max-md:before:-inset-y-2.5 max-md:before:content-['']"
+                className="font-semibold underline hover:no-underline focus-visible:no-underline relative max-md:before:absolute max-md:before:-inset-x-1 max-md:before:-inset-y-2.5 max-md:before:content-['']"
                 onClick={() => {
                   // The shared password-reset page (the main login links there too).
                   log('forgot password clicked -> /forgot-password');
@@ -385,14 +372,16 @@ const ParentLoginSection = () => {
           />
 
           {/* "Keep me logged in" checkbox — Figma 2884:64954, 12px compact label */}
-          <Checkbox
-            label="Keep me logged in"
-            labelClassName="font-medium text-neutral-dark-active !text-[12px] !leading-[18px]"
-            {...register('keepMeLoggedIn')}
-          />
+          <div className="md:mt-[8px]">
+            <Checkbox
+              label="Keep me logged in"
+              labelClassName="font-medium text-neutral-dark-active !text-[12px] !leading-[18px]"
+              {...register('keepMeLoggedIn')}
+            />
+          </div>
 
           {/* ── CTA block — Figma 2884:64957 ── */}
-          <div className="flex flex-col items-center gap-4 mt-2 max-md:mt-1">
+          <div className="flex flex-col items-center gap-4 mt-2 max-md:mt-1 md:mt-[25px]">
             <ApiErrorNote message={apiError} />
             {/* Primary CTA button — full width, 56px target height */}
             {/* Disabled: #bfbfbf (Button primary disabled state) */}
@@ -402,9 +391,10 @@ const ParentLoginSection = () => {
               type="submit"
               variant="primary"
               size="lg"
-              className={`w-full justify-center ${COMPACT_PRIMARY_BUTTON}`}
+              className={`w-full justify-center not-aria-busy:disabled:!text-[#4a4a4a] ${COMPACT_PRIMARY_BUTTON}`}
               disabled={!isValid || isSubmitting}
               state={isSubmitting ? 'active' : undefined}
+              aria-busy={isSubmitting || undefined}
               leftIcon={isSubmitting ? <LoadingSpinner stroke="#FEF1E7" /> : undefined}
               rightIcon={<ArrowRightIcon />}
             >
@@ -419,7 +409,7 @@ const ParentLoginSection = () => {
         {/* Register card — Figma 2884:64965 */}
         {/* 698×99, fill=#fefefd (#neutral-light-hover), r=16, stroke=#e6e6e6 */}
         <div
-          className="flex flex-col gap-3 items-center rounded-[16px] px-5 py-4 w-full max-md:gap-2 max-md:rounded-[12px] max-md:px-3 max-md:py-3"
+          className="flex flex-col gap-[9px] items-center rounded-[16px] px-5 pb-4 pt-[10px] w-full max-md:gap-2 max-md:rounded-[12px] max-md:px-3 max-md:py-3"
           style={{ backgroundColor: '#fefefd', border: '1px solid #e6e6e6' }}
         >
           <p
@@ -433,12 +423,13 @@ const ParentLoginSection = () => {
           {/* 203×38, fill=#ffffff, r=10, stroke=#c6c6c3, UserIcon + text + arrow */}
           <button
             type="button"
-            className="inline-flex items-center gap-2 rounded-[10px] bg-white px-4 py-[10px] max-md:py-[8px] text-black-light-active hover:bg-neutral font-sans font-semibold transition-colors duration-100 relative max-md:before:absolute max-md:before:-inset-x-1 max-md:before:-inset-y-2.5 max-md:before:content-['']"
+            className="inline-flex items-center gap-2 rounded-[10px] bg-white px-4 py-[8px] text-brand-green shadow-[0_3px_0_0_rgba(17,17,17,0.15)] hover:bg-neutral active:translate-y-[2px] active:shadow-none font-sans font-bold transition-all duration-100 relative max-md:before:absolute max-md:before:-inset-x-1 max-md:before:-inset-y-2.5 max-md:before:content-['']"
             style={{
               fontSize: 14,
               lineHeight: '18px',
               letterSpacing: '0.2px',
-              border: '1px solid #c6c6c3',
+              border: '1px solid rgba(28,42,33,0.3)',
+              borderBottomWidth: 2,
               width: 'fit-content',
             }}
             onClick={() => {
@@ -448,7 +439,6 @@ const ParentLoginSection = () => {
           >
             <UserIcon />
             <span className="text-[#111111]">Set up your account</span>
-            <ArrowRightSmIcon />
           </button>
         </div>
       </div>

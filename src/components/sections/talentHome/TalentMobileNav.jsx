@@ -7,6 +7,8 @@ import { classNames } from '../../../utils/classNames.js';
 import { debug } from '../../../utils/debug.js';
 import Modal from '../../ui/Modal.jsx';
 import StyleSwitch from '../../ui/StyleSwitch.jsx';
+import spacesUserIcon from '../../../assets/parent/spaces-user.svg';
+import { useTalentSpaceRows } from './talentSwitcher.js';
 import CommunityIcon from '../community/CommunityIcon.jsx';
 import { icons } from '../community/communityIcons.js';
 import TalentNavIcon from './TalentNavIcon.jsx';
@@ -62,6 +64,8 @@ const TalentMobileNav = ({ home, className, activeNav }) => {
   const data = getTalentSidebarData(stateKey, home?.live, activeNav, liveXp.data);
   const navData = getTalentNavData(stateKey, home?.live);
   const profile = getTalentProfile(home?.live);
+  // "Switch to Parent view / Recruiter view" rows for an account that holds those roles too (none otherwise).
+  const spaceRows = useTalentSpaceRows(home);
   // Current item: /profile -> Profile row (More sheet); /notifications -> Messages (like the desktop
   // rails, Figma 7471:54993); otherwise My Assessment while its tab is open, Home else (as TalentSidebar).
   const activeId =
@@ -230,6 +234,24 @@ const TalentMobileNav = ({ home, className, activeNav }) => {
               </button>
             ))}
             <div className="my-[6px] h-px w-full bg-[#e1eae2]" />
+            {spaceRows.map((r) => (
+              <button
+                key={r.space}
+                type="button"
+                className={rowClass}
+                disabled={r.busy}
+                onClick={() => {
+                  log('sheet: switch ->', r.space);
+                  setMoreOpen(false);
+                  r.go();
+                }}
+              >
+                <CommunityIcon src={spacesUserIcon} size={18} />
+                <span className="min-w-0 flex-1 truncate text-[rgba(28,42,33,0.85)]">
+                  {r.busy ? 'Switching…' : r.label}
+                </span>
+              </button>
+            ))}
             <button
               type="button"
               className={rowClass}

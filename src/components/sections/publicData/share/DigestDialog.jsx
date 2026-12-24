@@ -1,6 +1,8 @@
 import { useEffect, useId, useState } from 'react';
 import { classNames } from '../../../../utils/classNames.js';
 import { debug } from '../../../../utils/debug.js';
+import { showSample } from '../../../../utils/sampleMode.js';
+import { unavailableProps } from '../../../../utils/unavailable.js';
 import Button from '../../../ui/Button.jsx';
 import { PRIMARY_BUTTON, TERTIARY_BUTTON } from './shareButtonClasses.js';
 import DigestRegionsField from './DigestRegionsField.jsx';
@@ -8,13 +10,14 @@ import ShareDialogShell from './ShareDialogShell.jsx';
 import { ShareIconMail } from './shareIcons.jsx';
 import {
   DIGEST_FIRST_ISSUE,
-  DIGEST_PREFILL_SAMPLE,
   DIGEST_RESEND_SECONDS,
   DIGEST_ROLES,
   DIGEST_SAMPLE,
+  DIGEST_UNAVAILABLE,
   digestRegionsLabel,
   subscribeToDigest,
 } from './data/shareData.js';
+import CaretGlyph from '../ui/CaretGlyph.jsx';
 
 const log = debug('DigestDialog');
 
@@ -24,9 +27,9 @@ const log = debug('DigestDialog');
  * Fields: email (required, validated) · name (optional) · role · regions of interest · consent (required). Submit → MOCK request
  * (POST /api/public/digest-subscriptions) → the success state with a 60 s resend countdown.
  * ⚠️ ASSUMPTIONS: Figma draws no error state — an invalid / empty email or an unticked consent shows a red (#902b20) border and a short line
- *   under the field (copy below is not from Figma); the form is pre-filled with the sample values Figma draws (DIGEST_PREFILL_SAMPLE in
- *   shareData.js — set it to false to start empty); roles = the three audiences (Public, Investor, Government); the drawn consent box has no
+ *   under the field (copy below is not from Figma); the form is pre-filled with the sample values Figma draws in sample mode only; roles = the three audiences (Public, Investor, Government); the drawn consent box has no
  *   tick, a tick is added for the checked state.
+ * A real visitor starts with an empty form and Subscribe is unavailable (DIGEST_UNAVAILABLE): nothing sends the digest yet.
  * Props: data (usePublicDataState()), onClose().
  */
 
@@ -98,17 +101,17 @@ const DigestSuccess = ({ email, regions, onClose }) => {
 };
 
 const DigestDialog = ({ data, onClose }) => {
-  const prefill = DIGEST_PREFILL_SAMPLE ? DIGEST_SAMPLE : null;
+  const sample = showSample();
+  const prefill = sample ? DIGEST_SAMPLE : null;
+  const drawSuccess = sample && data.state === 'success';
   const [email, setEmail] = useState(prefill?.email ?? '');
   const [name, setName] = useState(prefill?.name ?? '');
   const [role, setRole] = useState(prefill?.role ?? DIGEST_ROLES[0]);
-  const [regions, setRegions] = useState(
-    prefill?.regions ?? (data.state === 'success' ? DIGEST_SAMPLE.regions : [])
-  );
+  const [regions, setRegions] = useState(prefill?.regions ?? []);
   const [consent, setConsent] = useState(true);
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
-  const [sentTo, setSentTo] = useState(data.state === 'success' ? DIGEST_SAMPLE.email : null);
+  const [sentTo, setSentTo] = useState(drawSuccess ? DIGEST_SAMPLE.email : null);
   const ids = useId();
   const emailId = `${ids}-email`;
   const nameId = `${ids}-name`;
@@ -120,6 +123,7 @@ const DigestDialog = ({ data, onClose }) => {
 
   const submit = async (event) => {
     event.preventDefault();
+    if (!sample) return;
     const trimmed = email.trim();
     const next = {};
     if (!trimmed) next.email = 'Enter your email address.';
@@ -165,12 +169,21 @@ const DigestDialog = ({ data, onClose }) => {
             size="sm"
             className={PRIMARY_BUTTON}
             disabled={submitting}
+            {...unavailableProps(sample ? null : DIGEST_UNAVAILABLE)}
           >
             Subscribe
           </Button>
         </>
       }
     >
+      {sample ? null : (
+        <p
+          role="status"
+          className="m-0 rounded-[12px] bg-[#f2f2ee] px-[14px] py-[12px] font-sans text-[13px] leading-[16px] font-medium text-[#1c2a21]"
+        >
+          {DIGEST_UNAVAILABLE}
+        </p>
+      )}
       <form id={`${ids}-form`} noValidate onSubmit={submit} className="contents">
         <div className="flex flex-col gap-[6px]">
           <Label htmlFor={emailId}>Email address</Label>
@@ -216,12 +229,7 @@ const DigestDialog = ({ data, onClose }) => {
                 </option>
               ))}
             </select>
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute right-[14px] bottom-[14px] font-sans text-[13px] leading-[16px] font-medium text-[#595959]"
-            >
-              ▾
-            </span>
+            <CaretGlyph className="pointer-events-none absolute right-[14px] bottom-[18px] text-[#595959]" />
           </div>
           <DigestRegionsField value={regions} onChange={setRegions} />
         </div>

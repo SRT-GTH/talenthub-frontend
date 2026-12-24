@@ -204,7 +204,9 @@ export const useSectionEditor = ({ section, preset, readOnly }) => {
       Object.entries(drafts)
         .filter(([, sec]) => Object.keys(sec?.fields ?? {}).length > 0)
         .map(([id, sec]) => {
-          const s = resolveSection(id, id === sectionId ? undefined : 3);
+          const s = resolveSection(id, id === sectionId ? undefined : 3, {
+            drawn: Boolean(preset),
+          });
           return {
             sectionId: id,
             label: `${s.pageLabel} › ${s.label}`,
@@ -225,7 +227,7 @@ export const useSectionEditor = ({ section, preset, readOnly }) => {
             }),
           };
         }),
-    [drafts, published, sectionId]
+    [drafts, published, sectionId, preset]
   );
 
   const status =

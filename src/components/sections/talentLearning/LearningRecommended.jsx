@@ -101,7 +101,7 @@ const LearningRecommended = ({ learning }) => {
           <span className="min-w-0">{data.live ? LIVE_BANNER : RECOMMENDED.banner}</span>
         </p>
 
-        <p role="status" className="m-0 font-sans text-[13px] leading-[16px] text-[#737373]">
+        <p role="status" className="sr-only">
           {data.loading ? '' : `Showing ${items.length} course${items.length === 1 ? '' : 's'}`}
         </p>
         <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,340px),1fr))] items-start gap-[20px]">

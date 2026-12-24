@@ -16,6 +16,9 @@ const log = debug('ParentOnboardingBreadcrumb');
  *                                      label #babab7 medium
  * Right: "COMPLETE" + amber percentage + amber progress bar on #eedeb8 track.
  *
+ * `large` (Flow A sign-up, Figma 2901:81385): 16px check discs on every step (gold #b48617 when done or current, #babab7 ahead), the current
+ * label #8a6100 semibold and the others #6b6b6b, filled arrowheads, and a 245px "COMPLETE … n%" block over a 6px bar.
+ *
  * Props:
  *   currentStep       {number}  0-based index of the active step. Default 0.
  *   completionPercent {number}  0-100 override. Defaults to
@@ -74,6 +77,26 @@ const StepCircle = ({ completed, active }) => {
   );
 };
 
+// Large trail disc: 14px filled circle with a check inside a 16px box (Figma 20-check-circle-fill).
+const LargeStepDisc = ({ reached }) => (
+  <span className="flex size-4 shrink-0 items-center justify-center" aria-hidden="true">
+    <span
+      className="flex size-[14px] items-center justify-center rounded-full"
+      style={{ backgroundColor: reached ? '#b48617' : '#babab7' }}
+    >
+      <StepCheck />
+    </span>
+  </span>
+);
+
+const LargeSeparator = () => (
+  <span aria-hidden="true" className="mx-2 inline-flex size-6 shrink-0 items-center justify-center">
+    <svg viewBox="0 0 4 6" fill="#999999" style={{ width: 4, height: 6 }}>
+      <path d="M0 0l4 3-4 3z" />
+    </svg>
+  </span>
+);
+
 const StepSeparator = () => (
   <span aria-hidden="true" className="inline-flex w-6 shrink-0 items-center justify-center">
     <svg viewBox="0 0 4 7" fill="none" style={{ width: 4, height: 7 }}>
@@ -106,7 +129,7 @@ const ParentOnboardingBreadcrumb = ({
   return (
     <nav
       aria-label="Parent onboarding steps"
-      className={`flex ${large ? 'h-[59px]' : 'h-[52px]'} shrink-0 items-center gap-0 bg-white px-6 max-md:h-auto max-md:px-0 max-md:py-0`}
+      className={`flex ${large ? 'h-[59px] px-[clamp(24px,3.125vw,54px)]' : 'h-[52px] px-6'} shrink-0 items-center gap-0 bg-white max-md:h-auto max-md:px-0 max-md:py-0`}
       style={{ borderBottom: '1px solid rgba(0,0,0,0.08)' }}
     >
       {/* ── Phones: one slim row "Step 3 of 7 · Contact  29%" with a 3px progress line (<= 36px) ── */}
@@ -158,17 +181,29 @@ const ParentOnboardingBreadcrumb = ({
 
           return (
             <li key={step} className="inline-flex shrink-0 items-center">
-              {index > 0 && <StepSeparator />}
+              {index > 0 && (large ? <LargeSeparator /> : <StepSeparator />)}
               <span
-                className="inline-flex items-center gap-2"
+                className={`inline-flex items-center ${large ? 'gap-3' : 'gap-2'}`}
                 aria-current={isActive ? 'step' : undefined}
               >
-                <StepCircle completed={isDone} active={isActive} />
+                {large ? (
+                  <LargeStepDisc reached={isDone || isActive} />
+                ) : (
+                  <StepCircle completed={isDone} active={isActive} />
+                )}
                 <span
-                  className={`font-sans ${large ? 'text-[14px]' : 'text-[12px]'}`}
+                  className={`font-sans ${large ? 'text-[14px] tracking-[0.14px]' : 'text-[12px]'}`}
                   style={{
-                    fontWeight: isActive || isDone ? 600 : 500,
-                    color: isDone ? '#967014' : isActive ? '#111111' : '#babab7',
+                    fontWeight: isActive || (isDone && !large) ? 600 : 500,
+                    color: large
+                      ? isActive
+                        ? '#8a6100'
+                        : '#6b6b6b'
+                      : isDone
+                        ? '#967014'
+                        : isActive
+                          ? '#111111'
+                          : '#babab7',
                     lineHeight: 'normal',
                   }}
                 >
@@ -181,8 +216,31 @@ const ParentOnboardingBreadcrumb = ({
       </ScrollChevronRow>
 
       {/* ── Right: completion readout — amber ── */}
+      {large && (
+        <div
+          className="ml-4 flex w-[clamp(140px,14.2vw,245px)] shrink-0 flex-col gap-[8px] max-md:hidden"
+          aria-label={`${pct}% complete`}
+        >
+          <div className="flex items-center justify-between font-sans text-[14px] leading-4">
+            <span className="font-medium tracking-[0.5px] text-[#6b6b6b]">COMPLETE</span>
+            <span className="font-semibold text-[#8a6100]">{pct}%</span>
+          </div>
+          <div
+            className="h-[6px] w-full overflow-hidden rounded-full bg-[#e1eae2]"
+            role="progressbar"
+            aria-valuenow={pct}
+            aria-valuemin={0}
+            aria-valuemax={100}
+          >
+            <div
+              className="h-full rounded-full transition-all duration-300"
+              style={{ width: `${pct}%`, backgroundColor: '#b48617' }}
+            />
+          </div>
+        </div>
+      )}
       <div
-        className="ml-4 flex shrink-0 flex-col items-end gap-[3px] max-md:hidden"
+        className={`ml-4 flex shrink-0 flex-col items-end gap-[3px] max-md:hidden ${large ? 'hidden' : ''}`}
         aria-label={`${pct}% complete`}
       >
         <span

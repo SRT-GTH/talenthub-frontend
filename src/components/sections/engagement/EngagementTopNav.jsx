@@ -174,10 +174,10 @@ const MoreMenu = ({
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-[calc(100%+8px)] z-30 w-[220px] overflow-hidden rounded-[14px] border border-[#e2e8f0] bg-white py-1 shadow-bottom-300 playful:rounded-[18px] playful:border-[1.5px] playful:border-[rgba(28,42,33,0.55)] playful:shadow-[4px_4px_0px_rgba(28,42,33,0.55)]"
+          className="absolute right-0 top-[calc(100%+8px)] z-30 w-max overflow-hidden rounded-[14px] border border-[#e2e8f0] bg-white py-1 shadow-bottom-300 playful:rounded-[18px] playful:border-[1.5px] playful:border-[rgba(28,42,33,0.55)] playful:shadow-[4px_4px_0px_rgba(28,42,33,0.55)]"
         >
           {styleSwitch && (
-            <div role="none" className="px-3 py-2">
+            <div role="none" className="px-3 py-2 [&_button>span]:not-sr-only">
               {styleSwitch}
             </div>
           )}

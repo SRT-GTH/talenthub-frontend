@@ -12,6 +12,7 @@ import {
 import { SparkIcon, VolumeIcon } from './dIcons.jsx';
 import { MESSAGES_COPY } from './messagesData.js';
 import { BUBBLE_IN, BUBBLE_OUT, DATE_PILL, FOCUS_RING, NOTICE_TONES } from './messagesStyles.js';
+import { UNAVAILABLE_CLASS, unavailableProps } from '../../../utils/unavailable.js';
 
 const log = debug('MessagesThreadParts');
 
@@ -144,14 +145,14 @@ export const Notice = ({ tone, bold, text, soft, className }) => {
   return (
     <p
       className={classNames(
-        'm-0 flex items-start gap-[10px] rounded-[12px] px-[16px] py-[12px] font-sans text-[13px] leading-[19px] tracking-[0.2px]',
+        'm-0 flex w-fit max-w-full items-start gap-[10px] rounded-[12px] px-[16px] py-[12px] font-sans text-[13px] leading-[19px] tracking-[0.2px]',
         NOTICE_TONES[tone],
-        soft && 'bg-[rgba(250,244,232,0.8)]',
+        soft && 'w-full bg-[rgba(250,244,232,0.8)]',
         className
       )}
     >
       <Glyph className={classNames('mt-px size-[18px]', iconColour)} />
-      <span className="min-w-0">
+      <span className="min-w-0 max-w-[800px]">
         {bold ? <span className="font-semibold">{bold}</span> : null}
         {text}
       </span>
@@ -182,10 +183,11 @@ export const RoleSummary = ({ item }) => (
     </span>
     <button
       type="button"
-      onClick={() => log('view role: no destination drawn')}
+      {...unavailableProps('This is a sample conversation, so there’s no role to open')}
       className={classNames(
         'cursor-pointer border-0 bg-transparent font-sans text-[13px] font-medium tracking-[0.2px] text-[#387440] no-underline max-lg:py-[4px]',
-        FOCUS_RING
+        FOCUS_RING,
+        UNAVAILABLE_CLASS
       )}
     >
       View role

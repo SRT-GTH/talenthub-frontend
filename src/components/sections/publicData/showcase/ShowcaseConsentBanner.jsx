@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { classNames } from '../../../../utils/classNames.js';
 import { PublicIconShield } from './showcaseIcons.jsx';
+import CaretGlyph from '../ui/CaretGlyph.jsx';
 
 /*
  * ShowcaseConsentBanner — Figma "consent banner" 8497:76 (collapsed, 1360x50) and 8497:348989 (expanded, 1360x127; frame 8.4.1c).
@@ -36,6 +37,7 @@ const ShowcaseConsentBanner = ({ consent, expanded, onToggle, className }) => {
             className="min-h-[24px] cursor-pointer border-0 bg-transparent p-0 text-[14px] leading-[17px] font-semibold text-[#387440] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
           >
             {expanded ? consent.expandedToggle : consent.collapsedToggle}
+            <CaretGlyph direction={expanded ? 'up' : 'down'} className="ml-[5px]" />
           </button>
         </div>
         <div

@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
 import PageLoader from '../../components/ui/gthLoader/PageLoader.jsx';
+import useScopedRoundedFont from '../../hooks/useScopedRoundedFont.js';
 import { Navigate, Route, Routes } from 'react-router-dom';
 
 /*
@@ -43,36 +44,40 @@ const PublicUiGalleryPage = import.meta.env.DEV
 
 const Fallback = () => <PageLoader />;
 
-const PublicDataApp = () => (
-  <Suspense fallback={<Fallback />}>
-    <Routes>
-      <Route index element={<PublicLandingPage />} />
-      <Route path="overview" element={<PublicOverviewPage />} />
-      {/* 8.3.1a opens on Greater Accra: the regions index has no screen of its own */}
-      <Route path="regions" element={<Navigate to="greater-accra" replace />} />
-      <Route path="regions/:regionId" element={<PublicRegionsPage />} />
-      <Route path="regions/:regionId/districts/:districtId" element={<PublicRegionsPage />} />
-      <Route path="compare" element={<PublicComparePage />} />
-      <Route path="showcase" element={<PublicShowcasePage />} />
-      <Route path="showcase/:profileId" element={<PublicShowcasePage />} />
-      <Route path="outcomes" element={<PublicOutcomesPage />} />
-      <Route path="outcomes/stories/:storyId" element={<PublicOutcomesPage />} />
-      <Route path="outcomes/trends" element={<PublicTrendsPage />} />
-      <Route path="partners" element={<PublicPartnersPage />} />
-      <Route path="partners/:partnerId" element={<PublicPartnersPage />} />
-      <Route path="opportunities" element={<PublicOpportunitiesPage />} />
-      <Route path="opportunities/:opportunityId" element={<PublicOpportunitiesPage />} />
-      <Route path="search" element={<PublicSearchPage />} />
-      <Route path="contact" element={<PublicContactPage />} />
-      <Route path="methodology" element={<PublicMethodologyPage />} />
-      <Route path="report" element={<PublicReportPage />} />
-      <Route path="digest/unsubscribed" element={<PublicDigestUnsubscribedPage />} />
-      {PublicUiGalleryPage ? <Route path="_ui" element={<PublicUiGalleryPage />} /> : null}
-      <Route path="error" element={<PublicStatusPage kind="500" />} />
-      <Route path="maintenance" element={<PublicStatusPage kind="maintenance" />} />
-      <Route path="*" element={<PublicStatusPage kind="404" />} />
-    </Routes>
-  </Suspense>
-);
+const PublicDataApp = () => {
+  // Figma draws every frame of this portal in SF Pro Rounded: turn on the bundled face (styles/parent.css), as the agency portal does.
+  useScopedRoundedFont('data-public-ui');
+  return (
+    <Suspense fallback={<Fallback />}>
+      <Routes>
+        <Route index element={<PublicLandingPage />} />
+        <Route path="overview" element={<PublicOverviewPage />} />
+        {/* 8.3.1a opens on Greater Accra: the regions index has no screen of its own */}
+        <Route path="regions" element={<Navigate to="greater-accra" replace />} />
+        <Route path="regions/:regionId" element={<PublicRegionsPage />} />
+        <Route path="regions/:regionId/districts/:districtId" element={<PublicRegionsPage />} />
+        <Route path="compare" element={<PublicComparePage />} />
+        <Route path="showcase" element={<PublicShowcasePage />} />
+        <Route path="showcase/:profileId" element={<PublicShowcasePage />} />
+        <Route path="outcomes" element={<PublicOutcomesPage />} />
+        <Route path="outcomes/stories/:storyId" element={<PublicOutcomesPage />} />
+        <Route path="outcomes/trends" element={<PublicTrendsPage />} />
+        <Route path="partners" element={<PublicPartnersPage />} />
+        <Route path="partners/:partnerId" element={<PublicPartnersPage />} />
+        <Route path="opportunities" element={<PublicOpportunitiesPage />} />
+        <Route path="opportunities/:opportunityId" element={<PublicOpportunitiesPage />} />
+        <Route path="search" element={<PublicSearchPage />} />
+        <Route path="contact" element={<PublicContactPage />} />
+        <Route path="methodology" element={<PublicMethodologyPage />} />
+        <Route path="report" element={<PublicReportPage />} />
+        <Route path="digest/unsubscribed" element={<PublicDigestUnsubscribedPage />} />
+        {PublicUiGalleryPage ? <Route path="_ui" element={<PublicUiGalleryPage />} /> : null}
+        <Route path="error" element={<PublicStatusPage kind="500" />} />
+        <Route path="maintenance" element={<PublicStatusPage kind="maintenance" />} />
+        <Route path="*" element={<PublicStatusPage kind="404" />} />
+      </Routes>
+    </Suspense>
+  );
+};
 
 export default PublicDataApp;

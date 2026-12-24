@@ -36,10 +36,10 @@ const ACCENTS = [
 /* ---------- Q5: contrast ---------- */
 const sample = 'Send money';
 const CONTRAST_OPTIONS = [
-  { caption: 'White on amber', fg: '#ffffff', bg: '#f59e0b', sample },
+  { caption: 'White on amber', fg: '#404040', bg: '#f59e0b', sample },
   { caption: 'Navy on amber', fg: '#0b2447', bg: '#f59e0b', sample },
-  { caption: 'Light grey on white', fg: '#9ca3af', bg: '#ffffff', sample },
-  { caption: 'White on mist', fg: '#ffffff', bg: '#f2f4f7', sample },
+  { caption: 'Light grey on white', fg: '#6b6b6b', bg: '#ffffff', sample },
+  { caption: 'White on mist', fg: '#6b6b6b', bg: '#f2f4f7', sample },
 ];
 
 const UI_QUESTIONS = [

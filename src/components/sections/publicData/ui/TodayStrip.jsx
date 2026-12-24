@@ -13,6 +13,7 @@ import { formatCount } from '../publicDataFormat.js';
  *   title    string   default "Today on GTH"
  *   eyebrow  string   default "Live · today"
  *   loading  boolean  ⚠️ ASSUMPTION: not drawn; dims the values to "–" and sets aria-busy
+ *   dimmed   boolean  offline (8508:353278): the live band at 45 %
  *   className
  * a11y: a labelled region; the stats are a list (value + label text), the dot is decorative.
  */
@@ -22,6 +23,7 @@ const TodayStrip = ({
   title = 'Today on GTH',
   eyebrow = 'Live · today',
   loading = false,
+  dimmed = false,
   className,
 }) => (
   <section
@@ -30,6 +32,7 @@ const TodayStrip = ({
     className={classNames(
       'flex flex-col gap-[10px] rounded-[20px] bg-[#2a5730] px-[18px] py-[16px] font-sans',
       'md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-x-[32px] md:gap-y-[16px] md:px-[32px] md:py-[22px]',
+      dimmed && 'opacity-45',
       className
     )}
   >

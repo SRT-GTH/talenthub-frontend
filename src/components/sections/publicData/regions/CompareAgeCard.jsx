@@ -13,8 +13,12 @@ import { AGE_BANDS } from './data/regionsData.js';
  
  */
 
+const PLOT = 154;
+
 const CompareAgeCard = ({ regions }) => {
   const barWidth = regions.length > 2 ? 22 : 30;
+  // 3px per percentage point as drawn; a band above 51 % would leave the 154px plot, so the whole chart scales down together.
+  const pxPerPoint = Math.min(3, PLOT / Math.max(1, ...regions.flatMap((r) => r.ageShares)));
   return (
     <PublicCard
       id="compare-age"
@@ -35,7 +39,7 @@ const CompareAgeCard = ({ regions }) => {
                     className="block"
                     style={{
                       width: `${barWidth}px`,
-                      height: `${share === null ? 0 : share * 3}px`,
+                      height: `${share === null ? 0 : share * pxPerPoint}px`,
                       background: r.colour,
                     }}
                   />

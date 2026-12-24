@@ -45,6 +45,7 @@ Tabs filter the list (Unread = rows with a count, Applicants = application threa
 ## Not verified / not built
 
 - **T-MSG-01 (talent inbox, `10136:7507`)** is a talent-persona frame on this canvas. It was **not rebuilt**: the earlier `view=talent` screens still render the old design, and in the dev server `?view=talent` currently redirects to `/login` (talent shell needs a session), so no diff number is quoted. It needs its own pass.
+- ✅ VERIFIED 2026-12-22: that frame is a copy of the talent file's Focused T-MSG-01, which **is** built at `/messages`; only `?view=talent` still draws the older screens.
 - Sort / refresh / search typing / Help me reply / send are inert (no frame draws a result); "Search talent" and "Post a job" navigate.
 
 ## Figma compare (2026-11-22)

@@ -38,7 +38,7 @@ export const Sticker = ({ children, className = '', testId }) => (
 );
 
 /* Pale tile with a glyph (icon sized by `iconClass`). */
-export const IconTile = ({ icon, tileClass, iconClass = 'text-[16px] text-[#387440]' }) => (
+export const IconTile = ({ icon, tileClass, iconClass = 'size-[16px] text-[#387440]' }) => (
   <span className={`grid shrink-0 place-items-center ${tileClass}`}>
     <span className={`grid ${iconClass}`}>
       <Glyph name={icon} />

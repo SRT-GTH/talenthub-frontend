@@ -62,9 +62,9 @@ const toQuery = (entries) => {
 };
 
 /** The path + query shown under each option of the choose dialog (Figma 8500:2403 / 2409 / 2415). */
-export const scopePathLabel = (scopeId, filters) => {
-  if (scopeId === 'national') return '/snapshot';
-  if (scopeId === 'region') return `/regions/${filters.region}`;
+export const scopePathLabel = (scopeId, filters, live = false) => {
+  if (scopeId === 'national') return live ? '/data/overview' : '/snapshot';
+  if (scopeId === 'region') return `${live ? '/data' : ''}/regions/${filters.region}`;
   const query = Object.entries(filters)
     .map(([key, value]) => `${key}=${value}`)
     .join('&');
@@ -72,8 +72,21 @@ export const scopePathLabel = (scopeId, filters) => {
 };
 
 /** The full link for a scope. */
-export const buildShareUrl = ({ scopeId, filters, path = SHARE_DEFAULT_PATH }) => {
+export const buildShareUrl = ({ scopeId, filters, path = SHARE_DEFAULT_PATH, live = false }) => {
   let url;
+  // The drawn address (gh-talenthub.gov.gh/snapshot) does not open yet, so a real visitor copies the address of this site.
+  if (live) {
+    const page =
+      scopeId === 'national'
+        ? 'overview'
+        : scopeId === 'region' && filters.region
+          ? `regions/${filters.region}`
+          : path === SHARE_DEFAULT_PATH
+            ? 'overview'
+            : path;
+    const query = toQuery(scopeId === 'view' ? Object.entries(filters) : []);
+    return `${window.location.origin}/data/${page}?${query}`;
+  }
   if (scopeId === 'national') {
     url = `${SHARE_ORIGIN}/${SHARE_DEFAULT_PATH}?${toQuery([])}`;
   } else if (scopeId === 'region' && filters.region) {

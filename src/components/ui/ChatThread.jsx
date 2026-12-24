@@ -31,6 +31,7 @@ import {
 } from '../shared/assets.jsx';
 import BuddyThinking, { StopGeneratingPill } from './BuddyThinking.jsx';
 import VoiceTurnRow from '../sections/profileFilling/voiceCaptions/VoiceTurnRow.jsx';
+import { UNAVAILABLE_CLASS, unavailableProps } from '../../utils/unavailable.js';
 
 const log = debug('ChatThread');
 
@@ -170,6 +171,7 @@ const MessageBubble = ({
   onFeedback,
   wideBubbles = false,
   plainBotBubbles = false,
+  inertReasons,
 }) => {
   // Phones/tablets: smaller avatars + no persona caption (the left/right
   // alignment already says who spoke); >= lg keeps the Figma 48px column.
@@ -325,6 +327,7 @@ const MessageBubble = ({
                 versionIndex={versionIndex}
                 versionCount={versions.length}
                 setVersionIndex={setVersionIndex}
+                inertReasons={inertReasons}
               />
             )}
           </div>
@@ -362,7 +365,12 @@ const MessageBubble = ({
             type="button"
             aria-label="Regenerate response"
             onClick={() => onRetry?.(message.id)}
-            className={classNames('hover:text-brand-green', ACTION_BTN)}
+            className={classNames(
+              'hover:text-brand-green',
+              ACTION_BTN,
+              !onRetry && inertReasons && UNAVAILABLE_CLASS
+            )}
+            {...unavailableProps(onRetry ? undefined : inertReasons?.retry)}
           >
             <ChatRetryIcon className="size-[14px]" />
           </button>
@@ -386,7 +394,12 @@ const MessageBubble = ({
           <button
             type="button"
             aria-label="Edit message"
-            className={classNames('hover:text-brand-green', ACTION_BTN)}
+            className={classNames(
+              'hover:text-brand-green',
+              ACTION_BTN,
+              inertReasons && UNAVAILABLE_CLASS
+            )}
+            {...unavailableProps(inertReasons?.edit)}
           >
             <ChatPencilIcon className="size-[13px]" />
           </button>
@@ -399,7 +412,12 @@ const MessageBubble = ({
           <button
             type="button"
             aria-label="Edit message"
-            className={classNames('hover:text-brand-green', ACTION_BTN)}
+            className={classNames(
+              'hover:text-brand-green',
+              ACTION_BTN,
+              inertReasons && UNAVAILABLE_CLASS
+            )}
+            {...unavailableProps(inertReasons?.edit)}
           >
             <ChatPencilIcon className="size-[13px]" />
           </button>
@@ -492,6 +510,7 @@ const ChatThread = ({
   onAttachRejected,
   onFeedback,
   onRegenerate,
+  inertReasons, // opt-in: { edit, retry } reasons for message actions that have nothing behind them
   voiceTurns,
   afterMessages = null,
   alignTop = false,
@@ -908,6 +927,7 @@ const ChatThread = ({
                   onSelectOption={onSelectOption}
                   onRetry={onRegenerate ? () => onRegenerate(message) : undefined}
                   onFeedback={onFeedback}
+                  inertReasons={inertReasons}
                 />
               )
             )}

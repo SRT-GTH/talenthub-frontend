@@ -15,6 +15,8 @@ const log = debug('SwitchSpaceMenu');
  * It opens beside the profile card: a portal at the card's right edge (card left + 212, top + 142 as drawn), closing on Esc or an outside click.
  * Props: anchorRef (the persona card), current ('parent' | 'career'), onClose, onSelect(space), offset ({ left, top } from the card: parent home 212 / 142, talent home 8 / 130 as TC-02 draws it),
  * parentChip (TC-02 shows "4 to review" on the Parent view row). A row for the space you are in only closes the menu.
+ * Signed in (real account): `live` { parentLine, careerLine, photo, busy } replaces the sample lines (Abena and Elliot, "Discoverable · 5 of 9"), the "2 new" chip and Emma's photo with what is true;
+ * a row is disabled while a switch runs.
  */
 const SwitchSpaceMenu = ({
   anchorRef,
@@ -23,6 +25,7 @@ const SwitchSpaceMenu = ({
   onSelect,
   offset = { left: 212, top: 142 },
   parentChip,
+  live = null,
 }) => {
   const ref = useRef(null);
   const [pos, setPos] = useState(null);
@@ -55,7 +58,7 @@ const SwitchSpaceMenu = ({
   const pick = (space) => {
     log('pick', space);
     if (space === current) onClose();
-    else onSelect?.(space);
+    else if (!live?.busy) onSelect?.(space);
   };
 
   const row = (space, leading, title, line, trailing) => {
@@ -65,6 +68,7 @@ const SwitchSpaceMenu = ({
         type="button"
         role="menuitemradio"
         aria-checked={selected}
+        aria-busy={live?.busy && !selected ? true : undefined}
         onClick={() => pick(space)}
         className={`flex w-full cursor-pointer items-center gap-[12px] rounded-[12px] border-0 p-[10px] text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#387440] ${selected ? 'bg-[#ebf1ec]' : 'bg-transparent'}`}
       >
@@ -94,9 +98,13 @@ const SwitchSpaceMenu = ({
       <div className="flex flex-col">
         {row(
           'parent',
-          <img src={emma} alt="" className="size-[36px] shrink-0 rounded-full object-cover" />,
+          <img
+            src={live?.photo || emma}
+            alt=""
+            className="size-[36px] shrink-0 rounded-full object-cover"
+          />,
           SWITCH_MENU.parent.title,
-          SWITCH_MENU.parent.line,
+          live ? live.parentLine : SWITCH_MENU.parent.line,
           current === 'parent' ? (
             tick
           ) : parentChip ? (
@@ -111,10 +119,10 @@ const SwitchSpaceMenu = ({
             <img src={userIcon} alt="" className="size-[18px]" />
           </span>,
           SWITCH_MENU.career.title,
-          SWITCH_MENU.career.line,
+          live ? live.careerLine : SWITCH_MENU.career.line,
           current === 'career' ? (
             tick
-          ) : (
+          ) : live ? null : (
             <span className="inline-flex h-[32px] items-center rounded-full border border-solid border-[#c1d4c4] bg-[#ebf1ec] px-[14px] text-[13px] leading-[16px] font-semibold text-[#387440]">
               {SWITCH_MENU.career.chip}
             </span>

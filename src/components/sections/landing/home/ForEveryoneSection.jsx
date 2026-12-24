@@ -102,7 +102,7 @@ const ForEveryoneSection = () => {
             <div
               role="tablist"
               aria-label="Audience"
-              className="flex w-full flex-wrap gap-2 rounded-full bg-[#f1ede2] p-[6px] xl:w-fit"
+              className="grid w-full grid-cols-2 gap-2 rounded-[28px] bg-[#f1ede2] p-[6px] md:flex md:flex-wrap md:rounded-full xl:w-fit"
             >
               {AUDIENCE_TABS.map((t) => {
                 const selected = t.id === active;
@@ -113,7 +113,7 @@ const ForEveryoneSection = () => {
                     role="tab"
                     aria-selected={selected}
                     onClick={() => handleTab(t.id)}
-                    className={`inline-flex cursor-pointer items-center gap-2 rounded-full border-0 py-[10px] pl-[14px] pr-[18px] font-sans text-[15px] font-semibold leading-[17.9px] max-md:basis-[calc(50%-4px)] ${
+                    className={`inline-flex cursor-pointer items-center gap-2 rounded-full border-0 py-[10px] pl-[14px] pr-[18px] font-sans text-[15px] font-semibold leading-[17.9px] max-md:px-3 max-[359px]:gap-[6px] max-[359px]:px-2 max-[359px]:text-[14px] ${
                       selected ? 'bg-[#387440] text-white' : 'bg-[#f1ede2] text-[#387440]'
                     }`}
                   >

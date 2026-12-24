@@ -1,6 +1,7 @@
 import api from './api.js';
 import { STORAGE_KEYS } from '../constants/storageKeys.js';
 import { debug } from '../utils/debug.js';
+import { getApiErrorCode } from './apiErrors.js';
 import { notifyXpChanged } from './xp.api.js';
 import { fetchWeeklyQuests } from './quests.api.js';
 import { countVerifiedSkills } from '../utils/verifiedSkills.js';
@@ -288,7 +289,14 @@ export const loadTalentHome = ({ onUpdate } = {}) =>
         settled = true;
         log.error('journey failed:', err?.response?.status || err?.message);
         const e = new Error('Talent home data unavailable');
-        e.code = err?.response?.status === 401 ? 'UNAUTHORIZED' : 'UNAVAILABLE';
+        // An account can hold the talent role without a talent profile (adding a role creates no profile): the
+        // journey and profile reads answer 404 PROFILE_NOT_FOUND. That is its own state, not an outage.
+        e.code =
+          err?.response?.status === 401
+            ? 'UNAUTHORIZED'
+            : err?.response?.status === 404 && getApiErrorCode(err) === 'PROFILE_NOT_FOUND'
+              ? 'PROFILE_MISSING'
+              : 'UNAVAILABLE';
         if (e.code === 'UNAUTHORIZED') clearTalentHomeCache();
         reject(e);
       });

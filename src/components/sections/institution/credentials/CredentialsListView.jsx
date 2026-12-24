@@ -207,7 +207,7 @@ const CredentialsListView = ({ data, isNew }) => {
             navigate('/institution/credentials/new');
           }}
         />
-        {error || loadError ? (
+        {(error && !bulkMode) || loadError ? (
           <p role="alert" className="m-0 text-[14px] leading-[20px] text-[#902b20]">
             {error || loadError}
           </p>
@@ -285,6 +285,7 @@ const CredentialsListView = ({ data, isNew }) => {
         <CredentialBulkDialog
           options={options}
           busy={busy}
+          error={error}
           onConfirm={confirmBulk}
           onClose={toList}
         />

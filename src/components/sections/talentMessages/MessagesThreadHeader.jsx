@@ -210,7 +210,7 @@ const MessagesThreadHeader = ({ conv, messages, onBack, onPick, loading }) => {
         </span>
       </div>
       <div className="relative flex min-w-0 items-center gap-[10px] max-lg:flex-wrap">
-        {conv.label ? <Chip soft>{conv.label}</Chip> : null}
+        {conv.label ? <Chip soft={!conv.confidential}>{conv.label}</Chip> : null}
         {conv.reChip ? <Chip>{conv.reChip}</Chip> : null}
         <button
           type="button"

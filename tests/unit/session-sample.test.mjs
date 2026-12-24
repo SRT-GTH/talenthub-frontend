@@ -233,6 +233,34 @@ test('sample names are gone from the signed-in parent screens (outside comments)
   }
 });
 
+test('the parent home loading note names the sample wards only in sample mode, never to a signed-in parent', async () => {
+  const { parentLoadingText } =
+    await import('../../src/components/sections/parent/states/parentLoadingText.js');
+  const { localStorage: ls, sessionStorage: ss } = globalThis.window;
+  const SAMPLE = /Abena|Elliot/;
+  ls.clear();
+  ss.clear();
+
+  // signed in: no URL without an explicit sample flag may show the names, not even the design frame or an open demo session
+  ls.setItem('th:auth-token', 'tok');
+  ls.setItem('gth:demo', '1');
+  ss.setItem('gth:demo-session', '1');
+  for (const search of ['', '?state=loading', '?state=loading&demo=0', '?state=busy'])
+    assert.doesNotMatch(parentLoadingText(search), SAMPLE, `signed in, ${search || 'no query'}`);
+
+  // signed out without a demo session: also the plain sentence
+  ls.clear();
+  ss.clear();
+  assert.doesNotMatch(parentLoadingText('?state=loading'), SAMPLE);
+
+  // the drawn sentence is still there for design checks
+  assert.match(parentLoadingText('?state=loading&demo=1'), SAMPLE);
+
+  // both places that print the note use this rule
+  const src = withoutComments(read('src/components/sections/parent/states/ParentHomeLoading.jsx'));
+  assert.equal(src.match(/parentLoadingText\(\)/g)?.length, 2);
+});
+
 test('assessment drafts are keyed by user', () => {
   const src = withoutComments(read('src/components/sections/talentAssessment/full/fullFlow.js'));
   assert.ok(

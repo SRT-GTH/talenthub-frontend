@@ -40,12 +40,14 @@ const ItemRow = ({ checked, onToggle, title, meta, muted = false, pill, onEdit, 
       </p>
     </div>
     {pill}
-    {onEdit ? (
+    {onEdit !== undefined ? (
       <button
         type="button"
         aria-label={editLabel}
-        onClick={onEdit}
-        className="inline-flex size-[24px] shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-[#387440] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green"
+        onClick={onEdit ?? undefined}
+        disabled={!onEdit}
+        title={onEdit ? undefined : 'Editing this item is not available yet'}
+        className="inline-flex size-[24px] shrink-0 cursor-pointer disabled:cursor-not-allowed items-center justify-center border-0 bg-transparent p-0 text-[#387440] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green"
       >
         <CvEditIcon size={18} />
       </button>
@@ -97,8 +99,8 @@ export const CvReviewDialog = ({
     result.certificates.length +
     languages.length +
     projects.length;
-  const edit = (group, what) => () =>
-    live && onEditItem ? onEditItem(group, what) : log('edit (not drawn)', what);
+  // null = no editor for this row (demo): the button stays visible but disabled, with a reason.
+  const edit = (group, what) => (live && onEditItem ? () => onEditItem(group, what) : null);
   const show = (items) => !live || items.length > 0;
   return (
     <CvDialog

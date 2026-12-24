@@ -105,7 +105,7 @@ const RecruiterPlanPage = () => {
           label="Choose a Plan"
           title="Pick your plan."
           subtitle="Simple pricing like any subscription — pay by card or Mobile Money. No PO, VAT or paperwork. Upgrade, downgrade or cancel anytime."
-          subtitleClassName="max-w-[980px]"
+          subtitleClassName="max-w-[980px] md:max-w-none md:whitespace-nowrap"
         />
 
         <div className="flex w-full flex-col items-center gap-3">

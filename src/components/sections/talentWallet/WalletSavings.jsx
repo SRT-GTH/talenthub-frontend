@@ -57,13 +57,13 @@ const WalletSavings = () => {
             ))}
           </div>
           <div className="flex flex-wrap gap-[12px]">
-            <WalletButton tone="primary" onClick={() => log('add money (no screen is drawn)')}>
+            <WalletButton tone="primary" unavailable="Adding money isn’t available yet">
               {s.actions.add}
             </WalletButton>
-            <WalletButton onClick={() => log('edit goal (no screen is drawn)')}>
+            <WalletButton unavailable="Editing a goal isn’t available yet">
               {s.actions.edit}
             </WalletButton>
-            <WalletButton onClick={() => log('move to balance (no screen is drawn)')}>
+            <WalletButton unavailable="Moving savings to your balance isn’t available yet">
               {s.actions.move}
             </WalletButton>
           </div>
@@ -73,7 +73,7 @@ const WalletSavings = () => {
           title={s.boosts.title}
           sticker={s.boosts.sticker}
           link={s.boosts.link}
-          onLink={() => log('how boosts work (no screen is drawn)')}
+          linkUnavailable="The boosts guide isn’t available yet"
         />
         <section
           aria-label={s.boosts.title}
@@ -105,7 +105,7 @@ const WalletSavings = () => {
             {s.another.title}
           </h2>
           <p className="m-0 font-sans text-[13px] leading-[1.2] text-[#575755]">{s.another.text}</p>
-          <WalletButton onClick={() => log('new savings pot (no screen is drawn)')}>
+          <WalletButton unavailable="New savings pots aren’t available yet">
             {s.another.action}
           </WalletButton>
         </section>

@@ -9,7 +9,7 @@ const log = debug('ApproveDialog');
 
 /*
  * ApproveDialog — PWa-02 "Approve GHS 90.00 for Abena?" (Figma 10034:152108) and its error state PWa-02c (10077:19347): 560 wide, p32, gap16, r24; 26/600 title over a 15 line and the grey 36px close;
- * a #f8f8f4 summary (r14, p16, gap16: label 14 #575755, value 14/600 #387440) — Paid to / From / Left after / This month — then "<ward> is told straight away…" 14, "Decline" (secondary) + "Approve payment" (primary).
+ * a #f8f8f4 summary (r14, p16, gap13: label 14 #575755, value 14/600 #387440) — Paid to / From / Left after / This month — then "<ward> is told straight away…" 14, "Decline" (secondary) + "Approve payment" (primary).
  * The error adds the red callout (#fcece9, 1px #c0392b at 25 %, 18px shield, title 14/600 #c0392b, body 13 ink at 85 %) and the primary becomes "Try again".
  * Props: ward ({ firstName }), wallet (walletsStore entry), error (bool), onApprove, onDecline, onClose.
  * ⚠️ ASSUMPTION: the error is only reached from its frame URL (the mock never fails); "Try again" approves like "Approve payment".
@@ -36,6 +36,7 @@ const ApproveDialog = ({ ward, wallet, error = false, onApprove, onDecline, onCl
       width={560}
       padding={32}
       gap={16}
+      lift={error ? -21 : 11}
       className="items-start max-sm:!p-[20px]"
     >
       <div className="flex w-full items-start justify-between gap-[16px]">
@@ -47,7 +48,7 @@ const ApproveDialog = ({ ward, wallet, error = false, onApprove, onDecline, onCl
         </div>
         <DialogCloseButton tone="grey" onClose={onClose} />
       </div>
-      <dl className="m-0 flex w-full flex-col gap-[16px] rounded-[14px] bg-[#f8f8f4] p-[16px]">
+      <dl className="m-0 flex w-full flex-col gap-[13px] rounded-[14px] bg-[#f8f8f4] p-[16px]">
         <Row label={C.paidTo} value={C.paidToValue(r)} />
         <Row
           label={C.from}

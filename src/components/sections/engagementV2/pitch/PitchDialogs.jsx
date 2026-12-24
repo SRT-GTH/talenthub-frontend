@@ -220,7 +220,7 @@ export const DeleteDialog = ({ file, onClose, onReplace, onConfirm, busy }) => {
               'playful:text-[#111111]'
             )}
           >
-            {PITCH_DELETE.title}
+            Delete this <span className="text-[#387440]">pitch?</span>
           </h2>
           <p className="m-0 font-sans text-[15px] leading-[22px] text-[#595959]">
             {PITCH_DELETE.body}

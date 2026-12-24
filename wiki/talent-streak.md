@@ -41,3 +41,7 @@ Pop-up component set: `GTH · Streak pop-up` 7532:317 (Focused 8256:90621).
 ## Control destinations (2026-11-21)
 
 S-07 (`7534:1027`) has no prototype links on the "Any one of these keeps your flame alive" chips. They are now links to where each action is done (`counts.items[].to` in `talentStreakData.js`, demo flag kept): Finish a lesson / Pass a quick check → `/learning` (quick checks live inside lessons; the pop-up's "learn" action already goes there), Play a Skills Lab game → `/skills-lab?tab=games`, Complete an assessment → `/my-assessment`. ✅ VERIFIED in the browser; destinations ⚠️ ASSUMPTION (not drawn).
+
+## Re-compare 2026-12-23
+
+Re-compared 2026-12-23: design URLs are `/learning?streak=<state>&demo=1` (add `&collapsed=1` for S-01c). The nav pill stays at the learning page value for the done / lost / new states. ✅ VERIFIED

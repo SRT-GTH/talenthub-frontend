@@ -2,12 +2,11 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Button from '../../ui/Button.jsx';
 import StickyActionBar from '../../ui/form/StickyActionBar.jsx';
-import WavyDivider from '../../shared/WavyDivider.jsx';
-import Captions from '../../ui/Captions.jsx';
 import Checkbox from '../../ui/form/Checkbox.jsx';
 import TermsAcceptedModal from './TermsAcceptedModal.jsx';
 import LegalDocModal from './LegalDocModal.jsx';
-import { ArrowRightIcon, MailIcon } from '../../shared/assets.jsx';
+import { ArrowRightIcon, LoadingSpinner, MailIcon } from '../../shared/assets.jsx';
+import { CTA_CLASS, LoginInstead, StepHead } from './onboardingParts.jsx';
 import { debug } from '../../../utils/debug.js';
 import ApiErrorNote from '../../shared/ApiErrorNote.jsx';
 import { getApiErrorCode, getApiErrorMessage } from '../../../services/apiErrors.js';
@@ -74,8 +73,8 @@ const ReviewField = ({ label, value, className = '' }) => (
     }}
   >
     <span
-      className="font-sans font-bold uppercase leading-none max-md:leading-tight text-[#babab7] max-md:shrink-0 max-md:text-[12px]! max-md:font-medium max-md:normal-case max-md:tracking-normal! max-md:text-[#737373]"
-      style={{ fontSize: 'var(--fs-9)', letterSpacing: '0.6px' }}
+      className="font-sans font-bold uppercase leading-none max-md:leading-tight text-[#6b6b6b] max-md:shrink-0 max-md:text-[12px]! max-md:font-medium max-md:normal-case max-md:tracking-normal! max-md:text-[#737373]"
+      style={{ fontSize: 'var(--fs-11)', letterSpacing: '0.6px' }}
     >
       {label}
     </span>
@@ -102,8 +101,8 @@ const ReviewSectionHeader = ({ icon, label, editPath }) => (
         {icon}
       </span>
       <span
-        className="font-sans text-nowrap font-bold uppercase text-[#babab7] max-md:text-[12px]! max-md:text-brand-green"
-        style={{ fontSize: 'var(--fs-10)', letterSpacing: '1px' }}
+        className="font-sans text-nowrap font-bold uppercase text-[#6b6b6b] max-md:text-[12px]! max-md:text-brand-green"
+        style={{ fontSize: 'var(--fs-11)', letterSpacing: '1px' }}
       >
         {label}
       </span>
@@ -131,30 +130,6 @@ const InfoCircleIcon = () => (
     <path d="M7 6v4" stroke="#387440" strokeWidth="1.3" strokeLinecap="round" />
     <circle cx="7" cy="4.3" r="0.75" fill="#387440" />
   </svg>
-);
-
-// ── disabled CTA visual ────────────────────────────────────────────────────
-// Matches the Figma disabled state exactly — grey face, grey shelf, no hover.
-
-const DisabledCTA = () => (
-  <div
-    aria-disabled="true"
-    className="flex w-full cursor-not-allowed select-none items-center justify-center gap-2 rounded-[14px] border border-t border-b-2 border-l-2 border-r-2 max-md:h-11 max-md:rounded-[10px] max-md:px-4! max-md:py-0! max-md:text-[14px]! max-md:shadow-none!"
-    style={{
-      background: '#bfbfbf',
-      borderColor: '#cccccc',
-      borderBottomColor: '#cccccc',
-      boxShadow: '0 4px 0 rgba(191,191,191,0.8)',
-      padding: '16px 34px',
-      color: '#e0e0e0',
-      fontSize: '16px',
-      fontWeight: 600,
-      fontFamily: 'inherit',
-    }}
-  >
-    <span>Activate Institution Account</span>
-    <ArrowRightIcon />
-  </div>
 );
 
 // ── main component ─────────────────────────────────────────────────────────
@@ -304,43 +279,21 @@ const ActivateSection = () => {
   return (
     <>
       {/* Main content column — full-width since layout has no right panel */}
-      <div className="flex flex-1 items-start justify-center px-6 py-12 md:py-20 max-md:px-4 max-md:py-4">
+      <div className="flex flex-1 items-start justify-center px-6 py-12 md:py-16 max-md:px-4 max-md:py-4">
         <div className="flex w-full max-w-[897px] flex-col items-center gap-6 max-md:gap-3">
-          {/* ── Step badge ── */}
-          <Captions
-            items={[{ index: '03', label: 'Activate Account' }]}
-            currentIndex={0}
-            className="max-md:self-start max-md:px-2.5 max-md:py-0.5"
-          />
-
-          {/* ── Headline ── */}
-          <h1
-            className="font-heading font-semibold text-center text-black max-md:self-start max-md:text-left max-md:text-[24px]! max-md:leading-tight!"
-            style={{
-              fontSize: 'clamp(2rem, 4.4vw, 4rem)',
-              lineHeight: 1.094,
-              letterSpacing: '-0.64px',
-              maxWidth: '620px',
-            }}
+          <StepHead
+            index="03"
+            label="Activate Account"
+            ledeClassName="max-w-[560px]"
+            title={
+              <>
+                Review, accept &amp; <span className="text-brand-green">go live.</span>
+              </>
+            }
           >
-            Review, accept &amp; <span className="text-brand-green">go live.</span>
-          </h1>
-
-          {/* ── Subtext ── */}
-          <p
-            className="text-center font-sans font-normal text-[#737373] max-md:text-left max-md:text-[14px]! max-md:leading-5!"
-            style={{
-              fontSize: 'clamp(0.875rem, 1.1vw, 1rem)',
-              lineHeight: 1.6,
-              maxWidth: '520px',
-            }}
-          >
-            Review everything you've entered. If anything looks wrong, tap Edit next to the section.
-            Then accept the three agreement s to activate your account.{' '}
-          </p>
-
-          {/* ── Wavy divider ── */}
-          <WavyDivider />
+            Review everything you&apos;ve entered. If anything looks wrong, tap Edit next to the
+            section. Then accept the three agreements to activate your account.
+          </StepHead>
 
           {/* ── Review card ── */}
           <div
@@ -410,8 +363,8 @@ const ActivateSection = () => {
             {/* Agreements header */}
             <div className="mb-4 flex items-center gap-3 max-md:mb-2">
               <span
-                className="font-sans font-bold uppercase text-[#babab7] max-md:whitespace-normal! max-md:text-[12px]! max-md:text-[#737373]"
-                style={{ fontSize: 'var(--fs-10)', letterSpacing: '1px', whiteSpace: 'nowrap' }}
+                className="font-sans font-bold uppercase text-[#6b6b6b] max-md:whitespace-normal! max-md:text-[12px]! max-md:text-[#737373]"
+                style={{ fontSize: 'var(--fs-11)', letterSpacing: '1px', whiteSpace: 'nowrap' }}
               >
                 Required Agreements — All 3 must be accepted
               </span>
@@ -466,39 +419,26 @@ const ActivateSection = () => {
           </div>
 
           {/* ── CTA ── */}
+          {/* The three ticks above say what the grey button is waiting for. */}
           <ApiErrorNote message={apiError} />
           <StickyActionBar bleed={16}>
-            {allAgreed ? (
-              <Button
-                type="button"
-                variant="primary"
-                size="lg"
-                rightIcon={<ArrowRightIcon />}
-                onClick={handleActivateClick}
-                disabled={isActivating}
-                aria-busy={isActivating}
-                className="w-full"
-              >
-                {isActivating ? 'Activating Account…' : 'Activate Institution Account'}
-              </Button>
-            ) : (
-              <DisabledCTA />
-            )}
+            <Button
+              type="button"
+              variant="primary"
+              size="lg"
+              leftIcon={isActivating ? <LoadingSpinner stroke="#FEF1E7" /> : undefined}
+              rightIcon={<ArrowRightIcon />}
+              onClick={handleActivateClick}
+              disabled={!allAgreed || isActivating}
+              state={isActivating ? 'active' : undefined}
+              aria-busy={isActivating || undefined}
+              className={CTA_CLASS}
+            >
+              {isActivating ? 'Activating Account…' : 'Activate Institution Account'}
+            </Button>
           </StickyActionBar>
 
-          {/* Already-have-account link */}
-          <div className="flex items-center justify-center gap-2 text-[14px] leading-6 max-md:text-[13px] max-md:leading-5">
-            <span className="text-content-helper" style={{ letterSpacing: '0.2px' }}>
-              Already Have an account?
-            </span>
-            <Link
-              to="/login"
-              className="font-semibold text-brand-green underline-offset-2 hover:underline relative max-md:before:absolute max-md:before:-inset-x-1 max-md:before:-inset-y-2.5 max-md:before:content-['']"
-              style={{ letterSpacing: '0.1px' }}
-            >
-              Log in Instead
-            </Link>
-          </div>
+          <LoginInstead />
         </div>
       </div>
 

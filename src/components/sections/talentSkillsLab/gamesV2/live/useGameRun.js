@@ -174,7 +174,7 @@ export const useGameRun = ({ enabled = true, finishDelayMs = 900 } = {}) => {
         if (code === 'GAME_IN_PROGRESS') {
           setS((x) => ({ ...x, status: 'conflict', conflict: gameErrorData(err) }));
         } else if (code === 'GAME_COOLDOWN' || code === 'RANKED_USED') {
-          // RANKED_USED: "Start again" on a ranked run used this week's ranked play (F-05); practice is open.
+          // RANKED_USED: starting a ranked game again used this week's ranked play; same data, same notice.
           setS((x) => ({
             ...x,
             status: 'cooldown',
@@ -184,7 +184,12 @@ export const useGameRun = ({ enabled = true, finishDelayMs = 900 } = {}) => {
           // a one-level game (Crisis Room, Makola Haggle, …): let the server pick its level
           start({ restart, difficulty: null, mode });
         } else {
-          setS((x) => ({ ...x, status: 'error', error: gameErrorMessage(err) }));
+          setS((x) => ({
+            ...x,
+            status: 'error',
+            error: gameErrorMessage(err),
+            errorCode: code,
+          }));
         }
       }
     },

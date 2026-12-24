@@ -66,3 +66,30 @@ test('responsive: no horizontal scroll at 320 and 390, thread opens as its own s
     }
   }
 });
+
+test('R-MSG-01 reply ideas: open, Use fills the composer, nothing is sent, Close works', async ({
+  page,
+}) => {
+  const writes = [];
+  page.on('request', (r) => {
+    if (r.url().includes('/api/') && r.method() !== 'GET') writes.push(`${r.method()} ${r.url()}`);
+  });
+  await page.goto(BASE);
+  await expect(page.getByRole('heading', { name: 'Messages', level: 1 })).toBeVisible();
+  await page.getByRole('button', { name: 'Help me reply' }).click();
+  const panel = page.getByRole('region', { name: 'Reply ideas' });
+  await expect(panel.getByText('Hiring Assistant · reply ideas')).toBeVisible();
+  await expect(
+    panel.getByText('Drafts are only suggestions. Nothing is sent until you press send.')
+  ).toBeVisible();
+  await expect(panel.getByRole('button', { name: /^Use:/ })).toHaveCount(3);
+  await panel.getByRole('button', { name: 'Use: Ask about availability' }).click();
+  await expect(panel).toHaveCount(0);
+  await expect(page.getByRole('textbox', { name: /message/i }).first()).toHaveValue(
+    /When could you start/
+  );
+  await page.getByRole('button', { name: 'Help me reply' }).click();
+  await panel.getByRole('button', { name: 'Close' }).click();
+  await expect(panel).toHaveCount(0);
+  expect(writes).toEqual([]);
+});

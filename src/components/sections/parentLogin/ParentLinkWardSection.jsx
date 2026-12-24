@@ -78,7 +78,7 @@ const ParentLinkWardSection = () => {
   return (
     <>
       <div className="flex flex-1 md:min-h-full items-start justify-center overflow-y-auto max-md:overflow-visible px-6 py-12 md:py-20 max-md:px-4 max-md:py-4">
-        <div className="md:my-auto flex w-full max-w-[702px] flex-col items-center gap-6 max-md:gap-3">
+        <div className="md:my-auto flex w-full max-w-[702px] flex-col items-center gap-6 md:pb-[6px] md:pt-[25px] max-md:gap-3">
           {/* Phones: compact inline notice replaces the Toast */}
           {!isTabletUp && showToast && (
             <ParentInlineNotice
@@ -103,9 +103,9 @@ const ParentLinkWardSection = () => {
           <h1
             className="max-w-[554px] text-center font-heading font-semibold max-md:self-stretch max-md:text-left max-md:text-[24px]! max-md:leading-tight!"
             style={{
-              fontSize: 'clamp(2rem, 4.4vw, 4rem)',
-              lineHeight: 0.92,
-              letterSpacing: '-0.045em',
+              fontSize: 'clamp(2rem, 3.125vw, 3.375rem)',
+              lineHeight: 1.1,
+              letterSpacing: '-0.01em',
               color: '#1c2a21',
             }}
           >
@@ -232,7 +232,7 @@ const ParentLinkWardSection = () => {
               </div>
 
               {/* Details — Figma 2943:52521 */}
-              <div className="flex w-full flex-col gap-[12px] max-md:gap-1">
+              <div className="flex w-full flex-col gap-[12px] pb-[9px] pt-[12px] max-md:gap-1 max-md:p-0">
                 {/* Header row: icon + label + divider — Figma 2943:52523 */}
                 <div className="flex items-center gap-[8px]">
                   <span className="flex items-center gap-[8px]" style={{ color: '#babab7' }}>
@@ -303,7 +303,7 @@ const ParentLinkWardSection = () => {
                     fontSize: 12,
                     color: '#b48617',
                     letterSpacing: '0.1px',
-                    lineHeight: '20px',
+                    lineHeight: '14px',
                   }}
                 >
                   You can opt-out at any time from your dashboard
@@ -340,7 +340,10 @@ const ParentLinkWardSection = () => {
           </StickyActionBar>
 
           {/* Footer — Figma 2939:49727 */}
-          <p className="font-sans text-sm max-md:text-[13px]" style={{ color: '#737373' }}>
+          <p
+            className="font-sans text-sm md:-mt-[5px] max-md:text-[13px]"
+            style={{ color: '#737373' }}
+          >
             Already Have an account?{' '}
             <Link
               to="/onboarding/parent-login"
@@ -360,6 +363,9 @@ const ParentLinkWardSection = () => {
           position="top-center"
           offsetClassName="top-[26px]!"
           nonBlocking
+          compact
+          stacked
+          className="max-w-[650px]"
           variant="success"
           duration={8000}
           title="Ward automatically linked Path A"

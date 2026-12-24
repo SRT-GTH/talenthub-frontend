@@ -1,4 +1,5 @@
 import { classNames } from '../../../utils/classNames.js';
+import { liveDocs } from './liveKybDocs.js';
 import Chip from '../../ui/Chip.jsx';
 import WidgetCard from '../../ui/WidgetCard.jsx';
 import { dashIcons } from './recruiterDashboardIcons.js';
@@ -16,7 +17,7 @@ import { VERIFICATION, VERIFICATION_STATES } from './recruiterDashboardData.js';
  *   (organisation owners only). required false (staff switched KYB off): a neutral "Not required" state, no prompts, never "Verified"
  *   unless staff verified it. KYC is not offered on GTH yet, so it never shows as verified (an email code is not an identity check).
  */
-const DocStatus = ({ status }) => {
+export const DocStatus = ({ status }) => {
   if (status === 'Verified') {
     return (
       <Chip tone="success" icon={dashIcons.checkActive}>
@@ -64,27 +65,6 @@ const documentsFor = (variant) => {
   return VERIFICATION.documents;
 };
 
-/* Signed in: GET /recruiter/company kyb { status, verified, verifiedAt, rejectionReason, documents[{ id, label, status }] }. */
-const LIVE_DOC_STATUS = {
-  verified: 'Verified',
-  approved: 'Verified',
-  rejected: 'Rejected',
-  missing: 'Missing',
-};
-const liveDocs = (live) =>
-  (live.documents || []).map((d) => ({
-    id: d.id,
-    label: d.label,
-    // Round 2 (AD02-13): the document GTH asked about shows "More info needed", not "In review".
-    status:
-      live.state === 'returned' &&
-      live.infoRequest?.topic &&
-      d.status !== 'verified' &&
-      d.status !== 'missing' &&
-      String(live.infoRequest.topic).toLowerCase() === String(d.label || '').toLowerCase()
-        ? 'More info needed'
-        : LIVE_DOC_STATUS[d.status] || 'In review',
-  }));
 /* The KYB state from the live payload (older backends sent only the account status). */
 const liveStateOf = (live) =>
   live.state ||

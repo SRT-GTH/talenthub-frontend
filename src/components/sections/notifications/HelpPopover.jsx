@@ -280,18 +280,17 @@ const HelpPopover = ({ home, anchorRef }) => {
           >
             {HELP_COPY.buddy}
           </NotifButton>
-          {/* Shown only once a WhatsApp support number is configured (VITE_SUPPORT_WHATSAPP). */}
-          {whatsapp && (
-            <NotifButton
-              size="help"
-              tone="secondary"
-              icon={iconWhatsapp}
-              className="flex-1"
-              onClick={() => window.open(whatsapp, '_blank', 'noopener,noreferrer')}
-            >
-              {HELP_COPY.whatsapp}
-            </NotifButton>
-          )}
+          {/* Opens WhatsApp once a support number is configured (VITE_SUPPORT_WHATSAPP); until then it says why it can't. */}
+          <NotifButton
+            size="help"
+            tone="secondary"
+            icon={iconWhatsapp}
+            className="flex-1"
+            onClick={() => window.open(whatsapp, '_blank', 'noopener,noreferrer')}
+            unavailable={whatsapp ? undefined : 'WhatsApp support isn’t available yet'}
+          >
+            {HELP_COPY.whatsapp}
+          </NotifButton>
         </div>
 
         <div className="-mt-[8px] flex flex-wrap items-center justify-between gap-x-[8px] gap-y-[6px] border-t border-solid border-[rgba(28,42,33,0.08)] pt-[24px]">

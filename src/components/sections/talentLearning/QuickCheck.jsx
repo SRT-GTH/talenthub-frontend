@@ -76,7 +76,7 @@ const OptionRow = ({ option, mode, onPick }) => {
       'border border-[rgba(28,42,33,0.1)] bg-[#ebf1ec] shadow-[0_1px_2px_rgba(28,42,33,0.04),0_2px_8px_rgba(28,42,33,0.04)] playful:border-[1.5px] playful:border-[rgba(28,42,33,0.55)] playful:shadow-[4px_4px_0_rgba(28,42,33,0.45),0_10px_24px_rgba(28,42,33,0.06)]',
     correct: 'border-2 border-[#1d7c4d] bg-[#e8f2ed]',
     wrong: 'border-2 border-[#c0392b] bg-[#f9ebea]',
-    answer: 'border-2 border-[#1d7c4d] bg-white',
+    answer: 'border-2 border-dashed border-[#1d7c4d] bg-white',
     locked: 'border border-[#e1eae2] bg-white',
   };
   const letterLooks = {
@@ -130,10 +130,9 @@ const OptionRow = ({ option, mode, onPick }) => {
 };
 
 /* ---------- feedback bar ---------- */
-const FeedbackBar = ({ ok, body, last, onNext }) => {
+const FeedbackBar = ({ ok, body, onNext }) => {
   const base = ok ? QUIZ.correct : QUIZ.wrong;
-  // Questions 1 and 2 go on to the next question; the last one shows the result.
-  const copy = { ...base, body, cta: last ? base.cta : 'Next question' };
+  const copy = { ...base, body };
   return (
     <div
       role="status"
@@ -288,7 +287,7 @@ const Retry = ({ results, onRewatch, onAgain, onAskBuddy }) => {
     ? r.review.map((row, i) => ({
         ...row,
         ok: results[i],
-        rewatch: results[i] ? undefined : r.review[1].rewatch,
+        rewatch: results[i] ? undefined : (row.rewatch ?? r.review[1].rewatch),
       }))
     : r.review;
   const right = results ? results.filter(Boolean).length : 1;
@@ -565,7 +564,6 @@ const QuickCheck = ({ learning }) => {
               <FeedbackBar
                 ok={step === 'correct'}
                 body={step === 'correct' ? question.correctBody : question.wrongBody}
-                last={q === 3}
                 onNext={next}
               />
             )}

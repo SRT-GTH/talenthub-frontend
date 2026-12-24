@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { debug } from '../../../utils/debug.js';
 import { excerpt, useReadAloud } from './MessagesA11yPrefs.js';
 import { CloseIcon, PauseIcon, SkipIcon } from './dIcons.jsx';
+import { unavailableProps } from '../../../utils/unavailable.js';
 
 const log = debug('MessagesA11yReadBar');
 
@@ -72,8 +73,8 @@ const MessagesA11yReadBar = ({ speaker = 'Owura', text = '', onStop, onSkip }) =
       <button
         type="button"
         aria-label={`Speed ${rateLabel}`}
-        onClick={() => log('speed chip: only 1x is drawn')}
-        className="min-h-[25px] shrink-0 cursor-pointer rounded-full border border-[rgba(255,255,255,0.4)] px-[10px] py-[4px] text-[12.5px] leading-[15px] font-bold text-white"
+        {...unavailableProps('Only normal speed is available yet')}
+        className="!cursor-not-allowed min-h-[25px] shrink-0 cursor-pointer rounded-full border border-[rgba(255,255,255,0.4)] px-[10px] py-[4px] text-[12.5px] leading-[15px] font-bold text-white"
       >
         {rateLabel}
       </button>

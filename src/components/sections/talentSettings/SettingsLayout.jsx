@@ -44,7 +44,7 @@ const ITEM =
  * section nav (280px card from lg, a scrolling chip row below) and the section body as children.
  * Nav clicks go to `/settings/<section>`; "Log out" opens the shell-level confirm via `?logout=confirm`.
  * Optional (the parent Settings page, Figma Parents file PS-01): `items` (the nav list, default SETTINGS_NAV), `hrefFor(item)` (default `/settings/<id>`), `onLogout` (default
- * `settings.update({ logout: 'confirm' })`), `heading` / `subheading` (recruiter copy) and per-item `Icon` / `chipClassName`. Nothing changes for the talent pages, which pass none of them.
+ * `settings.update({ logout: 'confirm' })`), `heading` / `subheading` (recruiter copy) and per-item `Icon` / `chipClassName`. `flush` drops the 12px top room and the side insets (parent: Figma starts the heading at the shell's top left and runs the cards to its right edge). Nothing changes for the talent pages, which pass none of them.
  */
 const SettingsLayout = ({
   settings,
@@ -54,6 +54,7 @@ const SettingsLayout = ({
   onLogout,
   heading = SETTINGS_HEADING,
   subheading = SETTINGS_SUBHEADING,
+  flush = false,
 }) => {
   const active = settings?.section;
   log('render', { active, state: settings?.state });
@@ -69,7 +70,9 @@ const SettingsLayout = ({
   }, [active]);
 
   return (
-    <div className="flex flex-col gap-[clamp(16px,1.39vw,24px)] lg:pt-[clamp(0px,0.69vw,12px)] lg:pr-[clamp(0px,1.85vw,32px)] lg:pl-[clamp(0px,0.93vw,16px)]">
+    <div
+      className={`flex flex-col gap-[clamp(16px,1.39vw,24px)] ${flush ? '' : 'lg:pt-[clamp(0px,0.69vw,12px)] lg:pr-[clamp(0px,1.85vw,32px)] lg:pl-[clamp(0px,0.93vw,16px)]'}`}
+    >
       <div className="flex flex-col gap-[3px]">
         <h1
           className={classNames(

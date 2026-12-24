@@ -103,7 +103,15 @@ const MethodologyArticle = ({ onDownload, embedded = false, questionsTo }) => {
         </button>
       </nav>
 
-      <article className="flex min-w-0 max-w-[840px] flex-1 flex-col gap-[20px]">
+      <article
+        className={classNames(
+          'flex min-w-0 flex-1 flex-col gap-[20px]',
+          // The agency frame (8605:403593) keeps the text at 820 but lets the two panels run the full width.
+          embedded
+            ? '[&>*]:max-w-[820px] [&>[data-panel]]:max-w-none [&>[data-panel]_p]:max-w-[740px]'
+            : 'max-w-[840px]'
+        )}
+      >
         {embedded ? (
           <h2 className="m-0 font-sans text-[44px] leading-[53px] font-semibold tracking-[-0.66px] text-[#1c2a21]">
             {METHODOLOGY_META.title}
@@ -138,6 +146,7 @@ const MethodologyArticle = ({ onDownload, embedded = false, questionsTo }) => {
         </section>
 
         <section
+          data-panel
           aria-labelledby="privacy-h"
           className="flex flex-col gap-[12px] rounded-[20px] bg-[#ebf1ec] px-[24px] py-[22px]"
         >
@@ -198,6 +207,7 @@ const MethodologyArticle = ({ onDownload, embedded = false, questionsTo }) => {
         </section>
 
         <aside
+          data-panel
           aria-label="Questions"
           className="flex flex-wrap items-center justify-between gap-[16px] rounded-[20px] border border-solid border-[#e7e7e7] bg-white px-[24px] py-[20px] shadow-[0_5px_17px_rgba(0,0,0,0.04)]"
         >

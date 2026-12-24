@@ -12,6 +12,7 @@ import { DOWNLOAD_NOTE_MAX, DOWNLOAD_OPTIONS, DOWNLOAD_REGIONAL_MAX } from './da
  * Three radio options (This view · Full snapshot · Regional pack), a cover note (0 / 200) on the dialog, Cancel + Download PDF.
  * Props: viewDetail (e.g. "National snapshot · 4 pages"), option, onOption(id), regions[], onToggleRegion(id), note, onNote(text),
  *        onSubmit(), onClose(), sheet (draw the phone bottom sheet instead of the dialog).
+ *        unavailable (why Full snapshot and Regional pack cannot be picked yet; omit when they can).
  * ⚠️ ASSUMPTION: Figma draws "Choose up to 3 regions" but not the picker; picking Regional pack reveals a 16-region checkbox group (max 3) and
  *   Download PDF stays disabled until one region is picked. The phone sheet has no cover-note field (not drawn).
  */
@@ -62,12 +63,14 @@ const DownloadChooseDialog = ({
   onSubmit,
   onClose,
   sheet = false,
+  unavailable,
 }) => {
   const noteId = useId();
   const canSubmit = option !== 'regional' || regions.length > 0;
   const options = DOWNLOAD_OPTIONS.map((o) => ({
     ...o,
     detail: o.id === 'view' ? viewDetail : o.detail,
+    unavailable: o.id === 'view' ? undefined : unavailable,
   }));
 
   if (sheet) {
@@ -88,8 +91,9 @@ const DownloadChooseDialog = ({
               checked={option === o.id}
               onChange={onOption}
               title={o.label}
-              detail={o.sheet}
+              detail={o.id === 'view' ? viewDetail.split(' · ').pop() : o.sheet}
               compact
+              unavailable={o.unavailable}
             />
           ))}
         </fieldset>
@@ -100,7 +104,6 @@ const DownloadChooseDialog = ({
           type="button"
           variant="primary"
           size="sm"
-          className={PRIMARY_BUTTON}
           disabled={!canSubmit}
           onClick={onSubmit}
           className={classNames(PRIMARY_BUTTON, 'w-full')}
@@ -152,6 +155,7 @@ const DownloadChooseDialog = ({
             onChange={onOption}
             title={o.label}
             detail={o.detail}
+            unavailable={o.unavailable}
           />
         ))}
       </fieldset>

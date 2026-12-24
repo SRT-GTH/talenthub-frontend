@@ -3,6 +3,9 @@ import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { classNames } from '../../../../utils/classNames.js';
 import { debug } from '../../../../utils/debug.js';
+import Button from '../../../ui/Button.jsx';
+import { AgencyArrowRightIcon } from '../agencyIcons.jsx';
+import { DistrictsShieldIcon } from '../districts/districtsIcons.jsx';
 import { useAgencyCount } from '../useAgencyOverview.js';
 import { FILTER_DEFINITIONS, filterOptionLabel } from '../../publicData/ui/data/uiData.js';
 import { FILTER_KEYS } from '../agencyState.js';
@@ -328,7 +331,7 @@ const MoreFiltersDrawer = ({ data, tooFew: forcedTooFew }) => {
         aria-modal="true"
         aria-labelledby="mf-title"
         tabIndex={-1}
-        className="absolute inset-x-0 bottom-0 flex max-h-[92dvh] flex-col rounded-t-[20px] bg-white font-sans shadow-[0_-8px_32px_rgba(0,0,0,0.16)] outline-none md:inset-y-0 md:right-0 md:left-auto md:max-h-none md:w-[490px] md:rounded-none md:shadow-[-8px_0_32px_rgba(0,0,0,0.16)] lg:h-[min(1065px,100dvh)] lg:rounded-bl-[20px] lg:w-[560px]"
+        className="absolute inset-x-0 bottom-0 flex max-h-[92dvh] flex-col rounded-t-[20px] bg-white font-sans shadow-[0_-8px_32px_rgba(0,0,0,0.16)] outline-none md:inset-y-0 md:right-0 md:left-auto md:max-h-none md:w-[490px] md:rounded-none md:rounded-l-[20px] md:shadow-[-8px_0_32px_rgba(0,0,0,0.16)] lg:h-[min(1065px,100dvh)] lg:w-[560px]"
       >
         <span
           aria-hidden="true"
@@ -482,32 +485,31 @@ const MoreFiltersDrawer = ({ data, tooFew: forcedTooFew }) => {
             </p>
           )}
           <p className="m-0 flex items-center gap-[6px] text-[12px] leading-[15px] text-[#575755]">
-            <span
-              aria-hidden="true"
-              className="size-[12px] shrink-0 rounded-full border border-solid border-[#70706e]"
-            />
+            <DistrictsShieldIcon className="size-[16px] shrink-0 text-[#575755]" />
             <span>
               Groups under 5 stay hidden
               <span className="max-lg:hidden">, even after filters are combined</span>.
             </span>
           </p>
-          <div className="flex gap-[12px] pt-[4px]">
+          <div className="flex items-center justify-between gap-[12px] pt-[4px]">
             <button
               type="button"
               onClick={clearAll}
-              className="h-[44px] cursor-pointer rounded-[14px] border-2 border-solid border-[#c1d4c4] bg-[#e1eae2] px-[22px] font-sans text-[16px] font-bold text-[#165d3a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
+              className="h-[52px] shrink-0 cursor-pointer rounded-[14px] border-2 border-solid border-[#c1d4c4] bg-[#e1eae2] px-[34px] max-lg:px-[24px] font-sans text-[16px] font-bold text-[#165d3a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
             >
               Clear all
             </button>
-            <button
+            <Button
               type="button"
+              variant="primary"
+              size="sm"
               disabled={tooFew}
               onClick={apply}
-              className="h-[44px] flex-1 cursor-pointer rounded-[14px] border-0 bg-[linear-gradient(180deg,#3f7f4c,#2a5730)] px-[18px] font-sans text-[14px] font-semibold text-white shadow-[0_3px_0_#1f4a2b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440] disabled:cursor-not-allowed disabled:opacity-50"
+              rightIcon={<AgencyArrowRightIcon />}
+              className="!px-[16px] !py-[8.5px] max-lg:min-w-0 max-lg:flex-1"
             >
               {tooFew ? 'Show results' : `Show ${formatCount(count)} talents`}
-              <span aria-hidden="true"> →</span>
-            </button>
+            </Button>
           </div>
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { UNAVAILABLE_CLASS, unavailableProps } from '../../../../utils/unavailable.js';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { classNames } from '../../../../utils/classNames.js';
@@ -21,7 +22,7 @@ const HelpArticle = ({ article }) => {
   const [vote, setVote] = useState(null);
   log('render', { title: article.title, vote });
   return (
-    <div className="mx-auto flex w-full max-w-[1329px] flex-col gap-[24px] pt-[clamp(0px,0.7vw,12px)]">
+    <div className="mx-auto flex w-full max-w-[1329px] flex-col gap-[24px]">
       <div className="flex flex-col gap-[3px]">
         <h1 className="m-0 font-sans text-[clamp(26px,1.97vw,34px)] leading-[1.2] font-semibold tracking-[-0.68px] text-[#1c2a21]">
           {article.title}
@@ -97,8 +98,8 @@ const HelpArticle = ({ article }) => {
               <button
                 key={r.label}
                 type="button"
-                onClick={() => log('related (no article designed yet):', r.label)}
-                className="cursor-pointer border-0 bg-transparent p-0 text-left text-[13px] font-semibold text-[#387440] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
+                className={`border-0 bg-transparent p-0 text-left text-[13px] font-semibold text-[#387440] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440] ${UNAVAILABLE_CLASS}`}
+                {...unavailableProps('This guide is not written yet.')}
               >
                 {r.label}
               </button>

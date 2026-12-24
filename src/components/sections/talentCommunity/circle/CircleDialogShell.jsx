@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useLocation } from 'react-router-dom';
 import { createPortal } from 'react-dom';
 import { classNames } from '../../../../utils/classNames.js';
 import { debug } from '../../../../utils/debug.js';
@@ -32,6 +33,7 @@ const CircleDialogShell = ({
   onClose,
   children,
 }) => {
+  const isRecruiter = useLocation().pathname.startsWith('/recruiter');
   const ref = useRef(null);
   useEffect(() => {
     log('dialog mount', titleId);
@@ -40,7 +42,8 @@ const CircleDialogShell = ({
     open: true,
     dialogRef: ref,
     onEscape: onClose,
-    initialFocus: () => ref.current,
+    // Recruiter: focus starts in the note box when the dialog has one (Figma RC-NW02 draws its focus halo); otherwise on the card.
+    initialFocus: () => (isRecruiter && ref.current?.querySelector('textarea')) || ref.current,
     lockScroll: true,
   });
   return createPortal(
@@ -58,7 +61,8 @@ const CircleDialogShell = ({
         aria-labelledby={titleId}
         tabIndex={-1}
         className={classNames(
-          'relative m-auto flex w-full flex-col rounded-[24px] p-[24px] outline-none',
+          // No ring round the whole card (none is drawn); its controls keep their own focus ring.
+          'relative m-auto flex w-full flex-col rounded-[24px] p-[24px] outline-none focus-visible:!outline-none',
           CARD_CHROME
         )}
         style={{ maxWidth: width, gap }}

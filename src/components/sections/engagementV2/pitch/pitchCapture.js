@@ -3,7 +3,7 @@ import { debug } from '../../../../utils/debug.js';
 
 const log = debug('pitchCapture');
 
-/* Recording auto-stops here (the design's "up to 60 seconds"); the backend accepts 15–120 s (see videoPitch.api.js). */
+/* Recording auto-stops here. Owner decision 2026-12-20: follow Figma ("up to 60 seconds"), not the user stories (90 s); the backend accepts 15–120 s (see videoPitch.api.js). */
 export const MAX_PITCH_SECONDS = 60;
 
 /*

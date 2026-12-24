@@ -4,7 +4,7 @@ import { endSession } from '../../../../services/auth.api.js';
 import { debug } from '../../../../utils/debug.js';
 import LiveSettingsStatus from '../../talentSettings/LiveSettingsStatus.jsx';
 import { useLiveSettings } from '../../talentSettings/useLiveSettings.js';
-import { resetParentLive, useParentLiveMode, useParentMe } from '../live/parentLive.js';
+import { resetParentLive, useParentLiveMode } from '../live/parentLive.js';
 import SettingsAccessibility from '../../talentSettings/SettingsAccessibility.jsx';
 import SettingsLanguage from '../../talentSettings/SettingsLanguage.jsx';
 import SettingsLayout from '../../talentSettings/SettingsLayout.jsx';
@@ -53,18 +53,14 @@ const SettingsPage = () => {
   const { pathname, search } = useLocation();
   const liveMode = useParentLiveMode();
   const live = useLiveSettings({ enabled: liveMode });
-  const me = useParentMe();
-  const [byeName, setByeName] = useState('');
   const [closeError, setCloseError] = useState(null);
   log('render', { tab: st.tab, modal: st.modal, result: st.result, live: live?.status ?? 'demo' });
 
   const logOut = async () => {
-    const first = live?.overview?.account?.firstName || me.data?.parent?.firstName || '';
     log('log out', { live: Boolean(live) });
     // Ends the session on the server, then clears this browser (every role does the same: ADR-08; waits at most 8 s).
     await endSession();
     resetParentLive();
-    setByeName(first);
     st.update({ modal: null, state: 'logged-out' }, { replace: true });
   };
 
@@ -77,15 +73,13 @@ const SettingsPage = () => {
   };
 
   // After a log out the session is gone, so the logged-out card stands without the parent chrome (ADR-08).
-  if (st.result === 'logged-out')
-    return <ParentLoggedOut name={byeName} onLogIn={() => navigate('/login')} />;
+  if (st.result === 'logged-out') return <ParentLoggedOut onLogIn={() => navigate('/login')} />;
 
   if (st.result) {
     return (
       <ParentFrame active="settings" sidebar="linked" dimSidebar>
         <SettingsResult
           kind={st.result}
-          name={st.result === 'logged-out' ? byeName : ''}
           onLogIn={() => navigate('/login')}
           onCareer={() => navigate('/home')}
           onUndo={() => st.update({ state: null, tab: 'data' }, { replace: true })}
@@ -100,6 +94,7 @@ const SettingsPage = () => {
   return (
     <ParentFrame active="settings" sidebar="linked">
       <SettingsLayout
+        flush
         settings={{ section: st.tab }}
         items={NAV}
         hrefFor={hrefFor}

@@ -17,6 +17,7 @@ import FilterSheet from '../../components/sections/publicData/ui/FilterSheet.jsx
 import MobileActionBar from '../../components/sections/publicData/ui/MobileActionBar.jsx';
 import TodayStrip from '../../components/sections/publicData/ui/TodayStrip.jsx';
 import RegionalMapCard from '../../components/sections/publicData/map/RegionalMapCard.jsx';
+import useOnlineStatus from '../../components/sections/publicData/status/useOnlineStatus.js';
 import { debug } from '../../utils/debug.js';
 
 const log = debug('PublicOverviewPage');
@@ -49,6 +50,7 @@ const FRESHNESS = { loading: { label: 'Updated 3 h ago · Refreshing', tone: 're
 const PublicOverviewPage = () => {
   const data = usePublicDataState();
   const navigate = useNavigate();
+  const online = useOnlineStatus();
   const { status, overview, retry } = useOverviewData(data.filters, data.state, data.update);
   const filterActions = useOverviewFilters(data);
 
@@ -78,6 +80,7 @@ const PublicOverviewPage = () => {
       <div className="flex flex-col gap-[16px] overflow-x-clip px-[16px] pt-[16px] pb-[24px] md:gap-[24px] md:px-[28px] md:pt-[32px] md:pb-[48px] xl:px-[40px]">
         <OverviewPageHeader asOf={asOf} />
         <FilterBar
+          offline={!online}
           filters={data.filters}
           onChange={filterActions.onChange}
           onClearAll={filterActions.onClearAll}
@@ -107,7 +110,7 @@ const PublicOverviewPage = () => {
                 className={HIDE_PHONE_COMPARE}
               />
               {/* the tablet frame (8508:350935) draws no Career interests card; phone and desktop do */}
-              <div className="min-w-0 md:max-xl:hidden">
+              <div className="grid min-w-0 md:max-xl:hidden">
                 <OverviewInterestsCard
                   interests={overview.interests}
                   loading={status === 'loading'}
@@ -129,7 +132,7 @@ const PublicOverviewPage = () => {
                 count={overview.count}
               />
             </div>
-            <TodayStrip stats={overview.today} />
+            <TodayStrip stats={overview.today} dimmed={!online} />
           </>
         )}
       </div>

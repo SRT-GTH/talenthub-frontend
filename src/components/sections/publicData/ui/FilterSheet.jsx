@@ -168,10 +168,15 @@ const FilterSheet = ({
                     <button
                       type="button"
                       aria-expanded={Boolean(isOpenGroup)}
+                      aria-label={isOpenGroup ? undefined : `${extra} more ${d.label}`}
                       onClick={() => setExpanded((x) => ({ ...x, [d.key]: !x[d.key] }))}
                       className="min-h-[34px] cursor-pointer rounded-full border border-solid border-[#e7e7e7] bg-white px-[14px] py-[8px] text-[13px] leading-[16px] font-medium text-[#1c2a21] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
                     >
-                      {isOpenGroup ? 'Show fewer' : `+${extra} more`}
+                      {isOpenGroup
+                        ? 'Show fewer'
+                        : d.key === 'interest'
+                          ? `+${extra}`
+                          : `+${extra} more`}
                     </button>
                   )}
                 </div>

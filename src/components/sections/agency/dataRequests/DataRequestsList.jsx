@@ -12,6 +12,7 @@ import {
 import { agencyDataRequests } from '../../../../services/agency.api.js';
 import { useAgencyResource } from '../useAgencyResource.js';
 import { LIST_COPY, SORTS, bannerFor, toRow } from './data/dataRequestsData.js';
+import CaretGlyph from '../../publicData/ui/CaretGlyph.jsx';
 
 const log = debug('DataRequestsList');
 
@@ -207,12 +208,7 @@ const DataRequestsList = ({ data }) => {
                   <option key={s}>{s}</option>
                 ))}
               </select>
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute top-1/2 right-[14px] -translate-y-1/2 text-[12px] text-[#595959]"
-              >
-                ▾
-              </span>
+              <CaretGlyph className="pointer-events-none absolute top-1/2 right-[14px] -translate-y-1/2 text-[#595959]" />
             </label>
             <AgencyButton
               size="xs"

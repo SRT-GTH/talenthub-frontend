@@ -10,10 +10,11 @@ const log = debug('CareerProfileDialog');
 /*
  * CareerProfileDialog — PD-04 "Build your own career profile" (Figma 10037:5838, modal 10037:6574): 560 wide, p28, gap16; the 88px spot and the close button, a 26/600 title, a 14/400 body, a mint
  * card (r16, p16) of three checked points and the buttons on the right: "Not now" (mint, #165d3a label) and "Start with Career Buddy" (primary, 240×52). `?modal=career-profile`.
- * Props: onClose (Not now, the X and Esc), onStart.
+ * Props: onClose (Not now, the X and Esc), onStart, unavailable (a line: signed in, where the account cannot get a career profile yet, so "Start with Career Buddy" stays visible but off and the line says why).
+ * Why: the talent sign-up (/onboarding/start → capture → password) only creates a brand-new account, and POST /users/me/entities adds a talent role without its profile, so neither can build one for an existing parent (wiki/backend-integration-gaps.md).
  */
-const CareerProfileDialog = ({ onClose, onStart }) => (
-  <DialogCard label={CAREER_DIALOG.title} onClose={onClose} width={560} gap={16}>
+const CareerProfileDialog = ({ onClose, onStart, unavailable = '' }) => (
+  <DialogCard label={CAREER_DIALOG.title} onClose={onClose} width={560} gap={16} lift={57}>
     <div className="flex items-start justify-between gap-[16px]">
       <img src={spotProfile} alt="" aria-hidden="true" className="size-[88px] shrink-0" />
       <DialogCloseButton onClose={onClose} />
@@ -30,6 +31,14 @@ const CareerProfileDialog = ({ onClose, onStart }) => (
         </li>
       ))}
     </ul>
+    {unavailable ? (
+      <p
+        role="note"
+        className="m-0 rounded-[12px] bg-[#fff7e0] px-[14px] py-[10px] text-[13px] leading-[17px] text-[#1c2a21]"
+      >
+        {unavailable}
+      </p>
+    ) : null}
     <div className="flex flex-wrap items-center justify-end gap-[12px] pt-[2px]">
       <button
         type="button"
@@ -40,6 +49,7 @@ const CareerProfileDialog = ({ onClose, onStart }) => (
       </button>
       <Button
         size="sm"
+        disabled={Boolean(unavailable)}
         onClick={() => {
           log('start with Career Buddy');
           onStart?.();

@@ -1,8 +1,10 @@
 import { useCallback } from 'react';
+import { Navigate } from 'react-router-dom';
 import { usePublicDataState } from '../../components/sections/publicData/publicDataState.js';
 import ReportViewer from '../../components/sections/publicData/share/report/ReportViewer.jsx';
 import { REPORT_PAGE_COUNT } from '../../components/sections/publicData/share/data/shareData.js';
 import { debug } from '../../utils/debug.js';
+import { showSample } from '../../utils/sampleMode.js';
 
 const log = debug('PublicReportPage');
 
@@ -25,6 +27,8 @@ const PublicReportPage = () => {
   log('mount', { page });
   const { update } = data;
   const onPage = useCallback((n) => update({ page: n }, { replace: true }), [update]);
+  // The eight pages hold sample figures only, so a real visitor goes to the download dialog, which prints the live view.
+  if (!showSample()) return <Navigate to="/data/overview?modal=download" replace />;
   return <ReportViewer page={page} onPage={onPage} />;
 };
 

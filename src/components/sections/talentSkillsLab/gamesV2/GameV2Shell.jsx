@@ -49,6 +49,7 @@ const PRACTICE_NOTE = 'Practice games are never shown to recruiters.';
 const GameV2Shell = ({
   name,
   subtitleLead,
+  rankedNote = 'Ranked play counts to your profile',
   subtitle: subtitleOverride,
   sticker: stickerOverride,
   progress,
@@ -102,13 +103,14 @@ const GameV2Shell = ({
   const openHelp = () => g.update({ help: '1' });
   const subtitle =
     subtitleOverride ??
-    `${subtitleLead} · ${
-      ranked ? 'Ranked play counts to your profile' : 'Practice doesn’t count to your profile'
-    }`;
+    `${subtitleLead} · ${ranked ? rankedNote : 'Practice doesn’t count to your profile'}`;
   const sticker = stickerOverride !== undefined ? stickerOverride : ranked ? 'RANKED' : 'PRACTICE';
 
   return (
-    <div className="flex min-h-screen min-h-dvh flex-col bg-[#f8f8f4] playful:bg-[linear-gradient(180deg,#fbf6ea_0%,#f4f6ec_100%)]">
+    <div
+      data-eng-page=""
+      className="flex min-h-screen min-h-dvh flex-col bg-[#f8f8f4] playful:bg-[linear-gradient(180deg,#fbf6ea_0%,#f4f6ec_100%)]"
+    >
       <LabTopBar onSaveExit={leave} onHelp={openHelp} />
       <LabHeaderBar
         title={`Skills Lab · ${name}`}

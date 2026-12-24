@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { debug } from '../../../../utils/debug.js';
+import { showSample } from '../../../../utils/sampleMode.js';
 import DigestDialog from './DigestDialog.jsx';
 import DownloadDialog from './DownloadDialog.jsx';
 import PrintHost from './PrintHost.jsx';
 import ShareDialog from './ShareDialog.jsx';
 import ShareToast from './ShareToast.jsx';
+import { readShareFilters } from './shareUrl.js';
 
 const log = debug('PublicDataModals');
 
@@ -34,6 +36,9 @@ const log = debug('PublicDataModals');
  *   toast=copied                  the "Link copied" toast on the page (8.1.2b)       preview=1  link-unfurl specimen (8.8.2b)
  *   print=1                       the A4 print layout of scope.reportKind drawn full-screen over the page (8.2.1h / 8.5.1e); Esc leaves it
  *
+ * FIGURES: a real visitor shares and prints the live figures; the Figma sample figures, names and notes are drawn only when showSample()
+ * allows it (?demo=1, a demo session, Site copy preview).
+ *
  * BEHAVIOUR: focus trap, Esc, scrim click and scroll lock (useDialogBehaviour); focus returns to the element that opened the dialog;
  * phones (< 768px) get the drawn bottom sheets (Share / Download), and the Web Share API when the phone and the gesture allow it.
  */
@@ -43,7 +48,9 @@ const CLEARED_STATES = ['fallback', 'generating', 'failed', 'success'];
 const PublicDataModals = ({ data, scope }) => {
   const { modal, state, params, update } = data;
   const openerRef = useRef(null);
-  const [printKind, setPrintKind] = useState(null);
+  const [print, setPrint] = useState(null);
+  const sample = showSample();
+  const filters = useMemo(() => readShareFilters(params), [params]);
 
   const toastCopied = params.get('toast') === 'copied';
   const printScreen = params.get('print') === '1';
@@ -92,11 +99,11 @@ const PublicDataModals = ({ data, scope }) => {
   const dismissToast = useCallback(() => update({ toast: null }, { replace: true }), [update]);
   const undoToast = useCallback(() => update({ toast: null, modal: 'share' }), [update]);
 
-  const startPrint = useCallback((kind) => {
+  const startPrint = useCallback((kind, extra = {}) => {
     log('print', kind);
-    setPrintKind(kind);
+    setPrint({ kind, ...extra });
   }, []);
-  const endPrint = useCallback(() => setPrintKind(null), []);
+  const endPrint = useCallback(() => setPrint(null), []);
   const endPrintScreen = useCallback(() => update({ print: null }, { replace: true }), [update]);
 
   const shareFromDownload = useCallback(
@@ -120,8 +127,26 @@ const PublicDataModals = ({ data, scope }) => {
       ) : null}
       {modal === 'digest' ? <DigestDialog data={data} onClose={close} /> : null}
       {toastCopied ? <ShareToast onUndo={undoToast} onDismiss={dismissToast} /> : null}
-      {printScreen ? <PrintHost kind={reportKind} mode="screen" onDone={endPrintScreen} /> : null}
-      {printKind ? <PrintHost kind={printKind} mode="print" onDone={endPrint} /> : null}
+      {printScreen ? (
+        <PrintHost
+          kind={reportKind}
+          mode="screen"
+          sample={sample}
+          filters={filters}
+          onDone={endPrintScreen}
+        />
+      ) : null}
+      {print ? (
+        <PrintHost
+          kind={print.kind}
+          mode="print"
+          sample={sample}
+          filters={filters}
+          printData={print.data}
+          note={print.note}
+          onDone={endPrint}
+        />
+      ) : null}
     </>
   );
 };

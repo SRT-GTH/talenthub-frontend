@@ -99,7 +99,7 @@ const SpecificsEditor = ({ area, specifics, onAdd, onRemove }) => {
                     log('add suggestion', s);
                     onAdd(s);
                   }}
-                  className={`inline-flex min-h-[32px] cursor-pointer items-center gap-[5px] rounded-full border border-solid border-[#e7e7e7] bg-white py-[7px] pr-[12px] pl-[10px] font-sans text-[13px] font-medium leading-[16px] text-[#1c2a21] max-lg:text-[12px] ${FOCUS_RING}`}
+                  className={`inline-flex min-h-[32px] cursor-pointer items-center gap-[5px] rounded-full border border-dashed border-[#e7e7e7] bg-white py-[7px] pr-[12px] pl-[10px] font-sans text-[13px] font-medium leading-[16px] text-[#1c2a21] max-lg:text-[12px] ${FOCUS_RING}`}
                 >
                   <span className="text-[13px] text-[#387440]">
                     <Icons.PlusIcon />
@@ -157,7 +157,7 @@ const InterestCard = ({
             </h3>
             {primary ? (
               <span
-                className={`inline-flex items-center rounded-full border border-solid border-[rgba(28,42,33,0.12)] bg-[#387440] px-[10px] py-[4px] font-sans text-[11px] font-semibold leading-[13px] text-[#1c2a21] playful:border-[#1c2a21] max-lg:text-[12px]`}
+                className={`inline-flex items-center rounded-full border border-solid border-[rgba(28,42,33,0.12)] bg-[#387440] px-[10px] py-[4px] font-sans text-[11px] font-semibold leading-[13px] text-white playful:border-[#1c2a21] max-lg:text-[12px]`}
               >
                 Primary
               </span>

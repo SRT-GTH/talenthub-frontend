@@ -27,6 +27,8 @@ import iconWhatsapp from '../../../assets/notifications/help/whatsapp.svg';
 import iconPlay from '../../../assets/notifications/help/play.svg';
 import iconArrow from '../../../assets/notifications/help/arrow-right.svg';
 import spotSearch from '../../../assets/talent-settings/help/spot-search-no-results.svg';
+import { UNAVAILABLE_CLASS, unavailableProps } from '../../../utils/unavailable.js';
+import { withDemoFlag } from '../talentHome/talentShellData.js';
 
 const log = debug('HelpPopoverFlow');
 
@@ -96,11 +98,11 @@ const TALENT_DATA = {
 
 const HelpPopoverFlow = ({ home, flow, q, pos, cardRef, close, data = TALENT_DATA }) => {
   const { copy, pageRows, popularRows, search: searchHelpFn, defaultQuery, helpRoute } = data;
+  const talent = data === TALENT_DATA; // the recruiter set passes its own `data` and `onAsk`
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [params] = useSearchParams();
   const onHelpPage = pathname === helpRoute;
-  const talent = data === TALENT_DATA;
 
   // Talent "For this page": the page the pop-over is open on, or the Help centre topic it was opened from.
   const topic = talent ? HS_TOPICS.find((t) => t.id === params.get('topic')) : null;
@@ -158,7 +160,7 @@ const HelpPopoverFlow = ({ home, flow, q, pos, cardRef, close, data = TALENT_DAT
 
   const askBuddy = () => {
     if (data.onAsk) data.onAsk();
-    else if (talent) navigate(BUDDY_ROUTE);
+    else if (talent) navigate(withDemoFlag(BUDDY_ROUTE));
     else log('ask buddy');
   };
 
@@ -264,19 +266,22 @@ const HelpPopoverFlow = ({ home, flow, q, pos, cardRef, close, data = TALENT_DAT
               >
                 {copy.buddy}
               </HelpButton>
-              {/* Shown only once a WhatsApp support number is configured (helpArticles.js). */}
-              {whatsapp && (
-                <HelpButton
-                  size="md"
-                  className="min-w-px flex-1"
-                  icon={
-                    <img src={iconWhatsapp} alt="" aria-hidden="true" className="size-[20px]" />
-                  }
-                  onClick={() => window.open(whatsapp, '_blank', 'noopener,noreferrer')}
-                >
-                  {copy.whatsapp}
-                </HelpButton>
-              )}
+              {/* Opens WhatsApp once a support number is configured (helpArticles.js); until then it says why it can't. */}
+              <HelpButton
+                size="md"
+                className="min-w-px flex-1"
+                icon={<img src={iconWhatsapp} alt="" aria-hidden="true" className="size-[20px]" />}
+                onClick={() =>
+                  whatsapp
+                    ? window.open(whatsapp, '_blank', 'noopener,noreferrer')
+                    : log('whatsapp')
+                }
+                unavailable={
+                  talent && !whatsapp ? 'WhatsApp support isn’t available yet' : undefined
+                }
+              >
+                {copy.whatsapp}
+              </HelpButton>
             </div>
           </>
         )}
@@ -355,7 +360,11 @@ const HelpPopoverFlow = ({ home, flow, q, pos, cardRef, close, data = TALENT_DAT
               }
               className={classNames(
                 'flex w-full cursor-pointer items-center justify-center font-sans text-[13px] font-semibold leading-[1.2] text-[#387440]',
-                FOCUS_RING
+                FOCUS_RING,
+                talent && UNAVAILABLE_CLASS
+              )}
+              {...unavailableProps(
+                talent ? 'Suggesting an article isn’t available yet' : undefined
               )}
             >
               {copy.suggest}

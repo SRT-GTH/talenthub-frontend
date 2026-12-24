@@ -23,9 +23,9 @@ export const OPPORTUNITY_COPY = {
   moreMatches:
     'There are more roles that fit you. Open Matched to you in Opportunities to see all of them, or tell me what to narrow down.',
   addSkill: 'Tell me the skill you have and I’ll add it to your profile.',
-  viewOpportunity: 'View opportunity',
+  viewOpportunity: 'View & apply',
+  saveUnavailable: 'Save from the opportunity page',
   whyThisMatch: 'Why this match?',
-  jobTag: 'Job opportunity',
 };
 
 export const OPEN_TO_CHIPS = [
@@ -44,62 +44,64 @@ export const MATCH_FOLLOW_UP_CHIPS = ['Why these 3?', 'Show more matches'];
 
 export const OPPORTUNITY_MATCHES = [
   {
-    id: 'accra-tech-data-analyst-intern',
-    company: 'Accra Tech Ltd',
-    logo: accraTechMark,
-    title: 'Data Analyst Intern',
-    closes: 'Closes 04 Nov',
-    facts: ['Accra · Hybrid', 'Internship', 'GHS 2,500–3,500 / mo'],
-    match: 80,
-    meter: 301 / 364,
+    id: 'ipmc-junior-python-instructor',
+    company: 'IPMC Ghana',
+    logo: ipmcLogo,
+    title: 'Junior Python Instructor',
+    closes: 'Closes tomorrow',
+    facts: ['Accra · On-site', 'Internship', 'Unpaid'],
+    match: 86,
     keySkills: '2 of 3 key skills',
     skills: [
       { name: 'Python', have: true },
-      { name: 'Excel', have: true },
-      { name: 'Power-BI', have: false },
+      { name: 'Mentoring', have: true },
+      { name: '3 yrs teaching', have: false },
     ],
-    // Existing finished Talent Jobs J-02 detail (public company).
-    detailPath: '/job-postings?job=data-analyst',
+    learn: { label: 'Add tutoring to your profile', to: '/profile/filling/skills' },
+    // This role's public posting detail.
+    detailPath: '/opportunity-guidance/job?job=ipmc-junior-python-instructor',
   },
   {
     id: 'microsoft-design-intern',
     company: 'Microsoft Corporation',
     logo: microsoftLogo,
     title: 'Design Intern',
-    closes: 'Closes 30 Oct',
-    facts: ['Kasoa · Remote', 'Internship', 'GHS 2,500–3,500 / mo'],
+    closes: 'Closes 30 Oct · 3 days left',
+    facts: ['Kasoa · Remote', 'Internship', 'GHS 2,500–3,500/mo'],
     match: 82,
-    meter: 310 / 364,
     keySkills: '2 of 3 key skills',
     skills: [
       { name: 'Figma', have: true },
       { name: 'Photoshop', have: true },
       { name: 'Framer', have: false },
     ],
+    learn: { label: 'Learn Framer in Skills Lab · 2 h', to: '/skills-lab' },
+    signal: 'A recruiter here viewed your profile',
     // ⚠️ ASSUMPTION: no detail frame for this role; opens the Matched to you list.
     detailPath: '/job-postings',
   },
   {
-    id: 'ipmc-junior-python-instructor',
-    company: 'IPMC Ghana',
-    logo: ipmcLogo,
-    title: 'Junior Python Instructor',
-    closes: 'Closes Tomorrow',
-    facts: ['Accra · On-site', 'Internship', 'Unpaid'],
-    match: 44,
-    meter: 165 / 364,
+    id: 'accra-tech-data-analyst-intern',
+    company: 'Accra Tech Ltd',
+    logo: accraTechMark,
+    title: 'Data Analyst Intern',
+    closes: 'Closes 04 Nov · 8 days left',
+    facts: ['Accra · Hybrid', 'Internship', 'GHS 2,500–3,500/mo'],
+    match: 80,
     keySkills: '2 of 3 key skills',
     skills: [
       { name: 'Python', have: true },
-      { name: 'Mentoring', have: true },
-      { name: '3-years teaching experience', have: false },
+      { name: 'Excel', have: true },
+      { name: 'Power BI', have: false },
     ],
-    // Figma J-02 variant 9222:120257 (this role's public posting detail).
-    detailPath: '/opportunity-guidance/job?job=ipmc-junior-python-instructor',
+    learn: { label: 'Learn Power BI in Skills Lab · 3 h', to: '/skills-lab' },
+    signal: 'You’re in this recruiter’s top matches',
+    // Existing finished Talent Jobs J-02 detail (public company).
+    detailPath: '/job-postings?job=data-analyst',
   },
 ];
 
-// Card 1's reply as drawn (it names IPMC Ghana and 86% although card 1 is Accra Tech 80%: Figma inconsistency, kept).
+// Card 1's reply as drawn.
 export const CARD_ONE_WHY = {
   text: 'You’re an 86% match for IPMC Ghana Intern:',
   bullets: [

@@ -540,15 +540,14 @@ const TalentArticleView = ({ settings }) => {
             >
               {ARTICLE_COPY.stuck.buddy}
             </HelpButton>
-            {whatsapp && (
-              <HelpButton
-                className="w-full"
-                icon={<HelpWhatsappInkIcon className="size-[20px]" />}
-                onClick={() => window.open(whatsapp, '_blank', 'noopener,noreferrer')}
-              >
-                {ARTICLE_COPY.stuck.whatsapp}
-              </HelpButton>
-            )}
+            <HelpButton
+              className="w-full"
+              icon={<HelpWhatsappInkIcon className="size-[20px]" />}
+              onClick={() => window.open(whatsapp, '_blank', 'noopener,noreferrer')}
+              unavailable={whatsapp ? undefined : 'WhatsApp support isn’t available yet'}
+            >
+              {ARTICLE_COPY.stuck.whatsapp}
+            </HelpButton>
             <HelpButton
               className="w-full"
               icon={<HelpMailInkIcon className="size-[20px]" />}

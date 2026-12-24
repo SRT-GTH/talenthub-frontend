@@ -1,3 +1,287 @@
+## [2026-12-23] fix | Agency, admin and public screens re-checked against Figma after the merge
+
+- ✅ VERIFIED by eye: 415 frames listed (108 public, 192 admin, 115 agency); 8 have no route (superseded v1 pages and design boards), the other 407 were put beside their export. Verdicts: `D:/talenthub-figma/aap/frames.json`; summaries in `public-data.md`, `admin.md`, `agency.md`.
+- **The merge had broken:** the admin communities page (crash) and the drawn Site copy editor states.
+- **Fixed most widely:** bundled font on public and admin, page backgrounds, live figures in share / download / print, phone and tablet overlaps, reasons on controls that cannot work.
+- **Parent home loading note:** a signed-in parent opening `/parent?state=loading` could read the sample names "Abena and Elliot". The names now live in `parentLoadingText.js` behind sample mode, and `session-sample.test.mjs` checks that rule.
+- **Shared, opt-in:** `DashboardPageBackground` `variant="plain"`, `BarRow` `valueWidth="wide"`. **Shared for all:** `TrendChart` label spacing, `StackedBar` shows shares from 5 %.
+- **New mocked specs:** `public-data-live` (7), `admin-agency-figma` (10). Nothing was run against a real backend.
+
+## [2026-12-23] fix | Institution bulk onboarding against Figma, approval rule, mocked tests
+
+- ✅ VERIFIED by eye: 42 institution frames beside their Figma export: 6 fixed to match, 36 differ on purpose with a reason each. 3 undecided-design frames only reported. Verdicts: `D:/talenthub-figma/institution-bulk/frames.json`; summary in `institution.md`.
+- **Fixed:** stepper, headings, photo panel, dialogs, template sheet, validate, confirm and report layout; grey buttons until a step is valid; code dialog rebuilt (15 minute timer, tries left, a refused code must be changed first); district no longer lost when returning to step 1.
+- **"I have my file ready" → accreditation is intended** (the backend refuses the import before approval). The accreditation page now says the class list upload is what waits and links back to the template.
+- **Failed saves show inside the dialog:** bulk certificates (was hidden behind it), reject a record and ask for more (closed and lost the typed text).
+- **Shared:** `Captions` got an opt-in `step` variant; `OnboardingPanel` unchanged.
+- **New mocked specs:** `institution-dialogs` (29) and `institution-bulk-mocked` (14). `helpers/institution.js` selectors follow the new placeholders; the live specs that use it were not run.
+- Backend gaps added: older bulk endpoint has no approval check, no "finished" email, no SMS codes, no published legal text.
+
+## [2026-12-23] fix | Parent portal: last Figma re-check
+
+- ✅ VERIFIED by eye: 82 parent frames put beside their Figma export (69 "real-fix" plus 13 never re-viewed): 9 match, 52 fixed, 19 differ and are kept, 2 open. Verdict and note per frame: `final_status` / `final_note` in `D:/talenthub-figma/parent-rc/frames.json`.
+- **Fixed:** sign-up header gaps, button positions and code dialog; dialog positions; wallet, settings, evaluate and milestone spacing; neutral limits shield; Career Buddy hero, grey chat pane, 616px panel, stepper and ward dialogs (parent only).
+- **Shared files:** `Toast` `scrim` (default on), `OnboardingPanel` `panelWidth`, `DialogCard` `lift` (from 640px up, fades to 0 on short windows), `SettingsLayout` `flushTop` renamed `flush` (parent only). Talent home: arrow on "Continue: Portfolio"; the unavailable "Set up my career profile" button now looks disabled.
+- ❓ NEEDS-CLARIFICATION, talent home as Emma: "View role" (first card), "Add my project" and "Browse 18 matches" are solid with an arrow in the parent file (`10036:531`, `10036:142934`) and pale in the talent file (`8097:6075`, `8097:6467`). Left pale. The page is mint in both files and cream in the app.
+- ❓ NEEDS-CLARIFICATION, talent Career Buddy: its own frames (`5132:43308`, `5264:48150`) draw the same 616px panel and grey pane as the parent's; the talent page still has the narrower panel and lighter pane.
+
+## [2026-12-23] fix | Recruiter leftovers: points sticker, plan glow, navbar dimming, D07 card
+
+- **"+50 pts" sticker removed for recruiters only** (Milestone unlocked, RC-C09): Gubli's decision. Talents keep it. Covered by `talent-milestone-sticker.spec.js` (talent shows it, recruiter does not) and the RC-C09 test. **Other points wording a recruiter can still see, left in place for Gubli to decide (all sample-data / demo screens, none for a signed-in recruiter):** "+10 pts" on the club-joined toast (RC-C05, `CommunityFeedParts`), "+100 pts" on the "is live" toast (`CommunityOwnerPage`, demo only), "+20 pts each" in Grow your network on the demo network page (`circleData.js`; live drops it), the "+20 XP per helpful answer" sticker on the Clubs header art (Playful only). No streak, level or XP counter is drawn in the recruiter shell.
+- **Plan page glow:** the plan frames (7374:6764 / 7012 / 7258) draw a red-tinted glow on the left and the gold glow on the right; `DashboardPageBackground` got `variant="onboarding-plan"` (4.7 % to 3.8 %). Our top-left green is a little stronger than Figma's. Image checked.
+- **Navbar dimming:** the recruiter sign-up dialogs now dim the navbar and stepper like Figma. `TalentOnboardingLayout` already did this for talent paths after the talent pass; `/onboarding/recruiter` joined them. Talent paths take the same branch as before. Six dialog frames re-captured and looked at.
+- **D07 built:** a real trigger exists. A signed-in talent opening any `/recruiter/...` page used to be moved silently to their home; now `RecruitersOnlyNotice` shows "403 · Recruiters only / This dashboard is for recruiters", "Go to my dashboard" and a real 5 second countdown, then moves them (`SignInGate`; only for a talent on `/recruiter`, other mismatches still redirect at once). The frame draws the recruiter sidebar behind the card; we show the card on the plain background, because a talent has no recruiter shell. Spec `recruiter-wrong-account.spec.js` (mocked talent session, writes blocked).
+- **10117:50053** was compared on the wrong route. Right route: `/recruiter/job-screening?job=product-designer&dropdown=experience&dropdownItem=2-5` (3.0 %): the open menu matches; the rest differs only in sample job data (selected "5-10 Years", 128 applicants, design copy).
+- **D52 / D71 / D72** re-viewed: D71 and D72 match; D52 showed a green "Uploading..." button where Figma draws it ghost and disabled, fixed.
+- **Talent-pass shared pieces:** 131 recruiter frames that use them (onboarding, messages, notifications, community, profile, get-started) re-captured: none got worse than 0.5 points; messages (22) and notifications were looked at as images. T-MSG-01 needs no work (copy of the talent Messages v2). The 7958:162080 toast stays open.
+- **Tests (mocked data unless noted):** 134 specs in the recruiter set (without Settings) plus login, onboarding-adult, onboarding-minor, talent-onboarding-live and the milestone spec: 133 pass, `login > logs in with an email` failed once under load (it uses the staging backend) and passed alone; Settings specs: 45 pass; the sign-in spec ran signed in with mocked GETs. Lint and Prettier clean.
+
+## [2026-12-23] fix | Talent portal: no control only logs
+
+- ✅ VERIFIED (source scan of every click handler, then eslint and build). A drawn control with nothing behind it now keeps its look, stays focusable, says why (`title`, `aria-disabled`) and does nothing. Shared helper: `src/utils/unavailable.js`.
+- **Wired:** wallet receipt "Report a problem" → Contact support; "Ask Career Buddy" (Help pop-over and help article) → Career Buddy; Help-me-reply "Undo" takes the reply back out of the composer; KYC retake upload row → the same step as "Upload a new photo"; Privacy "Choose per skill" → Skills Lab, Verified tab; sample Explore "See all" (For your matches) → Recommended; sample Job Postings notification actions open the role or the list behind the pop-up.
+- **Unavailable, Wallet:** receipt download and share, connect my bank, how Cycles work, ledger export, how financing works, courses from your matches, save application, withdraw application, loan agreement, scholarships, pay early, change plan, pause payments, loan statement, message employer, raise a dispute, copy details, employer letter, WhatsApp share, payday split, add money, edit goal, move to balance, boosts guide, new pot, statement download, ask for a top up, forgot PIN, add account.
+- **Unavailable, elsewhere:** reply "shorter" / "more formal" / other tones / undrawn ideas, read-aloud speed, "View role" on a request card, writing-help chips, lower-quality card copy, demo certificate share and download, Explore "See all" and sort, change account type and avatar, verified skills PDF, choose per skill, disconnect Google, article feedback, related articles, WhatsApp support, suggest an article, games history, assessment rows with no detail, phone country code, "Invite a friend" after sign-up, Career Buddy edit message (and "Try again" where nothing regenerates).
+- Recruiter, parent and institution behaviour is unchanged (the shared Help and Career Buddy pieces opt in for talent only).
+
+## [2026-12-23] fix | Career Buddy (engagement canvas) re-compared with Figma (both looks)
+
+- ✅ VERIFIED by image; verdicts and notes per frame in `D:/talenthub-figma/talent-rc/buddy/frames.json`, summary in `report.md` there.
+- Fixed: opportunity match cards redrawn as the light "Buddy match card" (IPMC first; save stays visible and disabled with a reason); talent composer says "Write a message…"; welcome eyebrow and card label in Bricolage Grotesque; section and mode card titles in Bricolage; Focused talent bot lines have no bubble; the delete-chat icon badge no longer stretches; the milestone share dialog's two buttons now close it; "Add Experience" in the profile panel is disabled with a reason.
+- Signed-in check: `tests/e2e/talent-buddy-live.spec.js`.
+- ❓ NEEDS-CLARIFICATION: Buddy picks (BP-01 to BP-05) and Buddy games (BG-01 to BG-07) are drawn in Figma and not built.
+- Later the same day (`✅ VERIFIED` by image): Focused escape-room type sizes, hero label on one line, Bricolage headings in the voice picker, opt-out dialog and talent profile panel, voice picker layout, and the game store's "Showing results for" line now follow Figma.
+
+## [2026-12-23] fix | Talent Profile, Job Postings, My Learning and Notifications re-compared with Figma (both looks)
+
+- ✅ VERIFIED by image (contact sheets): 278 comparable frames, all captured and looked at; 123 match, 24 fixed, 131 differ with a note (`D:/talenthub-figma/talent-rc/profile-jobs-learning-notif/frames.json`, summary in `report.md` there).
+- Fixed: job cards (unmatched state, nudge, chips, featured border, saved rows), Browse toggle, quick-check feedback and retry, profile share flow (stickers, PDF privacy note, LinkedIn banner QR), dimmed cards behind the About editor; unavailable buttons now say why.
+- ❓ NEEDS-CLARIFICATION: certificate share / Add to LinkedIn dialogs are drawn but not built (no backend); Figma says "Opportunities", we say "Job Postings".
+
+## [2026-12-23] fix | Talent Home, Wallet and Streak re-compared with Figma (both looks)
+
+- ✅ VERIFIED by image: 190 comparable frames captured and looked at; verdicts and notes in `D:/talenthub-figma/talent-rc/home-wallet-streak/frames.json`, summary in `report.md` there.
+- Fixed: discoverable-state CTAs are the pale tertiary buttons, Playful streak figure on Home, empty wallet behind "Wallet activated" (no tabs; full width with the collapsed rail), W-03 address field width, Cycles tab count behind Redeem, Focused Career Buddy drawer header (white) with the Playful "AI GUIDE" sticker, Stop pill while Buddy is thinking, streak pop-over focus ring and one-line message.
+- ❓ NEEDS-CLARIFICATION: the expanded Career Buddy (NU-05) is not built; Help on `/home` still shows the Notifications questions; the nav streak pill and My Learning chip do not follow `?streak=done|lost|new`.
+
+## [2026-12-23] fix | Skills labs, arcade games and personality games drawn on the profile-building canvas
+
+- ✅ VERIFIED by image: 160 frames (SK-05 to SK-18h, SA-02 to SA-12, PA-03 to PA-12, both looks): 116 fixed, 44 differ with a note (`D:/talenthub-figma/talent-rc/engagement/frames.json`).
+- Routes from the journey (`/profile/filling/...` or `?from=engagement`) now get the "Change input mode" button (opens the existing `ModePickerModal`), and `engagementCanvas.css` gives them the white Playful page, inked cards, answer chips without tick/cross, a one-arrow retake icon, Focused stickers and outline-free map stops. The rules are scoped to `html[data-eng-canvas]`, so the Skills Lab's own screens are unchanged.
+- ❓ NEEDS-CLARIFICATION: Figma writes "Crew" for Kwame Nkrumah Circle on the Trotro Rush map (both canvases); we keep "Circle". Result dialogs draw the footer button behind them enabled; ours is disabled.
+
+## [2026-12-23] fix | Talent sign-up and log-in (18+ and under 18) re-compared with Figma (both looks)
+
+- ✅ VERIFIED by image (contact sheets): 316 comparable frames, all captured and looked at; 4 match, 109 fixed, 203 differ with a note (`D:/talenthub-figma/talent-rc/onboarding/frames.json`, summary in `report.md` there).
+- Fixed: header meter values and looks, navbar dimming behind talent dialogs (talent routes only), cream background bleached by the opaque grid, Playful CTA labels, under-18 gold Parent step, Terms Accepted shield, wrong-code art, Focused tutorial video, login and address headings.
+- Signed out flows tested against mocked answers: `tests/e2e/talent-onboarding-live.spec.js` 12 pass, no sideways scroll at 375 / 768 / 1440. `onboarding-adult/minor.spec.js` progress values updated but not run (they need the staging API).
+- ❓ NEEDS-CLARIFICATION: the "Parent contact Saved" dialog is drawn but not built; input-state frames show inline errors and a "Complete All Fields" CTA that ours only shows on submit.
+
+## [2026-12-23] fix | Skills Lab, Games v2 and My Assessment re-compared with Figma (both looks)
+
+- ✅ VERIFIED by image (contact sheets): 350 comparable frames, all captured and looked at; 145 match, 98 fixed, 107 differ with a note (`D:/talenthub-figma/talent-rc/skills/frames.json`, summary in `report.md` there).
+- ✅ VERIFIED (Figma REST): large headings carry a per-character size override. Declared 40px is drawn at 34px, declared 44px at 37px, declared 32px at 29px. Read `styleOverrideTable` before copying a font size. Lab question and result-dialog headings now use the drawn size; the earlier idea that the bundled rounded font was too wide is wrong.
+- Fixed also: hub category order, top bar spacer, disabled footer and game buttons, game tile borders, hint ring, line-number colour, hidden score toggle, "Ranked" subtitle, and a sample "played" value showing to signed-in users.
+- Signed in: `tests/e2e/talent-skills-live.spec.js` (mocked GETs) 14 pass, including no sideways scroll at 375 / 768 / 1440.
+- ❓ NEEDS-CLARIFICATION: the contrast quiz (UI/UX Q5) now paints its sample labels with the Figma colours, so two captions no longer describe what is painted. "My games history", some assessment rows and library card actions only log when pressed.
+
+## [2026-12-22] fix | Talent profile filling / gamified engagement re-compared with Figma (both looks)
+
+- ✅ VERIFIED by contact sheets: 310 comparable frames, all captured and looked at (48 match, 70 fixed, 192 differ with a note; `D:/talenthub-figma/talent-rc/engagement/frames.json`). Most "differs" are the Skills Lab and arcade game screens owned by the Skills Lab area. The 'Change input mode' icon difference (shared `EngagementTopNav.jsx`) is noted per frame but does not set the verdict.
+- Fixed: journey map (gold finished road, trophy medal), Focused hero stickers, goal icon sizes, dashed example cards and upload zone, pitch footer and doodles, arcade dialogs, personality step line and intro buttons, arcade progress row wrapping at 375 px. Inert buttons are now disabled with a reason.
+- Signed in: `tests/e2e/talent-engagement-live.spec.js` (mocked GETs) 13 pass.
+- ❓ NEEDS-CLARIFICATION: dialogs are vertically centred (Figma places them higher); avatar preview art is a different illustration from Figma.
+
+## [2026-12-22] fix | Talent Messages, Clubs / My crew, Settings & Account re-compared with Figma (both looks)
+
+- ✅ VERIFIED by image (contact sheets): 286 comparable frames; 188 match, 41 fixed, 57 differ with a reason (`D:/talenthub-figma/talent-rc/messages-community-settings/frames.json`). Shared shell differences (rail badges, public-profile card over the nav) are not counted per frame.
+- Fixed: message notice widths, confidential chip, interview row preview, language panel ring and modal bubbles; mentor member button "Learn from"; one TOP PICK sticker; "Learning from" chip; Focused comment-input shadow and dialog ring; "Club replies" copy; Save disabled on an invalid email; "Requested · check your email"; demo "Your requests" row; "Opportunities" shortcut label.
+- ✅ VERIFIED T-MSG-01 on the recruiter canvas is a copy of the talent file's Focused T-MSG-01 (512 of 516 layers identical, only two badge sizes differ), so the current talent inbox is already built at `/messages`. ❓ NEEDS-CLARIFICATION: redirect or retire `/recruiter/messages?view=talent`.
+- Open: the signed-out demo Help links lose `?demo=1` (`HelpPopover.jsx`) and land on sign-in for `?help=article|report|contact|sent`; live contact form has no screenshot / reply-method / device-info controls.
+
+## [2026-12-22] fix | Recruiter pass 2: real differences fixed, earlier "all within 0.5-5.4 %" claim corrected
+
+- **Correction:** the entry below said every frame was 0.5-5.4 % apart with 0 code changes. That was wrong. Re-checking 69 frames by eye gave 22 that match and 47 that differ; the causes are fixed or listed here. Counts now come from the last valid capture per frame in `allres.jsonl` (a capture counts only if it has a percentage, a non-blank page and no error): 348 of the 399 frames have one (the other 51 are components and pieces of bigger frames). Of the 348: 68 under 3 %, 237 at 3-6 %, 34 at 6-10 %, 9 at 10 % or more (highest 17.4 %); all 9 are dialog frames where Figma's tall frame draws the dialog near the top and ours centres it (looked at 7249:77582, 10195:92692, 10194:23552), or the old talent-style Messages frames. The percentage is a hint, not a verdict; the verdict is the image.
+- **Fixed (recruiter only):** onboarding shell (white page with the two ellipse layers and the grid, content centred, plan subtitle on one line); dashboard dialogs D31 (feedback), D51 (upload: real KYB document rows with status chips, drop zone with the privacy line inside, ghost Upload while disabled), D52, D71 / D72 (footer buttons 48 px, icon beside the label; invite Role is a select); feedback no longer pre-selects Strong for a real account; D03 sidebar skeleton while the org switches; D06 read-only banner sits under the hero (was above it); CT-04 template category list grows the dialog so "New category..." can be reached; RC-NW10 banner beside the tabs; RC-NW11 empty state full width (no right rail); RC-NW02 note box takes focus and shows its halo, no black ring round the whole dialog (keyboard focus on controls kept); R-MSG-01 "Help me reply" panel restyled to Figma (title, Close, three ideas with Use, note "Nothing is sent until you press send"). Also fixed a blank-page crash I introduced in Messages empty states (`conversation?.name`), caught on capture.
+- **"Help me reply" was not inert before:** it already opened three short ideas that fill the composer; this pass restyled it to Figma and added `?reply=ideas`. The ideas are fixed local templates, editable, and never send themselves. No recruiter reply-suggestion endpoint exists (`wiki/backend-integration-gaps.md`).
+- **Shared files:** `DashboardPageBackground.jsx` gained `variant="onboarding"`; only the recruiter onboarding shell uses it, other variants render the same markup (users: Admin/Agency/Institution frames, DashboardShell, RecruiterLoggedOut, TalentSearchFilterBar and many talent and parent pages). Before/after captures (stash on and off, 1440 wide): talent home, parent, community, circle and modal, profile are pixel-identical; institution, agency and admin show their sign-in page when signed out (also identical), so those three dashboards were not drawn. `styles/talentA11y.css` is unchanged (the first edit was reverted). `CircleDialogShell` and `CirclePage` branch on the recruiter path only (talent circle identical). `jobFormControls.jsx` `Select` grows its dialog only inside `[role="dialog"]`; its users are the recruiter job forms and dialogs only.
+- **Still differs, with reason:** onboarding dialogs (OTP, loader, verified, request sent, org created, payment): the navbar is not dimmed by the overlay because the shared talent onboarding layout isolates it (shared with talent, left); R00 get-started shows the Focused/Playful pill and "Watch Tutorial" that the recruiter frames do not (shared page); 10068:41190 (D07) draws a "This dashboard is for recruiters" card for a talent account, ours shows the no-organisation dashboard (the frame is for a talent signed in; not built, no route); 7249:83993 / 84379 / 85147 / 85536 and T-MSG-01 draw the old talent Messages design on the recruiter canvas (talent pass, not changed); the "Milestone unlocked" dialog (10194:23552) draws "+50 pts" in Figma and ours (WP-R2-08 decision); the 7958:162080 toast stays an open question; dialogs in tall Figma frames sit higher than ours.
+- **Viewed vs number:** every one of the 348 captured frames was looked at as an image; 69 re-checked plus 24 earlier plus about 20 more at full size as side-by-side pairs, the rest as contact sheets (both halves about 400 px wide: that shows layout and content, not 1 to 2 px details). 0 frames were judged by the number alone. Frames recaptured after a fix were looked at again singly.
+- **Tests and checks:** new `recruiter-changed-screens-live.spec.js` (signed in, mocked GETs, writes blocked: upload dialog lists real KYB rows, feedback not pre-filled, onboarding plan draws) 3 pass; `recruiter-messages-frames.spec.js` gained a real reply-ideas test (open, Use fills the composer, nothing sent, Close works); `recruiter-community-network.spec.js` NW11 now asserts there is no rail. Messages, community network (12), dashboard, onboarding frames and job-postings frames specs all pass (4 network tests failed once on a cold dev server and passed on re-run). `npm run lint` clean, Prettier clean, build to D: ok, no horizontal scroll at 375 / 768 / 1440 on 13 changed routes.
+- **Open for Gubli:** points and streaks that Figma still draws vs WP-R2-08 (also "+50 pts" in Milestone unlocked); Figma D50 frame is cropped; who fixes the shared onboarding header dimming and the R00 pill.
+
+## [2026-12-22] fix | Parent Settings › Security crashed for a signed-in parent
+
+- **Cause:** the disabled Google row (`28f2d927`) read `signIn.google.title`, but a signed-in parent has `google: null` (ADR-15), so the page went blank. The demo suites have a sample Google account and missed it.
+- **Fix:** the row has its own title. New `tests/e2e/parent-settings-live.spec.js` opens all seven Settings tabs signed in, with mocked GET answers and writes blocked (7 pass; the Security test fails on the old code). `parent-settings.spec.js`: 18 pass.
+- **Seen on screen:** Google and 2-step rows are visible, disabled, each with its reason.
+
+## [2026-12-22] fix | Recruiter portal re-compared with Figma after the partner merge
+
+- **Scope:** 379 source files changed since the last compare, including shared chrome (`ui/`, `shared/`, dashboard shell), so every frame counted as affected: 399 frames on the 10 recruiter canvases, of which 347 are 1728-wide screens that were compared one by one (348 now have a valid capture); the other 55 are components, section wrappers, old prospecting copies or frames that are part of a bigger frame (nothing to compare on their own). `✅ VERIFIED` (measured).
+- **Result (CORRECTED 2026-12-22, see the entry above): this first claim was wrong.** It said 344 compared, 0 app code changes needed, every frame 0.5-5.4 % apart (font metrics, the shell's name, dialogs centred in the viewport instead of the taller Figma frame). A re-check of 69 frames found 22 match and 47 differ, with causes listed in the entry above. Original wording kept for the record: every frame is 0.5-5.4 % apart (font metrics, the shell's name, dialogs centred in the viewport instead of the taller Figma frame). Frames first read as high were a wrong comparison route (talent profile `/people/...` needs `/recruiter/community/people/...`, Settings Invite role-menu frame needs `tab=team`, pipeline `SEL` / `SC` placeholders) or a page still loading; each was re-run and now matches.
+- **Pairs looked at myself:** the 69 re-checked frames plus the earlier 24 side-by-side images (D42, D50, D23, TS-01, TS-12, TS-17, CT-03, RC-NW02, RC-NW10, RC-C09, RC-C10, R04, R04b, SR-05, SR-09, SR-26, messages dropdowns and the Career Buddy frame, among others).
+- **Real differences kept on purpose:** "· +20 pts each" under Grow your network and "Hiring streak reminders" in Notifications, "Top Recruiter" and "+50pts" in the profile menu are not drawn (WP-R2-08, no gamification for recruiters); the logged-out heading drops "Joel" when no name is known (ADR-08).
+- **Overflow:** no horizontal scroll at 375, 768 and 1440 on 12 recruiter routes (there are no phone frames).
+- **Signed-in mocks:** bulk move, extend offer (drag to Offer extended), hired column and handoff toast open with the right copy; Save template with an empty form is disabled with the reason shown (recorded in recruiter-click-through).
+- **Tests:** 154 recruiter specs: 138 passed first run, 16 failed: 4 were load flakes (pass on re-run), 12 were stale specs (they expected gamification copy, or opened Settings signed-out without the demo flag). Specs updated; all pass now. `npm run lint` clean, build to D: ok. Settings specs need a dev server on `127.0.0.1:5199` (`--host 127.0.0.1`).
+- **Open for Gubli:** keep no-gamification where Figma still draws points and streaks (suggest: yes, update Figma); Figma D50 frame is cropped (content ends at the verification card).
+
+## [2026-12-22] fix | Parent portal re-compared with Figma after the partner merge (uncommitted)
+
+- **Scope:** 132 commits and 40 parent source files changed since 2026-11-29, including shared chrome (sidebar, top bar), so every frame counted as affected: 183 frames compared (sign-up 54, home / wards / flags / opt-out / link ward / review 59, evaluate / wallets / notifications / settings / help / buddy / career buddy 70), plus 19 signed-in views with mocked GET responses in the backend's real shapes and 9 phone captures. No phone frames exist in Figma for any parent canvas. Two talent-flow placeholder frames (7958:184429, 7958:184665) have no parent screen and were skipped.
+- **Result (my classification of the agents' tables):** 112 match unchanged, 43 fixed and now match, 28 still differ for a stated reason (sum 183).
+- **Fixed (21 files, all uncommitted):** page content sat about 11 px low on Home, wards, ward, review and help (stray top padding removed); sidebar card 327 px and small text 11/12 px; top bar 88 px; greys `#6b6b6b` on tabs and subtitles (`UnderlineTabs` is used only by parent pages); link-ward spacing and sign-up toast size (existing `Toast` options, `Toast.jsx` untouched); Evaluate start, question, result, loading and error restyled to PE-01 to PE-05, with a Discard on the resume card (existing `POST /parent/evaluations/:id/discard`, with a confirm; Figma PE-01b draws it); Ask Buddy "Stop generating" pill also while thinking (PB-01); sidebar "2 fixs" typo and a double count ("2 fixes" showed "4 waiting"); PW-08b expired request state (demo only, the API has no expiry).
+- **Still differs, with reason:** Home frames draw a sage page background, ours is cream (other parent frames are cream: looks like a Figma inconsistency); My wards legend card also shows on PW-08b / 15b / 08c; a Search button on PW-07 / 07c that Figma does not draw; link ward 2939:48804 draws a grey Confirm and 78 % progress where ours is green and 57 %; Done and Flow B welcome (Figma draws an older header or a text lock-up); Flow B verification step off by design; Security loading (ours opens the dialog at once); PN-05 / 06 / 07 (phone mock wrapped in a page); CB-09 (photo); heading width (Figma's Bricolage looks narrower: 434 px vs 468 px, font cut, not CSS); bell panel does not light Notifications in the sidebar; modals centred where Figma places them freely.
+- **Verification:** 59 slice-2 frames re-captured and diffed by a second agent, 43 pairs looked at (all Home, My wards, ward page and chrome, plus 15 more), which found and fixed one more Help padding; 33 frames re-run for sign-up and slice 3 with no change over 1 point (the 1920-wide frames use an adapted `cmp.mjs`). Lint (`eslint src tests`) and `vite build` to D: pass. Mocked parent specs (12 files): 342 passed, 14 failed in the first run; 4 passed on re-run and 5 passed when run alone on a warm dev server (cold-start timeouts under load); 5 fail identically on a clean copy of HEAD, so they predate this pass (top-bar accessible names, Help icon now opens the search panel, To review "approve then Undo" strict-mode on two Review buttons, PS-06b logged-out copy, log-out flow "See you soon, Emma").
+- **Open decisions for Gubli:** keep the partner's bare logged-out page or the Figma dimmed chrome; keep real-data link-ward copy and neutral "Your ward's talent story"; short loading state on the Security submit; the top-bar search placeholder (partner's "Search your wards, reviews, wallets, help…" vs Figma "Search opportunities…"); Home background colour; whether the 5 partner-caused spec failures get fixed in the specs or the code.
+- **Facts settled:** the parent tutorial shows a video view (4 chapters, "Got It") that leads into a 4-step stepper (Back / Next / Done), so both Figma designs are built (step 1 reads "Your ward is already live", not "Pick your role"). Flow B skips the Ghana Card ID check, not contact verification: the backend sets the invited parent verified only when the email matches the invite, else at first login by a code to that email, and nothing in it requires an ID check, so a real parent can finish sign-up without one (the phone number is stored without a code in that call path).
+- **Not done:** nothing committed (held until Gubli decides); real write flows and the test account were not used for pixel comparison; hover and focus states, and widths other than 1728 / 1440, were not compared; the bell badge count was not reproduced with the mocks.
+
+## [2026-12-23] fix | Parent portal: every frame viewed next to Figma (182 pairs), real differences fixed
+
+- All parent frames were re-captured on HEAD 12d6fcb5 and every Figma/ours pair was looked at on contact sheets (sign-up 54, home / wards / review 59, evaluate / wallets / settings / buddy 69). Verdicts per frame: `D:\talenthub-figma\parent-rc\frames.json`. 45 match, 137 differ: 69 real-fix frames found, 34 product decisions, 32 Figma quirks, 2 backend or data.
+- Fixed here: ward-page tab count chip amber when active; 12 px extra top room removed on Settings, Help article and Wallets; Evaluate and Wallet row pitch 83 px; top-up amount "50.00"; parent login subtitle 482 px wide; Security heading breaks "Create a / strong password"; OTP empty boxes show "-"; Data Processing consent accent green.
+- Buttons that did nothing are now visible and marked unavailable with a reason: Invite a teacher, Change photo, Invite by SMS, Help related links without an article (see backend-integration-gaps.md).
+- Not fixed, listed for Gubli: Career Buddy hero font, panel width and stepper (shared profileFilling files), Flow A page vertical rhythm (24 px header gaps vs about 12 / 20 / 18 in Figma), wallet / Evaluate dialog height, bell panel row height, the welcome left-panel tint, talent home buttons (TC-01 / 02, talent side).
+
+## [2026-12-22] fix | Parent portal: owner decisions applied
+
+- Home with wards uses the sage page background (`#e1eae2`, Figma PD-01 / 01d / 02 / 07); the My wards "Statuses" legend card shows only on PW-01 (hidden on PW-08b / 08c / 15b); the top-bar search placeholder reads Figma's "Search opportunities, skills, communities…"; the sidebar lights Notifications while the bell panel is open (PN-01).
+- Logged-out page: the dimmed parent chrome of PS-06b with the fixed nav labels only, and no name, ward or account detail ("See you soon", no first name). Specs now expect that.
+- Security tab (signed in): the two-step row and the Google row stay visible, disabled, with a plain reason. The sign-up Security step has no network request, so there is nothing for a spinner to wait on (none added, no artificial delay).
+- Kept as built: real-data link-ward copy, wallets "not available yet", tutorial step 1, ".com" placeholder, Evaluate Discard, the Search button on PW-07 / 07c.
+- The 5 specs that failed on a clean HEAD: top-bar names, Help icon and approve-then-Undo failed only because the new search placeholder contained "reviews" / "help" (the placeholder change fixes them, no spec edit); the two logged-out specs changed to the new no-name copy.
+
+## [2026-12-22] feat | institution: six differing frames brought toward Figma, ten data frames checked with mocked API
+
+- Commit `35546df7`. 11.2.2d: bad rows editable in the dialog ("Check again" re-runs the check on the edited cells, client side only). 11.2.4g/4h: review step (Was/Now table, summary) after the entry step. 11.3.1a: Details are a first step, Who can apply matches Figma. 11.3.2e: Board PDF (opens the board report print view) or CSV; Alumni stories row disabled with a reason (no endpoint). 11.2.4f: real revoke already lands on the list with the toast (verified); the `?state=revoked` URL shortcut still shows the detail page.
+- Mocked checks (Playwright route interception, GET only, all writes aborted): 11.2.1c, 2i, 2l, 2.3f, 3.2c, 3.2d, 3.3d-g. Aggregate-only view renders (no Figma frame).
+
+## [2026-12-22] verify | institution Figma comparison, 60 frames on the real account
+
+60 of 60 compared, 42 match, 18 differ (reasons in wiki/institution.md, new section). Fixed the student record avatar stacking and the lone Overview tab.
+
+## [2026-12-20] feat | Roster levels and year groups (add-one form, tabs, filter)
+
+- Deleted the unused `useParentNotifications.js` (nothing imported it); kept the institution home Customise button (owner decisions).
+- Add one student: level, year group, gender, student ID, Ghana Card per the platform rule, student phone, parent contacts; sent through the import endpoint as one row (the single-add endpoint only knows Form 1-3). Roster tabs are the year groups present, with a Level filter; rows, transfer dialog, record and home table show the year group label. Edit record shows the year group read-only for students with a level.
+- Needs backend: level and grade on add/update, per-year-group counts. Tests: `tests/unit/roster-levels.test.mjs` (8 pass). Not driven in a browser (needs a signed-in institution session).
+
+## [2026-12-20] fix | recruiter dialog pass, round 3 (backend back up)
+
+Fixed: Settings > Hiring "Choose screening" listed sample names ("Senior design screening" etc.) for a signed-in recruiter; it now lists their own saved criteria plus "No screening". Help > Report a problem no longer shows the sample "Kwame A. · applicant · Senior UX Designer" line when signed in. Tested live and fine: hiring location/screening pickers and the four auto-message editors (Esc closes), accessibility switches + Save/Cancel, Export CSV (toast), device log-out row, Contact support, Report dialog (Esc, outside click), template builder pickers (category, screening) and Preview toast, Ask Hiring Assistant. By design: Pause hiring is disabled with a reason when signed in (no API). Still data-gated: bulk move, extend offer, hired, handoff (the one candidate is in Interview until 22 Dec). ✅ VERIFIED
+
+## [2026-12-20] fix | recruiter dialog pass, round 2
+
+Fixed: JT-03 frame (the partner's WP-R2-05 had also stripped "1,240 talents nearby" from the demo location list, which Figma shows; restored for demo frames only, signed-in recruiters keep the count-free LIVE_LOCATIONS); Talent Search suggested skills no longer show invented "In 74% of top matches" when signed in (control and skill kept); archived-conversation banner no longer says "Ama" on a real thread. Tested live: Help me reply, archive and unarchive, thread menu items, settings change-password dialog, billing links. Blocked: the local backend stopped and port 3000 now serves another project, so remaining data dialogs could not be driven. ✅ VERIFIED
+
+## [2026-12-20] fix | recruiter dialog pass with live data
+
+Local backend, TEST recruiter built through the app (org, onboarding, 1 live job, 1 draft, 1 applicant from the test talent). Driven live: pipeline card menu, drawer, Not progressing, Schedule interview (+ Book / keep editing confirm, interview card), job card menu, Pause, Close posting, Duplicate as template, Delete draft, messages thread/sort menus, talent-search filter dropdowns. Fixed: job-card menu and messages thread menu now close on Esc and outside click. Open: Schedule dialog ignores Esc/backdrop (opens a Cancel confirm instead, by design); JT-03 e2e frame fails on the merged branch with or without these edits (job form skills change). ✅ VERIFIED
+
+## [2026-12-20] merge | origin/main into fix/real-backend-role-passes
+
+- Ten conflicts. Admin notice: partner's 2-step card plus our fallback. dashboardNav: partner's badge helper (signed-in sessions with no recruiter shell show none). Parent notifications panel and home loading: kept ours (same kinds and chips as the page; no ward names when live); partner's `useParentNotifications.js` is now unused. Game run: ranked-used comment only. Institution: partner's import options (level, year group, file name), aggregate-only roster, notified / opted-out consent statuses; home keeps our Customise layout and gains the partner's aggregate view and optional-accreditation note.
+- Wiki lines on roster levels, loading names and the admin 2-step notice updated.
+
+## [2026-12-20] fix | Owner decisions on the assumption review
+
+- Org size bands, pitch length and opt-out reason: kept as built; markers reworded.
+- Pitch 18+: the backend has no age check on submitVideoPitch (only hides the stage for JHS); logged as a backend need.
+- Cooldowns: only games enforce one (7-day ranked, GAME_COOLDOWN / RANKED_USED with nextRankedAt, 403 AGE_RESTRICTED); assessments have unlimited retakes and no caps in the API. Frontend now maps RANKED_USED to the cool-down notice and hides a useless Try again on AGE_RESTRICTED. Test: tests/e2e/game-gate-states.spec.js (3 passed).
+
+## [2026-12-20] check | ASSUMPTION review, sweep complete (all areas triaged)
+
+- **Method:** every area was triaged by marker text. About 95% say "Figma does not draw this" (copy, menus, extra options, phone layouts, mock data); a user story cannot settle those. The 11 backend story files (Engagement 1-3, Highlighting 2, Job Prospecting, Onboarding, Guidance, 3 analysis files) were searched for each behavioural marker.
+- **Docs silent (markers left):** Skills Lab games (282), public data (80; no story mentions it), admin (143; 4 passing mentions), agency (53; only onboarding/MFA), recruiter settings (38), community copy, notifications, talent jobs/learning/assessment screens, parent wallets, landing.
+- **Contradictions for the owner, not changed:** see wiki/backend-integration-gaps.md "Assumption review". Pitch length (docs 90 s, Figma 60 s), parent opt-out reason (docs required, build optional), org size bands, retake cooldowns not built, minors blocked from the pitch not built.
+- **Final tally:** 1,098 markers at start. Settled 4, behaviour changed 2, 5 owner decisions, about 1,090 left.
+
+## [2026-12-20] check | ASSUMPTION markers vs backend user stories (first pass)
+
+- **Count:** 1,098 markers in 636 files. Largest areas: talentSkillsLab 282, admin 143, parent 94, publicData 80, agency 53, talentCommunity 51, institution 43, profileFilling 42, recruiterSettings 38. Most say "Figma does not draw this" (copy, menus, extra options), which the user stories cannot settle.
+- **Docs read:** the 8 files in srt-backend docs/wiki/user-stories and the 3 in docs/user-story-analysis. GTH_Highlighting_Batch1 is empty in the repo. No doc mentions the Skills Lab games, so those 282 stay.
+- **Settled (marker replaced by a doc note): 4.** Contact-verification OTP by SMS and/or email; recruiter company-size bands; pipeline "Move to" list and next-stage order (the 8-stage workflow).
+- **Changed: 2 behaviours.** Institution contact step and parent security step now enforce the documented password rule (8+ characters, 1 upper, 1 lower, 1 number) with the recruiter step's Figma wording. Company-size top band now reads "500+" (was "501+"). Test: tests/e2e/password-rule.spec.js.
+- **Conflict for the owner:** recruiter Settings size bands (11-49, 50-200) differ from the docs (11-50, 51-200); Figma draws "50-200". See wiki/backend-integration-gaps.md.
+- **Left:** about 1,094 markers (docs silent or Figma-only gaps). Not done yet: talentCommunity, notifications types, parent, publicData, agency, admin sweeps.
+
+## [2026-12-20] check | Admin portal on real data (local backend, real Super Admin)
+
+- **Method:** real sign-in (Super Admin from the backend env, OTP bypass code), 34 routes at 1440 and 375 with every API call recorded, a click sweep of the safe buttons, and the institution accreditation review driven against the test college left by the institution pass.
+- **Works (real data):** sign-in, home, accounts list, moderation (empty queues), verification queue (empty), reports, live ops, observability, comms, support, billing, AI usage, site copy, product names, handbook, and the Settings > Organisations accreditation review (list, open, 7 documents, View file returns base64 JSON, approved status shown).
+- **Fixed:** a 403 `TWO_STEP_REQUIRED_FOR_AREA` (Settings, Staff accounts, Audit log for staff without 2-step) read "Your role can't see this"; now "2-step verification needed" with a Set up 2-step link. The profile card said "2-step sign-in on" for an account without 2-step; it reads the sign-in set-up hint now. Home stats strip overflowed at 375 (three fixed 150px columns); now fluid. Stale ASSUMPTION headers settled (real staff session, content_editor exists, real account detail).
+- **Not verified:** Staff accounts, Audit log and Platform config content (blocked by 2-step on the shared Super Admin; not enrolled on purpose); every write that emails people or is hard to undo (decide, suspend, delete, bulk send, publish, staff create).
+- **Open:** see wiki/backend-integration-gaps.md section "Admin real-backend pass".
+
+## [2026-12-19] check | Agency portal on real data (local backend, real agency admin)
+
+- **Method:** real sign-in (temporary password changed, code 123456), then every agency route at 1440 and 375, plus a click sweep of Demand, Home, National, Queries, Data requests, Programmes and Settings. Network and console recorded per page.
+- **Result:** 28 routes x 2 widths, 0 failed API calls, 0 console errors. Demand (skills, trends, success), national, regions, compare, districts, report, settings, analysts, keys, audit, queries, MoU all answer 200 and draw real data. Saved-query create / refresh / delete, API-key create / revoke, districts CSV and welcome-seen verified against the real API.
+- **Fixed:** national filter row (Show by) overflowed sideways at 1440 with the rail open (idle nowrap moved from xl to 2xl); suppressed hero text ("<5 hired or placed") shrinks; stale MOCK / ASSUMPTION headers on settings, demand and trend data files replaced by what the backend settled; unused agencyCoreData.js mock removed.
+- **Follow-up:** Settings Change / Upload seal / Cancel checked directly: all three work (sweep artefact); seal is preview-only because the backend has no field. 375 skeleton pages load fully with a longer wait.
+- **Open:** see wiki/backend-integration-gaps.md section 7 (agency real-backend pass). UI-driven writes (data request, programme, analyst invite / remove, MoU upload, sign-up) not exercised.
+
+## [2026-12-18] check | Institution portal on real data (local backend, real account)
+
+- **Method:** real sign-in, accreditation uploaded and submitted through the UI, approved by a Super Admin (Gubli's session), then every institution screen driven against the real API at 1440 and 375. Details: [institution.md](institution.md) › Real-backend pass, [backend-integration-gaps.md](backend-integration-gaps.md) › Institution real-backend pass.
+- **Fixed:** roster aggregate-only 403 copy, "· joined" with no pronouns, credential dialog errors shown behind the modal, public verify of a short ID, guardian consent wording (backend is opt-out), CSV import `fileName`, stale mock-session comment, institution-bulk spec wait for the 403.
+- **Open:** roster levels / year groups and the 10,000-row rule are not in the UI (needs a design); dual approval, transfer acceptance and SMS were not exercised; `institution-bulk.spec` cross-institution step hits 403 MFA_ENROLMENT_REQUIRED for the shared second account. eslint clean on changed files; vite build to D: passes. Nothing committed.
+
+## [2026-12-17] fix | Recruiter controls: freelancer, Message, Next candidate, Copy link
+
+- Continue as freelancer (signed in) opens Create job; candidate Message opens the inbox with the candidate's conversation selected when it exists; Next candidate steps through the search list; Copy link in the published dialog confirms with Copied; Messages badge shows real unread. Preview as talent left (no design). Nothing hidden. eslint clean on the 4 changed files. Details in recruiter-click-through.md. Nothing committed.
+
+## [2026-12-17] check | Recruiter dialogs with the real account
+
+- Drove about 70 of 241 dialog states (Esc, backdrop, every button): all close correctly; destinations correct. Pipeline and message dialogs need applicants and conversations the account lacks. Fixed a blank posting dialog for unknown postings. Details in recruiter-click-through.md. eslint clean on the changed file; nothing committed.
+
+## [2026-12-17] fix | Recruiter click-through with a real staging account
+
+- **Method:** signed in as the throwaway freelance recruiter (staging, no mock), clicked every button and listed every link on 17 recruiter routes (1440), 13 (375), 6 (768). Details: [recruiter-click-through.md](recruiter-click-through.md).
+- **Matches:** live home equals the no-organisation Figma frame apart from real data and the SF Pro Rounded fallback; earlier frame tables (mostly 2-5 %) unchanged. No overflow at 375/768/1440; no failing recruiter API call.
+- **Fixed:** Career Buddy launcher opened the talent buddy for recruiters; sample 3 badges on the phone tab bar and tablet rail for a real account.
+- **Does nothing:** Preview as talent, Next candidate. **Questionable:** Continue as freelancer re-opens the type step; candidate Message opens the inbox.
+- **Not done:** talent search, candidate profile, pipeline, messages still sample data; dialogs inside flows not re-clicked (existing specs cover them); desktop Figma re-diff not re-run.
+- **Verified:** eslint on the two changed files, vite build to D: passes. Nothing committed.
+
+## [2026-12-14] fix | Agency, admin and public data Figma comparison and click-through
+
+- **Compared (local API mocks, no staging login):** agency 112 frames, mostly under 5 %. Admin 187 frames: chrome, fonts and colours match; 62 of 94 (7.0-7.7) and 20 of 95 (7.8) read over 5 %, almost all live data or Figma dialogs with no equivalent in the real-data build. Public data 100 frames with a URL: about 50 desktop frames under 5 % (landing 2.4 %, stats fallback 2.2 %); region pages 5-8 % (Figma draws districts, which are not public), story detail 14 % (no stories from the API), mobile and tablet frames 6-37 % (blurry 0.5x exports). 7 public-data frames have no URL and were not compared.
+- **Fixed:** agency rail highlight, analyst remove default, report headline colour, `dark` option on the checklist and feature cards; admin Merge dialog validation and phone bottom sheets for publish dialogs (`AgencyDialog` `sheetOnPhone`, `PublishModalShell`); public data mobile hero padding and the filter sheet "+6" chip.
+- **Click-through:** agency and public data: every link resolves and no button is dead (735 controls, 26 routes in public data). Admin: work-queue checkboxes and the fields demo controls do nothing; "Ask Buddy" on admin pages leads to a talent route.
+- **Not done:** admin real staff sign-in and data; Figma-only admin dialogs with no URL not built; admin has no responsive-gate routes (own overflow check, none found); public data fine mobile spacing only partly checked; bulk-onboarding frames still need the owner's file key.
+- **Verified:** eslint on every changed file, vite builds pass, overflow check 375/768/1440 clean for admin and public data. Nothing committed.
+
+## [2026-12-05] fix | Institution Figma comparison and click-through (3 agents)
+
+- **Compared:** settings 11.6.1a-g 2.2-3.4 %; sign-up, accreditation, status, welcome and tour, public verify all under 5 % except sign-up filled 9.3 % and already-registered 6.2 % (the app has four sign-up fields Figma does not draw). Pages behind the gate were compared against a local mock of the institution API: most are 3-5 %, the rest is sample data or dialog centring. States that need client state (bulk approve, preview, CSV checking/review) were compared through their flow, not their URL; the three CSV states were not compared.
+- **Fixed:** status hero buttons now match Figma (under review: Contact support; needs info: Upload document; View documents on the GTH review row); already-registered dialog title on one line; reject dialog note is one line high; audit-row arrow is a plain icon when the API sends no link; verify page shows a check time and Report a problem; accreditation header shows the drawn STEP 5 OF 7 stages; verification screens use the drawn grey text via a `dark` option on AgencyChecklistCard and AgencyFeatureCards.
+- **Not done:** the 11 bulk-onboarding frames (no image from the old file key; the owner must give the file key where they now live); 11.1.2e "Start an appeal" not built; mobile home 11.2.1c extra sections not built; report pages 1-8 not checked with real data.
+- **Verified:** eslint src tests clean, vite build passes; responsive gate: settings 3, onboarding 30, /institution/ at 768 and 1440 42 passed (375 partial); accreditation routes cannot be gated signed out. institution-register passed (creates a staging account by design); institution-bulk failed on a Playwright response-body protocol error in its own logging, not rerun. Nothing committed.
+
+## [2026-12-06] check | Parent with a linked ward (throwaway ward account)
+
+- One throwaway ward (talent minor) now exists on staging and is linked to the local parent test account; sign-in details are only in the git-ignored `wiki/test-accounts.local.md`. Naming the parent at sign-up did not link; the link worked with a 6-character code the ward's own session generated (`POST /parent/link-code`, which no screen calls), entered in the parent's "I have a link code" dialog.
+- Works: Home with a ward, My wards, ward page tabs, Flag a field, Opt-out and Restore access. By design not available yet: ward Evaluations, Wallet, Crew, Evaluate, ward wallets. Not exercised: Approve (needs the ward to correct a flag), Unlink (dialog only).
+- **Other role accounts (2026-12-06, throwaway, staging; details only in `wiki/test-accounts.local.md`):** created talent (adult), recruiter (freelance, Free plan) and institution admin; each signs in at /login. Not created, needs a person: **agency** (sign-up only sends an access request that a Super or Senior Admin approves in Platform Admin; the contact then gets a temporary password by email) and **admin / staff** (not self-serve; an existing Super Admin must create or invite, and the first sign-in uses that person's own password). The institution account stays on /institution/accreditation until platform staff approve its accreditation, so institution home, roster and credentials cannot be seen until an admin account exists. Public data pages need no account. Staging's organisation-registration endpoint returned 500 twice before a third try worked; `vite preview` has no `/api` proxy, so account work used the dev server.
+- New gaps (details in `backend-integration-gaps.md` section 4, "Signed-in parent with a linked ward"): no UI to create a link code; link dialog shows no success state; To review stays on "Loading…" and never lists the pending flag; flags and approvals create no notifications; relationship chips lack Mother and Father (as drawn). No source changed.
+
+## [2026-12-05] fix | Parent demo data no longer shown to a signed-in parent
+
+- **Bell panel:** `NotificationsPanel.jsx` now uses the real feed for a signed-in parent (same hook and row mapping as the Notifications page, newest 6) and shows "No notifications yet…" when empty; "Mark all read" calls the feed. The sample rows stay for the signed-out demo and frame URLs.
+- **Home loading text:** `ParentHomeLoading.jsx` / `ParentHomePage.jsx` say "Getting your wards' updates" when live; the demo keeps "Abena and Elliot".
+- **Milestone page:** `ParentMilestonePage.jsx` shows the shared "This update isn't available" card with a Back to notifications button when live (no milestone route exists); the demo keeps Abena's milestone.
+- **Sidebar links "Ward wallets" / "Home":** the earlier reports were script artifacts. 16 clicks with navigation waits from 8 parent pages all landed correctly. No change.
+- ✅ VERIFIED signed in (no ward) and signed out in the browser; eslint and prettier clean; parent specs (states, wiring, flows, review, wallets, spaces, dashboard-evaluate) 281 passed, 0 failed; production build to D: passes. Not checked: `/parent/buddy` timed out once on load and was not investigated. Frontend only; the two parent-token calls (403 opportunities, 400 journey) are still open.
+
+## [2026-12-05] check | Signed-in parent click-through (no ward)
+
+- Signed in as the local parent test account on staging (production build, private port, headless). Works: Home, My wards, To review, Evaluate, Wallets, Notifications, Help (6 articles), Settings Account / Your roles tabs, log-out confirm, account menu, accessibility panel; all show intentional empty states; no horizontal overflow at 375 on 11 parent routes.
+- Broken (new): the bell panel shows demo data while the Notifications page says "No notifications yet"; the Home loading text names Abena and Elliot; `/parent/notifications/milestone` shows a hard-coded ward. Both findings were checked in the source (`notificationsData.js`, `ParentHomeLoading.jsx`, `ParentMilestonePage.jsx`). Details and the two parent-token errors (403 opportunities, 400 journey): `backend-integration-gaps.md` section 4, "Signed-in parent check 2026-12-05".
+- Not done: ward-dependent pages (needs a child account naming the parent, a link code, or the ward data file); a hand re-check of three controls the script could not drive. Nothing fixed in code. Career Buddy re-diff was already done (2026-11-29 entry).
+
 ## [2026-12-05] feat | Build queue built: everything that needs no designer
 
 - Built from existing patterns by five builders (misc, parent, recruiter in two runs, talent in two parts); the list is in assumptions-and-built-states.md ("Build queue result"). Parent SMS / WhatsApp previews (PN-05 to PN-07) now use the drawn text and colours, read from Figma over REST.
@@ -785,3 +1069,13 @@ Profile, invite dialog, invite sent, save popover, saved, overflow menu, add-to-
 ## [2026-11-06] build | Recruiter screening flow `/recruiter/job-screening` (Figma "Recruiter - Job Postings" JS-01 … JS-14)
 
 All 14 states are URL keys (header of `JobScreeningSection.jsx`, `wiki/recruiter-job-screening-flow.md`); whole-frame diff 2.3–5.1 %. Pipeline hand-off toast added to `ApplicationPipelineSection.jsx` (`?handoff=N`). e2e `recruiter-job-screening-flow.spec.js` 11/11 (JS-08 and the two toast checks re-run singly after slow-server timeouts).
+
+## [2026-12-24] fix | Public pages on real iPhones
+
+- **Cause:** pages under 430 wide were shrunk with CSS `zoom`. Safari sizes flex rows and container units differently inside `zoom`, so rows wrapped or left their boxes. Chrome's phone simulator does not show it.
+- `useFitZoom.js` is deleted; `LandingShell` and `ComingSoonPage` have a real phone layout. Do not bring page-wide `zoom` back. This replaces the "zoomed by vw/430" note in the older entry above.
+- Stage chips, audience tabs, stats, Skills Lab boxes and streak days are grids on phones.
+- `--font-sans` now lists `ui-rounded`, the name Safari needs for SF Pro Rounded.
+- Regex lookbehind (`(?<=`) stops a whole file loading on iOS before 16.4: replaced in three files. Do not use it.
+- The responsive test measured against `innerWidth`, which grows on phones and hid overflow; it now uses the real width.
+- Checked by eye in Playwright WebKit at 375 and 320 (some text pages at 375 only). Not yet checked on a physical iPhone.

@@ -2,6 +2,12 @@ import { useEffect, useRef } from 'react';
 import { ArrowRightIcon } from './assets.jsx';
 import Button from '../ui/Button.jsx';
 import { debug } from '../../utils/debug.js';
+import {
+  DialogHero,
+  DialogSticker,
+  PLAYFUL_STEP_DIALOG,
+} from '../sections/talentAuth/StepDialogParts.jsx';
+import spot from '../../assets/talent-onboarding/terms-accepted-spot.svg';
 import closeIcon from '../../assets/legal/accepted-close.svg';
 import checkIcon from '../../assets/legal/accepted-check.svg';
 import rowCheckIcon from '../../assets/legal/accepted-row-check.svg';
@@ -90,13 +96,14 @@ const TermsAcceptedModal = ({ onClose, onContinue, acceptedAt = null }) => {
       <div
         ref={cardRef}
         tabIndex={-1}
-        className="relative w-full max-w-[440px] rounded-[24px] bg-white px-[37px] py-[37px] outline-none max-sm:max-h-[92dvh] max-sm:overflow-y-auto max-sm:overscroll-contain max-sm:rounded-b-none max-sm:px-4 max-sm:pt-4 max-sm:pb-[max(1.5rem,env(safe-area-inset-bottom))] max-sm:[&_button.w-full]:h-11 max-sm:[&_button.w-full]:min-h-11 max-sm:[&_button.w-full]:rounded-[10px] max-sm:[&_button.w-full]:py-0 max-sm:[&_button.w-full]:text-[14px]! max-sm:[&_button.w-full]:whitespace-nowrap max-sm:[&_button.w-full]:drop-shadow-none! max-sm:[&_button.w-full]:shadow-none!"
+        className={`${PLAYFUL_STEP_DIALOG} relative w-full max-w-[440px] rounded-[24px] bg-white px-[37px] py-[37px] outline-none max-sm:max-h-[92dvh] max-sm:overflow-y-auto max-sm:overscroll-contain max-sm:rounded-b-none max-sm:px-4 max-sm:pt-4 max-sm:pb-[max(1.5rem,env(safe-area-inset-bottom))] max-sm:[&_button.w-full]:h-11 max-sm:[&_button.w-full]:min-h-11 max-sm:[&_button.w-full]:rounded-[10px] max-sm:[&_button.w-full]:py-0 max-sm:[&_button.w-full]:text-[14px]! max-sm:[&_button.w-full]:whitespace-nowrap max-sm:[&_button.w-full]:drop-shadow-none! max-sm:[&_button.w-full]:shadow-none!`}
         style={{
           border: '3px solid #C1D4C4',
           boxShadow:
             '0 8px 16px -2px rgba(27,36,44,0.12), 0 2px 2px -1px rgba(27,35,44,0.04), 0 0 0 1px rgba(0,0,0,0.04), 0 4px 0 rgba(0,0,0,0.07), 0 24px 64px rgba(0,0,0,0.12)',
         }}
       >
+        <DialogSticker>Quick read</DialogSticker>
         <div className="flex flex-col gap-4">
           <div className="flex justify-end">
             <button
@@ -110,12 +117,17 @@ const TermsAcceptedModal = ({ onClose, onContinue, acceptedAt = null }) => {
           </div>
 
           <div className="flex flex-col items-center gap-4">
-            <span
-              className="flex size-16 items-center justify-center rounded-[10px] bg-[#E1EAE2]"
-              style={{ boxShadow: '0 1px 2px rgba(27,36,44,0.12)' }}
-              aria-hidden="true"
-            >
-              <img src={checkIcon} alt="" width={28} height={28} />
+            {/* Focused: check tile. Playful: the shield spot, raised to sit level with the close button. */}
+            <span className="flex flex-col items-center playful:-mt-9">
+              <DialogHero spot={spot} spotTop={45} padTop={37}>
+                <span
+                  className="flex size-16 items-center justify-center rounded-[10px] bg-[#E1EAE2]"
+                  style={{ boxShadow: '0 1px 2px rgba(27,36,44,0.12)' }}
+                  aria-hidden="true"
+                >
+                  <img src={checkIcon} alt="" width={28} height={28} />
+                </span>
+              </DialogHero>
             </span>
 
             <div className="flex w-full flex-col gap-6">

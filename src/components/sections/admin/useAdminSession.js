@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
 import { debug } from '../../../utils/debug.js';
 import { readStaffSession } from '../../../services/adminSession.js';
+import { readSetupHint } from '../../../services/mfa.api.js';
 import { BADGES, ROLE_IDS, STAFF, STAFF_STATUS_LINE } from './data/adminCoreData.js';
 import { copyAccess, copyNavIds } from './siteCopy/copyAccess.js';
 
@@ -93,6 +94,8 @@ export const useAdminSession = () => {
       };
     }
     log('session', { role: s.role });
+    // A sign-in that came back with a set-up hint means 2-step is not enrolled yet: don't claim it is on.
+    const statusLine = readSetupHint() ? 'GTH staff · 2-step not set up yet' : STAFF_STATUS_LINE;
     return {
       signedIn: true,
       role: s.role,
@@ -101,7 +104,7 @@ export const useAdminSession = () => {
       user: s.user,
       staff: staffFromUser(s.user, s.role),
       badges: BADGES,
-      statusLine: STAFF_STATUS_LINE,
+      statusLine,
       copy: copyAccess(s.role),
       copyNav: copyNavIds(s.role),
     };

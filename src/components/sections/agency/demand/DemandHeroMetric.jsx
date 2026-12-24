@@ -32,7 +32,15 @@ const DemandHeroMetric = ({
       <p className="m-0 text-[12px] leading-[14px] font-semibold tracking-[0.72px] text-[#387440] uppercase">
         {eyebrow}
       </p>
-      <p className="m-0 text-[48px] leading-[57px] font-bold tracking-[-0.72px] text-[#2a5730] md:text-[72px] md:leading-[86px] md:tracking-[-1.44px]">
+      <p
+        className={classNames(
+          'm-0 font-bold text-[#2a5730]',
+          // a suppressed answer is a sentence ("<5 hired or placed"), not a number: smaller so it stays short
+          String(printed ?? '').length > 8
+            ? 'text-[32px] leading-[38px] tracking-[-0.5px] md:text-[44px] md:leading-[52px] md:tracking-[-0.9px]'
+            : 'text-[48px] leading-[57px] tracking-[-0.72px] md:text-[72px] md:leading-[86px] md:tracking-[-1.44px]'
+        )}
+      >
         {printed}
       </p>
       {label ? (

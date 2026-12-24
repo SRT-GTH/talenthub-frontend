@@ -125,7 +125,7 @@ export const InstitutionGate = ({ children, requireApproved = true }) => {
       <Navigate
         to={status === 'none' ? '/institution/accreditation' : '/institution/accreditation/status'}
         replace
-        state={{ gatedFrom: pathname }}
+        state={{ gatedFrom: pathname + search }}
       />
     );
   }

@@ -201,6 +201,7 @@ const SettingsStaffCreateMock = ({ ctx }) => {
                     aria-checked="false"
                     aria-disabled="true"
                     aria-label={row.title}
+                    title="Always off for this role: a Content Editor only works on site copy."
                     className="relative h-[26px] w-[44px] shrink-0 rounded-full bg-[#e7e7e7] shadow-[inset_0_0_0_1px_rgba(28,42,33,0.12)]"
                   >
                     <span

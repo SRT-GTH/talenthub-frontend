@@ -196,7 +196,7 @@ export const FILTERS = [
   { id: 'messages', label: 'Messages', count: '3', icon: railChat },
   { id: 'applications', label: 'Applications', count: '2', icon: railFile },
   { id: 'learning', label: 'Learning & badges', count: '5', icon: railAward },
-  { id: 'community', label: 'Community', count: '1', icon: railUsers },
+  { id: 'community', label: 'Clubs', count: '1', icon: railUsers },
   { id: 'buddy', label: 'Career Buddy', count: '2', icon: railSpark },
 ];
 
@@ -318,7 +318,7 @@ export const PING_SETTINGS = {
     { label: 'Job matches', value: 'Instant', on: true },
     { label: 'Recruiter DMs', value: 'Instant', on: true },
     { label: 'Learning nudges', value: 'Daily digest' },
-    { label: 'Community', value: 'Weekly digest' },
+    { label: 'Clubs', value: 'Weekly digest' },
   ],
 };
 

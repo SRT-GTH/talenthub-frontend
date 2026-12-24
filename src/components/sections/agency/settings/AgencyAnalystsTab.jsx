@@ -82,7 +82,13 @@ const AgencyAnalystsTab = ({ data, onToast }) => {
 
   const invitingOpen = admin && data.modal === 'invite';
   const removeId = data.modal === 'remove' ? data.params.get('at') : null;
-  const removing = analysts.find((a) => a.id === removeId && !a.self) ?? null;
+  // ?modal=remove without &at= (the plain frame URL) asks about the first other analyst
+  const removing =
+    data.modal === 'remove'
+      ? (analysts.find((a) =>
+          removeId ? a.id === removeId && !a.self : !a.self && a.status !== 'invited'
+        ) ?? null)
+      : null;
 
   const closeModal = useCallback(
     (restore = true) => {

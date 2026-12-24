@@ -101,7 +101,7 @@ const ParentOverview = ({ variant = 'busy', offline = false, live = null }) => {
         >
           <img src={offlineWarning} alt="" className="size-[18px] shrink-0" />
           <div className="flex min-w-0 flex-1 flex-col gap-[2px] leading-normal">
-            <p className="m-0 font-sans text-[14px] font-semibold text-[#a0700a]">
+            <p className="m-0 font-sans text-[14px] font-semibold text-[#8a6109]">
               {OFFLINE.title}
             </p>
             <p className="m-0 font-sans text-[13px] text-[#1c2a21]/85">{OFFLINE.body}</p>

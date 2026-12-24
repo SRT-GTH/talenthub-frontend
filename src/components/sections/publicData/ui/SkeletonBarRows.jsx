@@ -9,7 +9,7 @@ import Skeleton from './Skeleton.jsx';
 const SkeletonBarRows = ({ rows = 9, className }) => (
   <div className={className} role="status" aria-live="polite">
     <span className="sr-only">Loading</span>
-    <div className="flex flex-col gap-[10px]" aria-hidden="true">
+    <div className="flex flex-1 flex-col justify-between gap-[10px]" aria-hidden="true">
       {Array.from({ length: rows }, (_, i) => (
         <div key={i} className="flex items-center gap-[12px] py-[5px]">
           <Skeleton width={150} height={12} className="shrink-0" />

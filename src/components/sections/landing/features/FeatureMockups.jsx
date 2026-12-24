@@ -16,7 +16,7 @@ import { GAMES, TRAITS, WEEK_DAYS } from './FeaturesData.js';
 /* Product-preview cards inside the P-02 "Visual" panels (Figma component instances "LP · Feature · …", 7797:27241 etc.). */
 
 const CARD =
-  'flex w-full flex-col rounded-[28px] border-[1.4px] border-[#1c2a21]/[.32] bg-[#fffdf7] p-[26px] gap-[14px] shadow-[5px_5px_0_rgba(28,42,33,.2),0_10px_24px_rgba(28,42,33,.06)]';
+  'flex w-full flex-col rounded-[28px] border-[1.4px] border-[#1c2a21]/[.32] bg-[#fffdf7] p-[26px] gap-[14px] max-[359px]:p-5 shadow-[5px_5px_0_rgba(28,42,33,.2),0_10px_24px_rgba(28,42,33,.06)]';
 
 const Head = (props) => {
   const { tile, Icon, label } = props;
@@ -115,11 +115,11 @@ const SkillsLabMock = () => (
       <Head tile="bg-[#fde7de]" Icon={GameGlyph} label="SKILLS LAB" />
       <Title>Prove it by playing.</Title>
       <Sub>Short challenges turn skills into evidence.</Sub>
-      <div className="flex gap-2">
+      <div className="grid grid-cols-2 gap-2 min-[430px]:flex">
         {GAMES.map(({ name, rank }) => (
           <div
             key={name}
-            className="flex min-w-0 flex-1 flex-col gap-[2px] rounded-[14px] bg-[#f1ede2] p-3"
+            className="flex min-w-0 flex-1 flex-col gap-[2px] rounded-[14px] bg-[#f1ede2] p-3 max-[429px]:last:col-span-2"
           >
             <span className="font-sans text-[13px] font-semibold leading-[1.19] text-[#1c2a21]">
               {name}
@@ -188,11 +188,11 @@ const StreaksMock = () => (
       <Head tile="bg-[#fff1e6]" Icon={FireGlyph} label="STREAKS, XP AND QUESTS" />
       <Title>Small wins, every day.</Title>
       <Sub>Keep a streak, finish weekly quests and level up. One free streak freeze a week.</Sub>
-      <div className="flex flex-wrap gap-[10px]">
+      <div className="grid w-full max-w-[340px] grid-cols-7 gap-[clamp(4px,1.6vw,10px)]">
         {WEEK_DAYS.map(({ d, done }, i) => (
-          <div key={i} className="flex w-10 flex-col items-center gap-1">
+          <div key={i} className="flex min-w-0 flex-col items-center gap-1">
             <span
-              className={`flex size-10 items-center justify-center rounded-full border-[1.5px] border-[#1c2a21] text-[#1c2a21] ${done ? 'bg-[#f59638]' : 'border-dashed bg-transparent'}`}
+              className={`flex aspect-square w-full max-w-10 items-center justify-center rounded-full border-[1.5px] border-[#1c2a21] text-[#1c2a21] ${done ? 'bg-[#f59638]' : 'border-dashed bg-transparent'}`}
             >
               {done ? <CheckGlyph className="size-4" /> : null}
             </span>
@@ -213,7 +213,7 @@ const SmartMatchingMock = () => (
       <Title>Opportunities find you.</Title>
       <Sub>A fit score on every role, with the reasons. No keyword games.</Sub>
       <div className="flex items-center gap-[14px] rounded-[18px] border border-[#1c2a21]/10 bg-white py-[14px] pl-[14px] pr-4">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-[12px] bg-[#387440] text-white">
+        <span className="hidden size-11 shrink-0 items-center justify-center rounded-[12px] bg-[#387440] text-white min-[430px]:flex">
           <WalletGlyph className="size-[22px]" />
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-[2px]">

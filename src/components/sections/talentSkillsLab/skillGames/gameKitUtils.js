@@ -11,7 +11,8 @@ export const INK =
 export const HAIR = 'border border-solid border-[rgba(28,42,33,0.12)]';
 export const DASH_BORDER =
   'border border-dashed border-[rgba(28,42,33,0.1)] playful:border-[1.5px] playful:border-[rgba(28,42,33,0.3)]';
-export const SEL_BORDER = 'border border-solid border-[#387440] playful:border-[1.5px]';
+export const SEL_BORDER =
+  'eng-selected border border-solid border-[#387440] playful:border-[1.5px]';
 export const SEL_SHADOW = 'shadow-[0_6px_16px_rgba(56,116,64,0.16)]';
 export const MONO = "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
 export const EYEBROW =

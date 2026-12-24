@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { passwordError } from '../recruiterOnboarding/profile/profileValidation.js';
 import PasswordInput from '../../ui/form/PasswordInput.jsx';
 import Button from '../../ui/Button.jsx';
 import StickyActionBar from '../../ui/form/StickyActionBar.jsx';
@@ -28,7 +29,14 @@ const log = debug('ParentSecuritySection');
 
 const schema = z
   .object({
-    password: z.string().min(8, 'Password must be at least 8 characters'),
+    password: z
+      .string()
+      .min(8, 'Password must be at least 8 characters')
+      .superRefine((pw, ctx) => {
+        // Rule from docs/wiki/user-stories/GTH_Onboarding_v1.3_POST_REVIEW_1.md: min 8 chars, 1 upper, 1 lower, 1 number.
+        const message = passwordError(pw);
+        if (message) ctx.addIssue({ code: 'custom', message });
+      }),
     retypePassword: z.string().min(1, 'Please confirm your password'),
   })
   .refine((d) => d.password === d.retypePassword, {
@@ -60,13 +68,13 @@ const SecurityCaptionBadge = () => (
     <span className="flex items-center gap-2">
       <span
         className="font-heading font-semibold"
-        style={{ fontSize: 15, color: '#b5b5b5', lineHeight: 'normal' }}
+        style={{ fontSize: 15, color: '#6b6b6b', lineHeight: 'normal' }}
       >
         04
       </span>
       <span
         className="font-sans"
-        style={{ fontSize: 12, color: '#c8951a', letterSpacing: '0.2px', lineHeight: '18px' }}
+        style={{ fontSize: 12, color: '#8a6100', letterSpacing: '0.2px', lineHeight: '18px' }}
       >
         Security
       </span>
@@ -316,27 +324,28 @@ const ParentSecuritySection = () => {
   return (
     <>
       <div className="flex flex-1 md:min-h-full items-start justify-center overflow-y-auto max-md:overflow-visible px-6 py-12 md:py-20 max-md:px-4 max-md:py-4">
-        <div className="md:my-auto flex w-full max-w-[762px] flex-col items-center gap-6 max-md:gap-3">
+        <div className="md:my-auto xl:relative xl:top-[-6px] flex w-full max-w-[762px] flex-col items-center gap-6 max-md:gap-3">
           {/* Step badge — Figma 2938:32743 */}
           <SecurityCaptionBadge />
 
           {/* Headline — Figma 2938:32752 */}
           {/* "Create a strong " regular black + italic amber "password" */}
           <h1
-            className="max-w-[554px] text-center font-heading font-semibold max-md:self-stretch max-md:text-left max-md:text-[24px]! max-md:leading-tight!"
+            className="max-w-[554px] text-center md:mb-[-12px] md:mt-[-12px] font-heading font-semibold max-md:self-stretch max-md:text-left max-md:text-[24px]! max-md:leading-tight!"
             style={{
-              fontSize: 'clamp(2rem, 4.4vw, 4rem)',
-              lineHeight: 0.92,
-              letterSpacing: '-0.045em',
+              fontSize: 'clamp(2rem, 3.125vw, 3.375rem)',
+              lineHeight: 1.1,
+              letterSpacing: '-0.01em',
               color: '#1c2a21',
             }}
           >
-            Create a strong <span style={{ color: '#c8951a' }}>password</span>
+            Create a strong{'\u00A0'}
+            <span style={{ color: '#c8951a' }}>password</span>
           </h1>
 
           {/* Subtitle — Figma 2938:32754 */}
           <p
-            className="max-w-[482px] text-center font-sans max-md:self-stretch max-md:text-left max-md:text-[14px]! max-md:leading-5!"
+            className="max-w-[482px] text-center md:mb-[-8px] font-sans max-md:self-stretch max-md:text-left max-md:text-[14px]! max-md:leading-5!"
             style={{
               fontSize: 'clamp(0.875rem, 1.2vw, 1rem)',
               lineHeight: 1.5,
@@ -348,7 +357,9 @@ const ParentSecuritySection = () => {
           </p>
 
           {/* WavyDivider */}
-          <WavyDivider />
+          <div className="flex w-full justify-center md:mb-[-8px]">
+            <WavyDivider />
+          </div>
 
           {/* ── Form ── */}
           <form
@@ -375,13 +386,13 @@ const ParentSecuritySection = () => {
             />
 
             {/* CTA — Figma 2938:32823 */}
-            <div className="mt-2 md:mt-10 max-md:contents">
+            <div className="mt-2 md:mt-[75px] max-md:contents">
               <StickyActionBar bleed={16}>
                 <Button
                   type="submit"
                   variant="primary"
                   size="lg"
-                  className="w-full justify-center"
+                  className="w-full justify-center disabled:!text-[#4a4a4a]"
                   disabled={!isValid || isSubmitting}
                   rightIcon={<ArrowRightIcon />}
                 >
@@ -392,7 +403,10 @@ const ParentSecuritySection = () => {
           </form>
 
           {/* Footer — Figma 2938:32824 */}
-          <p className="font-sans text-sm max-md:text-[13px]" style={{ color: '#737373' }}>
+          <p
+            className="font-sans text-sm md:mt-[-7px] max-md:text-[13px]"
+            style={{ color: '#737373' }}
+          >
             Already Have an account?{' '}
             <Link
               to="/onboarding/parent-login"

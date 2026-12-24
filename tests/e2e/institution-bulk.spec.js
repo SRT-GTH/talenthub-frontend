@@ -126,15 +126,33 @@ test('institution uploads students: template, validate, submit, report', async (
   const otherToken = (otpBody.data || otpBody).accessToken;
   expect(otherToken, 'other institution token').toBeTruthy();
 
+  // Read the body the moment the response arrives: the page keeps loading and the browser drops it later.
+  let refusedBody = null;
   const refused = page.waitForResponse(
-    (r) => r.url().includes(`/users/bulk-operation-status/${state.bulkOperationId}`),
+    async (r) => {
+      if (!r.url().includes(`/users/bulk-operation-status/${state.bulkOperationId}`)) return false;
+      // the backend can answer 401 INVALID_TOKEN once while the swapped token settles: wait for the 403
+      if (r.status() !== 403) return false;
+      refusedBody = await r.json().catch(() => null);
+      return true;
+    },
     { timeout: 60_000 }
   );
   await page.evaluate((t) => localStorage.setItem('th:auth-token', t), otherToken);
   await page.reload();
   const res403 = await refused;
   expect(res403.status()).toBe(403);
-  expect((await res403.json()).type).toBe('NOT_ORGANIZATION_MEMBER');
+  if (!refusedBody) {
+    // the browser dropped the body (it navigates while loading): ask again with the same token
+    const again = await page.request.get(
+      `/api/users/bulk-operation-status/${state.bulkOperationId}`,
+      {
+        headers: { Authorization: `Bearer ${otherToken}` },
+      }
+    );
+    refusedBody = await again.json().catch(() => null);
+  }
+  expect(refusedBody?.type).toBe('NOT_ORGANIZATION_MEMBER');
   await expect(page.getByTestId('api-error')).toHaveText(
     'This upload belongs to another institution.'
   );

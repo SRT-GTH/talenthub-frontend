@@ -106,7 +106,10 @@ export const ChooseBody = ({ onPick }) => (
         </Card>
       ))}
     </div>
-    <Card className="flex flex-col gap-[10px] rounded-[24px] px-[22px] py-5">
+    <Card
+      ringClass="!border-dashed"
+      className="flex flex-col gap-[10px] rounded-[24px] px-[22px] py-5"
+    >
       <div className="flex items-center gap-2">
         <span className="inline-flex min-h-[23px] items-center rounded-full border border-[rgba(28,42,33,0.12)] bg-[#ffd86b] px-[10px] py-1 font-sans text-[11px] leading-[13px] font-semibold text-[#1c2a21] max-lg:text-[12px] playful:border-[#1c2a21]">
           {PITCH_EXAMPLE.chip}
@@ -238,7 +241,7 @@ export const RecordBody = ({
             <button
               type="button"
               onClick={onUploadInstead}
-              className="min-h-[24px] cursor-pointer border-0 bg-transparent p-0 font-sans text-[14px] leading-[17px] font-semibold text-white/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              className="min-h-[24px] cursor-pointer border-0 bg-transparent p-0 font-sans text-[14px] leading-[17px] font-semibold text-white/85 underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               {PITCH_CAMERA.trouble}
             </button>
@@ -428,7 +431,7 @@ export const UploadBody = ({
               'playful:text-[#111111]'
             )}
           >
-            {PITCH_UPLOAD.dropTitle}
+            Drop your <span className="text-[#387440]">pitch video</span> here
           </h2>
           <p className="m-0 font-sans text-[15px] leading-[18px] text-[#595959]">
             {PITCH_UPLOAD.dropSub}

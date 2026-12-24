@@ -36,7 +36,14 @@ const DeclineDialog = ({ ward, request, initial, onClose, onConfirm }) => {
   };
 
   return (
-    <DialogCard label={title} onClose={onClose} width={560} gap={16} className="items-start">
+    <DialogCard
+      label={title}
+      onClose={onClose}
+      width={560}
+      gap={16}
+      lift={26}
+      className="items-start"
+    >
       <div className="flex w-full items-start justify-between gap-[16px]">
         <h2 className="m-0 text-[24px] leading-[normal] font-semibold text-[#1c2a21] max-sm:text-[21px]">
           {title}

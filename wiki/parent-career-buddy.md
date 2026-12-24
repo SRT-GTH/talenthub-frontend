@@ -42,3 +42,7 @@ All URLs are `/profile/filling/career-buddy?role=parent&live=0&cb=<state>`; `?ro
 ## Figma re-check 2026-11-29 (parent-fig-3, focused 1728 wide, `framecmp`) ✅ VERIFIED
 
 CB-01 `ward-uninitiated` to CB-09 `ward-success` were exported again; the diff numbers in the table above stay the reference (they were measured with the earlier tool). The page is the shared Career Buddy chat: its own demo bar (Onboarding / Profile Filling / Career Buddy / Recruiter / Talent / Parent, Previous / Next step) is a developer rail, not part of Figma.
+
+## Figma re-check 2026-12-23
+
+- ✅ VERIFIED Parent-only (`isParent` in `CareerBuddySection.jsx`): 616px Talent Profile Panel, grey chat pane (`7958:183992`), hero type, grey-check stepper. The ward setup and password dialogs follow CB-08 / CB-08b.

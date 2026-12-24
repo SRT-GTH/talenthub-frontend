@@ -156,3 +156,12 @@ SL-02 (`7834:8424`) "Preview" (What recruiters see when you pass) is a chip with
 - **Fixed: lab results "Back to Skills Lab" on a failed run restarted the lab.** L11 / L12h / L13h … (and Team leadership / Strategic thinking) draw "Back to Skills Lab" + "Retake with new …"; the secondary handler restarted on `fail` as well as `tough`. Now only the tough run's "Retake now" restarts; "Back to Skills Lab" goes back (`LabPlayPage.jsx`, `labScreens/ExtLabScreen.jsx`). ✅ VERIFIED
 - **Fixed:** Team leadership / Strategic thinking (`ExtLabScreen`) ignored `?from=engagement` and always left to `/skills-lab`; they now return to `/profile/filling/skills?view=lab` like the other labs. Leaving a `?demo=1` lab / Arcade game now returns to the demo hub (`/skills-lab?demo=1`, `/skills-lab?tab=games&demo=1`) instead of the live one (`gamesTabPath()` in `skillsLabState.js`, used by `gameKit.jsx`, `PersonalityChrome.jsx`, `usePersonalityRun.js` and five personality games); the Arcade cards on the demo Games tab open the game with `?demo=1` (`SkillsLabGamesTab.jsx`), so a mock run no longer posts a live game result. ✅ VERIFIED
 - Checked in the browser (both styles): results dialog Close / Back to Skills Lab / See it on my skills (→ `/profile`) / Retake; Leave lab (SL-M6) Keep going / Save and leave; Arcade GS12 Back to Skills Lab / See it on my skills / Close (keeps the board, finished footer); GP04 Back to games; Arcade leave dialog. ✅ VERIFIED
+
+## Figma re-compare (2026-12-23)
+
+- ✅ VERIFIED by image: results per frame in `D:/talenthub-figma/talent-rc/skills/frames.json`; see the [log](log.md) entry of the same date.
+- ✅ VERIFIED: large Figma headings are drawn smaller than declared (40 → 34px, 44 → 37px, 32 → 29px) through per-character overrides.
+
+## The same screens inside profile building (2026-12-23)
+
+✅ VERIFIED `LabTopBar` detects the journey (`/profile/filling/...` or `?from=engagement`), adds the "Change input mode" button and sets `data-eng-canvas` on `<html>`. Every look that differs only on that canvas lives in `talentSkillsLab/engagementCanvas.css`, keyed on `data-eng-*` attributes (page, card, chip, sticker, stop, hide/only).

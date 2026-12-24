@@ -118,13 +118,13 @@ const IdentityCaptionBadge = () => (
     <span className="flex items-center gap-2">
       <span
         className="font-heading font-semibold"
-        style={{ fontSize: 15, color: '#b5b5b5', lineHeight: 'normal' }}
+        style={{ fontSize: 15, color: '#6b6b6b', lineHeight: 'normal' }}
       >
         03
       </span>
       <span
         className="font-sans"
-        style={{ fontSize: 12, color: '#c8951a', letterSpacing: '0.2px', lineHeight: '18px' }}
+        style={{ fontSize: 12, color: '#8a6100', letterSpacing: '0.2px', lineHeight: '18px' }}
       >
         Parent Identity
       </span>
@@ -195,17 +195,17 @@ const ParentIdentitySection = () => {
   return (
     <>
       <div className="flex flex-1 md:min-h-full items-start justify-center overflow-y-auto max-md:overflow-visible px-6 py-12 md:py-20 max-md:px-4 max-md:py-4">
-        <div className="md:my-auto flex w-full max-w-[762px] flex-col items-center gap-6 max-md:gap-3">
+        <div className="md:my-auto xl:relative xl:top-[-3px] flex w-full max-w-[762px] flex-col items-center gap-6 max-md:gap-3">
           {/* Step badge — "03 · Parent Identity" (Figma 2901:85292) */}
           <IdentityCaptionBadge />
 
           {/* Headline (Figma 2901:81409) */}
           <h1
-            className="max-w-[600px] text-center font-heading font-semibold text-[#1c2a21] max-md:self-stretch max-md:text-left max-md:text-[24px]! max-md:leading-tight!"
+            className="max-w-[600px] text-center md:mb-[-12px] md:mt-[-12px] font-heading font-semibold text-[#1c2a21] max-md:self-stretch max-md:text-left max-md:text-[24px]! max-md:leading-tight!"
             style={{
-              fontSize: 'clamp(2rem, 4.4vw, 4rem)',
-              lineHeight: 0.92,
-              letterSpacing: '-0.045em',
+              fontSize: 'clamp(2rem, 3.125vw, 3.375rem)',
+              lineHeight: 1.1,
+              letterSpacing: '-0.01em',
             }}
           >
             Tell us about <span style={{ color: '#c8951a' }}>yourself.</span>
@@ -213,20 +213,26 @@ const ParentIdentitySection = () => {
 
           {/* Subtitle */}
           <p
-            className="max-w-[482px] text-center font-sans text-neutral-darker max-md:self-stretch max-md:text-left max-md:text-[14px]! max-md:leading-5!"
-            style={{ fontSize: 'clamp(0.875rem, 1.2vw, 1rem)', lineHeight: 1.6 }}
+            className="max-w-[482px] text-center md:mb-[-8px] font-sans text-neutral-darker max-md:self-stretch max-md:text-left max-md:text-[14px]! max-md:leading-5!"
+            style={{
+              fontSize: 'clamp(0.875rem, 1.2vw, 1rem)',
+              lineHeight: 1.5,
+              letterSpacing: '0.2px',
+            }}
           >
             This information is used to personalise your parent account and communicate with you
             appropriately.
           </p>
 
-          <WavyDivider />
+          <div className="flex w-full justify-center md:mb-[-8px]">
+            <WavyDivider />
+          </div>
 
           {/* ── Form ── */}
           <form
             onSubmit={handleSubmit(onSubmit, onError)}
             noValidate
-            className="flex w-full max-w-[698px] flex-col gap-4 max-md:gap-3"
+            className="flex w-full max-w-[698px] flex-col gap-4 max-md:gap-3 md:gap-[7px]"
           >
             {/* Row 1: First Name + Middle Name */}
             <div className="grid w-full grid-cols-1 gap-4 max-md:gap-3 sm:grid-cols-2">
@@ -354,7 +360,7 @@ const ParentIdentitySection = () => {
                 aria-busy={isSubmitting || undefined}
                 leftIcon={isSubmitting ? <LoadingSpinner stroke="#FEF1E7" /> : undefined}
                 rightIcon={<ArrowRightIcon />}
-                className="mt-2 w-full justify-center md:mt-10"
+                className="mt-2 w-full justify-center not-aria-busy:disabled:!text-[#4a4a4a] md:mt-[50px]"
               >
                 Fill In Your Details
               </Button>
@@ -362,11 +368,11 @@ const ParentIdentitySection = () => {
           </form>
 
           {/* Footer */}
-          <p className="font-sans text-sm text-neutral-darker max-md:text-[13px]">
+          <p className="font-sans text-sm text-neutral-darker md:mt-[-7px] max-md:text-[13px]">
             Already have an account?{' '}
             <Link
               to="/onboarding/parent-login"
-              className="font-semibold underline relative max-md:before:absolute max-md:before:-inset-x-1 max-md:before:-inset-y-2.5 max-md:before:content-['']"
+              className="font-semibold underline-offset-2 hover:underline focus-visible:underline relative max-md:before:absolute max-md:before:-inset-x-1 max-md:before:-inset-y-2.5 max-md:before:content-['']"
               style={{ color: '#387440' }}
             >
               Log in Instead

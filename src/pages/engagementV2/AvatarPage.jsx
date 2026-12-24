@@ -195,6 +195,7 @@ const AvatarPage = ({ step: stepProp }) => {
       <EngagementStageBar
         stageNumber={1}
         stageName="Avatar"
+        className="lg:min-h-[80px]"
         segments={liveJourney ? liveSegments : SEGMENTS}
         doneCount={liveJourney ? liveJourney.doneIds.length : 1}
         loading={journeyLoading}

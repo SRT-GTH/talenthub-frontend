@@ -79,7 +79,7 @@ const WalletCycles = ({ wallet }) => {
               >
                 {CYCLES_HERO.redeem}
               </WalletButton>
-              <WalletButton onClick={() => log('how Cycles work (no screen is drawn for it)')}>
+              <WalletButton unavailable="The Cycles guide isn’t available yet">
                 {CYCLES_HERO.how}
               </WalletButton>
             </div>
@@ -104,7 +104,7 @@ const WalletCycles = ({ wallet }) => {
           title={CYCLES_LEDGER.title}
           sticker={CYCLES_LEDGER.sticker}
           link={CYCLES_LEDGER.link}
-          onLink={() => log('export (mock, nothing is downloaded)')}
+          linkUnavailable="Exporting your history isn’t available yet"
         />
         <section
           aria-label="Cycles history"

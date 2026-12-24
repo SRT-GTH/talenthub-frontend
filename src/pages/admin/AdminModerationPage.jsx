@@ -375,7 +375,11 @@ const FlagDetail = ({ data, flagId, role }) => {
         }}
       />
       {toastEl}
-      <button type="button" className="sr-only" onClick={() => navigate('/admin/moderation')}>
+      <button
+        type="button"
+        className="sr-only focus-visible:not-sr-only focus-visible:text-[14px] focus-visible:font-semibold focus-visible:text-[#387440]"
+        onClick={() => navigate('/admin/moderation')}
+      >
         Back to the queue
       </button>
     </>
@@ -701,7 +705,7 @@ const CLUB_DONE = {
 
 const clubRow = (c, canDecide) => ({
   id: c.id,
-  lead: { icon: 'user' },
+  lead: { icon: 'warning' },
   title: c.name,
   sub: [c.founder?.name || 'Unknown founder', c.topic, timeAgo(c.submittedAt)]
     .filter(Boolean)

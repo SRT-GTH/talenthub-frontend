@@ -186,7 +186,7 @@ const FRAMES = [
     url: `${SETTINGS}?state=logged-out`,
     texts: [
       'You’re logged out',
-      'See you soon, Emma',
+      'See you soon', // no name: nothing personal stays on screen after a log out
       'Approvals will still reach you on WhatsApp and SMS. Log back in any time to see your wards.',
       'Log in again',
     ],
@@ -329,7 +329,8 @@ test('log out: nav → confirm → logged out; Stay and Esc keep you in', async 
   await nav.getByRole('button', { name: 'Log out' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Log out' }).click();
   await expect(page).toHaveURL(/state=logged-out/);
-  await expect(page.getByText('See you soon, Emma')).toBeVisible();
+  await expect(page.getByText('See you soon', { exact: true })).toBeVisible();
+  await expect(page.getByText('Emma')).toHaveCount(0);
   await page.getByRole('button', { name: 'Log in again' }).click();
   await expect(page).toHaveURL(/\/login/);
 });

@@ -22,6 +22,7 @@ import {
   INVITED_STEPS,
   SELF_SERVE_STEPS,
 } from '../constants/parentFlows.js';
+import useScopedRoundedFont from '../hooks/useScopedRoundedFont.js';
 import { debug } from '../utils/debug.js';
 
 const log = debug('ParentOnboardingLayout');
@@ -56,6 +57,7 @@ const PARENT_STEP_PATHS = [
 ];
 
 const ParentOnboardingLayout = () => {
+  useScopedRoundedFont('data-parent-ui'); // Figma draws the parent sign-up and login in SF Pro Rounded
   const { pathname, key: locationKey, state: navState, search } = useLocation();
   // Path A Watch Tutorial overlay (video + stepper). Flow B panels never show the
   // button, so the state is only ever set from the Flow A photo panel below.

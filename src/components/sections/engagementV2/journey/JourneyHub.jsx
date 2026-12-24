@@ -9,8 +9,8 @@ import { useLiveJourney } from '../../engagementShell/useLiveJourney.js';
 import { useJourneyState } from './journeyState.js';
 import JourneyHero from './JourneyHero.jsx';
 import JourneyMapCanvas from './JourneyMapCanvas.jsx';
-import JourneyMapList from './JourneyMapList.jsx';
-import JourneyRail from './JourneyRail.jsx';
+import JourneyMapTall from './JourneyMapTall.jsx';
+import JourneyRail, { UpNext } from './JourneyRail.jsx';
 import MilestoneModal from './MilestoneModal.jsx';
 
 const SHARE_CARD_ROUTE = '/profile?card=pick';
@@ -38,7 +38,8 @@ const JourneyHub = ({ defaults, children = null }) => {
       ? s.milestone
       : 0;
   const wide = useMediaQuery('(min-width: 1024px)');
-  const twoCol = useMediaQuery('(min-width: 1536px)');
+  const twoCol = useMediaQuery('(min-width: 1280px)');
+  const phone = !useMediaQuery('(min-width: 768px)');
 
   useEffect(() => {
     log('state', {
@@ -77,9 +78,11 @@ const JourneyHub = ({ defaults, children = null }) => {
       <main
         className="mx-auto grid w-full max-w-[1728px] items-start gap-[24px] pl-[clamp(16px,3.7vw,64px)] pr-[clamp(16px,2.3vw,40px)] pb-[clamp(24px,4vw,70px)] pt-[clamp(16px,1.85vw,32px)]"
         style={{
-          gridTemplateColumns: twoCol ? 'minmax(0,1112fr) minmax(0,488fr)' : 'minmax(0,1fr)',
+          gridTemplateColumns: twoCol ? 'minmax(0,1112fr) minmax(360px,488fr)' : 'minmax(0,1fr)',
         }}
       >
+        {/* On phones the next step comes first; the map is long there. */}
+        {phone ? <UpNext model={model} /> : null}
         <div className="min-w-0">
           {wide ? (
             <JourneyMapCanvas
@@ -90,11 +93,15 @@ const JourneyHub = ({ defaults, children = null }) => {
               onToast={() => s.update({ toast: false })}
             />
           ) : (
-            <JourneyMapList model={model} />
+            <JourneyMapTall model={model} />
           )}
         </div>
-        <div className="min-w-0 max-w-[488px] max-2xl:mx-auto max-2xl:w-full max-2xl:max-w-[720px]">
-          <JourneyRail model={model} hoverFrame={Boolean(s.hover)} />
+        <div className="min-w-0">
+          <JourneyRail
+            model={model}
+            hoverFrame={Boolean(s.hover)}
+            layout={twoCol ? 'rail' : phone ? 'stack' : 'wrap'}
+          />
         </div>
       </main>
       {s.modal === 'add-work' ? (

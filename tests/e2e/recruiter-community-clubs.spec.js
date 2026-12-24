@@ -313,8 +313,9 @@ test('RC-C09 milestone share: verified-employer copy, Esc closes', async ({ page
   const errors = await open(page, `${BASE}?modal=milestone`, 'Find your future hires');
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByText('Milestone unlocked!')).toBeVisible();
+  // Recruiters have no points: the sticker is gone for them (Gubli, 2026-12-23).
+  await expect(dialog.getByText(/\+50/)).toHaveCount(0);
   await expectTexts(page, [
-    '+50 pts',
     'Your company is verified. Tell your clubs you’re hiring? Recruiter posts with a role get 3× more views.',
     'A club',
     'Joel Adade Kofie',

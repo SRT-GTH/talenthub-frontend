@@ -378,7 +378,9 @@ export const MembersPanel = ({ detail }) => {
                   }}
                 >
                   {follows[person.id]
-                    ? copy.following
+                    ? person.idleLabel === 'Learn from'
+                      ? 'Following'
+                      : copy.following
                     : touched[person.id] || !person.idleLabel
                       ? copy.follow
                       : person.idleLabel}

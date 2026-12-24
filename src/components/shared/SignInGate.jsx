@@ -3,6 +3,7 @@ import { Navigate, Routes, useLocation } from 'react-router-dom';
 import { STORAGE_KEYS } from '../../constants/storageKeys.js';
 import { isLoggedIn, logoHomePath } from '../../services/auth.api.js';
 import { SESSION_ENDED_EVENT, markLeavingPage, sessionEnded } from '../../services/sessionEnd.js';
+import { isSwitchingSpace } from '../../services/spaces.api.js';
 import { debug } from '../../utils/debug.js';
 import {
   portalAccountMismatch,
@@ -10,6 +11,7 @@ import {
   signInPathFor,
   talentOnlyRefusal,
 } from '../../utils/protectedRoutes.js';
+import RecruitersOnlyNotice from './RecruitersOnlyNotice.jsx';
 import { allowsSignedOutSample, isSampleMode, syncDemoSession } from '../../utils/sampleMode.js';
 
 const log = debug('SignInGate');
@@ -116,7 +118,8 @@ const SignInGate = ({ children }) => {
         return <Navigate to={signIn} replace />;
       }
       log('signed out, demo / preview: sample page kept', pathname);
-    } else if (!isSampleMode(search)) {
+    } else if (!isSampleMode(search) && !isSwitchingSpace()) {
+      // (Not while a space switch runs: the new token and this page briefly disagree; the switch opens the right home itself.)
       const type = sessionEntityType();
       const ownHome = talentOnlyRefusal(pathname, type);
       if (ownHome) {
@@ -126,6 +129,9 @@ const SignInGate = ({ children }) => {
       if (portalAccountMismatch(pathname, type)) {
         const home = logoHomePath();
         log('signed in to another account type -> own home', { pathname, home });
+        // D07: a talent on a recruiter page is told why first (5 second countdown), then moved.
+        if (type === 'talent' && pathname.startsWith('/recruiter'))
+          return <RecruitersOnlyNotice home={home} />;
         return <Navigate to={home} replace />;
       }
     }

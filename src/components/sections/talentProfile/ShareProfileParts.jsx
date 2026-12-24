@@ -147,7 +147,7 @@ export const ShareHead = ({
           {title}
         </h2>
         {sticker ? (
-          <span className="inline-flex shrink-0 items-center rounded-full bg-brand-green-light px-[10px] py-[5px] text-[12px] font-bold whitespace-nowrap text-[#1f4d26] playful:px-[11px] playful:py-[6px] playful:font-heading">
+          <span className="inline-flex shrink-0 items-center rounded-full bg-brand-green-light px-[10px] py-[5px] text-[12px] font-bold whitespace-nowrap text-[#1f4d26] playful:rotate-[4deg] playful:px-[11px] playful:py-[6px] playful:font-heading playful:border-[1.2px] playful:border-solid playful:border-[#1c2a21] playful:bg-[#ffd86b] playful:text-[#1c2a21] playful:shadow-[2px_2px_0_#1c2a21]">
             {sticker}
           </span>
         ) : null}

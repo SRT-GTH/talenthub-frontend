@@ -206,8 +206,7 @@ export const OPEN_WALLET_COPY = {
 export const TOASTS = {
   approved: (ward) => ({
     message: 'Payment approved',
-    // Figma draws "GHS 65 from her balances and 50 Cycles" (the balance it shows is GHS 85); kept as drawn.
-    detail: `${ward.firstName} paid GHS 65 from her balances and 50 Cycles. She’s been told.`,
+    detail: `${ward.firstName} paid GHS 85 from her balance and 50 Cycles. She’s been told.`,
     actionLabel: 'View receipt',
   }),
   declined: (ward, note) => ({

@@ -108,3 +108,8 @@ Status: every frame renders at its URL in Playful and Focused and was compared b
 - Still log-only: "My games history" (Games tab). The hub History tab lists lab attempts only, so pointing there would show the wrong list; needs a drawn games-history screen.
 - Figma re-compare (0.5x, `?demo=1`): Focused GV-02 4.5%, GV-03 6.7%, GV-09 4.2%, GV-13 4.2% (Playful 4.3%), GV-11 1.0%, GV-12 0.8%. Dialogs match by eye; GV-03's dialog runs ~30px taller than drawn (section gaps add up with the fallback font) 🔶 LIKELY font metrics; the rest is the hub behind the scrim.
 - **Legacy Arcade (`/skills-lab/games/*`):** all 18 games played to their end dialog (skill games: result dialog; personality games: play-style dialog). Fixed: in SQL Heist, Formula Rush, Crisis Room, Bug Hunt and Chess Blitz the right choice was ALWAYS the first chip / option on screen (the data keeps it at index 0); fresh runs now show the choices in a stable shuffled order per round (`displayOrder` in `skillGames/gameKitUtils.js`), the `?f=` frames keep the drawn order. SQL Heist was solved 5 / 5 after the change (Verified dialog). Still content: every Chart Detective case has the same reason ("Y-axis does not start at zero"); the personality games' play-style dialogs are static (same read whatever was picked) ⚠️.
+
+## Figma re-compare (2026-12-23)
+
+- ✅ VERIFIED by image: results per frame in `D:/talenthub-figma/talent-rc/skills/frames.json`; see the [log](log.md) entry of the same date.
+- ✅ VERIFIED: large Figma headings are drawn smaller than declared (40 → 34px, 44 → 37px, 32 → 29px) through per-character overrides.

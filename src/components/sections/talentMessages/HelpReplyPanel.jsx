@@ -12,6 +12,7 @@ import {
   getReplyDraft,
 } from './helpReplyData.js';
 import { useMessagesDraft } from './messagesDraft.js';
+import { UNAVAILABLE_CLASS, unavailableProps } from '../../../utils/unavailable.js';
 
 const log = debug('HelpReplyPanel');
 
@@ -52,6 +53,7 @@ const HelpReplyPanel = ({ messages }) => {
   const panelRef = useRef(null);
   const firstChipRef = useRef(null);
   const useBtnRef = useRef(null);
+  const beforeUseRef = useRef('');
   const hold =
     typeof window !== 'undefined' &&
     new URLSearchParams(window.location.search).get('hold') === '1';
@@ -135,14 +137,17 @@ const HelpReplyPanel = ({ messages }) => {
     update({ reply: 'writing' });
   };
   const useThis = () => {
+    beforeUseRef.current = composerDraft;
     const text = draft.placedText ?? draft.text;
     log('use this reply -> composer, chars:', text.length);
     setDraft(text);
     update({ reply: 'placed' });
   };
-  // Undo is drawn but not what it does, so it only logs.
+  // Undo takes the reply back out of the composer and shows the draft again.
   const undo = () => {
-    log('undo tapped: behaviour not drawn in Figma');
+    log('undo -> composer restored, back to the draft');
+    setDraft(beforeUseRef.current);
+    update({ reply: 'draft' });
   };
 
   if (reply === 'placed') {
@@ -220,9 +225,15 @@ const HelpReplyPanel = ({ messages }) => {
                   key={item.id}
                   ref={i === 0 ? firstChipRef : undefined}
                   variant="chip"
-                  className={classNames(CHIP_CLASS, i === 0 && CHIP_RECOMMENDED)}
-                  aria-disabled={item.drawn === false ? true : undefined}
+                  className={classNames(
+                    CHIP_CLASS,
+                    i === 0 && CHIP_RECOMMENDED,
+                    item.drawn === false && UNAVAILABLE_CLASS
+                  )}
                   onClick={() => pickIdea(item.id)}
+                  {...unavailableProps(
+                    item.drawn === false ? 'This reply idea isn’t available yet' : undefined
+                  )}
                 >
                   {item.label}
                 </Button>
@@ -243,11 +254,13 @@ const HelpReplyPanel = ({ messages }) => {
                     key={t.id}
                     type="button"
                     aria-pressed={on}
-                    aria-disabled={t.id !== 'friendly' ? true : undefined}
-                    onClick={() => log('tone pill: only Friendly has a drawn draft', t.id)}
+                    {...unavailableProps(
+                      t.id === 'friendly' ? undefined : 'Only the Friendly tone is available yet'
+                    )}
                     className={classNames(
                       'inline-flex min-h-6 cursor-pointer items-center rounded-full px-3 py-[5px] text-[12px] leading-[14px] font-medium tracking-[0.2px] playful:border playful:border-solid playful:border-[rgba(28,42,33,0.35)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green',
-                      on ? 'bg-[#387440] text-white' : 'bg-[#f8f8f4] text-[#595959]'
+                      on ? 'bg-[#387440] text-white' : 'bg-[#f8f8f4] text-[#595959]',
+                      !on && UNAVAILABLE_CLASS
                     )}
                   >
                     {t.label}
@@ -315,15 +328,15 @@ const HelpReplyPanel = ({ messages }) => {
               </Button>
               <Button
                 variant="chip"
-                className={CHIP_CLASS}
-                onClick={() => log('make it shorter: no drawn result')}
+                className={classNames(CHIP_CLASS, UNAVAILABLE_CLASS)}
+                {...unavailableProps('Shortening a draft isn’t available yet')}
               >
                 {REPLY_COPY.shorter}
               </Button>
               <Button
                 variant="chip"
-                className={CHIP_CLASS}
-                onClick={() => log('more formal: no drawn result')}
+                className={classNames(CHIP_CLASS, UNAVAILABLE_CLASS)}
+                {...unavailableProps('Changing the tone of a draft isn’t available yet')}
               >
                 {REPLY_COPY.formal}
               </Button>

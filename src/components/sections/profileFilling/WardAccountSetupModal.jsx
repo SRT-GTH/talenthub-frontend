@@ -13,6 +13,7 @@ import {
   EyeOffIcon,
   LockIcon,
 } from '../../shared/assets.jsx';
+import wardCardUpload from '../../../assets/parent/ward-card-upload.svg';
 import { MONTH_OPTIONS } from './jobPostFormData.js';
 import {
   WARD_COUNTRY_CODE_OPTIONS,
@@ -32,25 +33,6 @@ const AutosaveInfoIcon = ({ className = '' }) => (
   <svg viewBox="0 0 14 14" fill="none" aria-hidden="true" className={className}>
     <circle cx="7" cy="7" r="5.25" stroke="currentColor" strokeWidth="1.2" />
     <path d="M7 6.2V9.5M7 4.6v.9" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
-  </svg>
-);
-
-const CloudUploadIcon = ({ className = '' }) => (
-  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={className}>
-    <path
-      d="M7.5 17.5h9.2c2.1 0 3.8-1.6 3.8-3.6 0-1.8-1.3-3.3-3.1-3.6.1-.3.1-.6.1-.9 0-2.6-2.1-4.7-4.7-4.7-1.9 0-3.5 1.1-4.2 2.7-.4-.2-.8-.3-1.3-.3-1.7 0-3.1 1.4-3.1 3.1 0 .3 0 .6.1.8C2.9 11.3 2 12.5 2 14c0 1.9 1.6 3.5 3.5 3.5H7.5"
-      stroke="#595959"
-      strokeWidth="1.4"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    <path
-      d="M12 16.5v-6M12 10.5 9.8 12.7M12 10.5l2.2 2.2"
-      stroke="#595959"
-      strokeWidth="1.4"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
   </svg>
 );
 
@@ -104,12 +86,12 @@ const GhanaCardZone = ({ title, filename, error, onFileSelect }) => {
       ].join(' ')}
       aria-describedby={error ? `${inputId}-err` : undefined}
     >
-      <CloudUploadIcon className="size-6 shrink-0" />
+      <img src={wardCardUpload} alt="" aria-hidden="true" className="block size-6 shrink-0" />
       <span className="flex min-w-0 flex-col gap-[2px]">
         <span className="font-sans text-[14px] leading-[1.35] text-[#575755]">
           {filename ? filename : title}
         </span>
-        <span className="font-sans text-[12px] leading-normal text-[#959592]">
+        <span className="font-sans text-[12px] leading-normal text-[#6b6b6b]">
           {filename ? 'File ready' : 'Maximum file size: 5MB'}
         </span>
         {error ? (
@@ -174,27 +156,32 @@ const WardAccountSetupModal = ({
     setForm((prev) => ({ ...prev, [key]: value }));
   };
 
+  // Figma 7958:186752: a 28px mint close disc, 20px from the corner (phones keep the shared 44px one).
+  const closeLook =
+    'sm:[&>button[aria-label=Close]]:right-[20px] sm:[&>button[aria-label=Close]]:top-[16px] sm:[&>button[aria-label=Close]]:size-[28px] sm:[&>button[aria-label=Close]]:border-0 sm:[&>button[aria-label=Close]]:bg-[#ebf1ec] sm:[&>button[aria-label=Close]]:text-[#387440]';
+  // The compact 44px buttons of both dialogs (Figma 7958:186751 / 187023).
+  const compactButton = 'sm:!h-[44px] sm:!px-[18px] sm:!py-[10px] sm:!text-[14px]';
   const detailsOk = isWardDetailsComplete(form);
   const passwordOk = isWardPasswordComplete(form);
 
   const detailsHeader = (
-    <header className="flex flex-col gap-[10px] px-[clamp(20px,3vw,36px)] pb-[8px] pt-[clamp(24px,3vw,36px)] pr-[56px]">
+    <header className="flex flex-col gap-[10px] px-[clamp(20px,3vw,36px)] pb-[18px] pt-[clamp(24px,3vw,36px)] pr-[56px]">
       <h2
         className="font-heading font-semibold leading-[normal] text-[#111]"
-        style={{ fontSize: 'clamp(1.75rem, 2.8vw, 2.5rem)' }}
+        style={{ fontSize: 'clamp(1.5rem, 2vw, 2.125rem)' }}
       >
         {WARD_SETUP_DETAILS.titleBefore}
         <span className="text-brand-green">{WARD_SETUP_DETAILS.titleAccent}</span>
         {WARD_SETUP_DETAILS.titleAfter}
       </h2>
-      <p className="max-w-[600px] font-sans text-[14px] leading-normal text-[#575755]">
+      <p className="max-w-[600px] font-sans text-[14px] leading-[17px] text-[#575755]">
         {WARD_SETUP_DETAILS.subtitle}
       </p>
     </header>
   );
 
   const detailsFooter = (
-    <div className="flex items-center justify-between gap-[16px] border-t border-[#f0ece4] bg-[#fefdfa] px-[clamp(20px,3vw,34px)] py-[16px] max-sm:gap-3 max-sm:py-3">
+    <div className="flex items-center justify-between gap-[16px] border-t border-[#f0ece4] bg-[#fefdfa] sm:min-h-[86px] sm:pb-[26px] px-[clamp(20px,3vw,34px)] py-[16px] max-sm:gap-3 max-sm:py-3">
       <span className="inline-flex items-center gap-[8px] font-sans text-[12px] text-[#70706e]">
         <AutosaveInfoIcon className="size-[14px] text-brand-green" />
         {WARD_SETUP_DETAILS.autosave}
@@ -203,6 +190,7 @@ const WardAccountSetupModal = ({
         type="button"
         variant="primary"
         size="sm"
+        className={compactButton}
         rightIcon={<ArrowRightIcon />}
         onClick={() => {
           setTriedNext(true);
@@ -228,11 +216,11 @@ const WardAccountSetupModal = ({
         ariaLabel="Set a password for your ward's account"
         showClose
         className="!bg-[rgba(28,42,33,0.7)] !backdrop-blur-none"
-        contentClassName="!max-w-[574px] !rounded-[24px] max-sm:!rounded-b-none max-sm:!border-0 !overflow-hidden"
+        contentClassName={`!max-w-[574px] !rounded-[24px] max-sm:!rounded-b-none max-sm:!border-0 !overflow-hidden lg:-translate-y-[26px] ${closeLook}`}
       >
-        <div className="flex flex-col items-center gap-[36px] px-[clamp(24px,4vw,48px)] py-[clamp(32px,5vw,48px)]">
+        <div className="flex flex-col items-center px-[clamp(24px,4vw,48px)] py-[clamp(32px,5vw,48px)]">
           <div className="flex w-full flex-col items-center gap-[10px] text-center">
-            <h2 className="font-heading text-[28px] font-semibold leading-normal text-[#111]">
+            <h2 className="font-heading text-[25px] font-semibold leading-[30px] tracking-[-0.01em] text-[#111] max-sm:px-[24px] max-sm:text-[22px] sm:whitespace-nowrap">
               {WARD_SETUP_PASSWORD.titleBefore}
               <span className="text-brand-green">{WARD_SETUP_PASSWORD.titleAccent}</span>
               {WARD_SETUP_PASSWORD.titleAfter}
@@ -242,7 +230,7 @@ const WardAccountSetupModal = ({
             </p>
           </div>
 
-          <div className="flex w-full flex-col gap-[14px]">
+          <div className="mt-[10px] flex w-full flex-col gap-[14px]">
             <TextInput
               label="Password"
               required
@@ -257,7 +245,7 @@ const WardAccountSetupModal = ({
                   type="button"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                   onClick={() => setShowPassword((v) => !v)}
-                  className="text-content-secondary hover:text-[#111]"
+                  className="text-brand-green hover:text-[#111]"
                 >
                   {showPassword ? <EyeOffIcon /> : <EyeIcon />}
                 </button>
@@ -280,7 +268,7 @@ const WardAccountSetupModal = ({
                   type="button"
                   aria-label={showConfirm ? 'Hide password' : 'Show password'}
                   onClick={() => setShowConfirm((v) => !v)}
-                  className="text-content-secondary hover:text-[#111]"
+                  className="text-brand-green hover:text-[#111]"
                 >
                   {showConfirm ? <EyeOffIcon /> : <EyeIcon />}
                 </button>
@@ -293,11 +281,12 @@ const WardAccountSetupModal = ({
             />
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-[8px] max-sm:flex-col max-sm:items-stretch max-sm:[&>*]:whitespace-nowrap">
+          <div className="mt-[36px] flex flex-wrap items-center justify-center gap-[8px] max-sm:flex-col max-sm:items-stretch max-sm:[&>*]:whitespace-nowrap">
             <Button
               type="button"
               variant="primary"
               size="sm"
+              className={compactButton}
               rightIcon={<ArrowRightIcon />}
               onClick={() => {
                 setTriedCreate(true);
@@ -320,7 +309,7 @@ const WardAccountSetupModal = ({
                 log('branch', { doLater: true });
                 onLater?.();
               }}
-              className="!rounded-[14px] !gap-[6px]"
+              className={`!rounded-[14px] !gap-[6px] ${compactButton}`}
             >
               {WARD_SETUP_PASSWORD.laterCta}
             </Button>
@@ -340,7 +329,7 @@ const WardAccountSetupModal = ({
       header={detailsHeader}
       footer={detailsFooter}
       className="!bg-[rgba(28,42,33,0.7)] !backdrop-blur-none"
-      contentClassName="!max-w-[850px] !h-[min(90vh,820px)] !rounded-[24px] max-sm:!rounded-b-none max-sm:!border-0"
+      contentClassName={`!max-w-[850px] !h-[min(90vh,820px)] !rounded-[24px] max-sm:!rounded-b-none max-sm:!border-0 lg:-translate-y-[26px] ${closeLook}`}
     >
       <div className="flex flex-col gap-[15px] px-[clamp(20px,3vw,36px)] pb-[16px] pt-[clamp(8px,1vw,16px)]">
         <div className="grid grid-cols-1 gap-[14px] md:grid-cols-2">
@@ -374,6 +363,8 @@ const WardAccountSetupModal = ({
               <TextInput
                 size="sm"
                 className="!max-w-[90px] !flex-1"
+                boxClassName="sm:!h-[51px] sm:shadow-[0_2px_0_0_rgba(191,191,191,0.6)]"
+                inputClassName="text-center"
                 value={form.dobDay}
                 onChange={(e) => setField('dobDay', e.target.value)}
                 placeholder="DD"
@@ -382,6 +373,7 @@ const WardAccountSetupModal = ({
               <Select
                 size="sm"
                 className="!min-w-0 !flex-1"
+                triggerClassName="sm:!h-[51px] sm:shadow-[0_2px_0_0_rgba(191,191,191,0.6)]"
                 value={form.dobMonth}
                 onChange={(val) => setField('dobMonth', val)}
                 options={MONTH_OPTIONS}
@@ -391,6 +383,8 @@ const WardAccountSetupModal = ({
               <TextInput
                 size="sm"
                 className="!max-w-[90px] !flex-1"
+                boxClassName="sm:!h-[51px] sm:shadow-[0_2px_0_0_rgba(191,191,191,0.6)]"
+                inputClassName="text-center"
                 value={form.dobYear}
                 onChange={(e) => setField('dobYear', e.target.value)}
                 placeholder="YYYY"
@@ -418,6 +412,7 @@ const WardAccountSetupModal = ({
               <Select
                 size="sm"
                 className="!w-[120px] shrink-0"
+                triggerClassName="sm:!h-[51px] sm:shadow-[0_2px_0_0_rgba(191,191,191,0.6)]"
                 value={form.countryCode}
                 onChange={(val) => setField('countryCode', val)}
                 options={WARD_COUNTRY_CODE_OPTIONS}
@@ -426,6 +421,7 @@ const WardAccountSetupModal = ({
               <TextInput
                 size="sm"
                 className="!min-w-0 !flex-1"
+                boxClassName="sm:!h-[51px] sm:shadow-[0_2px_0_0_rgba(191,191,191,0.6)]"
                 value={form.phone}
                 onChange={(e) => setField('phone', e.target.value)}
                 placeholder={WARD_SETUP_PLACEHOLDERS.phone}

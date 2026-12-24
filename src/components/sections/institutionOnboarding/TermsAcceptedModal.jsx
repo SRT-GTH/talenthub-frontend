@@ -107,7 +107,7 @@ const TermsAcceptedModal = ({ onClose, onConfirm }) => {
       onClick={handleBackdropClick}
     >
       <div
-        className="relative w-full max-w-[440px] rounded-[24px] border-[3px] border-[#c1d4c4] bg-white p-10 shadow-xl max-sm:p-4 max-sm:max-h-[92dvh] max-sm:overflow-y-auto max-sm:overscroll-contain max-sm:rounded-b-none max-sm:pb-[max(1rem,env(safe-area-inset-bottom))]"
+        className="relative w-full max-w-[440px] rounded-[24px] border-[3px] border-[#c1d4c4] bg-white p-9 shadow-xl max-sm:p-4 max-sm:max-h-[92dvh] max-sm:overflow-y-auto max-sm:overscroll-contain max-sm:rounded-b-none max-sm:pb-[max(1rem,env(safe-area-inset-bottom))]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* ── Close button (✕) — absolutely positioned top-right ── */}
@@ -149,7 +149,7 @@ const TermsAcceptedModal = ({ onClose, onConfirm }) => {
               Terms <span className="text-brand-green">Accepted</span>
             </h2>
             <p
-              className="font-sans font-normal text-[#959592] max-sm:text-[13px]!"
+              className="font-sans font-normal text-[#6b6b6b] max-sm:text-[13px]!"
               style={{ fontSize: '12px', lineHeight: 1.5 }}
             >
               You've agreed to all 3 required documents and reviewed your summary form. Here&apos;s
@@ -178,17 +178,12 @@ const TermsAcceptedModal = ({ onClose, onConfirm }) => {
                 <RowCheckIcon />
                 <span
                   className="font-sans font-semibold text-brand-green"
-                  style={{ fontSize: 'var(--fs-10)', letterSpacing: '0.4px' }}
+                  style={{ fontSize: '12px', letterSpacing: '0.2px' }}
                 >
                   {row.label}
                 </span>
               </span>
-              <span
-                className="font-sans text-[10px] max-lg:text-[12px] text-[#babab7]"
-                aria-label="Confirmed"
-              >
-                —
-              </span>
+              <span className="font-sans text-[12px] text-[#6b6b6b]">Accepted</span>
             </div>
           ))}
         </div>
@@ -211,7 +206,7 @@ const TermsAcceptedModal = ({ onClose, onConfirm }) => {
         {/* ── Trust badge ── */}
         <div className="mt-3.5 max-sm:mt-2.5 flex items-center justify-center gap-1.5">
           <ShieldCheckIcon className="text-brand-green" />
-          <span className="font-sans text-[10px] max-lg:text-[12px] text-[#959592]">
+          <span className="font-sans text-[12px] text-[#6b6b6b]">
             Data encrypted at rest · Ghana Data Protection Act compliant
           </span>
         </div>

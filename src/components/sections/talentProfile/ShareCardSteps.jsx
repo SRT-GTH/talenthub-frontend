@@ -42,6 +42,7 @@ import {
   MAKING_STEPS,
   SHARE_TARGETS,
 } from './talentProfileCardData.js';
+import { unavailableProps } from '../../../utils/unavailable.js';
 
 const log = debug('ShareCardSteps');
 
@@ -461,7 +462,7 @@ export const ReadyStep = ({
 );
 
 /* ====================== SC-08 · Couldn't make it ====================== */
-export const ErrorStep = ({ size, look, show, text, sizeDims, onRetry, onDownload, onClose }) => (
+export const ErrorStep = ({ size, look, show, text, sizeDims, onRetry, onClose }) => (
   <div className="mt-[20px] grid gap-[28px] lg:grid-cols-[minmax(0,400fr)_minmax(0,574fr)]">
     <PreviewStage size={size} dims={sizeDims} className="w-full">
       <ShareCardArt look={look} size={size} show={show} text={text} status="error" />
@@ -493,8 +494,8 @@ export const ErrorStep = ({ size, look, show, text, sizeDims, onRetry, onDownloa
         </button>
         <button
           type="button"
-          onClick={onDownload}
-          className="flex w-fit cursor-pointer items-center gap-[8px] text-left outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
+          {...unavailableProps('A lower-quality copy isn’t available yet')}
+          className="!cursor-not-allowed flex w-fit cursor-pointer items-center gap-[8px] text-left outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
         >
           <ShareCardDownloadIcon className="size-[16px] shrink-0" />
           Or download a lower-quality copy (works on slow data)

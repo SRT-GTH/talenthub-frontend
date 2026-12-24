@@ -59,10 +59,13 @@ export const WalletEscrow = () => {
             ))}
           </ol>
           <div className="flex flex-wrap gap-[12px]">
-            <WalletButton tone="primary" onClick={() => log('message Hubtel (no screen is drawn)')}>
+            <WalletButton
+              tone="primary"
+              unavailable="Messaging an employer from here isn’t available yet"
+            >
               {e.message}
             </WalletButton>
-            <WalletButton onClick={() => log('raise a dispute (no screen is drawn)')}>
+            <WalletButton unavailable="Raising a dispute isn’t available yet">
               {e.dispute}
             </WalletButton>
           </div>
@@ -117,13 +120,15 @@ export const WalletSalary = () => {
           ))}
         </dl>
         <div className="flex flex-wrap gap-[12px]">
-          <WalletButton tone="primary" onClick={() => log('copy all details (mock)')}>
+          <WalletButton tone="primary" unavailable="Copying these details isn’t available yet">
             {s.copy}
           </WalletButton>
-          <WalletButton onClick={() => log('download letter (mock, nothing is downloaded)')}>
+          <WalletButton unavailable="The employer letter isn’t available yet">
             {s.letter}
           </WalletButton>
-          <WalletButton onClick={() => log('share by WhatsApp (mock)')}>{s.share}</WalletButton>
+          <WalletButton unavailable="Sharing by WhatsApp isn’t available yet">
+            {s.share}
+          </WalletButton>
         </div>
       </HeroCard>
       <div className="flex min-w-0 flex-col gap-[16px]">
@@ -146,7 +151,7 @@ export const WalletSalary = () => {
         >
           <p className={classNames(CAPS_LABEL, 'm-0')}>{s.split.label}</p>
           <p className="m-0 font-sans text-[14px] font-medium leading-[1.2]">{s.split.text}</p>
-          <GreenLink className="!text-white" onClick={() => log('turn on payday split (mock)')}>
+          <GreenLink className="!text-white" unavailable="Payday split isn’t available yet">
             {s.split.action}
           </GreenLink>
         </section>

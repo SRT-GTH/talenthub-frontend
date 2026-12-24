@@ -91,3 +91,6 @@ tests/messages/*.png
 
 # Local MCP config (holds a Figma token): never commit
 .mcp.json
+
+# Test accounts (credentials): never commit
+wiki/test-accounts.local.md

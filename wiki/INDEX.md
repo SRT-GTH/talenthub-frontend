@@ -103,3 +103,4 @@ _Last updated: 2026-10-16 (recruiter onboarding + talent/entry corrections; back
 - [backend-integration-gaps.md](backend-integration-gaps.md) - What runs without the backend, page by page: mock data, inert buttons, values not saved; biggest gaps first (talent wallet, recruiter portal, parent flow A); tick items as they get wired
 - [missing-designs.md](missing-designs.md) - For the designer: screens and states with no Figma frame, in plain language (no assumptions, no code)
 - [assumptions-and-built-states.md](assumptions-and-built-states.md) - Developer list: what the app does on its own judgment (assumed copy, chosen destinations, states built from existing patterns), to confirm or replace
+- [recruiter-click-through.md](recruiter-click-through.md) - Recruiter real-account click-through (2026-12-17): coverage, fixes, inert and questionable controls

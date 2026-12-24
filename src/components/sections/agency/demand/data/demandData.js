@@ -1,6 +1,7 @@
 /*
- * demandData.js — API-shaped mock data of the agency "Demand & outcomes" screens (Figma 11.4.5a-p). SAMPLE CONTENT ONLY.
- * Future endpoints (shape only, no calls): GET /agency/demand/skills · /agency/demand/trends · /agency/demand/success.
+ * demandData.js — page copy, option lists and Figma sample rows of the agency "Demand & outcomes" screens (Figma 11.4.5a-p). The live data comes from
+ * GET /agency/demand · /agency/demand/trends · /agency/demand/success (verified against the local backend 2026-12-19); the sample rows below are
+ * Figma content kept for reference and are not drawn when the API answers.
  * Counts under 5 are stored as real numbers here and ALWAYS printed through formatCount() / SuppressedValue by the components.
  * One marked block per concern.
  */

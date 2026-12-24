@@ -3,8 +3,11 @@ import { useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { debug } from '../../../utils/debug.js';
 import { homePathFor } from '../../../services/auth.api.js';
+import { isSwitchingSpace } from '../../../services/spaces.api.js';
 import { STORAGE_KEYS } from '../../../constants/storageKeys.js';
 import { useParentMe } from './live/parentLive.js';
+import useParentChrome from './live/useParentChrome.js';
+import { CAREER_DIALOG, LIVE_SWITCH } from './switch/switchData.js';
 import AskBuddyFabButton from '../../ui/AskBuddyFabButton.jsx';
 import ParentRailCollapsed from './ParentRailCollapsed.jsx';
 import ParentSidebar from './ParentSidebar.jsx';
@@ -12,6 +15,7 @@ import ParentTopBar from './ParentTopBar.jsx';
 import ParentMobileNav from './chrome/ParentMobileNav.jsx';
 import CareerProfileDialog from './switch/CareerProfileDialog.jsx';
 import SwitchSpaceMenu from './switch/SwitchSpaceMenu.jsx';
+import { useParentCareer } from './switch/useParentCareer.js';
 import ParentBuddyPanel from './buddy/ParentBuddyPanel.jsx';
 import { PHASE_IDS } from './buddy/buddyData.js';
 import NotificationsPanel from './notifications/NotificationsPanel.jsx';
@@ -28,6 +32,7 @@ const ParentFrame = ({
   messages,
   mainClassName,
   dimSidebar = false,
+  pageBg = '#f8f8f4',
   children,
 }) => {
   const [params, setParams] = useSearchParams();
@@ -38,8 +43,10 @@ const ParentFrame = ({
   const cardRef = useRef(null);
   // Live (signed in, not a frame URL): the parent's own data. Someone signed in who is not a parent goes to their own home.
   const me = useParentMe();
+  const chrome = useParentChrome();
   useEffect(() => {
-    if (me.live && me.code === 'NOT_A_PARENT') {
+    // Not while a space switch is running: the new token and this page briefly disagree, and the switch opens the right home itself.
+    if (me.live && me.code === 'NOT_A_PARENT' && !isSwitchingSpace()) {
       let user = null;
       try {
         user = JSON.parse(localStorage.getItem(STORAGE_KEYS.userProfile) || 'null');
@@ -50,13 +57,8 @@ const ParentFrame = ({
       navigate(homePathFor(user), { replace: true });
     }
   }, [me.live, me.code, navigate]);
-  const career = me.live
-    ? me.data?.parent?.hasCareerProfile
-      ? 'talent'
-      : 'none'
-    : params.get('career') === 'none'
-      ? 'none'
-      : 'talent';
+  const space = useParentCareer();
+  const career = space.career;
   const menuOpen = params.get('menu') === 'switch' && career === 'talent';
   const careerDialog = params.get('modal') === 'career-profile';
   // Ask Buddy (Figma canvas 13): `?buddy=open` or a reply-in-progress state (thinking | working | writing | slow | stopped) opens the panel on any parent page.
@@ -91,6 +93,8 @@ const ParentFrame = ({
   };
   const openCareerDialog = () => setParam('modal', 'career-profile');
   const openSearch = () => setParam('panel', 'search');
+  // PN-01: while the bell panel is open the sidebar lights Notifications, as the frame does.
+  const navActive = panelOpen ? 'notifications' : active;
   const dimClass = dimSidebar ? 'pointer-events-none opacity-35' : '';
 
   const setRail = (value) => {
@@ -107,7 +111,10 @@ const ParentFrame = ({
   };
 
   return (
-    <div className="relative flex h-screen w-full flex-col overflow-hidden bg-[#f8f8f4] max-lg:h-dvh">
+    <div
+      className="relative flex h-screen w-full flex-col overflow-hidden max-lg:h-dvh"
+      style={{ backgroundColor: pageBg }}
+    >
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
         <div
           className="absolute inset-0 opacity-70"
@@ -147,7 +154,7 @@ const ParentFrame = ({
             (collapsed ? (
               <ParentRailCollapsed
                 state={sidebar}
-                active={active}
+                active={navActive}
                 onExpand={() => setRail('expanded')}
                 toggleClassName="max-lg:hidden"
                 className={`${dimClass} max-md:hidden`}
@@ -156,7 +163,7 @@ const ParentFrame = ({
               <>
                 <ParentSidebar
                   state={sidebar}
-                  active={active}
+                  active={navActive}
                   onCollapse={() => setRail('collapsed')}
                   career={career}
                   cardRef={cardRef}
@@ -166,7 +173,7 @@ const ParentFrame = ({
                 />
                 <ParentRailCollapsed
                   state={sidebar}
-                  active={active}
+                  active={navActive}
                   className={`${dimClass} hidden md:flex lg:hidden`}
                 />
               </>
@@ -186,7 +193,7 @@ const ParentFrame = ({
         </div>
         {sidebarSlot ? null : (
           <ParentMobileNav
-            active={active}
+            active={navActive}
             sidebar={sidebar}
             career={career}
             onSearch={openSearch}
@@ -199,11 +206,22 @@ const ParentFrame = ({
           anchorRef={cardRef}
           current="parent"
           onClose={() => setParam('menu', '')}
-          onSelect={() => navigate('/home?as=emma')}
+          onSelect={() => space.goCareer()}
+          live={
+            me.live
+              ? {
+                  parentLine: LIVE_SWITCH.parentLine(chrome.sidebar.role),
+                  careerLine: space.switching ? LIVE_SWITCH.busy : LIVE_SWITCH.careerLine,
+                  photo: chrome.parent.photo,
+                  busy: space.switching,
+                }
+              : null
+          }
         />
       ) : null}
       {careerDialog ? (
         <CareerProfileDialog
+          unavailable={me.live ? CAREER_DIALOG.unavailable : ''}
           onClose={() => setParam('modal', '')}
           onStart={() => navigate('/home?as=emma&new=welcome')}
         />

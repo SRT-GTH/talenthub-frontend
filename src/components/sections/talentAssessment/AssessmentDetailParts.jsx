@@ -13,6 +13,7 @@ import {
   MINI_BASE,
   MINI_TONES,
 } from './assessmentDetailStyles.js';
+import { UNAVAILABLE_CLASS, unavailableProps } from '../../../utils/unavailable.js';
 
 const log = debug('AssessmentDetailParts');
 
@@ -129,7 +130,7 @@ export const RowChevron = (props) => (
 );
 
 /*
- * RowLink — a row that goes somewhere (`to`) or, when no destination is drawn, a button that only logs.
+ * RowLink — a row that goes somewhere (`to`) or, when no destination is drawn, an unavailable button.
  * Used by the attempt rows and the practice rows.
  */
 export const RowLink = (props) => {
@@ -146,7 +147,11 @@ export const RowLink = (props) => {
     );
   }
   return (
-    <button type="button" className={cls} onClick={() => log('row action (no destination)')}>
+    <button
+      type="button"
+      className={classNames(cls, UNAVAILABLE_CLASS)}
+      {...unavailableProps('There’s nothing more to open for this yet')}
+    >
       {props.children}
     </button>
   );

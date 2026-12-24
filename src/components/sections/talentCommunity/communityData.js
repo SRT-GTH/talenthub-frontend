@@ -699,6 +699,7 @@ const FRONTEND_MEMBERS = [
     name: 'Abigail Mensah',
     avatar: avatarAbigail,
     badge: { kind: 'mentor', label: 'Mentor' },
+    idleLabel: 'Learn from', // a mentor is followed, not linked up with
     role: 'UI Engineer · Accra',
     city: 'Accra',
     skills: ['Figma', 'Vue'],

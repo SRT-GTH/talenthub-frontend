@@ -3,6 +3,7 @@ import { debug } from '../../../../utils/debug.js';
 import Checkbox from '../../../ui/form/Checkbox.jsx';
 import InstitutionDialogActions from './InstitutionDialogActions.jsx';
 import InstitutionDialogHeader from './InstitutionDialogHeader.jsx';
+import { FIELDS } from './csvImport.js';
 import { formatRosterCount } from './rosterFormat.js';
 import {
   Roster20CheckCircleFillIcon,
@@ -24,13 +25,27 @@ const log = debug('InstitutionUploadErrors');
  * Props: result ({ fileName, fileRows, ready, failing, fixes }), onReupload, onCancel, onAdd, busy, error.
  */
 
-const fieldsFor = (result) => {
-  const shown = result.fixes.slice(0, 7).map((f) => ({
-    id: `r${f.row}`,
-    label: `Row ${f.row} · ${f.student}`,
-    required: true,
-    value: f.problem,
-  }));
+// the backend names the failing cell by the template key (name, dob, email, phone, ghanaCard, grade, parentPhone …)
+const fieldsFor = (result, rows) => {
+  const shown = result.fixes.slice(0, 7).map((f) => {
+    const key = f.field;
+    const src = key && (rows || []).find((r) => r._row === f.row);
+    const editable = Boolean(src);
+    const current =
+      key === 'name' && src && !src.name
+        ? [src.firstName, src.lastName].filter(Boolean).join(' ')
+        : src?.[key] || '';
+    return {
+      id: `r${f.row}`,
+      row: f.row,
+      key,
+      editable,
+      label: `Row ${f.row} · ${FIELDS.find((x) => x.key === f.field)?.label || f.student}`,
+      required: true,
+      value: editable ? current : f.problem,
+      problem: f.problem,
+    };
+  });
   const more = result.failing - shown.length;
   return more > 0
     ? [
@@ -46,15 +61,28 @@ const fieldsFor = (result) => {
 
 const downloadReport = (result) => downloadCheckReport(result);
 
-const InstitutionUploadErrors = ({ result, onReupload, onCancel, onAdd, busy = false, error }) => {
+const InstitutionUploadErrors = ({
+  result,
+  rows,
+  onRecheck,
+  onReupload,
+  onCancel,
+  onAdd,
+  busy = false,
+  error,
+}) => {
   const [skip, setSkip] = useState(true);
-  const fields = fieldsFor(result);
+  const [edits, setEdits] = useState({});
+  const fields = fieldsFor(result, rows);
+  const edited = Object.keys(edits).length;
+  const edit = (f, value) =>
+    setEdits((e) => ({ ...e, [f.row]: { ...(e[f.row] || {}), [f.key]: value } }));
   return (
     <>
       <InstitutionDialogHeader
         chip={`Fix ${result.failing} rows first`}
         title={[`Fix ${result.failing} rows `, 'first']}
-        text={`Nothing is added yet. Fix these rows in your file and upload again, or add the ${formatRosterCount(result.ready)} good rows now.`}
+        text={`Nothing is added yet. Fix these rows here and check again, fix them in your file and upload again, or add the ${formatRosterCount(result.ready)} good rows now.`}
       />
       <div className="flex flex-wrap items-center gap-[14px] rounded-[16px] border border-solid border-[#e7e7e7] bg-[#f8f8f4] py-[14px] pr-[16px] pl-[14px]">
         <span className="grid size-[44px] shrink-0 place-items-center rounded-[12px] bg-[#ebf1ec] text-[#387440]">
@@ -90,9 +118,10 @@ const InstitutionUploadErrors = ({ result, onReupload, onCancel, onAdd, busy = f
             <div className="relative">
               <input
                 id={`fix-${f.id}`}
-                readOnly
+                readOnly={!f.editable}
                 disabled={f.disabled}
                 defaultValue={f.value}
+                onChange={f.editable ? (e) => edit(f, e.target.value) : undefined}
                 placeholder={f.placeholder}
                 className={`h-[51px] w-full rounded-[10px] border border-solid border-[#cccccc] px-[20px] font-sans text-[14px] leading-[24px] tracking-[0.2px] shadow-[0_2.5px_0_0_rgba(191,191,191,0.8)] outline-none placeholder:text-[#595959] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440] ${f.disabled ? 'bg-[#e1eae2] opacity-55' : 'bg-white'} ${f.value ? 'font-medium text-[#1c2a21]' : 'text-[#595959]'}`}
               />
@@ -100,6 +129,9 @@ const InstitutionUploadErrors = ({ result, onReupload, onCancel, onAdd, busy = f
                 <RosterArrowheadDownIcon className="pointer-events-none absolute top-[17px] right-[16px] size-[16px] text-[#1c2a21]" />
               ) : null}
             </div>
+            {f.editable ? (
+              <span className="font-sans text-[12px] leading-[14px] text-danger">{f.problem}</span>
+            ) : null}
           </li>
         ))}
       </ul>
@@ -122,17 +154,28 @@ const InstitutionUploadErrors = ({ result, onReupload, onCancel, onAdd, busy = f
       </p>
       <InstitutionDialogActions
         left={
-          <button
-            type="button"
-            onClick={() => {
-              log('download report');
-              downloadReport(result);
-            }}
-            className="inline-flex min-h-[24px] cursor-pointer items-center gap-[6px] border-0 bg-transparent p-0 font-sans text-[14px] leading-[17px] font-semibold text-[#387440] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
-          >
-            <Roster20DownloadIcon className="size-[16px]" />
-            Download error report
-          </button>
+          <div className="flex flex-wrap items-center gap-[16px]">
+            <button
+              type="button"
+              onClick={() => {
+                log('download report');
+                downloadReport(result);
+              }}
+              className="inline-flex min-h-[24px] cursor-pointer items-center gap-[6px] border-0 bg-transparent p-0 font-sans text-[14px] leading-[17px] font-semibold text-[#387440] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
+            >
+              <Roster20DownloadIcon className="size-[16px]" />
+              Download error report
+            </button>
+            {edited ? (
+              <button
+                type="button"
+                onClick={() => onRecheck?.(edits)}
+                className="inline-flex h-[44px] cursor-pointer items-center rounded-[12px] border-2 border-solid border-[#c1d4c4] bg-[#e1eae2] px-[20px] font-sans text-[14px] leading-[17px] font-bold text-[#165d3a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
+              >
+                Check again
+              </button>
+            ) : null}
+          </div>
         }
         cancelLabel="Cancel"
         onCancel={onCancel}

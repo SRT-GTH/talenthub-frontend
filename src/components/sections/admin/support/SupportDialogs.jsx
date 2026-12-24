@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import AgencyDialog from '../../agency/onboarding/AgencyDialog.jsx';
+import { AgencyArrowRightIcon, AgencyChevronDownIcon } from '../../agency/agencyIcons.jsx';
+import { AdminClose20Icon, AdminMessageIcon } from '../adminIcons.jsx';
 
 /*
  * SupportDialogs — the dialogs of Support queries (Figma canvas 8520:12), on live data.
@@ -16,10 +18,22 @@ const BTN_SECONDARY =
 const BTN_PRIMARY =
   'inline-flex h-[56px] cursor-pointer items-center justify-center rounded-[14px] border-2 border-solid border-[#2a5730] bg-[#387440] px-[34px] font-sans text-[16px] leading-[24px] font-bold text-white shadow-[0_4px_0_#2a5730] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440] disabled:cursor-not-allowed disabled:opacity-60';
 const CARD =
-  'flex flex-col gap-[16px] rounded-[24px] border border-solid border-[#1c2a21] bg-white p-[clamp(16px,1.6vw,28px)] shadow-[0_24px_64px_rgba(0,0,0,0.2)]';
+  'flex flex-col gap-[16px] rounded-[24px] bg-white p-[clamp(16px,1.6vw,28px)] shadow-[0_24px_64px_rgba(0,0,0,0.2)]';
 const LABEL = 'font-sans text-[14px] leading-[17px] font-semibold text-[#1c2a21]';
 const FIELD =
   'w-full rounded-[12px] border border-solid border-[#cccccc] bg-white px-[16px] py-[12px] font-sans text-[14px] leading-[21px] text-[#1c2a21] outline-none focus:border-[#387440]';
+
+/* 7.7.1d draws compact 44px buttons under a centred dialog. */
+const COMPACT = '!h-[44px] !px-[18px] !text-[14px] !font-semibold gap-[8px]';
+
+const SelectField = ({ children, ...rest }) => (
+  <span className="relative block">
+    <select {...rest} className={`${FIELD} cursor-pointer appearance-none !pr-[44px] truncate`}>
+      {children}
+    </select>
+    <AgencyChevronDownIcon className="pointer-events-none absolute top-1/2 right-[16px] size-[20px] -translate-y-1/2 text-[#1c2a21]" />
+  </span>
+);
 
 const ErrorLine = ({ error }) =>
   error ? (
@@ -43,7 +57,7 @@ export const ReplyDialog = ({ firstName, replies = [], busy, error, onClose, onS
       label={`Reply to ${firstName}`}
       onClose={onClose}
       scrimClassName="bg-[#1c2a21]/55"
-      panelClassName="w-[min(640px,calc(100vw-32px))]"
+      panelClassName="w-[min(540px,calc(100vw-32px))]"
     >
       <form
         onSubmit={(e) => {
@@ -53,18 +67,33 @@ export const ReplyDialog = ({ firstName, replies = [], busy, error, onClose, onS
         }}
         className={CARD}
       >
-        <h2 className="m-0 font-sans text-[27px] leading-[32px] font-semibold text-[#1c2a21]">
-          Reply to {firstName}
-        </h2>
+        <div className="flex items-center gap-[12px]">
+          <span
+            aria-hidden="true"
+            className="grid size-[44px] shrink-0 place-items-center rounded-[13px] bg-[#ffd55a] text-[#1c2a21]"
+          >
+            <AdminMessageIcon className="size-[21px]" />
+          </span>
+          <h2 className="m-0 min-w-0 flex-1 font-sans text-[24px] leading-[29px] font-semibold text-[#1c2a21]">
+            Reply to {firstName}
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className="grid size-[30px] shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-[#f8f8f4] text-[#1c2a21] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
+          >
+            <AdminClose20Icon className="size-[16px]" />
+          </button>
+        </div>
         <div className="flex flex-col gap-[8px]">
           <label htmlFor="support-template" className={LABEL}>
             Template <span className="font-normal text-[#737373]">· In-platform</span>
           </label>
-          <select
+          <SelectField
             id="support-template"
             value={macro}
             onChange={(e) => pickTemplate(e.target.value)}
-            className={FIELD}
           >
             <option value="">No template — write your own</option>
             {replies.map((r) => (
@@ -72,7 +101,7 @@ export const ReplyDialog = ({ firstName, replies = [], busy, error, onClose, onS
                 {r.label}
               </option>
             ))}
-          </select>
+          </SelectField>
         </div>
         <div className="flex flex-col gap-[8px]">
           <label htmlFor="support-reply" className={LABEL}>
@@ -101,7 +130,7 @@ export const ReplyDialog = ({ firstName, replies = [], busy, error, onClose, onS
           Close the query after sending
         </label>
         <ErrorLine error={error} />
-        <div className="flex flex-wrap justify-end gap-[10px] pt-[4px]">
+        <div className="grid grid-cols-1 gap-[12px] pt-[4px] sm:grid-cols-2">
           <button type="button" onClick={onClose} className={BTN_SECONDARY}>
             Cancel
           </button>
@@ -169,19 +198,19 @@ export const EscalateDialog = ({ firstName, seniors = [], busy, error, onClose, 
       label="Escalate this query?"
       onClose={onClose}
       scrimClassName="bg-[#1c2a21]/55"
-      panelClassName="w-[min(560px,calc(100vw-32px))]"
+      panelClassName="w-[min(528px,calc(100vw-32px))]"
     >
       <form
         onSubmit={(e) => {
           e.preventDefault();
           if (ok && !busy) onEscalate({ to, note: note.trim() });
         }}
-        className={CARD}
+        className={`${CARD} !gap-[24px] sm:!px-[48px] sm:!py-[56px]`}
       >
-        <h2 className="m-0 font-sans text-[27px] leading-[32px] font-semibold text-[#1c2a21]">
+        <h2 className="m-0 text-center font-sans text-[clamp(24px,1.86vw,32px)] leading-[1.25] font-semibold text-[#1c2a21]">
           Escalate this query?
         </h2>
-        <p className="m-0 font-sans text-[15px] leading-[22px] text-[#575755]">
+        <p className="m-0 -mt-[20px] text-center font-sans text-[16px] leading-[24px] text-[#575755]">
           Account changes like suspensions, merges and field overrides need a Senior Admin.{' '}
           {firstName} is told someone senior is looking.
         </p>
@@ -192,18 +221,13 @@ export const EscalateDialog = ({ firstName, seniors = [], busy, error, onClose, 
               *
             </span>
           </label>
-          <select
-            id="escalate-to"
-            value={to}
-            onChange={(e) => setTo(e.target.value)}
-            className={FIELD}
-          >
+          <SelectField id="escalate-to" value={to} onChange={(e) => setTo(e.target.value)}>
             {seniors.map((s) => (
               <option key={s.userId} value={s.userId}>
                 {s.name} · {s.role === 'super_admin' ? 'Super Admin' : 'Senior Admin'}
               </option>
             ))}
-          </select>
+          </SelectField>
         </div>
         <div className="flex flex-col gap-[8px]">
           <label htmlFor="escalate-note" className={LABEL}>
@@ -223,11 +247,16 @@ export const EscalateDialog = ({ firstName, seniors = [], busy, error, onClose, 
           />
         </div>
         <ErrorLine error={error} />
-        <div className="flex flex-wrap gap-[10px] pt-[4px]">
-          <button type="submit" disabled={!ok || busy} className={BTN_PRIMARY}>
+        <div className="flex flex-wrap justify-center gap-[8px] pt-[4px]">
+          <button
+            type="submit"
+            disabled={!ok || busy}
+            className={`${BTN_PRIMARY} ${COMPACT} !rounded-[10px]`}
+          >
             {busy ? 'Escalating…' : 'Escalate'}
+            <AgencyArrowRightIcon className="size-[20px]" />
           </button>
-          <button type="button" onClick={onClose} className={BTN_SECONDARY}>
+          <button type="button" onClick={onClose} className={`${BTN_SECONDARY} ${COMPACT}`}>
             Cancel
           </button>
         </div>

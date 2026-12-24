@@ -2,6 +2,7 @@ import { classNames } from '../../../utils/classNames.js';
 import { debug } from '../../../utils/debug.js';
 import { FOCUS_RING } from '../talentSettings/helpUi.jsx';
 import { HEADING, HERO_CARD, StatusChip } from './walletUi.jsx';
+import { UNAVAILABLE_CLASS, unavailableProps } from '../../../utils/unavailable.js';
 
 /*
  * Shared panels of the Wallet pages (Figma: the big white "card" with a spot illustration, chip, heading, text, content, buttons;
@@ -121,22 +122,24 @@ export const TimelineRow = ({ dot, label, note, labelClass = 'text-[#1c2a21]' })
 );
 
 /* Text link in brand green. */
-export const GreenLink = ({ onClick, children, className }) => (
+export const GreenLink = ({ onClick, children, className, unavailable }) => (
   <button
     type="button"
     onClick={onClick}
     className={classNames(
       'min-h-[24px] shrink-0 cursor-pointer whitespace-nowrap border-0 bg-transparent p-0 text-left font-sans text-[14px] font-semibold leading-[1.2] text-[#387440]',
       FOCUS_RING,
+      unavailable && UNAVAILABLE_CLASS,
       className
     )}
+    {...unavailableProps(unavailable)}
   >
     {children}
   </button>
 );
 
 /* Section heading row: title, optional Playful-only sticker, spacer, green link on the right. */
-export const SectionHead = ({ title, link, onLink, sticker }) => (
+export const SectionHead = ({ title, link, onLink, sticker, linkUnavailable }) => (
   <div className="flex w-full flex-wrap items-center gap-x-[8px] gap-y-[4px]">
     <h2 className={classNames(HEADING, 'm-0 text-[22px] leading-[1.25] text-[#1c2a21]')}>
       {title}
@@ -147,7 +150,11 @@ export const SectionHead = ({ title, link, onLink, sticker }) => (
       </span>
     ) : null}
     <span className="min-w-0 flex-1" />
-    {link ? <GreenLink onClick={onLink}>{link}</GreenLink> : null}
+    {link ? (
+      <GreenLink onClick={onLink} unavailable={linkUnavailable}>
+        {link}
+      </GreenLink>
+    ) : null}
   </div>
 );
 

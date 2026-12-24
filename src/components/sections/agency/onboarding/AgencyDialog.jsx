@@ -13,7 +13,7 @@ const FOCUSABLE =
  * agency already registered 11.4.1a5): portal to <body>, #0b1a0f at 60 % scrim (Figma "Scrim"), centred panel, role="dialog" aria-modal.
  * Focus management: focus moves into the panel on open (the element with data-autofocus, else the first control), Tab / Shift+Tab are trapped, Esc closes
  * (unless dismissable is false), the page scroll is locked and the focus returns to the previously focused element on close.
- * Props: label (accessible name), onClose, dismissable (default true: Esc + scrim click), scrimClassName (the sign-up dialogs use #1c2a21 at 70 %), panelClassName, children.
+ * Props: label (accessible name), onClose, dismissable (default true: Esc + scrim click), scrimClassName (the sign-up dialogs use #1c2a21 at 70 %), panelClassName, sheetOnPhone (below sm the panel sits at the bottom edge as a sheet; default off), children.
  */
 
 const AgencyDialog = ({
@@ -22,6 +22,7 @@ const AgencyDialog = ({
   dismissable = true,
   scrimClassName = 'bg-[#0b1a0f]/60',
   panelClassName,
+  sheetOnPhone = false,
   children,
 }) => {
   const panelRef = useRef(null);
@@ -70,6 +71,7 @@ const AgencyDialog = ({
     <div
       className={classNames(
         'fixed inset-0 z-[70] flex items-center justify-center overflow-y-auto p-[16px]',
+        sheetOnPhone && 'max-sm:items-end max-sm:p-0',
         scrimClassName
       )}
       onMouseDown={(e) => {

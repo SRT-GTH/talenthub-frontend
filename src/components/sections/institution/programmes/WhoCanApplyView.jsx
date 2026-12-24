@@ -75,6 +75,9 @@ const WhoCanApplyView = ({ data }) => {
   const [policy, setPolicy] = useState(null);
   const [busy, setBusy] = useState(false);
   const descriptionRef = useRef(null);
+  // Figma 11.3.1a draws only the audience step. The details students read (title, what it is, where, when) are required by the backend,
+  // so they are a first step of their own, shown while the programme has no title yet and reachable any time from "Edit details".
+  const [step, setStep] = useState(null);
 
   // load the programme being edited, or start from a template
   useEffect(() => {
@@ -134,6 +137,13 @@ const WhoCanApplyView = ({ data }) => {
       window.clearTimeout(t);
     };
   }, [rules]);
+
+  useEffect(() => {
+    if (!loading) setStep(details.title.trim().length >= 3 ? 'who' : 'details');
+    // decided once per loaded programme / template, not on every keystroke
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, programmeId, templateId]);
+  const inDetails = step === 'details';
 
   const S = options?.students;
   const insights = S
@@ -298,62 +308,102 @@ const WhoCanApplyView = ({ data }) => {
             {optionsError}
           </p>
         ) : null}
-        <div className="flex flex-col gap-[18px]">
-          <SectionLabel>DETAILS</SectionLabel>
-          {loading ? (
-            <p className="m-0 text-[14px] leading-[20px] text-[#737373]">Loading the programme…</p>
-          ) : (
-            <ProgrammeDetailsCard
-              ref={descriptionRef}
-              value={details}
-              onChange={patchDetails}
-              errors={errors}
-            />
-          )}
-        </div>
-        <div className="flex flex-col gap-[18px]">
-          <SectionLabel tag="AUTOMATED">ELIGIBILITY</SectionLabel>
-          <div className="grid grid-cols-1 items-start gap-[32px] xl:grid-cols-[minmax(0,862fr)_minmax(0,435fr)]">
-            <EligibilityRules
-              rules={rules}
-              onChange={patch}
-              forms={options?.forms ?? []}
-              studyOptions={options?.study ?? []}
-            />
-            <AudiencePreviewCard
-              audience={audience}
-              busy={busy || loading}
-              onContinue={onContinue}
-              onTemplate={onTemplate}
-            />
-          </div>
-        </div>
-        <section aria-labelledby="supply-title" className="flex flex-col gap-[18px]">
-          <h2
-            id="supply-title"
-            className="m-0 text-[16px] leading-[20px] font-medium tracking-[0.2px] text-[#387440]"
-          >
-            YOUR STUDENTS
-          </h2>
-          <ul className="m-0 grid list-none grid-cols-1 gap-[24px] p-0 sm:grid-cols-3 xl:max-w-[866px]">
-            {insights.map((s) => (
-              <li
-                key={s.id}
-                className="flex flex-col gap-[8px] rounded-[12px] border border-solid border-[#e6e2d6] bg-white px-[24px] pt-[23px] pb-[24px]"
+        {inDetails ? (
+          <div className="flex flex-col gap-[18px]">
+            <SectionLabel>DETAILS</SectionLabel>
+            {loading ? (
+              <p className="m-0 text-[14px] leading-[20px] text-[#737373]">
+                Loading the programme…
+              </p>
+            ) : (
+              <ProgrammeDetailsCard
+                ref={descriptionRef}
+                value={details}
+                onChange={patchDetails}
+                errors={errors}
+              />
+            )}
+            <div>
+              <button
+                type="button"
+                onClick={() => {
+                  if (details.title.trim().length < 3) {
+                    setErrors({ title: 'Give the programme a title (at least 3 characters).' });
+                    return;
+                  }
+                  setErrors({});
+                  setStep('who');
+                }}
+                className="inline-flex h-[48px] cursor-pointer items-center rounded-[10px] border-2 border-solid border-[#2a5730] bg-[#387440] px-[22px] font-sans text-[16px] leading-[24px] font-bold text-white shadow-[0_4px_0_#2a5730] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
               >
-                <span className="text-[16px] leading-[24px] tracking-[0.2px] text-[#999999]">
-                  {s.label}
-                </span>
-                <span className="text-[32px] leading-[40px] font-semibold tracking-[-0.16px] text-[#1c2a21]">
-                  {s.value}
-                </span>
-                <span className="text-[16px] leading-[24px] tracking-[0.2px] text-[#999999]">
-                  {s.note}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
+                Next: who can apply
+              </button>
+            </div>
+          </div>
+        ) : (
+          <p className="m-0 flex flex-wrap items-center gap-[12px] text-[14px] leading-[20px] text-[#595959]">
+            {details.title ? (
+              <span>
+                <strong className="font-semibold text-[#1c2a21]">{details.title}</strong>
+                {details.place ? ` · ${details.place}` : ''}
+              </span>
+            ) : null}
+            <button
+              type="button"
+              onClick={() => setStep('details')}
+              className="cursor-pointer border-0 bg-transparent p-0 text-[14px] leading-[20px] font-semibold text-[#387440] underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
+            >
+              Edit details
+            </button>
+          </p>
+        )}
+        {!inDetails ? (
+          <div className="flex flex-col gap-[18px]">
+            <SectionLabel tag="AUTOMATED">ELIGIBILITY</SectionLabel>
+            <div className="grid grid-cols-1 items-start gap-[32px] xl:grid-cols-[minmax(0,862fr)_minmax(0,435fr)]">
+              <EligibilityRules
+                rules={rules}
+                onChange={patch}
+                forms={options?.forms ?? []}
+                studyOptions={options?.study ?? []}
+              />
+              <AudiencePreviewCard
+                audience={audience}
+                busy={busy || loading}
+                onContinue={onContinue}
+                onTemplate={onTemplate}
+              />
+            </div>
+          </div>
+        ) : null}
+        {!inDetails ? (
+          <section aria-labelledby="supply-title" className="flex flex-col gap-[18px]">
+            <h2
+              id="supply-title"
+              className="m-0 text-[16px] leading-[20px] font-medium tracking-[0.2px] text-[#387440]"
+            >
+              YOUR STUDENTS
+            </h2>
+            <ul className="m-0 grid list-none grid-cols-1 gap-[24px] p-0 sm:grid-cols-3 xl:max-w-[866px]">
+              {insights.map((s) => (
+                <li
+                  key={s.id}
+                  className="flex flex-col gap-[8px] rounded-[12px] border border-solid border-[#e6e2d6] bg-white px-[24px] pt-[23px] pb-[24px]"
+                >
+                  <span className="text-[16px] leading-[24px] tracking-[0.2px] text-[#999999]">
+                    {s.label}
+                  </span>
+                  <span className="text-[32px] leading-[40px] font-semibold tracking-[-0.16px] text-[#1c2a21]">
+                    {s.value}
+                  </span>
+                  <span className="text-[16px] leading-[24px] tracking-[0.2px] text-[#999999]">
+                    {s.note}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
       </div>
       {policyOpen && policy ? (
         <ProgrammeConfirmDialog
@@ -365,6 +415,7 @@ const WhoCanApplyView = ({ data }) => {
           onConfirm={removeDetails}
           onCancel={() => {
             data.update({ state: null }, { replace: true });
+            setStep('details');
             window.requestAnimationFrame(() => descriptionRef.current?.focus());
           }}
         />

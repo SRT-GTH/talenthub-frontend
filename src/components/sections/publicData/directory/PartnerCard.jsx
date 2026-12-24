@@ -39,7 +39,7 @@ const PartnerCard = ({ partner, className }) => {
           <p className="m-0 text-[12px] leading-[14px] text-[#595959] md:hidden">
             {typeLabel} · {partner.regionLabel}
           </p>
-          <TypePill type={partner.type} label={typeLabel} className="hidden md:inline-flex" />
+          <TypePill type={partner.type} label={typeLabel} className="max-md:!hidden" />
         </div>
       </div>
       <div className="hidden flex-col gap-[14px] md:flex">

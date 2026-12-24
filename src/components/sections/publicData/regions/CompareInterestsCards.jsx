@@ -29,7 +29,7 @@ const CompareInterestsCards = ({ regions }) => (
           {`Top interests · ${r.name}`}
         </h2>
         <ol className="m-0 flex list-none flex-col gap-[10px] p-0">
-          {r.interests.map(([name, count], i) => (
+          {r.interests.slice(0, 3).map(([name, count], i) => (
             <li
               key={name}
               className="flex items-center justify-between gap-[8px] text-[14px] leading-[17px]"

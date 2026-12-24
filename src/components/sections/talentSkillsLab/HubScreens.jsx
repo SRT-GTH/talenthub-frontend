@@ -297,11 +297,14 @@ export const HubAllTab = ({ skills }) => {
 
   const results = useMemo(
     () =>
-      labs.filter(
-        (l) =>
-          (!skills.cat || l.categories.includes(skills.cat)) &&
-          (!q || `${l.title} ${l.description}`.toLowerCase().includes(q))
-      ),
+      labs
+        .filter(
+          (l) =>
+            (!skills.cat || l.categories.includes(skills.cat)) &&
+            (!q || `${l.title} ${l.description}`.toLowerCase().includes(q))
+        )
+        // In a category, the labs that belong to it first come before the ones that only count towards it (SL-01d).
+        .sort((a, b) => (b.categories[0] === skills.cat) - (a.categories[0] === skills.cat)),
     [labs, skills.cat, q]
   );
 
@@ -445,7 +448,14 @@ export const HubProgressTab = ({ skills }) => {
 
 const useScores = (skills) => {
   const hub = useHubData();
-  const [mockScores, setMockScores] = useState(hub.profileScores);
+  // The "score hidden" toast state is drawn with the Excel score already switched off.
+  const [mockScores, setMockScores] = useState(() =>
+    skills.toast === 'hidden'
+      ? hub.profileScores.map((x) =>
+          x.labId === 'excel-and-google-sheets' ? { ...x, shown: false } : x
+        )
+      : hub.profileScores
+  );
   const scores = hub.live ? hub.profileScores : mockScores;
   const onToggle = (s, next) => {
     if (hub.live) {

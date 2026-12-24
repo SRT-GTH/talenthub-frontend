@@ -48,36 +48,39 @@ const FocusedVoiceSettingsOverlay = ({ open, voiceId, onDone, onCancel }) => {
       <div className="flex w-full max-w-[481px] flex-col items-center gap-[clamp(2rem,5vw,4rem)]">
         <h2
           id="voice-settings-title"
-          className="font-display text-center leading-[1.3] text-[#404040]"
-          style={{ fontSize: 'clamp(1.5rem, 2.5vw, 2rem)' }}
+          className="font-heading font-semibold text-center leading-[1.3] text-[#1c2a21]"
+          style={{ fontSize: 'clamp(1.5rem, 2.01vw, 29px)' }}
         >
           Choose a voice
         </h2>
 
         <div className="relative flex w-full flex-col items-center">
-          {/* Name row above/beside avatar — Sol left, Bruce right */}
-          <div className="relative flex w-full items-start justify-between px-[clamp(0.5rem,2vw,1rem)]">
+          {/* Robot — Figma 5146:76286 200px (Frame 14220 voice mascot) */}
+          <div className="relative z-[1] aspect-square w-[clamp(7.5rem,14vw,12.5rem)]">
+            <CareerBuddyVoiceAvatar size={null} className="size-full" />
+          </div>
+
+          {/* Sol left, Bruce right, level with the lower edge of the mascot */}
+          <div className="mt-[-10px] flex w-full items-start justify-between">
             <button
               type="button"
               onClick={() => {
                 log('branch', { selectVoice: 'sol' });
                 setDraftId('sol');
               }}
-              className="flex flex-col items-start gap-1 text-left"
+              className="flex min-w-[110px] flex-col items-center gap-2 text-center"
               aria-pressed={draftId === 'sol'}
             >
               <span
                 className={classNames(
-                  'font-display leading-none',
+                  'font-heading font-semibold leading-none',
                   draftId === 'sol' ? 'text-[#111]' : 'text-[#111]/50'
                 )}
-                style={{ fontSize: 'clamp(1.125rem, 1.8vw, 1.5rem)' }}
+                style={{ fontSize: 'clamp(1.125rem, 1.53vw, 22px)' }}
               >
                 Sol
               </span>
-              {draftId === 'sol' && (
-                <span className="font-sans text-[16px] text-[#737373]">Savvy and relaxed</span>
-              )}
+              <span className="font-sans text-[16px] text-[#737373]">Savvy and relaxed</span>
             </button>
             <button
               type="button"
@@ -85,27 +88,20 @@ const FocusedVoiceSettingsOverlay = ({ open, voiceId, onDone, onCancel }) => {
                 log('branch', { selectVoice: 'bruce' });
                 setDraftId('bruce');
               }}
-              className="flex flex-col items-end gap-1 text-right"
+              className="flex min-w-[125px] flex-col items-center gap-2 text-center"
               aria-pressed={draftId === 'bruce'}
             >
               <span
                 className={classNames(
-                  'font-display leading-none',
+                  'font-heading font-semibold leading-none',
                   draftId === 'bruce' ? 'text-[#111]' : 'text-[#111]/50'
                 )}
-                style={{ fontSize: 'clamp(1.125rem, 1.8vw, 1.5rem)' }}
+                style={{ fontSize: 'clamp(1.125rem, 1.53vw, 22px)' }}
               >
                 Bruce
               </span>
-              {draftId === 'bruce' && (
-                <span className="font-sans text-[16px] text-[#737373]">Calm and affirming</span>
-              )}
+              <span className="font-sans text-[16px] text-[#737373]">Calm and affirming</span>
             </button>
-          </div>
-
-          {/* Robot — Figma 5146:76286 200px (Frame 14220 voice mascot) */}
-          <div className="relative z-[1] mt-[-10px] aspect-square w-[clamp(7.5rem,14vw,12.5rem)]">
-            <CareerBuddyVoiceAvatar size={null} className="size-full" />
           </div>
 
           <div className="mt-[clamp(0.5rem,1.5vw,1rem)] flex flex-col items-center gap-2">
@@ -120,16 +116,14 @@ const FocusedVoiceSettingsOverlay = ({ open, voiceId, onDone, onCancel }) => {
             >
               <span
                 className={classNames(
-                  'font-display leading-none',
+                  'font-heading font-semibold leading-none',
                   draftId === 'tali' ? 'text-[#111]' : 'text-[#111]/50'
                 )}
-                style={{ fontSize: 'clamp(1.125rem, 1.8vw, 1.5rem)' }}
+                style={{ fontSize: 'clamp(1.125rem, 1.53vw, 22px)' }}
               >
                 Tali
               </span>
-              {draftId === 'tali' && (
-                <span className="font-sans text-[16px] text-[#737373]">Jovial and cheerful</span>
-              )}
+              <span className="font-sans text-[16px] text-[#737373]">Jovial and cheerful</span>
             </button>
 
             <div className="flex items-center gap-[24px] pt-2">

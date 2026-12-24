@@ -96,7 +96,7 @@ const ChessQuestion = ({ ctx }) => {
         <p className="m-0 font-sans text-[11px] leading-[13px] font-bold tracking-[1.2px] text-[#387440] uppercase max-lg:text-[12px]">
           {`PUZZLE ${attempt.index + 1} · ${puzzle.eyebrow}`}
         </p>
-        <h2 className="m-0 font-sans text-[clamp(28px,2.3vw,40px)] leading-[1.2] font-semibold text-[#1c2a21] playful:font-heading">
+        <h2 className="m-0 font-sans text-[clamp(28px,1.97vw,34px)] leading-[1.2] font-semibold text-[#1c2a21] playful:font-heading">
           Find the <span className="text-[#387440]">winning move.</span>
         </h2>
         <p className="m-0 font-sans text-[15px] leading-[22px] font-normal text-[#595959]">

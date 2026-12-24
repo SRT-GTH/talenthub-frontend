@@ -11,7 +11,7 @@ import {
   ShareIconMessage,
   ShareIconShare,
 } from './shareIcons.jsx';
-import { SHARE_CHANNELS, SHARE_DEFAULT_MESSAGE, SHARE_MESSAGE_MAX } from './data/shareData.js';
+import { SHARE_CHANNELS, SHARE_MESSAGE_MAX } from './data/shareData.js';
 import { displayUrl } from './shareUrl.js';
 
 /*
@@ -19,7 +19,7 @@ import { displayUrl } from './shareUrl.js';
  * message (0 / 280) · footer "Filters included: …" + Done.
  * Props: url (full link), summary (footer text after "Filters included: "), card ({ title, headline, sub }), onCopy(), onChannel(id, message),
  *        onClose().
- * ⚠️ ASSUMPTION: the message box starts with the sample note drawn in Figma and is editable; the message travels with Email / WhatsApp / X.
+ * ⚠️ ASSUMPTION: the message box starts empty (`defaultMessage`: the note drawn in Figma, passed in sample mode); the message travels with Email / WhatsApp / X.
  */
 
 const FOCUS =
@@ -32,8 +32,16 @@ const CHANNEL_ICONS = {
   x: ShareIconShare,
 };
 
-const ShareMainDialog = ({ url, summary, card, onCopy, onChannel, onClose }) => {
-  const [message, setMessage] = useState(SHARE_DEFAULT_MESSAGE);
+const ShareMainDialog = ({
+  url,
+  summary,
+  card,
+  defaultMessage = '',
+  onCopy,
+  onChannel,
+  onClose,
+}) => {
+  const [message, setMessage] = useState(defaultMessage);
   const messageId = useId();
   const counterId = `${messageId}-count`;
 

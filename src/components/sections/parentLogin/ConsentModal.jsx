@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import Button from '../../ui/Button.jsx';
 import { CloseIcon } from '../../shared/assets.jsx';
+import consentShield from '../../../assets/parent/consent-shield.svg';
 import { debug } from '../../../utils/debug.js';
 import { useParentDialogA11y } from './useParentDialogA11y.js';
 
@@ -17,7 +18,8 @@ const log = debug('ConsentModal');
  *   badge        {string}     pill label (default "Summary")
  *   title        {string}     leading (serif) title text
  *   titleAccent  {string}     italic amber accent appended to the title
- *   intro        {{title,subtitle}}  green intro banner
+ *   accentColor  {string}     colour of that accent (default amber; Data Processing is green in Figma 2951:80262)
+ *   intro        {{title,subtitle,icon}}  green intro banner; icon 'shield' (Figma 2951:80760) or the default document
  *   footnote     {string}     grey footer note
  *   children     {ReactNode}  scrollable body (list items + notices)
  *   onClose      {Function}
@@ -140,6 +142,7 @@ const ConsentModal = ({
   badge = 'Summary',
   title,
   titleAccent,
+  accentColor = '#c8951a',
   intro,
   footnote,
   children,
@@ -205,7 +208,7 @@ const ConsentModal = ({
             className="mt-[10px] font-heading font-semibold max-sm:mt-1.5 max-sm:text-[20px]! max-sm:leading-6!"
             style={{ fontSize: 24, letterSpacing: '-0.02em', lineHeight: '28px', color: '#111' }}
           >
-            {title} {titleAccent && <span style={{ color: '#c8951a' }}>{titleAccent}</span>}
+            {title} {titleAccent && <span style={{ color: accentColor }}>{titleAccent}</span>}
           </h2>
         </div>
 
@@ -219,7 +222,11 @@ const ConsentModal = ({
               className="flex size-[34px] shrink-0 items-center justify-center rounded-[10px] max-sm:shadow-none!"
               style={{ backgroundColor: '#387440', boxShadow: '0px 3px 0px #2a5730' }}
             >
-              <SummaryDocIcon />
+              {intro.icon === 'shield' ? (
+                <img src={consentShield} alt="" className="block size-5" />
+              ) : (
+                <SummaryDocIcon />
+              )}
             </span>
             <div className="flex flex-col gap-[4px]" style={{ color: '#2a5730' }}>
               <p className="font-sans font-bold" style={{ fontSize: 14, lineHeight: 'normal' }}>

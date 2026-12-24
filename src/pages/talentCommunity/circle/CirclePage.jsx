@@ -569,7 +569,8 @@ const CirclePage = () => {
         />
         {/* Demo (NW-11 / RC-NW11): content + right rail. Figma's Focused NW-11 places the rail past the frame edge; we draw the
             two columns in both looks (Playful NW-11 shows them). Live: no checklist / mentors backend, so one column. */}
-        {!liveOn ? (
+        {/* RC-NW11: the recruiter frame has no right rail, so the empty card runs full width. */}
+        {!liveOn && !isRecruiter ? (
           <div className={splitGrid}>
             <div className="flex min-w-0 flex-col gap-[22px]">{emptyMain}</div>
             {sideColumn({
@@ -741,7 +742,8 @@ const CirclePage = () => {
               renderCard(
                 item,
                 i,
-                liveOn ? [discoverBlock.topPickId] : ['abena-owusu', 'kwame-boateng']
+                // The talent frame stickers one card; the recruiter demo keeps its two.
+                isRecruiter ? ['abena-owusu', 'kwame-boateng'] : [discoverBlock.topPickId]
               )
             )}
           </CircleCardGrid>
@@ -782,8 +784,15 @@ const CirclePage = () => {
   return (
     <CircleFrame circle={circle}>
       <CirclePageWrap>
-        {isRecruiter && minor && <NetworkHiddenNotice />}
-        <CircleSwitch active="circle" count={switchCount} rail={circle.rail} />
+        {/* RC-NW10: Figma draws the banner on the switch row, to the right of the tabs; it sits beside them (never over them). */}
+        {isRecruiter && minor ? (
+          <div className="flex items-start gap-[16px] max-lg:flex-col">
+            <CircleSwitch active="circle" count={switchCount} rail={circle.rail} />
+            <NetworkHiddenNotice className="min-w-0 flex-1" />
+          </div>
+        ) : (
+          <CircleSwitch active="circle" count={switchCount} rail={circle.rail} />
+        )}
         {body}
       </CirclePageWrap>
       {connectPerson && (

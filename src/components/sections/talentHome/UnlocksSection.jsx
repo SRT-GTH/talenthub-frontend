@@ -16,6 +16,7 @@ import {
   TalentHomeUnlockChatIcon,
   TalentHomeUnlockSearchIcon,
   TalentHomeUnlockTargetIcon,
+  TalentNavStreakPlayfulFigureIcon,
   AddCardPersonalityLightbulbIcon,
   AddCardProfileCompletenessChartIcon,
   AddCardVerifiedSkillsShieldIcon,
@@ -226,7 +227,8 @@ const MoreForYou = ({ more, editing, live = null }) => {
             <TalentHomeStarIcon className="size-[18px]" />
           </span>
           <span className={classNames(BADGE_TILE, 'bg-[#fff1e6]')}>
-            <TalentHomeBadgeFireIcon className="size-[18px]" />
+            <TalentHomeBadgeFireIcon className="size-[18px] playful:hidden" />
+            <TalentNavStreakPlayfulFigureIcon className="hidden size-[18px] playful:block" />
           </span>
         </span>
         {more.badges.rows.map((r) => (

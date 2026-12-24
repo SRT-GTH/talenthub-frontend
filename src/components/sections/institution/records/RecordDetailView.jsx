@@ -62,7 +62,10 @@ const RecordDetailView = ({ data, recordId }) => {
     load();
   }, [load, recordId]);
 
-  const close = () => update({ modal: null }, { replace: true });
+  const close = () => {
+    setError('');
+    update({ modal: null }, { replace: true });
+  };
 
   const act = async (fn, message) => {
     if (busy) return;
@@ -73,7 +76,8 @@ const RecordDetailView = ({ data, recordId }) => {
       navigate('/institution/records', { state: { announce: message } });
     } catch (err) {
       setError(apiMessage(err));
-      close();
+      // reject / ask stay open with the reason, so what was typed is not lost
+      if (modal === 'approve') update({ modal: null }, { replace: true });
     } finally {
       setBusy(false);
     }
@@ -131,7 +135,7 @@ const RecordDetailView = ({ data, recordId }) => {
         onReject={openReject}
         onApprove={openApprove}
       />
-      {error ? (
+      {error && modal !== 'reject' && modal !== 'ask' ? (
         <p role="alert" className="m-0 text-[14px] leading-[20px] text-[#902b20]">
           {error}
         </p>
@@ -183,6 +187,7 @@ const RecordDetailView = ({ data, recordId }) => {
         <RecordRejectDialog
           firstName={first}
           busy={busy}
+          error={error}
           onConfirm={({ reason, note }) =>
             act(
               () => rejectRecord(record.id, { reason, note }),
@@ -197,6 +202,7 @@ const RecordDetailView = ({ data, recordId }) => {
           mode="ask"
           firstName={first}
           busy={busy}
+          error={error}
           onConfirm={({ note }) =>
             act(() => askRecord(record.id, note), `Asked ${first} for more information.`)
           }

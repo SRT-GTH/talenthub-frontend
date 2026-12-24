@@ -58,6 +58,13 @@ const VARIANTS = {
     dot: 'bg-[#eedeb8] border-[#c8951a] shadow-[0_0_4px_#f5c451]',
     activeLabel: 'font-normal text-[#c8951a] leading-[18px]',
   },
+  // Institution bulk wizard (Figma 2968:24734 and later): compact white pill, upright 15px number, green label.
+  step: {
+    container: 'px-4 py-1 rounded-[8px] bg-[#fffefc] border-[#c1d4c4]',
+    dot: 'bg-brand-green-light-active border-success shadow-[0_0_4px_var(--color-brand-green)]',
+    activeLabel: 'font-normal text-brand-green leading-[18px]',
+    index: 'font-heading font-semibold text-[15px] leading-none text-[#6b6b6b]',
+  },
 };
 
 const Captions = ({
@@ -106,10 +113,10 @@ const Captions = ({
                 {item.index && (
                   <span
                     aria-hidden="true"
-                    className={classNames(
-                      ' font-normal  font-serif italic tracking-[0%]   text-[16px] leading-none',
-                      isActive ? 'text-[#B5B5B5]' : 'text-[#B5B5B5]'
-                    )}
+                    className={
+                      theme.index ??
+                      ' font-normal  font-serif italic tracking-[0%]   text-[16px] leading-none text-[#B5B5B5]'
+                    }
                   >
                     {item.index}
                   </span>

@@ -66,8 +66,8 @@ const SchoolsSection = () => {
             </p>
             <div className="flex flex-col gap-4">
               {dashboard.classes.map((c) => (
-                <div key={c.name} className="flex flex-col gap-3 xl:flex-row xl:items-center">
-                  <span className="font-sans text-[14px] font-semibold leading-[16.7px] text-[#1c2a21] xl:w-[150px] xl:shrink-0">
+                <div key={c.name} className="grid grid-cols-[1fr_auto] items-center gap-3 xl:flex">
+                  <span className="font-sans text-[14px] font-semibold leading-[16.7px] text-[#1c2a21] max-xl:col-span-2 xl:w-[150px] xl:shrink-0">
                     {c.name}
                   </span>
                   <div

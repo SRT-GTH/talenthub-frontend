@@ -674,7 +674,12 @@ const GlobalSearchOverlay = ({ home }) => {
                 : 'Type 2 or more letters to search.'}
           </p>
         ) : null}
-        {live && !waiting.length && !flat.length && groups.length && !contentPending && !peoplePending ? (
+        {live &&
+        !waiting.length &&
+        !flat.length &&
+        groups.length &&
+        !contentPending &&
+        !peoplePending ? (
           <p role="status" className="text-[13px] text-[#595959]">
             Try another word, or ask Career Buddy above.
           </p>

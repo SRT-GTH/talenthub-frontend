@@ -87,6 +87,27 @@ const TrendChart = ({
   const xOf = (i) =>
     kind === 'column' ? left + slot * (i + 0.5) : left + (n === 1 ? 0 : (i / (n - 1)) * plotW);
   const yOf = (v) => bottom - (Math.min(v, yMax) / yMax) * plotH;
+  const textWidth = (text) => String(text).length * 6.2;
+  // On a narrow chart two event labels can meet: the later one drops a line instead of printing over the first.
+  const eventLines = [];
+  events.forEach((ev, i) => {
+    let line = 0;
+    while (
+      eventLines.some(
+        (l, j) =>
+          l === line && Math.abs(xOf(ev.at) - xOf(events[j].at)) < textWidth(events[j].label) + 8
+      )
+    )
+      line += 1;
+    eventLines[i] = line;
+  });
+  // Exact label indexes: kept from the last one back, leaving out any that would touch the label after it.
+  const xLabels = labelIndexes ? [] : null;
+  [...(labelIndexes ?? [])].reverse().forEach((at) => {
+    const next = xLabels[0];
+    if (next === undefined || xOf(next) - xOf(at) >= textWidth(series[at]?.label ?? '') + 4)
+      xLabels.unshift(at);
+  });
   const ticks = [];
   for (let v = 0; v <= yMax + 1e-6; v += step) ticks.push(v);
 
@@ -189,7 +210,7 @@ const TrendChart = ({
             </text>
           </g>
         ))}
-        {events.map((ev) => (
+        {events.map((ev, i) => (
           <g key={ev.label} aria-hidden="true">
             <line
               x1={xOf(ev.at)}
@@ -199,13 +220,19 @@ const TrendChart = ({
               stroke="#d9d9d4"
               strokeWidth="1"
             />
-            <text x={xOf(ev.at) + 6} y={topPad + 8} fontSize="11" fontWeight="600" fill="#595959">
+            <text
+              x={xOf(ev.at) + 6}
+              y={topPad + 8 + eventLines[i] * 13}
+              fontSize="11"
+              fontWeight="600"
+              fill="#595959"
+            >
               {ev.label}
             </text>
           </g>
         ))}
         {series.map((p, i) =>
-          (labelIndexes ? labelIndexes.includes(i) : i % xLabelEvery === 0) ? (
+          (xLabels ? xLabels.includes(i) : i % xLabelEvery === 0) ? (
             <text
               key={p.label + i}
               x={xOf(i)}

@@ -25,6 +25,7 @@ export let PROFILE_HERO = {
   ],
   actions: { preview: 'Preview as recruiter', share: 'Share profile' },
   stats: [
+    { value: '128', label: 'in your crew', to: '/community?view=circle' },
     { value: '47', label: 'views this week' },
     { value: '24', label: 'endorsements' },
     { value: '12', label: 'day streak', streak: true },

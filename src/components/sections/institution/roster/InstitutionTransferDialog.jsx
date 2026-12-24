@@ -4,6 +4,7 @@ import TextInput from '../../../ui/form/TextInput.jsx';
 import InstitutionDialogActions from './InstitutionDialogActions.jsx';
 import InstitutionDialogHeader from './InstitutionDialogHeader.jsx';
 import InstitutionDialogShell from './InstitutionDialogShell.jsx';
+import { yearGroupLabel } from './rosterLevels.js';
 import { pronounsOf } from './rosterPronouns.js';
 import { rosterActions } from './rosterStore.js';
 import { Roster20FileCheckIcon } from './rosterIcons.jsx';
@@ -72,13 +73,7 @@ const InstitutionTransferDialog = ({ student, onClose }) => {
             {student.name}
           </span>
           <span className="font-sans text-[13px] leading-[16px] text-[#595959]">
-            {[
-              student.form === 'graduates' ? 'Graduate' : `Form ${student.form}`,
-              student.programme,
-              student.pill,
-            ]
-              .filter(Boolean)
-              .join(' · ')}
+            {[yearGroupLabel(student), student.programme, student.pill].filter(Boolean).join(' · ')}
           </span>
         </div>
       </div>

@@ -109,7 +109,8 @@ const Phone = ({ screen, view, onTap }) => {
         label="Screen title"
         onTap={() => onTap('title')}
         {...spot('title')}
-        ringStyle={{ left: -10, top: -15, width: 170, height: 56, inset: 'auto' }}
+        ringClass="rounded-[50%]!"
+        ringStyle={{ inset: 'auto', left: -10, top: -15, width: 170, height: 56 }}
         markerStyle={{ left: 150, top: -4 }}
         markerClass=""
         className="w-fit max-w-full"
@@ -118,7 +119,7 @@ const Phone = ({ screen, view, onTap }) => {
           aria-hidden="true"
           data-count={screen.heading}
           className="after:content-[attr(data-count)] block font-sans text-[clamp(18px,1.22vw,21px)] leading-[25px] font-medium"
-          style={{ color: faintTitle ? '#c7c7c2' : '#1c2a21' }}
+          style={{ color: faintTitle ? '#6b6b6b' : '#1c2a21' }}
         />
       </Spot>
       <Spot
@@ -191,7 +192,8 @@ const Phone = ({ screen, view, onTap }) => {
           label="Send button"
           onTap={() => onTap('send')}
           {...spot('send')}
-          ringStyle={{ left: -10, top: -18, width: 90, height: 70, inset: 'auto' }}
+          ringClass="rounded-[50%]!"
+          ringStyle={{ inset: 'auto', left: -10, top: -18, width: 90, height: 70 }}
           markerStyle={{ left: 18, top: -42 }}
           markerClass=""
           className={classNames('shrink-0 rounded-[11.2px]', !smallSend && 'rounded-[16.8px]')}

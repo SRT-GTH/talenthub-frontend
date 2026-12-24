@@ -24,6 +24,14 @@ Before changing non-trivial code:
 2. **Trust but verify.** Wiki claims carry confidence tags — re-check if the tag is anything other than `✅ VERIFIED`.
 3. **After significant changes**, append an entry to [`wiki/log.md`](wiki/log.md) (`## [YYYY-MM-DD] action | subject`) and update the affected wiki page(s). Keep tags accurate.
 
+### Keep the wiki and the Obsidian vault current (mandatory)
+
+At the end of every piece of work (and before a session ends or the usage limit hits), update BOTH knowledge stores. Do not wait to be asked.
+
+1. **Repo wiki** ([`wiki/`](wiki/)): the affected feature page(s), [`wiki/log.md`](wiki/log.md) (newest entry on top), and, when relevant, [`wiki/backend-integration-gaps.md`](wiki/backend-integration-gaps.md) (what needs the backend), [`wiki/missing-designs.md`](wiki/missing-designs.md) (designer-facing: only screens with no Figma frame, plain language, no code and no assumptions) and [`wiki/assumptions-and-built-states.md`](wiki/assumptions-and-built-states.md) (developer-facing: what we built on our own judgment).
+2. **Obsidian vault** at `C:\Users\gsito\Vault\Talent Hub` (notes in `30 Design`): add or update a note for the decisions, what was built and why, and open questions. Follow the vault rules in the vault README (block IDs, the 8 required sections, a revision log, a version bump, commit message `<command>: <file> v<n> - reason`). Never edit another session's note; write your own and link it.
+3. **Never** put credentials, tokens, test-account emails or passwords in the wiki, the vault or any tracked file. The one exception is [`wiki/test-accounts.local.md`](wiki/test-accounts.local.md), which is git-ignored.
+
 ### Confidence tags (use on every claim)
 
 | Tag                      | Meaning                                                                      |

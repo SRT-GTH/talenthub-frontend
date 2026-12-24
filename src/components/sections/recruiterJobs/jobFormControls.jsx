@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { classNames } from '../../../utils/classNames.js';
 import useDismissableLayer from '../../../hooks/useDismissableLayer.js';
 import { CheckGlyph, CheckTick, ChevronSelect, CloseGlyph } from './jobIcons.jsx';
@@ -109,10 +109,23 @@ export const Select = ({
   display,
 }) => {
   const ref = useRef(null);
+  const menuRef = useRef(null);
+  // The menu is absolutely positioned, so inside a dialog it was cut off by the dialog's own box (CT-04: "New category…"
+  // hidden). While it is open, the control reserves the menu's height so the dialog grows to hold it (Figma 10117:56249);
+  // on a short viewport the dialog body scrolls.
+  const [menuSpace, setMenuSpace] = useState(0);
+  useLayoutEffect(() => {
+    const inDialog = Boolean(ref.current?.closest('[role="dialog"]'));
+    setMenuSpace(open && inDialog && menuRef.current ? menuRef.current.offsetHeight + 6 : 0);
+  }, [open, groups, footer, query]);
   useDismissableLayer(ref, open, () => onOpenChange?.(false));
   const selected = display ?? value;
   return (
-    <div ref={ref} className={classNames('relative min-w-0', className)}>
+    <div
+      ref={ref}
+      className={classNames('relative min-w-0', className)}
+      style={menuSpace ? { marginBottom: menuSpace } : undefined}
+    >
       {searchable ? (
         <div
           className={classNames(BOX, 'gap-[8px]', open ? BOX_OPEN : error ? BOX_ERROR : BOX_NORMAL)}
@@ -156,6 +169,7 @@ export const Select = ({
       )}
       {open ? (
         <div
+          ref={menuRef}
           role="listbox"
           className={classNames(
             'absolute top-[calc(100%+6px)] left-0 z-30 flex max-h-[420px] flex-col overflow-y-auto rounded-[12px] border border-solid border-[#e1eae2] bg-white p-[6px] shadow-[0_12px_32px_rgba(15,15,10,0.14)]',

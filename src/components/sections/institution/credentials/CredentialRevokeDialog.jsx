@@ -13,7 +13,7 @@ const log = debug('CredentialRevokeDialog');
  * The credential row, "WHAT HAPPENS" with three red-dot effects and the amber "Just a typo?" card (opens the corrected copy).
  * Props: credential (GET /credentials/:id), busy, onCorrected(), onConfirm(reason?), onClose().
  */
-const CredentialRevokeDialog = ({ credential, busy, onCorrected, onConfirm, onClose }) => {
+const CredentialRevokeDialog = ({ credential, busy, error, onCorrected, onConfirm, onClose }) => {
   const reasonId = useId();
   const [reason, setReason] = useState('');
   const first = credential.student.split(' ')[0];
@@ -129,6 +129,11 @@ const CredentialRevokeDialog = ({ credential, busy, onCorrected, onConfirm, onCl
             </p>
           </div>
         </div>
+        {error ? (
+          <p role="alert" className="m-0 text-[14px] leading-[20px] text-[#902b20]">
+            {error}
+          </p>
+        ) : null}
         <div className="flex flex-wrap justify-end gap-[12px]">
           {approving ? null : (
             <Button

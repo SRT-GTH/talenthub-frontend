@@ -6,9 +6,9 @@ import { ACCREDITATION as U } from './data/institutionOnboardingData.js';
 
 /*
  * InstitutionAccredHeader — the two bars above the accreditation page (Figma 11.4.1b 8596:988): "Nav" 90 high on #f8f8f4 (logo · gold "Change input mode" #c8951a / 2px #967014 ·
- * "Save & Exit" · help · the signed-in person's chip) and the 64 high "Stage bar" (← Verification checklist · "MoU" chip · "n of 4 documents" + one segment per document
- * (done #387440, the next #c8951a, the rest #e7e7e7) · "Auto-saved").
- * Help opens an email to the institutions team. Props: onChangeMode, listView, name (signed-in person), done, total.
+ * "Save & Exit" · help · the signed-in person's chip) and the 64 high "Stage bar" (← Verification checklist · "STEP 5 OF 7" chip + "Accreditation documents" · "4 of 7 done · 57%" + one segment per sign-up stage
+ * (done #387440, the next #c8951a, the rest #e7e7e7) · "Auto-saved"). The stage numbers are the drawn ones (sign-up is finished before this page opens).
+ * Help opens an email to the institutions team. Props: onChangeMode, listView, name (signed-in person).
  */
 
 const initials = (name) =>
@@ -23,8 +23,11 @@ const shortName = (name) => {
   return [first, last ? `${last[0]}.` : ''].filter(Boolean).join(' ');
 };
 
-const InstitutionAccredHeader = ({ onChangeMode, listView, name, done = 0, total = 4 }) => {
-  const progress = `${done} of ${total} documents`;
+const STAGES = 7;
+const STAGES_DONE = 4;
+
+const InstitutionAccredHeader = ({ onChangeMode, listView, name }) => {
+  const progress = `${STAGES_DONE} of ${STAGES} done · ${Math.round((STAGES_DONE / STAGES) * 100)}%`;
   return (
     <>
       <header className="flex min-h-[90px] w-full shrink-0 items-center justify-between gap-[12px] border-b border-solid border-[#e7e7e7] bg-[#f8f8f4] px-[clamp(16px,3.7vw,64px)] py-[12px] shadow-[0_1px_2px_rgba(27,36,44,0.12)]">
@@ -80,7 +83,10 @@ const InstitutionAccredHeader = ({ onChangeMode, listView, name, done = 0, total
           {U.checklist}
         </Link>
         <div className="flex items-center justify-center gap-[10px]">
-          <span className="inline-flex items-center rounded-full border border-solid border-[#1c2a21]/10 bg-[#ebf1ec] px-[10px] py-[4px] font-sans text-[11px] leading-[13px] font-semibold text-[#387440] max-lg:text-[12px]">
+          <span className="inline-flex items-center rounded-full border border-solid border-[#1c2a21]/10 bg-[#ebf1ec] px-[10px] py-[4px] font-sans text-[11px] leading-[13px] font-semibold tracking-[0.3px] text-[#387440] max-lg:text-[12px]">
+            STEP {STAGES_DONE + 1} OF {STAGES}
+          </span>
+          <span className="font-sans text-[15px] leading-[18px] font-semibold text-[#1c2a21] max-md:hidden">
             {U.stepName}
           </span>
         </div>
@@ -89,11 +95,12 @@ const InstitutionAccredHeader = ({ onChangeMode, listView, name, done = 0, total
             {progress}
           </span>
           <span className="flex gap-[4px]" role="img" aria-label={progress}>
-            {Array.from({ length: total }, (_, i) => (
+            {Array.from({ length: STAGES }, (_, i) => (
               <span
                 key={i}
                 style={{
-                  backgroundColor: i < done ? '#387440' : i === done ? '#c8951a' : '#e7e7e7',
+                  backgroundColor:
+                    i < STAGES_DONE ? '#387440' : i === STAGES_DONE ? '#c8951a' : '#e7e7e7',
                 }}
                 className="h-[6px] w-[18px] rounded-[3px] max-md:w-[10px]"
               />

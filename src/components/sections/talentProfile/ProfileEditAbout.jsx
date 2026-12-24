@@ -12,6 +12,7 @@ import {
   ProfileChipTeamIcon,
   ProfileEyeIcon,
 } from '../../shared/assets.jsx';
+import { unavailableProps } from '../../../utils/unavailable.js';
 
 const log = debug('ProfileEditAbout');
 
@@ -182,16 +183,16 @@ const ProfileEditAbout = ({ profile, live = false, onSaved }) => {
               <Chip
                 as="button"
                 type="button"
-                onClick={() => log('chip', 'Make it punchier (no backend)')}
-                className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
+                {...unavailableProps('Writing help isn’t available yet')}
+                className="!cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
               >
                 Make it punchier
               </Chip>
               <Chip
                 as="button"
                 type="button"
-                onClick={() => log('chip', 'Add a result (no backend)')}
-                className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
+                {...unavailableProps('Writing help isn’t available yet')}
+                className="!cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
               >
                 Add a result
               </Chip>

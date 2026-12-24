@@ -70,7 +70,7 @@ const DataRequestRow = ({ request, grid = false }) => {
         className={classNames(
           'flex min-w-0 flex-1 items-center gap-[14px]',
           rejected && 'opacity-50',
-          grid && 'w-full flex-none'
+          grid ? 'w-full flex-none' : 'max-md:basis-full'
         )}
       >
         <span

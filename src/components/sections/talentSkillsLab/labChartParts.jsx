@@ -201,7 +201,10 @@ export const ChartCard = ({ chart }) => {
   log('render', chart.type);
   if (!Plot) return null;
   return (
-    <figure className="m-0 flex flex-col gap-[12px] rounded-[20px] border border-solid border-[#e7e7e7] bg-white px-[clamp(16px,1.4vw,24px)] py-[20px]">
+    <figure
+      data-eng-card=""
+      className="m-0 flex flex-col gap-[12px] rounded-[20px] border border-solid border-[#e7e7e7] bg-white px-[clamp(16px,1.4vw,24px)] py-[20px]"
+    >
       <figcaption className="flex flex-wrap items-center justify-between gap-x-[16px] gap-y-[8px]">
         <div className="flex min-w-0 flex-col gap-[2px]">
           <p className="m-0 font-sans text-[15px] leading-[18px] font-semibold text-[#1c2a21]">

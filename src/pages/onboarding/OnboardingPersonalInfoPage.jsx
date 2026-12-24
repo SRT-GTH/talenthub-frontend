@@ -358,11 +358,16 @@ const OnboardingPersonalInfoPage = () => {
   // Figma 8027:205248: 'Setting Things Up' while the request runs; 205509/205770 keep
   // 'Save & Continue' behind the Identity-captured modal.
   const ctaLabel =
-    isSubmitting && !showSuccess
-      ? 'Setting Things Up'
-      : isValid || isSubmitting
-        ? 'Save & Continue'
-        : 'Fill In Your Details';
+    isSubmitting && !showSuccess ? (
+      'Setting Things Up'
+    ) : isValid || isSubmitting ? (
+      <LookLabel
+        focused="Save & Continue"
+        playful={showSuccess ? 'Save & keep going' : 'Looks good, next up: Contact'}
+      />
+    ) : (
+      'Fill In Your Details'
+    );
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -493,7 +498,8 @@ const OnboardingPersonalInfoPage = () => {
                 />
                 <TextInput
                   label="Middle Name"
-                  optional
+                  labelTrailing="Optional"
+                  labelTrailingClassName="text-brand-green"
                   placeholder="Enter your middle name"
                   autoComplete="additional-name"
                   value={middleName}

@@ -174,7 +174,7 @@ const AgencyMouStatusPage = () => {
         title={fill(gate.hero.title, vars)}
         subtitle={subtitleOf(status, view, session) || fill(gate.hero.subtitle, vars)}
         actions={<AgencyButton to={action.to}>{action.label}</AgencyButton>}
-        className={`[&_h1]:text-[22px] [&_h1]:leading-[28px] ${danger ? '!bg-[#c0392b]' : ''}`}
+        className={`[&_h1]:text-[22px] [&_h1]:leading-[28px] ${danger ? '!bg-[#c0392b] !bg-none' : ''}`}
       />
       {renewal ? (
         <p

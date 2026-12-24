@@ -337,6 +337,8 @@ const OnboardingPanel = ({
   showWatchTutorial = true,
   tutorialAriaLabel = 'Watch onboarding tutorial',
   onWatchTutorial,
+  // Desktop width of the panel (opt-in; the parent frames are 739 / 1728).
+  panelWidth = 'clamp(360px, 42vw, 739px)',
 }) => {
   const isSimple = variant === 'simple';
   const isDesktop = useIsDesktop();
@@ -368,7 +370,7 @@ const OnboardingPanel = ({
       aria-hidden={isDesktop ? undefined : 'true'}
       className="relative hidden shrink-0 self-stretch overflow-hidden lg:block max-lg:pointer-events-none max-lg:absolute max-lg:right-0 max-lg:top-0 max-lg:z-0 max-lg:block max-lg:aspect-[739/973] max-lg:w-[180px]! max-lg:self-auto max-lg:rounded-bl-[32px] max-lg:opacity-30 max-lg:blur-[3px] max-md:hidden! max-lg:[&_button]:invisible max-lg:[&_a]:invisible max-lg:[&_[role=button]]:invisible"
       style={{
-        width: 'clamp(360px, 42vw, 739px)',
+        width: panelWidth,
         backgroundColor: bgColor,
         // size container: descendants can use cqw = 1% of the panel width.
         containerType: 'inline-size',

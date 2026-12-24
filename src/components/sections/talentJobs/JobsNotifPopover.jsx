@@ -53,7 +53,7 @@ const HeaderButton = ({ label, icon, onClick }) => (
  * pop-up opened over the Matched list, populated with job-match rows (`JOB_DIALOGS.notifications`).
  * Same chrome as notifications/NotificationPopover.jsx (440px, r24, header tint, tabs, 480px list,
  * footer) and the same NotificationRow; only the rows differ. Playful = doodles + Bricolage + hard
- * shadow; Focused = hairline + SF Pro + "pts". Mock only: row actions mark the row read.
+ * shadow; Focused = hairline + SF Pro + "pts". Sample rows: an action marks its row read and opens the role or the list behind the pop-up.
  */
 const JobsNotifPopover = ({ jobs }) => {
   const uid = useId();
@@ -238,6 +238,12 @@ const JobsNotifPopover = ({ jobs }) => {
                         item={n}
                         unread={isUnread(n)}
                         onRead={(id) => setReadIds((prev) => new Set(prev).add(id))}
+                        // "Not now" only marks the row read; the other actions go back to the job list under the pop-up.
+                        onAction={(action, item) => {
+                          if (item.id === 'jn-match-82' && action.label === 'View opportunity')
+                            jobs.update({ modal: null, job: 'data-analyst' });
+                          else if (action.label !== 'Not now') close();
+                        }}
                       />
                     ))}
                   </ul>

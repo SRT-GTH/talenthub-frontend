@@ -103,7 +103,7 @@ const AgencyFilterRow = ({
       ref={rootRef}
       className={classNames(
         'flex min-h-[61px] flex-wrap items-center gap-x-[16px] gap-y-[8px] rounded-[16px] border border-solid border-[#e7e7e7] bg-white px-[16px] py-[12px] font-sans',
-        idle && 'xl:flex-nowrap',
+        idle && '2xl:flex-nowrap',
         className
       )}
     >
@@ -112,7 +112,7 @@ const AgencyFilterRow = ({
         aria-label="Filters"
         className={classNames(
           'no-scrollbar flex max-w-full min-w-0 items-center gap-[8px] max-md:overflow-x-auto md:flex-wrap',
-          idle && 'xl:shrink-0 xl:flex-nowrap'
+          idle && '2xl:shrink-0 2xl:flex-nowrap'
         )}
       >
         <PublicIconFilterBar className="size-[18px] shrink-0 text-[#70706e]" />
@@ -182,7 +182,7 @@ const AgencyFilterRow = ({
       <div
         className={classNames(
           'flex flex-wrap items-center gap-x-[16px] gap-y-[6px] md:ml-auto',
-          idle && 'xl:flex-nowrap'
+          idle && '2xl:flex-nowrap'
         )}
       >
         <div

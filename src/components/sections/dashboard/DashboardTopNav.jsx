@@ -16,6 +16,7 @@ import {
   TalentNavStreakPlayfulFigureIcon,
 } from '../../shared/assets.jsx';
 import StyleSwitch from '../../ui/StyleSwitch.jsx';
+import { useTalentSwitcher } from '../talentHome/talentSwitcher.js';
 import { getTalentNavData, getTalentSidebarData } from '../talentHome/talentShellData.js';
 import TalentA11yMenu from '../talentHome/TalentA11yMenu.jsx';
 import NotificationPopover from '../notifications/NotificationPopover.jsx';
@@ -108,6 +109,8 @@ const StreakPillTag = (props) => {
  */
 const DashboardTopNav = ({ className, talentHome, orgSlot, panels }) => {
   const isTalent = Boolean(talentHome);
+  // "My career" chip: Emma's sample, or a signed-in account that really holds a parent role too (null otherwise).
+  const switcher = useTalentSwitcher(talentHome);
   // Signed-in recruiter: their own name and unread count, never the demo "Kofi A." / bell 5 (null for demo sessions).
   const recruiter = useRecruiterShell();
   // Playful complete/top frames draw a lime-gradient avatar; day 1/discoverable a softer #7aa870 one.
@@ -356,15 +359,16 @@ const DashboardTopNav = ({ className, talentHome, orgSlot, panels }) => {
 
       {/* Right: streak, utility icons, language, accessibility, profile chip */}
       <div className="flex shrink-0 items-center gap-[clamp(10px,1.39vw,24px)]">
-        {isTalent && talentHome.persona ? (
+        {isTalent && switcher ? (
           <button
             type="button"
-            onClick={() => navigate('/parent')}
+            disabled={switcher.busy}
+            onClick={() => switcher.goParent()}
             aria-label="Switch space"
             className="inline-flex h-[32px] shrink-0 cursor-pointer items-center gap-[6px] rounded-full border border-solid border-[#c1d4c4] bg-[#ebf1ec] px-[14px] font-sans text-[13px] leading-[16px] font-semibold text-[#387440] max-md:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green"
           >
             <img src={chipUser} alt="" className="size-[14px]" />
-            {talentHome.persona.chip}
+            {switcher.chip}
           </button>
         ) : null}
         {isTalent && (

@@ -158,9 +158,11 @@ export const requestPdfExport = ({ shouldFail = false } = {}) =>
 
 /*
  * ⚠️ ASSUMPTION: the three audiences of the site (Public, Investor, Government) are the roles of the "Your role" select.
- * The sample values below are what Figma draws in the filled form; flip DIGEST_PREFILL_SAMPLE to false to start the form empty.
+ * The sample values below are what Figma draws in the filled form; they are shown only in sample mode (showSample()).
  */
-export const DIGEST_PREFILL_SAMPLE = true;
+/* There is no subscription service: a real visitor sees why Subscribe and Undo do nothing. */
+export const DIGEST_UNAVAILABLE =
+  'The monthly digest is not being sent yet, so you can’t subscribe for now.';
 export const DIGEST_SAMPLE = {
   email: 'ama.mensah@youthministry.gov.gh',
   name: 'Ama Mensah',

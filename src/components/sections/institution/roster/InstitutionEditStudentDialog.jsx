@@ -5,6 +5,7 @@ import TextInput from '../../../ui/form/TextInput.jsx';
 import InstitutionDialogActions from './InstitutionDialogActions.jsx';
 import InstitutionDialogHeader from './InstitutionDialogHeader.jsx';
 import InstitutionDialogShell from './InstitutionDialogShell.jsx';
+import { yearGroupLabel } from './rosterLevels.js';
 import { PROGRAMMES } from './data/rosterData.js';
 import { rosterActions } from './rosterStore.js';
 
@@ -43,7 +44,8 @@ const InstitutionEditStudentDialog = ({ student, detail, onClose, onSaved }) => 
     e.preventDefault();
     if (busy) return;
     const patch = {
-      form: form.form,
+      // a level and year group (ADR-11) are set when the student is added; this endpoint only knows the old Form 1-3
+      ...(student.level ? {} : { form: form.form }),
       programme: form.programme,
       indexNumber: form.indexNumber.trim(),
       guardianName: form.guardianName.trim(),
@@ -79,8 +81,13 @@ const InstitutionEditStudentDialog = ({ student, detail, onClose, onSaved }) => 
       >
         <Select
           label="Year group"
-          options={YEARS.map((y) => y.label)}
-          value={YEARS.find((y) => y.value === form.form)?.label}
+          options={student.level ? [yearGroupLabel(student)] : YEARS.map((y) => y.label)}
+          value={
+            student.level
+              ? yearGroupLabel(student)
+              : YEARS.find((y) => y.value === form.form)?.label
+          }
+          disabled={Boolean(student.level)}
           onChange={(v) =>
             setForm((f) => ({
               ...f,
@@ -120,6 +127,12 @@ const InstitutionEditStudentDialog = ({ student, detail, onClose, onSaved }) => 
           onChange={set('guardianEmail')}
         />
       </form>
+      {student.level ? (
+        <p className="m-0 font-sans text-[13px] leading-[18px] text-[#595959]">
+          The education level and year group are set when a student is added. This record can’t
+          change them yet.
+        </p>
+      ) : null}
       <p role="alert" className="m-0 font-sans text-[14px] leading-[20px] text-danger empty:hidden">
         {problem}
       </p>

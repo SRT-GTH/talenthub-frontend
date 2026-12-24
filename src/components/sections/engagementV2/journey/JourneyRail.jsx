@@ -29,9 +29,9 @@ import { stageIconFor } from './stageIcons.js';
 const log = debug('JourneyRail');
 
 const CARD =
-  'flex flex-col rounded-[24px] border border-[rgba(28,42,33,0.1)] bg-white p-[24px] shadow-[0_1px_2px_rgba(28,42,33,0.04),0_2px_8px_rgba(28,42,33,0.04)] playful:border-[1.5px] playful:border-[rgba(28,42,33,0.55)] max-sm:p-[16px]';
+  'flex flex-col rounded-[24px] border border-[rgba(28,42,33,0.1)] bg-white p-[24px] shadow-[0_1px_2px_rgba(28,42,33,0.04),0_2px_8px_rgba(28,42,33,0.04)] playful:border-[1.5px] playful:border-[rgba(28,42,33,0.55)] playful:shadow-[4px_4px_0_rgba(28,42,33,.45),0_10px_24px_rgba(28,42,33,.06)] max-sm:p-[16px]';
 
-const UpNext = ({ model }) => {
+export const UpNext = ({ model }) => {
   const navigate = useNavigate();
   const { current, progress } = model;
   if (!current) {
@@ -314,7 +314,7 @@ const Reassurance = ({ hoverFrame }) => {
           log('finish later -> dashboard');
           navigate('/home');
         }}
-        className="min-h-[24px] w-fit cursor-pointer border-0 bg-transparent p-0 text-left font-sans text-[14px] font-semibold leading-[17px] text-[#1c2a21]"
+        className="min-h-[24px] w-fit cursor-pointer border-0 bg-transparent p-0 text-left font-sans text-[14px] font-semibold leading-[17px] text-[#1c2a21] underline"
       >
         {COPY.finishLater}
       </button>
@@ -322,14 +322,35 @@ const Reassurance = ({ hoverFrame }) => {
   );
 };
 
-/* Right rail of the journey hub: Up next · Career Buddy · Milestones · reassurance. */
-const JourneyRail = ({ model, hoverFrame }) => (
-  <div className="flex w-full flex-col gap-[20px]">
-    <UpNext model={model} />
-    <CareerBuddyCard done={!model.current} />
-    <Milestones model={model} hoverFrame={hoverFrame} />
-    <Reassurance hoverFrame={hoverFrame} />
-  </div>
-);
+/*
+ * The cards of the journey hub.
+ *   rail  beside the map (Figma): Up next · Career Buddy · Milestones · reassurance
+ *   wrap  under a full-width map: the two white cards side by side, Career Buddy below them
+ *   stack one column on phones, where the hub shows Up next above the map
+ */
+const JourneyRail = ({ model, hoverFrame, layout = 'rail' }) => {
+  const buddy = <CareerBuddyCard done={!model.current} />;
+  const milestones = <Milestones model={model} hoverFrame={hoverFrame} />;
+  return (
+    <div className="flex w-full flex-col gap-[20px]">
+      {layout === 'wrap' ? (
+        <>
+          <div className="grid grid-cols-2 gap-[20px]">
+            <UpNext model={model} />
+            {milestones}
+          </div>
+          {buddy}
+        </>
+      ) : (
+        <>
+          {layout === 'rail' ? <UpNext model={model} /> : null}
+          {buddy}
+          {milestones}
+        </>
+      )}
+      <Reassurance hoverFrame={hoverFrame} />
+    </div>
+  );
+};
 
 export default JourneyRail;

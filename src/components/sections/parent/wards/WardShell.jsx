@@ -36,7 +36,7 @@ const WardShell = ({
   log('render', { ward: ward.id, tab, notice, noticeOpen });
 
   return (
-    <div className="mx-auto flex w-full max-w-[1329px] flex-col gap-[24px] pt-[clamp(0px,0.7vw,12px)]">
+    <div className="mx-auto flex w-full max-w-[1329px] flex-col gap-[24px]">
       <h1 className="m-0 font-sans text-[clamp(26px,1.97vw,34px)] leading-[1.2] font-semibold tracking-[-0.68px] text-[#1c2a21]">
         {PARENT_PAGE_TEXT.wards.title}
       </h1>
@@ -124,7 +124,11 @@ const WardShell = ({
           tabs={WARD_TABS.map((t) => ({
             id: t.id,
             label: t.label,
-            count: t.count ? ward.tabCounts?.[t.count] : undefined,
+            count:
+              t.count && (!t.countWhenActive || t.id === tab)
+                ? ward.tabCounts?.[t.count]
+                : undefined,
+            countTone: t.id === tab && !t.countWhenActive ? 'amber' : 'mint',
             to: t.routed ? { search: `?tab=${t.id}` } : undefined,
             onClick: () => log(t.routed ? 'tab:' : 'tab (no page designed yet):', t.id),
           }))}

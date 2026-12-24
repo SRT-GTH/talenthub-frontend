@@ -293,7 +293,9 @@ export const listFromText = (text) => {
     lines.length >= 2
       ? lines
       : raw
-          .split(/(?<=[.!?])\s+|;\s*|,\s*(?:and\s+)?|\s+and\s+(?=[a-z]+\s)/i)
+          // mark sentence ends first: a lookbehind here stops the whole file loading on iOS before 16.4
+          .replace(/([.!?])\s+/g, '$1\uE000')
+          .split(/\uE000|;\s*|,\s*(?:and\s+)?|\s+and\s+(?=[a-z]+\s)/i)
           .map((x) => x.replace(/[.\s]+$/, '').trim())
           .filter((x) => x.length > 2);
   return parts.map((x) => x.charAt(0).toUpperCase() + x.slice(1)).slice(0, 12);

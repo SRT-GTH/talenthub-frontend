@@ -18,6 +18,7 @@ import { SettingsToast } from './SettingsBDialogs.jsx';
 import { ChangePasswordDialog, TwoStepDialog } from './SettingsBSecurityDialogs.jsx';
 import TwoStepSettingsRow from '../twoStep/TwoStepSettingsRow.jsx';
 import { DEVICES, DEVICE_TOAST, SECURITY_COPY } from './talentSettingsBData.js';
+import { UNAVAILABLE_CLASS, unavailableProps } from '../../../utils/unavailable.js';
 
 const log = debug('SettingsSecurity');
 
@@ -213,7 +214,11 @@ const SettingsSecurity = ({ settings }) => {
               title={copy.signIn.google.title}
               description={copy.signIn.google.email}
               control={
-                <TextAction tone="danger" onClick={() => log('dispatch disconnect google')}>
+                <TextAction
+                  tone="danger"
+                  className={UNAVAILABLE_CLASS}
+                  {...unavailableProps('Disconnecting Google isn’t available yet')}
+                >
                   {copy.signIn.google.cta}
                 </TextAction>
               }

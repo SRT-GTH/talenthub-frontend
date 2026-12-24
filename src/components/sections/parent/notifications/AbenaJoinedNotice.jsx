@@ -27,7 +27,14 @@ const Bullets = ({ items }) => (
  * ⚠️ ASSUMPTION: the modal is centred in the viewport (Figma pins it 210px under the top of the page); "Opt Abena out" opens the existing opt-out dialog on Abena's ward page (/parent/wards/abena?modal=opt-out); "That's fine" and the close button just close the notice.
  */
 const AbenaJoinedNotice = ({ onClose }) => (
-  <DialogCard label={JOINED_NOTICE.title} onClose={onClose} width={640} padding={28} gap={16}>
+  <DialogCard
+    label={JOINED_NOTICE.title}
+    onClose={onClose}
+    width={640}
+    padding={28}
+    gap={16}
+    lift={66}
+  >
     <div className="flex items-start justify-between">
       <img src={JOINED_NOTICE.spot} alt="" className="size-[80px]" />
       <DialogCloseButton onClose={onClose} />

@@ -100,9 +100,10 @@ const MilestoneShareModal = ({
         <DialogTitle id={titleId} size={31} lineHeight={37}>
           {copy.title}
         </DialogTitle>
-        {showXp ? (
+        {/* Recruiters have no points (WP-R2-08, Gubli 2026-12-23): the sticker is drawn for talents only. */}
+        {showXp && !isRecruiter ? (
           <PostSticker tone="gold">
-            {fillCopy(copy.sticker, { xp: uiStyle === 'playful' && !isRecruiter ? 'XP' : 'pts' })}
+            {fillCopy(copy.sticker, { xp: uiStyle === 'playful' ? 'XP' : 'pts' })}
           </PostSticker>
         ) : null}
       </div>

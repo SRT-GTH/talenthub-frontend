@@ -44,12 +44,12 @@ const FinalCta = ({ photo = false }) => {
           NO CV NEEDED
         </span>
         <span
-          className={`${STICKER} left-[197px] top-[23px] rotate-6 bg-[#ffd86b] md:left-[25%] md:top-[39px] xl:left-[8%] xl:top-7`}
+          className={`${STICKER} right-4 top-[23px] rotate-6 md:right-auto bg-[#ffd86b] md:left-[25%] md:top-[39px] xl:left-[8%] xl:top-7`}
         >
           FREE FOREVER
         </span>
-        <FiDoodleStar className="absolute left-[300px] top-[330px] size-[30px] text-[#ffd86b] md:left-[38%] xl:bottom-[10%] xl:left-[19%] xl:top-auto" />
-        <FiDoodleStar className="absolute left-[370px] top-[330px] size-[14px] text-white/70 md:left-[97%] xl:bottom-[19%] xl:left-auto xl:right-[14%] xl:top-auto" />
+        <FiDoodleStar className="absolute bottom-[26px] right-[44px] size-[30px] md:bottom-auto md:right-auto md:top-[330px] text-[#ffd86b] md:left-[38%] xl:bottom-[10%] xl:left-[19%] xl:top-auto" />
+        <FiDoodleStar className="absolute bottom-[62px] right-[22px] size-[14px] md:bottom-auto md:right-auto md:top-[330px] text-white/70 md:left-[97%] xl:bottom-[19%] xl:left-auto xl:right-[14%] xl:top-auto" />
 
         <h2 className="relative m-0 max-w-[760px] font-heading text-[32px] font-semibold leading-[1.1] text-white md:text-[47px] xl:text-[64px]">
           Your future <span className="text-[#ffd86b]">starts today.</span>

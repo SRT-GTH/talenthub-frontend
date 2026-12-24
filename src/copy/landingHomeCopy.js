@@ -81,7 +81,9 @@ export const HOME_FEATURES_COPY = copySection({
     FEATURES_CHIP: FEAT.FEATURES_CHIP,
     FEATURES_HEADING: [...FEAT.FEATURES_HEADING],
     FEATURES_SUB: FEAT.FEATURES_SUB,
-    ...Object.fromEntries(FEATURE_CARDS.map(([name]) => [name, structuredClone(FEAT[name])])),
+    ...Object.fromEntries(
+      FEATURE_CARDS.map(([name]) => [name, JSON.parse(JSON.stringify(FEAT[name]))])
+    ),
   },
   fields: [
     ['chip', 'Small label', ['FEATURES_CHIP']],

@@ -154,7 +154,11 @@ const BackgroundOrbs = () => (
   // because they appear later in source order.
   <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
     {/* Grid image — Figma source: imgGrid asset, 70% opacity, full bleed */}
-    <img src={gridBg} alt="" className="absolute inset-0 size-full object-cover opacity-70" />
+    <img
+      src={gridBg}
+      alt=""
+      className="absolute inset-0 size-full object-cover opacity-70 mix-blend-multiply"
+    />
     {/* Green orb — top-left bleed */}
     <div
       className="absolute size-[571px] rounded-full opacity-60 blur-[100px]"

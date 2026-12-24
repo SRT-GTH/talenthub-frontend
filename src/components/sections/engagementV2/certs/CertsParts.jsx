@@ -115,7 +115,7 @@ const Meta = ({ icon, children }) => {
 const TILE_ICON = { verified: CertsFileCheckIcon, pending: CertsFileIcon, self: CertsMortarIcon };
 
 const LINK_CLS =
-  'inline-flex min-h-[24px] cursor-pointer items-center gap-[5px] border-0 bg-transparent p-0 font-sans text-[13px] leading-[16px] font-semibold text-[#387440] max-lg:text-[12px]';
+  'inline-flex min-h-[24px] cursor-pointer items-center gap-[5px] border-0 bg-transparent p-0 font-sans text-[13px] leading-[16px] font-semibold text-[#387440] underline max-lg:text-[12px]';
 
 /* "Credential link" / "Badge link": opens the cert's link in a new tab; without one (the drawn example) it is plain text. */
 const LinkButton = ({ label, url }) => {
@@ -129,7 +129,7 @@ const LinkButton = ({ label, url }) => {
         onClick={() => log('open credential link', href)}
         className={classNames(
           LINK_CLS,
-          'no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green'
+          'underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green'
         )}
       >
         <CertsLinkIcon className="size-[14px]" />
@@ -197,7 +197,7 @@ export const EntryCard = ({ cert, onEdit }) => {
 
 /* The drawn example on the empty screen (CE-01). */
 export const ExampleCard = ({ cert }) => (
-  <article className={classNames(CARD_ROW, CARD)}>
+  <article className={classNames(CARD_ROW, CARD, '!border-dashed')}>
     <span className="inline-flex size-[52px] shrink-0 items-center justify-center rounded-[14px] bg-[#ebf1ec] text-[#387440] max-sm:size-[40px]">
       <CertsFileCheckIcon className="size-[24px] max-sm:size-[20px]" />
     </span>
@@ -411,7 +411,7 @@ export const EmptyState = ({ onUpload, onManual, onSkip }) => (
     <button
       type="button"
       onClick={onSkip}
-      className="min-h-[24px] cursor-pointer border-0 bg-transparent p-0 font-sans text-[14px] leading-[17px] font-semibold text-[#595959]"
+      className="min-h-[24px] cursor-pointer border-0 bg-transparent p-0 font-sans text-[14px] leading-[17px] font-semibold text-[#595959] underline"
     >
       No certificates yet? Skip this stage
     </button>
@@ -448,7 +448,7 @@ export const AddRow = ({ onUpload, onManual }) => (
         key={b.label}
         type="button"
         onClick={b.onClick}
-        className="inline-flex min-h-[60px] flex-1 cursor-pointer items-center justify-center gap-[8px] rounded-[20px] border border-solid border-[#387440] bg-[#ebf1ec] p-[20px] font-sans text-[15px] leading-[18px] font-semibold text-[#387440] playful:border-[1.5px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green"
+        className="inline-flex min-h-[60px] flex-1 cursor-pointer items-center justify-center gap-[8px] rounded-[20px] border border-dashed border-[#387440] bg-[#ebf1ec] p-[20px] font-sans text-[15px] leading-[18px] font-semibold text-[#387440] playful:border-[1.5px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green"
       >
         {b.plus ? <CertsPlusIcon className="size-[18px]" /> : null}
         {b.label}

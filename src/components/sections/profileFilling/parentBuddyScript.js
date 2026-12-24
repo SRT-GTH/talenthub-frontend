@@ -11,6 +11,7 @@
  */
 
 import { CAREER_BUDDY_NODES } from './careerBuddyScript.js';
+import elliotPhoto from '../../../assets/parent/buddy-elliot-photo.webp';
 
 export const PARENT_NAME = 'Mr.Whitmore';
 // The label under the parent's own chat bubbles (Figma "AI CHAT parent screens" 7958:183942 draws "Emma" there, while the toast and Buddy's lines say Mr. Whitmore: kept as drawn).
@@ -31,7 +32,12 @@ export const PARENT_GUIDE_EDU_LEVEL_CHIPS = [
 /** Figma 5132:78734 — trailing stray `"` stripped per product decision. */
 // Elliot's Personal Info sheet once the account exists (Figma 7958:187028): a photo row, the details, the bio and the Ghana Card status.
 export const WARD_PERSONAL_INFO_FIELDS = [
-  { label: 'Profile Photo', value: 'Uploaded · Visible to everyone', kind: 'photo' },
+  {
+    label: 'Profile Photo',
+    value: 'Uploaded · Visible to everyone',
+    kind: 'photo',
+    photo: elliotPhoto,
+  },
   { label: 'Name', value: 'Elliot Whitmore' },
   { label: 'Email', value: 'ellwhitmore@gmail.com' },
   { label: 'Gender', value: 'Male' },
@@ -302,6 +308,13 @@ const user = (text, extras = {}) => ({
   ...extras,
 });
 
+/** The first chips belong to the welcome bubble (Figma 7958:184073); the others sit above the composer. */
+export const PARENT_SETUP_CHIPS = [
+  'Build my own talent profile',
+  "Guide my ward's profile",
+  'Upload resume to automatically populate profile?',
+];
+
 /** Verbatim welcome CTAs + FAQ chips — Figma 5132:77748 / 77753–77755. */
 const PARENT_WELCOME_CHIPS = [
   'Build my own talent profile',
@@ -318,17 +331,17 @@ const PARENT_GUIDE_LEVEL_NEXT = Object.fromEntries(
 
 /** Welcome when ward account already exists — Figma 5132:77628. */
 export const PARENT_WELCOME_INITIALIZED =
-  "Hi there! 👋 Welcome to Ghana Talent AI. I'm TALI, your AI mentor.\n✅ We noticed that you already initialized your wards account. What do you want to do?";
+  "Hi there! Welcome to Ghana Talent AI. I'm TALI, your AI mentor.\nWe noticed that you already initialized your wards account. What do you want to do?";
 
 /** Welcome when ward account is not initiated — matches setup modal intent. */
 export const PARENT_WELCOME_UNINITIATED =
   // Figma (7958:186400 …) draws the same "already initialized" line behind the ward set-up dialog (a Figma inconsistency, kept as drawn).
-  "Hi there! 👋 Welcome to Ghana Talent AI. I'm TALI, your AI mentor.\n✅ We noticed that you already initialized your wards account. What do you want to do?";
+  "Hi there! Welcome to Ghana Talent AI. I'm TALI, your AI mentor.\nWe noticed that you already initialized your wards account. What do you want to do?";
 
 export const PARENT_BUDDY_NODES = {
   welcome: {
     hero: 'first-time',
-    seedMessages: () => [bot(PARENT_WELCOME_INITIALIZED)],
+    seedMessages: () => [bot(PARENT_WELCOME_INITIALIZED, { isWelcomeIntro: true })],
     suggestedReplies: PARENT_WELCOME_CHIPS,
     next: {
       'Build my own talent profile': 'parent-build-own',
@@ -342,7 +355,7 @@ export const PARENT_BUDDY_NODES = {
 
   'welcome-uninitiated': {
     hero: 'first-time',
-    seedMessages: () => [bot(PARENT_WELCOME_UNINITIATED)],
+    seedMessages: () => [bot(PARENT_WELCOME_UNINITIATED, { isWelcomeIntro: true })],
     suggestedReplies: PARENT_WELCOME_CHIPS,
     next: {
       'Build my own talent profile': 'parent-build-own',

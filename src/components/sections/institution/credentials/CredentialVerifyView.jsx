@@ -49,6 +49,10 @@ const BANNERS = {
   },
 };
 
+/** "Checked 19 Oct 2026, 08:14." for a result the service did not time-stamp. */
+const checkedNow = () =>
+  `Checked ${new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()).replace(' at ', ', ')}.`;
+
 const CredentialVerifyView = ({ credentialId }) => {
   const navigate = useNavigate();
   const inputId = useId();
@@ -247,15 +251,18 @@ const CredentialVerifyView = ({ credentialId }) => {
               </div>
             ))}
           </dl>
-          {result.checkedAt ? (
-            <p className="m-0 flex items-start gap-[10px] px-[clamp(16px,2vw,28px)] pt-[16px] pb-[20px] text-[13px] leading-[16px] text-[#575755]">
-              <CredentialsIconShield className="size-[16px] shrink-0 text-[#575755]" />
-              <span>
-                {result.checkedAt} This page shows only what the certificate carries, nothing else
-                about the holder.
-              </span>
-            </p>
-          ) : null}
+          <p className="m-0 flex items-start gap-[10px] px-[clamp(16px,2vw,28px)] pt-[16px] pb-[20px] text-[13px] leading-[16px] text-[#575755]">
+            <CredentialsIconShield className="size-[16px] shrink-0 text-[#575755]" />
+            <span>
+              {result.checkedAt || checkedNow()} This page shows only what the holder shares.{' '}
+              <a
+                href={`mailto:info@ghanatalenthub.com?subject=${encodeURIComponent(`Problem with credential ${result.credentialId || result.number || ''}`.trim())}`}
+                className="font-semibold text-[#387440] no-underline"
+              >
+                Report a problem →
+              </a>
+            </span>
+          </p>
         </section>
       ) : null}
       <ul className="m-0 grid max-w-[906px] list-none grid-cols-1 gap-[24px] p-0 md:grid-cols-3">

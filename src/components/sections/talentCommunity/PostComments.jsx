@@ -8,7 +8,8 @@ import {
   CommunityPostChevronSmallGlyph,
   CommunityPostThumbUpSmallGlyph,
 } from './CommunityPostIcons.jsx';
-import { INPUT, LINK_BTN } from './postCommentStyles.js';
+import { INPUT, LINK_BTN, inputShadow } from './postCommentStyles.js';
+import { useCommunityVariant } from './communityVariant.js';
 import { POST_DETAIL } from './communityData.js';
 import { useCommunityContent } from './communityContent.js';
 
@@ -81,6 +82,7 @@ export const Comment = ({ comment, onLike, liked, replyOpen, onReply, children }
  * ⚠️ ASSUMPTION: the 4 replies / 10 more comments are not drawn; the demo data (communityData.js POST_DETAIL) fills them so the buttons expand in place.
  */
 const PostComments = ({ onCount }) => {
+  const { isRecruiter } = useCommunityVariant();
   const { postDetail: copy } = useCommunityContent();
   const [draft, setDraft] = useState(copy.composer.value);
   const [added, setAdded] = useState([]);
@@ -132,7 +134,7 @@ const PostComments = ({ onCount }) => {
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && post()}
-          className={classNames(INPUT, 'h-[51px]')}
+          className={classNames(INPUT, inputShadow(isRecruiter), 'h-[51px]')}
         />
         <Button variant="primary" size="sm" onClick={post} disabled={!draft.trim()}>
           {copy.composer.post}
@@ -189,7 +191,11 @@ const PostComments = ({ onCount }) => {
                 value={replyText[c.id] ?? ''}
                 onChange={(e) => setReplyText((r) => ({ ...r, [c.id]: e.target.value }))}
                 onKeyDown={(e) => e.key === 'Enter' && submitReply(c.id)}
-                className={classNames(INPUT, 'h-[51px] font-normal leading-[20px]')}
+                className={classNames(
+                  INPUT,
+                  inputShadow(isRecruiter),
+                  'h-[51px] font-normal leading-[20px]'
+                )}
               />
             </div>
           ) : null}

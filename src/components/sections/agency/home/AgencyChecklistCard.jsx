@@ -8,10 +8,20 @@ import { AgBuildArrow, AgTick } from './agencyHomeIcons.jsx';
  * (#ebf1ec at 50 %, r8, 12/16 500 #387440), 8 high progress track (#f8f8f4, r4). Rows (p 8 0, gap 12, 60 high): 24 round marker (done = #387440 with a white tick,
  * todo = 1.5 #dfdfdc ring), title 14/24 600 #2a5730 (done rows: 14/20 400 #babab7 struck through), subtitle 12/18 #c6c6c3, trailing label 12/18 #bfbfbf ("Done" 12/20 500 #387440)
  * or the green action button (r9, 3px shelf, 14/24 600 white + arrow).
+ * `dark` (the institution verification frames): subtitle, row subtitles and trailing labels #6b6b6b, done titles 14/20 400 #6b6b6b without the strike-through.
  * Props: title, subtitle, badge, pct (progress width), items [{ id, title, sub, state: 'done'|'todo', trailing, action: { label, to } }], headingId, className.
  */
 
-const AgencyChecklistCard = ({ title, subtitle, badge, pct, items, headingId, className }) => (
+const AgencyChecklistCard = ({
+  title,
+  subtitle,
+  badge,
+  pct,
+  items,
+  headingId,
+  className,
+  dark = false,
+}) => (
   <section
     aria-labelledby={headingId}
     data-tour-target="checklist"
@@ -29,7 +39,12 @@ const AgencyChecklistCard = ({ title, subtitle, badge, pct, items, headingId, cl
           >
             {title}
           </h2>
-          <p className="m-0 font-sans text-[12px] leading-[18px] tracking-[0.2px] text-[#babab7]">
+          <p
+            className={classNames(
+              'm-0 font-sans text-[12px] leading-[18px] tracking-[0.2px]',
+              dark ? 'text-[#6b6b6b]' : 'text-[#babab7]'
+            )}
+          >
             {subtitle}
           </p>
         </div>
@@ -77,14 +92,22 @@ const AgencyChecklistCard = ({ title, subtitle, badge, pct, items, headingId, cl
                 className={classNames(
                   'font-sans tracking-[0.2px]',
                   done
-                    ? 'text-[14px] leading-[20px] text-[#babab7] line-through'
+                    ? classNames(
+                        'text-[14px] leading-[20px]',
+                        dark ? 'text-[#6b6b6b]' : 'text-[#babab7] line-through'
+                      )
                     : 'text-[14px] leading-[24px] font-semibold text-[#2a5730]'
                 )}
               >
                 {it.title}
               </span>
               {it.sub ? (
-                <span className="font-sans text-[12px] leading-[18px] tracking-[0.2px] text-[#c6c6c3]">
+                <span
+                  className={classNames(
+                    'font-sans text-[12px] leading-[18px] tracking-[0.2px]',
+                    dark ? 'text-[#6b6b6b]' : 'text-[#c6c6c3]'
+                  )}
+                >
                   {it.sub}
                 </span>
               ) : null}
@@ -103,7 +126,9 @@ const AgencyChecklistCard = ({ title, subtitle, badge, pct, items, headingId, cl
                   'shrink-0 font-sans text-[12px] tracking-[0.2px]',
                   done
                     ? 'leading-[20px] font-medium text-[#387440]'
-                    : 'leading-[18px] text-[#bfbfbf]'
+                    : dark
+                      ? 'leading-[18px] text-[#6b6b6b]'
+                      : 'leading-[18px] text-[#bfbfbf]'
                 )}
               >
                 {it.trailing}

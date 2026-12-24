@@ -163,7 +163,7 @@ const PersonalityQuiz = ({
             {question.titleLead}
             <span className="text-[#387440]">{question.titleAccent}</span>
           </h1>
-          <div className="flex gap-[12px] rounded-[14px] border border-solid border-[#387440] bg-[#f7f8f4] p-[16px_20px_16px_16px]">
+          <div className="flex gap-[12px] rounded-[14px] border-0 border-l-[3px] border-solid border-[#387440] bg-[#f7f8f4] p-[16px_20px_16px_16px]">
             <InfoCircleIcon className="mt-[2px] size-[18px] shrink-0 text-[#387440]" />
             <p className="m-0 font-sans text-[15px] leading-[23px] text-[#1c2a21] max-lg:text-[14px]">
               {question.context}
@@ -235,7 +235,7 @@ const PersonalityQuiz = ({
                 log('skip this one');
                 onSkip?.();
               }}
-              className="min-h-[24px] cursor-pointer border-0 bg-transparent p-0 font-sans text-[14px] leading-[17px] font-semibold text-[#595959] max-lg:text-[12px]"
+              className="min-h-[24px] cursor-pointer border-0 bg-transparent p-0 font-sans text-[14px] leading-[17px] font-semibold text-[#595959] underline max-lg:text-[12px]"
             >
               Skip this one
             </button>

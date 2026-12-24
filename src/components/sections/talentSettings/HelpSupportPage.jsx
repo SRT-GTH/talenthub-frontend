@@ -24,8 +24,10 @@ import HelpContactView from './HelpContactView.jsx';
 import HelpConcernView from './HelpConcernView.jsx';
 import HelpRequestView from './HelpRequestView.jsx';
 import HelpRequestsList from './HelpRequests.jsx';
+import { showSample } from '../../../utils/sampleMode.js';
 import { useMyRequests } from './useMyRequests.js';
 import {
+  HS_REQUESTS,
   HP_DEFAULT_QUERY,
   HS_CONTACTS as HS_CONTACTS_TALENT,
   HS_COPY as HS_COPY_TALENT,
@@ -128,10 +130,24 @@ const HelpSupportPage = ({ settings, data, requests, ContactView }) => {
 };
 
 /* The Help centre itself (HS-01), split out so the live requests hook only runs here. */
+/* The drawn request, for the sample page only: a signed-in talent sees their own cases. */
+const sampleRequests = () => ({
+  loading: false,
+  error: null,
+  rows: HS_REQUESTS.map((r) => ({
+    ref: `#${r.id}`,
+    subject: r.title,
+    status: 'resolved',
+    statusLabel: r.status,
+    updatedAt: Date.now() - 2 * 24 * 60 * 60 * 1000,
+  })),
+});
+
 const HelpCentre = ({ settings, help, q, openFaq, setOpenFaq, data, ownRequests }) => {
   const navigate = useNavigate();
-  const live = useMyRequests({ enabled: !ownRequests });
-  const requests = ownRequests ?? live;
+  const live = useMyRequests({ enabled: !ownRequests && !(!data && showSample()) });
+  const sample = !data && !ownRequests && showSample();
+  const requests = sample ? sampleRequests() : (ownRequests ?? live);
   const HS_COPY = data?.copy ?? HS_COPY_TALENT;
   const HS_SEARCH_PLACEHOLDER = data?.searchPlaceholder ?? HS_SEARCH_PLACEHOLDER_TALENT;
   const HS_TOPICS = data?.topics ?? HS_TOPICS_TALENT;
@@ -329,9 +345,10 @@ const HelpCentre = ({ settings, help, q, openFaq, setOpenFaq, data, ownRequests 
                 {HS_COPY.talkTitle}
               </h2>
               {HS_CONTACTS.filter((c) =>
-                // WhatsApp and phone show only once a real number is configured (helpArticles.js).
+                // Talent: WhatsApp and phone show only once a real number is configured (helpArticles.js).
+                // The recruiter set (`data`) keeps its drawn rows.
                 c.id === 'call'
-                  ? Boolean(SUPPORT_PHONE)
+                  ? Boolean(data || SUPPORT_PHONE)
                   : c.id === 'whatsapp' && !data
                     ? Boolean(supportWhatsappUrl())
                     : true
@@ -339,12 +356,12 @@ const HelpCentre = ({ settings, help, q, openFaq, setOpenFaq, data, ownRequests 
                 const Icon = CONTACT_ICONS[c.icon];
                 const href =
                   c.id === 'call'
-                    ? `tel:${SUPPORT_PHONE.replace(/[^0-9+]/g, '')}`
+                    ? `tel:${(SUPPORT_PHONE || c.hint).replace(/[^0-9+]/g, '')}`
                     : c.id === 'whatsapp' && !data
                       ? supportWhatsappUrl()
                       : undefined;
                 const Tag = href ? 'a' : 'button';
-                const hint = c.id === 'call' ? SUPPORT_PHONE : c.hint;
+                const hint = c.id === 'call' ? SUPPORT_PHONE || c.hint : c.hint;
                 return (
                   <Tag
                     key={c.id}
@@ -397,7 +414,9 @@ const HelpCentre = ({ settings, help, q, openFaq, setOpenFaq, data, ownRequests 
                 onOpen={(ref) =>
                   data
                     ? log('request row (no request view drawn)', ref)
-                    : settings.update({ help: 'request', ref, q: null })
+                    : settings.update(
+                        sample ? { help: 'sent', q: null } : { help: 'request', ref, q: null }
+                      )
                 }
               />
             </section>

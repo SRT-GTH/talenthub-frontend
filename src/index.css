@@ -19,11 +19,12 @@
    * Display / headings (Figma 44:7372): Instrument Serif (Google Font).
    * Body / paragraphs (Figma 41:228): SF Pro Rounded — Apple system
    * font, not on Google Fonts. The sans stack tries SF Pro Rounded
-   * locally first (renders natively on Apple devices), then falls
+   * locally first, then `ui-rounded` (the same font's name in Safari), then falls
    * back to Nunito (closest Google Font equivalent — rounded
    * geometric sans, variable weights), then to system-ui.
    * ============================================================ */
-  --font-sans: 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, 'Nunito', system-ui, sans-serif;
+  --font-sans:
+    'SF Pro Rounded', ui-rounded, -apple-system, BlinkMacSystemFont, 'Nunito', system-ui, sans-serif;
   --font-display: 'Instrument Serif', Georgia, serif;
   /* New onboarding design (Figma 7356:96249 + 8027 frames): headlines are Bricolage
      Grotesque 600. Utility: `font-heading`. `font-display` (Instrument Serif) is unchanged

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import Modal from '../../ui/Modal.jsx';
 import IconTileDialog from '../../ui/IconTileDialog.jsx';
 import { classNames } from '../../../utils/classNames.js';
@@ -139,58 +140,66 @@ export const PublishingDialog = ({ onClose, step = 1 }) => (
 
 const NEXT_ICONS = { invite: SparkGlyph, share: LinkGlyph, track: PipelineGlyph };
 
-export const PublishedDialog = ({ onBack, onView, onAction }) => (
-  <CenterDialog
-    icon={<CheckCircle size={22} />}
-    title={PUBLISHED.title}
-    body={PUBLISHED.body}
-    onClose={onBack}
-    widthClassName="!max-w-[560px]"
-    footer={
-      <>
-        <JobButton tone="ghost" onClick={onBack}>
-          {PUBLISHED.back}
-        </JobButton>
-        <JobButton onClick={onView}>{PUBLISHED.view}</JobButton>
-      </>
-    }
-  >
-    <span className="font-sans text-[12px] leading-[16px] font-semibold tracking-[0.4px] text-[#575755]">
-      {PUBLISHED.nextLabel}
-    </span>
-    {PUBLISHED.next.map((row) => {
-      const Icon = NEXT_ICONS[row.id];
-      return (
-        <div
-          key={row.id}
-          className="flex items-center justify-between gap-[12px] rounded-[12px] border border-solid border-[#e1eae2] bg-white px-[12px] py-[10px]"
-        >
-          <div className="flex min-w-0 items-center gap-[12px]">
-            <span className="flex size-[32px] shrink-0 items-center justify-center rounded-[8px] bg-[#ebf1ec] text-[#2a5730]">
-              <Icon size={16} />
-            </span>
-            <div className="flex min-w-0 flex-col">
-              <span className="font-sans text-[14px] leading-[20px] font-semibold text-[#111]">
-                {row.title}
-              </span>
-              <span className="truncate font-sans text-[12px] leading-[16px] text-[#575755]">
-                {row.body}
-              </span>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => onAction?.(row.id)}
-            className="inline-flex shrink-0 cursor-pointer items-center gap-[6px] border-0 bg-transparent p-0 font-sans text-[12px] leading-[16px] font-medium text-[#2a5730]"
+export const PublishedDialog = ({ onBack, onView, onAction }) => {
+  const [copied, setCopied] = useState(false);
+  const copyLink = (url) => {
+    navigator.clipboard?.writeText?.(url);
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2000);
+  };
+  return (
+    <CenterDialog
+      icon={<CheckCircle size={22} />}
+      title={PUBLISHED.title}
+      body={PUBLISHED.body}
+      onClose={onBack}
+      widthClassName="!max-w-[560px]"
+      footer={
+        <>
+          <JobButton tone="ghost" onClick={onBack}>
+            {PUBLISHED.back}
+          </JobButton>
+          <JobButton onClick={onView}>{PUBLISHED.view}</JobButton>
+        </>
+      }
+    >
+      <span className="font-sans text-[12px] leading-[16px] font-semibold tracking-[0.4px] text-[#575755]">
+        {PUBLISHED.nextLabel}
+      </span>
+      {PUBLISHED.next.map((row) => {
+        const Icon = NEXT_ICONS[row.id];
+        return (
+          <div
+            key={row.id}
+            className="flex items-center justify-between gap-[12px] rounded-[12px] border border-solid border-[#e1eae2] bg-white px-[12px] py-[10px]"
           >
-            {row.action}
-            <ArrowRight size={12} />
-          </button>
-        </div>
-      );
-    })}
-  </CenterDialog>
-);
+            <div className="flex min-w-0 items-center gap-[12px]">
+              <span className="flex size-[32px] shrink-0 items-center justify-center rounded-[8px] bg-[#ebf1ec] text-[#2a5730]">
+                <Icon size={16} />
+              </span>
+              <div className="flex min-w-0 flex-col">
+                <span className="font-sans text-[14px] leading-[20px] font-semibold text-[#111]">
+                  {row.title}
+                </span>
+                <span className="truncate font-sans text-[12px] leading-[16px] text-[#575755]">
+                  {row.body}
+                </span>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => (row.id === 'share' ? copyLink(row.body) : onAction?.(row.id))}
+              className="inline-flex shrink-0 cursor-pointer items-center gap-[6px] border-0 bg-transparent p-0 font-sans text-[12px] leading-[16px] font-medium text-[#2a5730]"
+            >
+              {row.id === 'share' && copied ? 'Copied' : row.action}
+              <ArrowRight size={12} />
+            </button>
+          </div>
+        );
+      })}
+    </CenterDialog>
+  );
+};
 
 export const SaveTemplateDialog = ({
   values,

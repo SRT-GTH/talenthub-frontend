@@ -132,6 +132,7 @@ const DATA_ITEMS = [
   {
     title: 'Recruiter discovery — being found',
     desc: 'Your profile is made visible to verified recruiters searching our platform. Sensitive details like your phone number and date of birth are never shown to recruiters.',
+    highlight: true,
   },
   {
     title: 'Career guidance — personalised suggestions',
@@ -143,7 +144,18 @@ const DATA_ITEMS = [
   },
   {
     title: 'Your consent is explicit and specific',
-    desc: 'Any privacy questions or requests: privacy@ghanatalenthub.com. We will respond within 10 business days.',
+    desc: (
+      <>
+        Any privacy questions or requests:{' '}
+        <a
+          href="mailto:privacy@ghanatalenthub.com"
+          className="font-medium text-brand-green hover:underline focus-visible:underline"
+        >
+          privacy@ghanatalenthub.com
+        </a>
+        . We will respond within 10 business days.
+      </>
+    ),
   },
   {
     title: 'You can withdraw consent at any time',
@@ -162,10 +174,12 @@ export const DataProcessingModal = ({ onClose, onAccept }) => {
     <ConsentModal
       title="Data Processing"
       titleAccent="Consent"
+      accentColor="#387440"
       intro={{
         title: 'What you are explicitly consenting to',
         subtitle:
           '7 plain-language points about data processing — the what, why, and how to stop it.',
+        icon: 'shield',
       }}
       footnote="Summary of 7 key points. Read the full Data Processing Consent document for complete legal text."
       onClose={onClose}

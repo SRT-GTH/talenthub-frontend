@@ -2,7 +2,7 @@ import { DATE_RANGE, FRAME_SERIES, GRANULARITY_BY_RANGE, TREND_RANGES } from './
 
 /*
  * trendModel.js — turns (range, by, from, to) of the URL into the series the Trends charts draw. Figma draws two combinations in full (Last 12 months by month,
- * Last quarter by week); every other combination slices or interpolates those two. ⚠️ ASSUMPTION: sample content, a real API returns each combination.
+ * Last quarter by week); every other combination slices or interpolates those two. Its helpers (dates, ticks) lay out the axis of the live series; trendSeries (the Figma sample combinations) is not what the charts draw: GET /agency/demand/trends returns labels, registrations, previous, recruiter and programme series for each range/by (verified 2026-12-19).
  */
 
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

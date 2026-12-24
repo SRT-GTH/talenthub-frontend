@@ -202,7 +202,9 @@ export const buildProfileData = (raw) => {
       .filter(Boolean)
       .join(' · ');
     const bullets = String(w.description || '')
-      .split(/\n+|(?<=\.)\s+/)
+      // mark sentence ends first: a lookbehind here stops the whole file loading on iOS before 16.4
+      .replace(/\.\s+/g, '.\n')
+      .split(/\n+/)
       .map((t) => t.trim())
       .filter(Boolean)
       .map((t) => `•  ${t}`);
@@ -433,6 +435,15 @@ export const buildProfileData = (raw) => {
       ].filter(Boolean),
       actions: { preview: 'Preview as recruiter', share: 'Share profile' },
       stats: [
+        ...(typeof raw?.circle?.inCircle === 'number'
+          ? [
+              {
+                value: String(raw.circle.inCircle),
+                label: 'in your crew',
+                to: '/community?view=circle',
+              },
+            ]
+          : []),
         { value: String(views?.uniqueViewers ?? 0), label: 'views this week' },
         {
           value: String(verifiedSkillCount),

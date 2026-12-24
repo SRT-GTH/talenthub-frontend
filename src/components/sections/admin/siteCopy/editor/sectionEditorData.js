@@ -201,10 +201,13 @@ const humanise = (s) =>
  * Resolve the section for an id. ⚠️ ASSUMPTION: a section that no frame draws (every other id the Site copy list links to) opens with ONE
  * plain field "Headline" (max 60) that holds the section's drawn summary line from the Pages card when there is one, else an empty default.
  */
-export const resolveSection = (sectionId, item) => {
+export const resolveSection = (sectionId, item, { drawn = false } = {}) => {
   const [portal = 'public', page = 'home', slug = ''] = String(sectionId).split('.');
   // A section the public page declares (copy/landingHomeCopy.js) edits the page's real text; the drawn mock defs are the fallback.
-  const known = COPY_SECTIONS[sectionId] ?? SECTION_DEFS[sectionId];
+  // A Figma frame state (`?f=`, `drawn`) keeps the drawn fields: its sample drafts and popovers belong to them.
+  const known = drawn
+    ? (SECTION_DEFS[sectionId] ?? COPY_SECTIONS[sectionId])
+    : (COPY_SECTIONS[sectionId] ?? SECTION_DEFS[sectionId]);
   const fromTree = PAGES.flatMap((p) => p.sections).find((s) => s.id === sectionId);
   const def = known ?? {
     portal,

@@ -174,6 +174,7 @@ const ProductNames = ({ ctx, data, session }) => {
       ) : null}
       {confirming && confirmValues ? (
         <ConfirmRenameDialog
+          key={confirmValues.name}
           item={open}
           next={confirmValues}
           reason={confirmReason}

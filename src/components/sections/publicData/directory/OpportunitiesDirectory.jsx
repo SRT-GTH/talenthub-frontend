@@ -114,6 +114,7 @@ const OpportunitiesDirectory = ({ data }) => {
     <div className="flex flex-col gap-[16px] px-[16px] pt-[16px] pb-[24px] md:gap-[24px] md:px-[32px] md:pt-[24px] md:pb-[48px] xl:px-[40px]">
       <DirectoryHead
         title="Opportunity directory"
+        mobileTitle="Opportunities"
         description="Open jobs, internships, scholarships and training posted by GTH partners. Talents apply inside GTH."
         mobileDescription={mobileSubtitle}
         activeTab="opportunities"

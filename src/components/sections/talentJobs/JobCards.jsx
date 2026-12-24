@@ -76,7 +76,7 @@ export const BookmarkButton = ({ on, onClick, title }) => (
 const MetaChip = ({ icon, children }) => {
   const Icon = icon;
   return (
-    <span className="inline-flex items-center gap-[5px] rounded-[8px] border border-solid border-[rgba(28,42,33,0.35)] bg-[#f8f8f4] px-[8px] py-[4px] font-sans text-[12px] leading-[normal] text-[#1c2a21]">
+    <span className="inline-flex items-center gap-[5px] rounded-full border border-solid border-transparent bg-[#f8f8f4] px-[8px] py-[3px] playful:border-[rgba(28,42,33,0.35)] playful:py-[4px] font-sans text-[12px] leading-[normal] text-[#1c2a21]">
       <Icon className="size-[13px] shrink-0" />
       {children}
     </span>
@@ -130,7 +130,7 @@ export const MatchCard = ({
       className={classNames(
         'group flex min-w-0 flex-col gap-[14px] rounded-[22px] bg-white p-[18px]',
         featured
-          ? 'border-[1.5px] border-solid border-[rgba(28,42,33,0.55)] shadow-[0_4px_0_rgba(28,42,33,0.12)]'
+          ? 'border border-solid border-[rgba(28,42,33,0.1)] shadow-[0_1px_2px_rgba(28,42,33,0.04),0_2px_8px_rgba(28,42,33,0.04)] playful:border-[1.5px] playful:border-[rgba(28,42,33,0.55)] playful:shadow-[0_4px_0_rgba(28,42,33,0.45),0_10px_24px_rgba(28,42,33,0.06)]'
           : 'border border-solid border-[#e1eae2]',
         job.dim ? 'opacity-60' : null
       )}
@@ -175,20 +175,44 @@ export const MatchCard = ({
       <div
         className={classNames(
           'flex flex-col gap-[10px] rounded-[16px] p-[12px]',
-          job.dim ? 'bg-[#f8f8f4]' : 'bg-[#ebf1ec]'
+          job.dim || !job.match ? 'bg-[#f8f8f4]' : 'bg-[#ebf1ec]'
         )}
       >
-        <div className="flex items-center gap-[10px]">
-          <span className="font-sans text-[23px] leading-[1] font-semibold text-[#1c2a21] playful:font-heading">
-            {job.match}%
-          </span>
-          <span className="font-sans text-[12px] leading-[normal] text-[#595959]">match</span>
-          <Meter pct={job.match} />
-        </div>
-        <div className="flex flex-wrap gap-[6px]">
-          {job.why.map((w) => (
+        {job.match ? (
+          <div className="flex items-center gap-[10px]">
+            <span className="font-sans text-[23px] leading-[1] font-semibold text-[#1c2a21] playful:font-heading">
+              {job.match}%
+            </span>
+            <span className="font-sans text-[12px] leading-[normal] text-[#595959]">match</span>
+            <Meter pct={job.match} />
+          </div>
+        ) : (
+          <div className="flex items-center gap-[8px]">
+            <span
+              aria-hidden="true"
+              className="font-sans text-[23px] leading-[29px] font-semibold text-[#1c2a21]"
+            >
+              —
+            </span>
+            <span className="font-sans text-[13px] leading-[16px] font-semibold text-[#595959]">
+              {BROWSE_COPY.unmatched}
+            </span>
+          </div>
+        )}
+        <div className="flex flex-wrap items-center gap-[6px]">
+          {(job.why || []).map((w) => (
             <WhyChip key={w}>{w}</WhyChip>
           ))}
+          {job.nudge ? (
+            <span className="rounded-full border border-solid border-[#bfbfbf] bg-white px-[10px] py-[4px] font-sans text-[12px] leading-[14px] font-medium text-[#2d5d33]">
+              + {job.nudge}
+            </span>
+          ) : null}
+          {job.tip ? (
+            <span className="font-sans text-[12px] leading-[14px] font-medium text-[#595959]">
+              + {job.tip}
+            </span>
+          ) : null}
         </div>
       </div>
       <div className="mt-auto flex flex-wrap items-center justify-between gap-x-[12px] gap-y-[8px]">
@@ -296,18 +320,31 @@ const RowShell = ({ children, className }) => (
 );
 
 /* J-01L / J-19L list row (matched jobs) */
-export const JobListRow = ({ job, saved, onSave, onOpen }) => {
-  const extra = job.why.length > 2 ? job.why.length - 2 : job.why.length - 1;
-  const shown = job.why.slice(0, job.signal && job.signal !== 'New match' ? 1 : 2);
+export const JobListRow = ({ job, saved, status, onSave, onOpen }) => {
+  const viewed = Boolean(job.signal?.includes('viewed'));
+  const shown = job.why.slice(0, viewed ? 1 : 2);
+  const extra = job.why.length - shown.length;
+  const closed = status === 'closed';
+  const dim = closed ? 'opacity-50' : null;
   return (
     <RowShell>
-      <Logo company={job.company} />
-      <div className="flex min-w-0 flex-[1_1_220px] flex-col gap-[2px]">
+      <span className={classNames('flex', dim)}>
+        <Logo company={job.company} />
+      </span>
+      <div className={classNames('flex min-w-0 flex-[1_1_220px] flex-col gap-[2px]', dim)}>
         <span className="flex flex-wrap items-center gap-[8px]">
           <span className="font-sans text-[14.5px] leading-[normal] font-semibold text-[#1c2a21]">
             {job.title}
           </span>
-          {job.isNew ? <JobSticker>New</JobSticker> : null}
+          {closed ? (
+            <JobSticker className="text-[11.5px] playful:rotate-0 playful:bg-[#e1eae2]">
+              {SAVED_COPY.closed}
+            </JobSticker>
+          ) : status === 'closing' ? (
+            <JobSticker className="whitespace-nowrap">{SAVED_COPY.closesIn}</JobSticker>
+          ) : !status && job.isNew ? (
+            <JobSticker>New</JobSticker>
+          ) : null}
         </span>
         <span className="font-sans text-[12px] leading-[16px] text-[#737373]">
           {[job.company.name, job.location, job.type, job.pay, job.lock]
@@ -315,22 +352,30 @@ export const JobListRow = ({ job, saved, onSave, onOpen }) => {
             .join(' · ')}
         </span>
       </div>
-      <div className="flex flex-wrap items-center gap-[8px] max-lg:hidden">
-        {job.signal && job.signal !== 'New match' && job.signal.includes('viewed') ? (
-          <SignalChip>{job.signal}</SignalChip>
-        ) : null}
+      <div className={classNames('flex flex-wrap items-center gap-[8px] max-lg:hidden', dim)}>
+        {viewed ? <SignalChip>{job.signal}</SignalChip> : null}
         {shown.map((w) => (
           <WhyChip key={w}>{w}</WhyChip>
         ))}
-        <span className="inline-flex h-[22px] items-center rounded-full border border-solid border-[#c1d4c4] bg-white px-[7px] font-sans text-[11.5px] text-[#2d5d33] max-lg:text-[12px]">
-          +{Math.max(extra, 1)}
-        </span>
+        {extra > 0 ? (
+          <span className="inline-flex h-[22px] items-center rounded-full border border-solid border-[#c1d4c4] bg-white px-[7px] font-sans text-[11.5px] text-[#2d5d33] max-lg:text-[12px]">
+            +{extra}
+          </span>
+        ) : null}
       </div>
       <div className="ml-auto flex items-center gap-[10px]">
-        <MatchPill pct={job.match} />
-        <Age>{job.age}</Age>
+        <span className={classNames('flex items-center gap-[10px]', dim)}>
+          {job.match ? <MatchPill pct={job.match} /> : null}
+          <Age>{job.age}</Age>
+        </span>
         <BookmarkButton on={saved} onClick={onSave} title={job.title} />
-        <ArrowButton label={`View ${job.title}`} onClick={() => onOpen?.(job)} />
+        {closed ? (
+          <NotifButton size="sm" tone="secondary" onClick={onSave}>
+            {SAVED_COPY.remove}
+          </NotifButton>
+        ) : (
+          <ArrowButton label={`View ${job.title}`} onClick={() => onOpen?.(job)} />
+        )}
       </div>
     </RowShell>
   );
@@ -381,7 +426,7 @@ export const AppliedRow = ({ row, onAction, featured, logo }) => {
       className={classNames(
         'flex flex-wrap items-center gap-x-[24px] gap-y-[14px] rounded-[20px] bg-white px-[20px] py-[16px]',
         featured
-          ? 'border-[1.5px] border-solid border-[rgba(28,42,33,0.55)] shadow-[0_4px_0_rgba(28,42,33,0.12)]'
+          ? 'border border-solid border-[rgba(28,42,33,0.1)] shadow-[0_1px_2px_rgba(28,42,33,0.04),0_2px_8px_rgba(28,42,33,0.04)] playful:border-[1.5px] playful:border-[rgba(28,42,33,0.55)] playful:shadow-[0_4px_0_rgba(28,42,33,0.45),0_10px_24px_rgba(28,42,33,0.06)]'
           : 'border border-solid border-[#e1eae2]',
         closed ? 'opacity-60' : null
       )}

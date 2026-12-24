@@ -35,14 +35,20 @@ const Title = ({ children }) => (
 );
 
 const Buttons = ({ children }) => (
-  <div className="flex w-full flex-wrap items-center justify-end gap-[12px]">{children}</div>
+  <div className="flex w-full flex-wrap items-center justify-end gap-[12px] pt-[11px] pb-[10px]">
+    {children}
+  </div>
 );
 
 const toAmount = (s) => (String(s).trim() === '' ? NaN : Number(String(s).replace(/,/g, '')));
 const notNumber = (s) => String(s).trim() !== '' && Number.isNaN(toAmount(s));
 
 export const TopUpDialog = ({ ward, balance, initial, onClose, onSend }) => {
-  const [amount, setAmount] = useState(String(initial.amount));
+  const [amount, setAmount] = useState(
+    Number.isFinite(Number(initial.amount))
+      ? Number(initial.amount).toFixed(2)
+      : String(initial.amount)
+  );
   const [note, setNote] = useState(initial.note);
   const [tried, setTried] = useState(Boolean(initial.check));
   const amountRef = useRef(null);
@@ -68,6 +74,7 @@ export const TopUpDialog = ({ ward, balance, initial, onClose, onSend }) => {
       onClose={onClose}
       width={540}
       gap={16}
+      lift={26}
       focusCard={false}
       className="items-start"
     >
@@ -125,7 +132,14 @@ export const TopUpDialog = ({ ward, balance, initial, onClose, onSend }) => {
 };
 
 export const TopUpPhoneDialog = ({ amount, onClose, onDone }) => (
-  <DialogCard label={C.phone.title} onClose={onClose} width={500} gap={16} className="items-start">
+  <DialogCard
+    label={C.phone.title}
+    onClose={onClose}
+    width={500}
+    gap={16}
+    lift={57}
+    className="items-start"
+  >
     <Top art={spotPhone} onClose={onClose} />
     <Title>{C.phone.title}</Title>
     <p className="m-0 text-[14px] leading-[20px] text-[#575755]">{C.phone.body(amount)}</p>
@@ -146,7 +160,14 @@ export const TopUpPhoneDialog = ({ amount, onClose, onDone }) => (
 );
 
 export const TopUpFailedDialog = ({ amount, onClose, onRetry }) => (
-  <DialogCard label={C.failed.title} onClose={onClose} width={500} gap={16} className="items-start">
+  <DialogCard
+    label={C.failed.title}
+    onClose={onClose}
+    width={500}
+    gap={16}
+    lift={51}
+    className="items-start"
+  >
     <Top art={spotFailed} onClose={onClose} />
     <Title>{C.failed.title}</Title>
     <p className="m-0 text-[14px] leading-[20px] text-[#575755]">{C.failed.body(amount)}</p>

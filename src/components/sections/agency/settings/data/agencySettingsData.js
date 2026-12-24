@@ -1,7 +1,8 @@
 /*
- * agencySettingsData.js — MOCK data of the Theme 11 settings screens (Figma 11.6.1a-h, 11.6.0b). Shaped like the future
- * /agency/settings, /agency/analysts, /agency/api-keys, /agency/audit responses. Copy is verbatim from the frames.
- * ⚠️ ASSUMPTION: every value is mock; nothing here is a real call.
+ * agencySettingsData.js — copy, navigation, option lists and toasts of the Theme 11 settings screens (Figma 11.6.1a-h, 11.6.0b; copy is verbatim from
+ * the frames). The VALUES (profile, analysts, keys, notifications, MoU, audit events) come from the real API (/agency/settings, /agency/analysts,
+ * /agency/api-keys, /agency/audit; verified against the local backend 2026-12-19); the sample constants left below (AGENCY_PROFILE, ANALYSTS, API_KEYS,
+ * buildAuditEvents ...) are Figma sample copy only and no screen reads them as data.
  */
 
 /* ---- settings navigation (frame 11.6.1a left sub-nav) ---- */

@@ -104,7 +104,7 @@ const CheckBadgeIcon = ({ className }) => (
  * Exact values from Figma (px, not approximated):
  *   Panel:      bg-white border-l border-[rgba(0,0,0,0.06)] px-[54px] py-[24px]
  *   Header:     gap-[9px] pt-[14px] pb-[20px]
- *   Title:      Instrument Serif ("font-display"), 32px, tracking -1px, #111
+ *   Title:      talent: Bricolage 600 29px #1c2a21; other titles: Instrument Serif 32px #111
  *   Subtitle:   SF Pro Rounded ("font-sans"), 16px, tracking 0.2px, leading 18px, #595959
  *   Row:        border-b border-[#e5e7eb], py-[40px] pr-[20px] (no pl — panel's own px-54 provides it)
  *   Row left:   gap-[20px] between icon and text stack
@@ -163,6 +163,8 @@ const TalentProfilePanel = ({
   subtitle = 'Every section you confirm brings the right job one step closer',
   ariaLabel = 'Talent profile panel',
   tabs,
+  // Parent (Figma 7958:184084): 127px rows with a 36px button, level tabs and a green "100%".
+  compactRows = false,
   activeTabId,
   onSelectTab,
 }) => {
@@ -224,7 +226,13 @@ const TalentProfilePanel = ({
       aria-label={ariaLabel}
     >
       <div className="flex flex-col gap-[9px] pt-[14px] pb-[20px] max-lg:gap-1 max-lg:pb-3 max-lg:pt-2">
-        <h2 className="font-display not-italic text-[32px] tracking-[-1px] text-[#111] max-lg:text-[24px]">
+        <h2
+          className={
+            title === 'Talent Profile Panel'
+              ? 'font-heading font-semibold text-[29px] tracking-[-0.58px] text-[#1c2a21] max-lg:text-[24px]'
+              : 'font-display not-italic text-[32px] tracking-[-1px] text-[#111] max-lg:text-[24px]'
+          }
+        >
           {title}
         </h2>
         <p className="font-sans text-[16px] leading-[18px] tracking-[0.2px] text-[#595959] max-lg:text-[14px] max-lg:leading-5">
@@ -259,7 +267,7 @@ const TalentProfilePanel = ({
                     'font-sans text-[14px] text-center transition-all duration-300 ease-in',
                     isActive
                       ? 'rounded-[10px] border border-[#e5e5e5] bg-white px-[24px] py-[14px] text-brand-green'
-                      : 'rounded-pill px-[24px] py-[12px] text-[#595959]'
+                      : 'rounded-pill px-[24px] py-[14px] text-[#595959]'
                   )}
                 >
                   {tab.label}
@@ -270,7 +278,7 @@ const TalentProfilePanel = ({
         </div>
       )}
 
-      <div className="flex flex-col">
+      <div className={classNames('flex flex-col', compactRows && 'lg:-mt-[25px]')}>
         {stages.map((stage, index) => {
           const isExpanded = expandedId === stage.id;
           const isEditing = editingId === stage.id;
@@ -307,7 +315,10 @@ const TalentProfilePanel = ({
                   e.preventDefault();
                   onToggleExpand?.(stage.id);
                 }}
-                className="w-full flex items-center justify-between gap-[20px] py-[40px] pr-[20px] text-left cursor-pointer max-lg:gap-3 max-lg:py-3 max-lg:pr-0"
+                className={classNames(
+                  'w-full flex items-center justify-between gap-[20px] py-[40px] pr-[20px] text-left cursor-pointer max-lg:gap-3 max-lg:py-3 max-lg:pr-0',
+                  compactRows && 'lg:pt-[37px] lg:pb-[37px]'
+                )}
                 aria-expanded={isExpanded}
               >
                 <span className="flex items-center gap-[20px] min-w-0 max-lg:gap-3">
@@ -317,7 +328,12 @@ const TalentProfilePanel = ({
                     <span className="size-10 shrink-0" aria-hidden="true" />
                   )}
                   <span className="flex flex-col gap-[6px] min-w-0">
-                    <span className="font-sans font-medium text-[20px] text-[#111] truncate max-lg:text-[16px] max-sm:overflow-visible max-sm:whitespace-normal">
+                    <span
+                      className={classNames(
+                        'font-sans font-medium text-[20px] text-[#111] truncate max-lg:text-[16px] max-sm:overflow-visible max-sm:whitespace-normal',
+                        compactRows && 'lg:leading-[26px]'
+                      )}
+                    >
                       {stage.panelLabel}
                     </span>
                     <span className="font-sans text-[14px] text-[#595959]">
@@ -325,7 +341,15 @@ const TalentProfilePanel = ({
                       {showInProgressLabel ? (
                         <span className="font-medium text-[#c8951a]">In Progress</span>
                       ) : stage.completionPct > 0 ? (
-                        `${stage.completionPct}%`
+                        <span
+                          className={
+                            compactRows && stage.completionPct === 100
+                              ? 'font-medium text-brand-green'
+                              : undefined
+                          }
+                        >
+                          {stage.completionPct}%
+                        </span>
                       ) : (
                         'Not Started'
                       )}
@@ -339,7 +363,10 @@ const TalentProfilePanel = ({
                   aria-label={
                     isExpanded ? `Collapse ${stage.panelLabel}` : `Expand ${stage.panelLabel}`
                   }
-                  className="bg-white border border-[#e5e7eb] max-lg:size-11"
+                  className={classNames(
+                    'bg-white border border-[#e5e7eb] max-lg:size-11',
+                    compactRows && 'lg:!size-9 lg:!p-0'
+                  )}
                   onClick={(e) => {
                     // Row itself already toggles on click — stop this from
                     // bubbling up and firing the same toggle a second time.
@@ -449,8 +476,10 @@ const TalentProfilePanel = ({
                       {isEditing && (
                         <button
                           type="button"
-                          onClick={() => log('branch', { addExperience: stage.id })}
-                          className="mb-6 flex items-center gap-2 font-sans text-[14px] text-[#0a0a0a] hover:text-brand-green"
+                          disabled
+                          title="Adding another experience here isn’t available yet. Tell Career Buddy about it in the chat."
+                          aria-label="Add Experience. Adding another experience here isn’t available yet. Tell Career Buddy about it in the chat."
+                          className="mb-6 flex items-center gap-2 font-sans text-[14px] text-[#0a0a0a] disabled:cursor-not-allowed disabled:opacity-60"
                         >
                           <PlusMinusIcon expanded={false} className="size-4" />
                           Add Experience
@@ -582,12 +611,20 @@ const TalentProfilePanel = ({
                             field.kind === 'photo' ? (
                               // Figma 7958:187028: a 56px photo, "Profile Photo" and a green tick line.
                               <div key={field.label} className="flex items-center gap-[11px]">
-                                <span
-                                  aria-hidden="true"
-                                  className="flex size-[56px] shrink-0 items-center justify-center rounded-full bg-[#ebf1ec]"
-                                >
-                                  <PanelPersonIcon className="size-[32px] text-brand-green" />
-                                </span>
+                                {field.photo ? (
+                                  <img
+                                    src={field.photo}
+                                    alt=""
+                                    className="size-[56px] shrink-0 rounded-full object-cover"
+                                  />
+                                ) : (
+                                  <span
+                                    aria-hidden="true"
+                                    className="flex size-[56px] shrink-0 items-center justify-center rounded-full bg-[#ebf1ec]"
+                                  >
+                                    <PanelPersonIcon className="size-[32px] text-brand-green" />
+                                  </span>
+                                )}
                                 <span className="flex flex-col gap-[4px]">
                                   <span className="font-sans font-medium text-[16px] leading-[19px] text-[#1c2a21]">
                                     {field.label}

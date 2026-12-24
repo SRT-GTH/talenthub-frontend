@@ -182,6 +182,25 @@ export const navForRole = (role, copyIds = [], flags = defaultFlags()) => {
   };
 };
 
+const under = (path, base) => path === base || path.startsWith(`${base}/`);
+
+/*
+ * Which page background a screen has in Figma: the list, record and settings frames are a flat #f8f8f4 with the grid, while the homes, flag
+ * detail, merge, reports, comms, the live dashboard and a support conversation are white with the soft glows.
+ */
+export const backdropFor = (pathname, role) => {
+  const path = pathname.replace(/\/+$/, '') || '/';
+  if (path === ADMIN_BASE) return role === 'editor' ? 'plain' : 'default';
+  if (path === `${ADMIN_BASE}/comms/message`) return 'plain';
+  if (path === `${ADMIN_BASE}/live-ops`) return SENIOR_UP.includes(role) ? 'default' : 'plain';
+  const glow =
+    path === `${ADMIN_BASE}/accounts/merge` ||
+    path.startsWith(`${ADMIN_BASE}/moderation/flags/`) ||
+    path.startsWith(`${ADMIN_BASE}/support/`) ||
+    ['reports', 'comms', 'observability'].some((p) => under(path, `${ADMIN_BASE}/${p}`));
+  return glow ? 'default' : 'plain';
+};
+
 /** The nav item id that is active for a pathname (longest matching prefix; Home on /admin). */
 export const activeNavId = (pathname) => {
   const path = pathname.replace(/\/+$/, '') || '/';

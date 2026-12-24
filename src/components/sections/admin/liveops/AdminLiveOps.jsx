@@ -33,6 +33,7 @@ const log = debug('AdminLiveOps');
  */
 
 const REFRESH_MS = 30000;
+const num = (n) => (typeof n === 'number' ? n.toLocaleString('en-GB') : n);
 const pct = (x) => (x == null ? '–' : `${(x * 100).toFixed(x < 0.01 ? 2 : 1)}%`);
 const clock = (d) =>
   d ? new Date(d).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '';
@@ -140,13 +141,13 @@ const AdminLiveOps = ({ onOpenAlert, muted = {} }) => {
             hero={
               <HeroMetric
                 eyebrow="People online now"
-                value={String(online?.now ?? 0)}
+                value={num(online?.now ?? 0)}
                 loading={loading}
                 label="signed in, active in the last 5 minutes"
                 change={change}
                 note={
                   online?.peakToday
-                    ? `Peak today ${online.peakToday.online} at ${clock(online.peakToday.at)}`
+                    ? `Peak today ${num(online.peakToday.online)} at ${clock(online.peakToday.at)}`
                     : 'Peak today appears after the first 5-minute snapshot.'
                 }
                 series={(online?.hourly ?? []).map((h) => h.online ?? 0)}
@@ -156,7 +157,7 @@ const AdminLiveOps = ({ onOpenAlert, muted = {} }) => {
           >
             <KpiTile
               eyebrow="Sign-ups today"
-              value={String(s?.signups?.today ?? '…')}
+              value={num(s?.signups?.today ?? '…')}
               sub={signupNote}
               loading={loading}
             />
@@ -165,14 +166,14 @@ const AdminLiveOps = ({ onOpenAlert, muted = {} }) => {
               value={pct(s?.errors?.rate)}
               sub={
                 s
-                  ? `${s.errors.errors} of ${s.errors.requests} requests failed · last 15 min · alert above 1%`
+                  ? `${num(s.errors.errors)} of ${num(s.errors.requests)} requests failed · last 15 min · alert above 1%`
                   : ''
               }
               loading={loading}
             />
             <KpiTile
               eyebrow="Pending flags"
-              value={String(s?.flags?.open ?? '…')}
+              value={num(s?.flags?.open ?? '…')}
               sub={
                 s ? (
                   <Link to="/admin/moderation">
@@ -200,8 +201,9 @@ const AdminLiveOps = ({ onOpenAlert, muted = {} }) => {
                     <BarRow
                       key={r.name}
                       label={r.name}
-                      valueText={r.hidden ? 'fewer than 5' : String(r.count)}
+                      valueText={r.hidden ? 'fewer than 5' : num(r.count)}
                       ratio={r.hidden ? 0.02 : r.count / regionMax}
+                      valueWidth="wide"
                     />
                   ))}
                 </BarList>
@@ -222,7 +224,7 @@ const AdminLiveOps = ({ onOpenAlert, muted = {} }) => {
                     <BarRow
                       key={area}
                       label={area}
-                      valueText={String(count)}
+                      valueText={num(count)}
                       ratio={count / activityMax}
                     />
                   ))}
@@ -247,7 +249,7 @@ const AdminLiveOps = ({ onOpenAlert, muted = {} }) => {
                     <BarRow
                       key={label}
                       label={label}
-                      valueText={String(n)}
+                      valueText={num(n)}
                       ratio={n / Math.max(1, online.now)}
                     />
                   ))}
@@ -262,8 +264,11 @@ const AdminLiveOps = ({ onOpenAlert, muted = {} }) => {
                   <BarRow
                     key={r.key}
                     label={r.label}
-                    valueText={r.p95 == null ? 'no requests' : `${r.p95} ms · ${r.count} requests`}
+                    valueText={
+                      r.p95 == null ? 'no requests' : `${num(r.p95)} ms · ${num(r.count)} requests`
+                    }
                     ratio={r.p95 == null ? 0 : Math.min(1, r.p95 / 2000)}
+                    valueWidth="wide"
                   />
                 ))}
               </BarList>
@@ -275,21 +280,22 @@ const AdminLiveOps = ({ onOpenAlert, muted = {} }) => {
             stats={[
               {
                 key: 'signups',
-                value: String(s?.today?.signups ?? 0),
+                value: num(s?.today?.signups ?? 0),
                 prefix: '+',
                 label: 'Sign-ups',
               },
-              { key: 'assess', value: String(s?.today?.assessments ?? 0), label: 'Assessments' },
-              { key: 'flags', value: String(s?.today?.flagsRaised ?? 0), label: 'Flags raised' },
-              { key: 'alerts', value: String(s?.today?.alerts ?? 0), label: 'Alerts now' },
+              { key: 'assess', value: num(s?.today?.assessments ?? 0), label: 'Assessments' },
+              { key: 'flags', value: num(s?.today?.flagsRaised ?? 0), label: 'Flags raised' },
+              { key: 'alerts', value: num(s?.today?.alerts ?? 0), label: 'Alerts now' },
             ]}
           />
 
           <div className="grid grid-cols-1 gap-[24px] xl:grid-cols-2">
             <PublicCard title="Accounts" hint="All time">
               <p className="m-0 font-sans text-[14px] leading-[22px] text-[#3b3b3b]">
-                {m.totalActiveUsers ?? '…'} active accounts · {m.newRegistrationsLastHour ?? '…'}{' '}
-                sign-ups in the last hour · {m.openModerationFlags ?? '…'} open flags.
+                {num(m.totalActiveUsers ?? '…')} active accounts ·{' '}
+                {num(m.newRegistrationsLastHour ?? '…')} sign-ups in the last hour ·{' '}
+                {num(m.openModerationFlags ?? '…')} open flags.
               </p>
               {s?.trackingSince ? (
                 <p className="m-0 mt-[8px] font-sans text-[12.5px] text-[#737373]">

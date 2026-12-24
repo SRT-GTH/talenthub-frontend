@@ -1,9 +1,9 @@
 import { useNavigate } from 'react-router-dom';
 import Button from '../../ui/Button.jsx';
 import StickyActionBar from '../../ui/form/StickyActionBar.jsx';
-import WavyDivider from '../../shared/WavyDivider.jsx';
-import Captions from '../../ui/Captions.jsx';
 import { ArrowRightIcon } from '../../shared/assets.jsx';
+import downloadIcon from '../../../assets/institution/onboarding/bulk-download-icon.svg';
+import { StepHead } from './onboardingParts.jsx';
 import { debug } from '../../../utils/debug.js';
 import { TEMPLATE_FILENAME, downloadTemplate } from '../../../services/institutionBulk.js';
 
@@ -57,24 +57,16 @@ const log = debug('TemplateGuideSection');
  *   3007:40620   "Guardian Email or Phone"
  *   3010:40802   Relationship frame
  *   3007:40622   "Relationship"    3007:40623  "Mother / Father…"
- *   3010:40810   download/secondary button (⚠️ ASSUMPTION — text unverifiable, Figma rate-limited)
- *   3007:40296   primary CTA button (⚠️ ASSUMPTION — text unverifiable, Figma rate-limited)
+ *   3010:40810   download/secondary button
+ *   3007:40296   primary CTA button
  *
- * Copy rule: ALL text from Figma node names verbatim. Button labels marked
- * ⚠️ ASSUMPTION where Figma rate-limit prevented direct extraction.
+ * The columns listed are the ones the upload really reads (services/institutionBulk.js), not Figma's list
+ * (Middle Name, separate guardian names, Relationship), which the parser and the backend do not have.
  */
 
-// ── Download icon ────────────────────────────────────────────────────────────
+// Figma 3010:40860, the download row's 20px icon.
 const DownloadIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-    <path
-      d="M8 2v8m0 0L5.5 7.5M8 10L10.5 7.5M3 13h10"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
+  <img src={downloadIcon} alt="" aria-hidden="true" className="size-5" draggable={false} />
 );
 
 // ── Legend dot + label ────────────────────────────────────────────────────────
@@ -83,7 +75,7 @@ const LegendDot = ({ dotClass, children }) => (
     {/* Figma: 6×7px rounded-rectangle swatch */}
     <span className={`shrink-0 rounded-full size-[7px] ${dotClass}`} aria-hidden="true" />
     <span
-      className="font-sans font-normal text-[#959592]"
+      className="font-sans font-normal text-[#6b6b6b]"
       style={{ fontSize: '12px', letterSpacing: '0.2px' }}
     >
       {children}
@@ -98,13 +90,15 @@ const FieldRow = ({ required = true, label, hint }) => (
     <span
       className={[
         'mt-[4px] max-md:mt-0 shrink-0 rounded-full size-[6px]',
-        required ? 'bg-[#387440]' : 'bg-[#d0d0d0]',
+        required ? 'bg-[#387440]' : 'bg-[#c6c6c3]',
       ].join(' ')}
       aria-hidden="true"
     />
-    <span className="font-sans text-[13px] leading-[15px] text-[#222] font-medium">{label}</span>
+    <span className="font-sans text-[12px] leading-[15px] text-[#575755] max-md:text-[13px]">
+      {label}
+    </span>
     {hint && (
-      <span className="font-sans text-[11px] max-lg:text-[12px] leading-[13px] text-[#888] max-md:ml-auto max-md:text-right max-md:text-[#737373]">
+      <span className="font-sans text-[12px] leading-[15px] text-[#6b6b6b] max-md:ml-auto max-md:text-right max-md:text-[#737373]">
         {hint}
       </span>
     )}
@@ -113,7 +107,7 @@ const FieldRow = ({ required = true, label, hint }) => (
 
 // ── Section header inside a quadrant ─────────────────────────────────────────
 const QuadrantHeader = ({ children }) => (
-  <p className="mb-[12px] max-md:mb-1 font-sans text-[11px] max-lg:text-[12px] font-semibold uppercase tracking-[0.5px] leading-[13px] text-[#555] max-md:text-brand-green">
+  <p className="mb-[12px] max-md:mb-1 font-sans text-[11px] max-lg:text-[12px] font-bold uppercase tracking-[0.6px] leading-[13px] text-[#70706e] max-md:text-brand-green">
     {children}
   </p>
 );
@@ -137,47 +131,24 @@ const TemplateGuideSection = () => {
   };
 
   return (
-    <div className="flex flex-1 flex-col items-center gap-10 py-[88px] px-6 max-md:gap-3 max-md:px-4 max-md:py-4">
-      {/* ── Header block: caption + headline + subtitle ── */}
-      <div className="flex w-full flex-col items-center gap-6 max-w-[560px] max-md:items-start max-md:gap-3">
-        {/* Caption badge — Figma 3007:40275: "04 | Bulk Upload" */}
-        <Captions
-          items={[{ index: '04', label: 'Bulk Upload' }]}
-          currentIndex={0}
-          className="max-md:self-start max-md:px-2.5 max-md:py-0.5"
-        />
-
-        {/* Headline — Figma 3007:40284 */}
-        <h1
-          className="text-center font-heading font-semibold text-black tracking-[-0.64px] max-md:text-left max-md:text-[24px]! max-md:leading-tight!"
-          style={{
-            fontSize: 'clamp(2rem, 4.4vw, 4rem)',
-            lineHeight: 1.094,
-          }}
-        >
-          Start with the <span className="text-brand-green">template.</span>
-        </h1>
-
-        {/* Subtitle — Figma 3007:40286 — verbatim (double space before "column" is intentional) */}
-        <p
-          className="font-sans font-normal text-center text-[#737373] max-md:text-left max-md:text-[14px]! max-md:leading-5!"
-          style={{
-            fontSize: 'clamp(0.875rem, 1vw, 1rem)',
-            lineHeight: '24px',
-            letterSpacing: '0.2px',
-            maxWidth: '520px',
-            whiteSpace: 'pre-wrap',
-          }}
-        >
-          {`Download the official GTH template, fill in students offline, then upload it. Don't create your own  column names must match.`}
-        </p>
-      </div>
-
-      {/* ── Wavy divider (matches TemplateSection pattern) ── */}
-      <WavyDivider />
+    <div className="flex flex-1 flex-col items-center gap-3 py-16 px-6 max-md:gap-3 max-md:px-4 max-md:py-4">
+      <StepHead
+        index="04"
+        label="Bulk Upload"
+        titleClassName="max-w-[420px]"
+        ledeClassName="max-w-[520px]"
+        title={
+          <>
+            Start with the <span className="text-brand-green">template.</span>
+          </>
+        }
+      >
+        Download the official GTH template, fill in students offline, then upload it. Don&apos;t
+        create your own: column names must match.
+      </StepHead>
 
       {/* ── Guide section: legend + column reference table ── */}
-      <div className="flex w-full flex-col gap-6 max-w-[698px] max-md:gap-3">
+      <div className="flex w-full flex-col gap-4 max-w-[698px] max-md:gap-3">
         {/* Legend — Figma 3007:40569 "Frame 338": Required column + Optional column */}
         <div
           className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 max-md:justify-start max-md:gap-x-4 max-md:gap-y-1"
@@ -187,59 +158,32 @@ const TemplateGuideSection = () => {
           {/* 3007:40571 (required dot) + 3007:40572 "Required column" */}
           <LegendDot dotClass="bg-[#387440]">Required column</LegendDot>
           {/* 3007:40574 (optional dot) + 3007:40575 "Optional column" */}
-          <LegendDot dotClass="bg-[#d0d0d0]">Optional column</LegendDot>
+          <LegendDot dotClass="bg-[#c6c6c3]">Optional column</LegendDot>
         </div>
 
         {/* Column reference table — Figma 3007:40576 "Background+Border" */}
         <div
-          className="w-full overflow-hidden rounded-[10px] border border-[#c1d4c4] max-md:overflow-visible max-md:rounded-none max-md:border-0 max-md:shadow-none!"
+          className="w-full overflow-hidden rounded-[16px] border border-[#e6e6e6] max-md:overflow-visible max-md:rounded-none max-md:border-0 max-md:shadow-none!"
           style={{ boxShadow: '0 2px 8px 0 rgba(0,0,0,0.06)' }}
         >
           {/* ── Header bar — Figma 3007:40577 ── */}
           <div className="flex items-center gap-3 bg-[#387440] px-4 py-[10px] max-md:hidden">
-            {/* [ASSET: csv-file-icon] — inline SVG placeholder, no paths from Figma */}
-            <svg
-              viewBox="0 0 14 14"
-              fill="none"
-              aria-hidden="true"
-              className="size-[14px] shrink-0 text-white"
-            >
-              <path
-                d="M2.5 1.5h6l3 3V12.5h-9v-11z"
-                stroke="currentColor"
-                strokeWidth="1.1"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M8.5 1.5v3h3"
-                stroke="currentColor"
-                strokeWidth="1.1"
-                strokeLinecap="round"
-              />
-              <path
-                d="M4 7.5h6M4 9.5h4"
-                stroke="currentColor"
-                strokeWidth="1.1"
-                strokeLinecap="round"
-              />
-            </svg>
-
             {/* 3007:40581 — "{TEMPLATE_FILENAME}" */}
-            <span className="font-sans text-[12px] font-semibold leading-[24px] text-white">
+            <span className="font-sans text-[14px] font-semibold leading-[24px] text-white">
               {TEMPLATE_FILENAME}
             </span>
 
             {/* 3007:40582 "Overlay" — "Fixed format" badge */}
-            <span className="rounded-[4px] bg-white/20 px-[8px] py-[2px] font-sans text-[10px] max-lg:text-[12px] font-medium leading-[14px] text-white">
+            <span className="rounded-[4px] bg-white/20 px-[8px] py-[2px] font-sans text-[12px] leading-[14px] text-white">
               Fixed format
             </span>
           </div>
 
           {/* ── 2×2 quadrant grid ── */}
-          <div className="grid grid-cols-2 divide-x divide-[#c1d4c4] max-md:grid-cols-1 max-md:divide-x-0">
+          <div className="grid grid-cols-2 divide-x divide-[#e6e6e6] bg-[#fdfdfc] max-md:bg-transparent max-md:grid-cols-1 max-md:divide-x-0">
             {/* TOP-LEFT — Figma 3007:40584 "HorizontalBorder" ── */}
             {/* ── Student identity (3007:40585) ── */}
-            <div className="border-b border-[#c1d4c4] p-4 max-md:px-0 max-md:py-3">
+            <div className="border-b border-[#e6e6e6] p-4 max-md:px-0 max-md:py-3">
               {/* 3007:40585 */}
               <QuadrantHeader>Student identity</QuadrantHeader>
               <div className="flex flex-col gap-[10px] max-md:gap-0.5">
@@ -257,7 +201,7 @@ const TemplateGuideSection = () => {
 
             {/* TOP-RIGHT — Figma 3007:40598 "Border" ── */}
             {/* ── Contact (at least one) (3007:40599) ── */}
-            <div className="border-b border-[#c1d4c4] p-4 max-md:px-0 max-md:py-3">
+            <div className="border-b border-[#e6e6e6] p-4 max-md:px-0 max-md:py-3">
               {/* 3007:40599 */}
               <QuadrantHeader>Contact</QuadrantHeader>
               <div className="flex flex-col gap-[10px] max-md:gap-0.5">
@@ -301,12 +245,11 @@ const TemplateGuideSection = () => {
         </div>
 
         {/* ── Download button — Figma 3010:40810 (secondary, h=44) ──
-             ⚠️ ASSUMPTION: button text "Download {TEMPLATE_FILENAME}".
-             Figma instance text could not be verified (MCP rate-limited). ── */}
+             Label from the frame. ── */}
         <a
           href="#"
           onClick={handleDownload}
-          className="flex w-full items-center justify-center gap-2 rounded-[8px] border-b border-[#387440] px-[34px] py-4 max-md:h-10 max-md:px-4 max-md:py-0 text-[#387440] transition-opacity duration-100 hover:opacity-80"
+          className="flex w-full items-center justify-center gap-2 rounded-[8px] border-b border-[#387440] px-[34px] py-[10px] max-md:h-10 max-md:px-4 max-md:py-0 text-[#387440] transition-opacity duration-100 hover:opacity-80"
           style={{ boxShadow: '0px 2px 0px 0px rgba(17,17,17,0.2)' }}
           aria-label={`Download ${TEMPLATE_FILENAME}`}
         >
@@ -318,8 +261,8 @@ const TemplateGuideSection = () => {
         </a>
 
         {/* ── Primary CTA — Figma 3007:40296 (primary, h=56) ──
-             ⚠️ ASSUMPTION: button label "I'm ready to fill the template".
-             Figma instance text could not be verified (MCP rate-limited). ── */}
+             Figma says "I have my file ready" here too, but this button leads to the sheet preview,
+             where that same label starts the upload, so it keeps its own wording. ── */}
         <StickyActionBar bleed={16}>
           <Button
             type="button"

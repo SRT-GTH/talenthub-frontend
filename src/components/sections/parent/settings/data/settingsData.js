@@ -264,7 +264,7 @@ export const LOGOUT = {
 
 export const LOGGED_OUT = {
   page: 'You’re logged out',
-  title: 'See you soon', // + ", <first name>" of whoever logged out, when known (SettingsResult)
+  title: 'See you soon', // no name after it: nothing personal stays on screen once the session has ended
   body: 'Approvals will still reach you on WhatsApp and SMS. Log back in any time to see your wards.',
   cta: 'Log in again',
 };

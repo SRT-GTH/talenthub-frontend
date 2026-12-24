@@ -105,3 +105,7 @@ Page `src/pages/talentWallet/TalentWalletPage.jsx`. Assets `src/assets/talent-wa
 - ✅ VERIFIED Home "See payouts →" opens W-26 Payout · Gig in escrow (`?view=escrow`). Source: Figma prototype link on W-06 `8817:1435` → `8825:2137`.
 - ✅ VERIFIED Under 18 "Redeem Cycles" opens the Redeem Cycles dialog over the Starter wallet (`?state=under18&modal=redeem`). W-17's button has no prototype link; the same button on W-06 is linked to the Redeem dialog family (`8817:1404` → W-15b `8822:3258`). 🔶 LIKELY (the under-18 Cycles balance is not drawn, so the 620-Cycles W-15 variant is used).
 - ✅ VERIFIED Financing declined "Fund a smaller course" goes back to W-20 "Fund your training" (`?tab=financing`, `stage` cleared), whose "Courses you could fund" list is where a cheaper course is picked. ⚠️ ASSUMPTION: no prototype link on W-23b.
+
+## Re-compare 2026-12-23
+
+Re-compared 2026-12-23 (all frames, by image): see the log. Only remaining difference: the Playful collapsed W-03 twin keeps a fixed-width address field in Figma; ours fills the card. ✅ VERIFIED

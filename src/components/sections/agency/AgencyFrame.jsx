@@ -28,6 +28,9 @@ const log = debug('AgencyFrame');
  * ?modal=profile (package E's AgencyProfileMenu) and the top-bar panels ?modal=notifications|help|language|a11y (AgencyChromePanels) are mounted here.
  */
 
+/* The frames Figma draws on the flat #f8f8f4 page: Data requests list and form (11.4.3a/b), Saved queries (11.5.1e), Settings (11.6.1). */
+const PLAIN_PAGES = /^\/agency\/(data-requests(\/new)?|queries\/saved|settings(\/.*)?)\/?$/;
+
 const PANELS = ['notifications', 'help', 'language', 'a11y'];
 
 const AgencyFrame = ({ data, title = 'Agency', active, children, className }) => {
@@ -83,7 +86,10 @@ const AgencyFrame = ({ data, title = 'Agency', active, children, className }) =>
       data-agency=""
       className={classNames('relative min-h-dvh bg-white font-sans text-[#1c2a21]', className)}
     >
-      <DashboardPageBackground className="z-0" />
+      <DashboardPageBackground
+        variant={PLAIN_PAGES.test(pathname) ? 'plain' : 'default'}
+        className="z-0"
+      />
       <a
         href="#agency-main"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-[8px] focus:bg-white focus:px-[12px] focus:py-[8px]"
