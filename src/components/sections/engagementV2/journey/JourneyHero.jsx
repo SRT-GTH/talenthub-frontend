@@ -49,7 +49,7 @@ const ProgressCard = ({ model }) => {
   return (
     <div
       className={classNames(
-        'flex w-full max-w-[538px] items-center gap-[20px] rounded-[20px] border border-[rgba(28,42,33,0.1)] bg-white pb-[20px] pl-[20px] pr-[24px] pt-[20px]',
+        'flex w-full max-w-[538px] lg:w-[538px] lg:min-w-[440px] items-center gap-[20px] rounded-[20px] border border-[rgba(28,42,33,0.1)] bg-white pb-[20px] pl-[20px] pr-[24px] pt-[20px]',
         'shadow-[0_1px_2px_rgba(28,42,33,0.04),0_2px_8px_rgba(28,42,33,0.04)] playful:border-[1.5px] playful:border-[rgba(28,42,33,0.55)] playful:shadow-[4px_4px_0_rgba(28,42,33,.45),0_10px_24px_rgba(28,42,33,.06)] max-sm:gap-[12px] max-sm:p-[14px]'
       )}
     >
@@ -90,7 +90,8 @@ const ProgressCard = ({ model }) => {
                   'absolute top-[16px] flex items-center gap-[4px] whitespace-nowrap text-[11px] font-semibold leading-[13px] max-lg:text-[12px] max-sm:hidden',
                   on ? 'text-[#785910]' : 'text-[#737373]'
                 )}
-                style={{ left: `${captionLeft(n)}%` }}
+                // The last caption ends with the bar (Figma: 334 + 66 = 400), so it stays inside a narrower card too.
+                style={n === 3 && total === 9 ? { right: 0 } : { left: `${captionLeft(n)}%` }}
               >
                 <Glyph className="size-[12px]" />
                 {['Discoverable', 'Top 20%', 'Top Talent'][n - 1]}
@@ -108,8 +109,8 @@ const JourneyHero = ({ model }) => (
     className="border-0 bg-[linear-gradient(90deg,#ebf1ec_0%,#fffefc_55%,#faf4e8_100%)]"
     aria-label="Profile journey"
   >
-    <div className="mx-auto flex max-w-[1728px] flex-wrap items-start justify-between gap-x-[24px] gap-y-[20px] pb-[clamp(12px,1.04vw,18px)] pl-[clamp(16px,3.7vw,64px)] pr-[clamp(16px,2.3vw,40px)] pt-[clamp(16px,1.39vw,24px)]">
-      <div className="mt-[4px] flex max-w-[620px] flex-col gap-[10px]">
+    <div className="mx-auto flex max-w-[1728px] flex-wrap items-start lg:flex-nowrap justify-between gap-x-[24px] gap-y-[20px] pb-[clamp(12px,1.04vw,18px)] pl-[clamp(16px,3.7vw,64px)] pr-[clamp(16px,2.3vw,40px)] pt-[clamp(16px,1.39vw,24px)]">
+      <div className="mt-[4px] flex min-w-0 max-w-[620px] flex-col gap-[10px]">
         <span className="flex items-center gap-[6px] font-sans text-[12px] font-semibold leading-[14px] tracking-[1.2px] text-[#387440]">
           <MapIcon className="size-[14px]" />
           {COPY.eyebrow}
