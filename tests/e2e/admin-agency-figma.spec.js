@@ -123,3 +123,21 @@ test.describe('controls that cannot work say why', () => {
     );
   });
 });
+
+test.describe('site copy: greyed controls say why', () => {
+  test('a page that cannot be edited yet', async ({ page }) => {
+    await signInAs(page, 'content_editor', answers);
+    await page.goto('/admin/site-copy?role=editor');
+    const soon = page.getByRole('button', { name: /Help centre, Coming soon/ });
+    await expect(soon).toHaveAttribute('aria-disabled', 'true', { timeout: 20000 });
+    await expect(soon).toHaveAttribute('title', /can’t be edited here yet/);
+  });
+
+  test('a permission a Content Editor never gets', async ({ page }) => {
+    await signInAs(page, 'super_admin', answers);
+    await page.goto('/admin/site-copy/settings/staff?role=super');
+    const locked = page.getByRole('switch', { name: /No account, moderation or audit access/ });
+    await expect(locked).toHaveAttribute('aria-disabled', 'true', { timeout: 20000 });
+    await expect(locked).toHaveAttribute('title', /Always off for this role/);
+  });
+});

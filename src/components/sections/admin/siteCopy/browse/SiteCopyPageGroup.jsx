@@ -18,6 +18,7 @@ const SiteCopyPageGroup = ({ label, chip, open, onToggle, disabled, children, id
         id={id}
         aria-expanded={disabled ? undefined : Boolean(open)}
         aria-disabled={disabled || undefined}
+        title={disabled ? 'This page can’t be edited here yet.' : undefined}
         aria-label={chip ? `${label}, ${chipLabel(chip)}` : undefined}
         onClick={disabled ? undefined : onToggle}
         className={classNames(
