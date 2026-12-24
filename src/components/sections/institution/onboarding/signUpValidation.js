@@ -72,11 +72,19 @@ export const validateInstitution = (v) => {
   return e;
 };
 
+/* The three boxes of step 04. Each value is the ISO time the box was ticked, or '' while it is not: nothing else may set it. */
+export const CONSENT_KEYS = [
+  'privacyAcceptedAt',
+  'dataProcessingAcceptedAt',
+  'authorisationConfirmedAt',
+];
+
 export const validateContact = (v) => {
   const e = {};
   const digits = v.phone.replace(/\D/g, '');
   if (digits.length < 9) e.phone = 'Enter a valid phone number.';
   if (v.office && v.office.replace(/\D/g, '').length < 9) e.office = 'Enter a valid office line.';
+  for (const key of CONSENT_KEYS) if (!v[key]) e[key] = 'Tick this box to continue.';
   const mail = emailError(v.email);
   if (mail) e.email = mail;
   return e;
