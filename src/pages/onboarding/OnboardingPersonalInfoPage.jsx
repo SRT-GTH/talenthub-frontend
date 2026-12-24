@@ -435,7 +435,8 @@ const OnboardingPersonalInfoPage = () => {
     },
     {
       label: 'Profile Picture',
-      value: '__uploaded__',
+      // The photo is optional: without one the summary says so instead of "Uploaded".
+      value: profilePhoto ? '__uploaded__' : 'Not added — you can add one later',
       icon: <SummaryPhotoIcon />,
     },
   ];
