@@ -104,11 +104,18 @@ export const uploadOnboardingPhoto = async (file) => {
   return data?.profilePhoto;
 };
 
-/** POST /verify-contact { sessionToken, otp } -> { verified } */
-export const verifyContactOtp = async (otp) => {
+/**
+ * POST /verify-contact { sessionToken, otp, smsOtp? } -> { verified }
+ * `smsOtp`: the phone's own code, when the contact step answered contactCodes.requiresBothCodes (24 Dec 2026).
+ */
+export const verifyContactOtp = async (otp, smsOtp) => {
   const sessionToken = requireToken();
-  log('verify-contact: code length', String(otp).length);
-  const { data } = await api.post(`${BASE}/verify-contact`, { sessionToken, otp: String(otp) });
+  log('verify-contact: code length', String(otp).length, smsOtp ? '(two codes)' : '');
+  const { data } = await api.post(`${BASE}/verify-contact`, {
+    sessionToken,
+    otp: String(otp),
+    ...(smsOtp ? { smsOtp: String(smsOtp) } : {}),
+  });
   log('verify-contact response:', data);
   return data;
 };

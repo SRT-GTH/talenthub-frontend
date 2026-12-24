@@ -17,7 +17,7 @@ import ApiErrorNote from '../../shared/ApiErrorNote.jsx';
 import { AuthErrorToast, LoginOtpStep } from '../talentAuth/LoginSteps.jsx';
 import TwoStepSignInStep from '../twoStep/TwoStepSignInStep.jsx';
 import { getApiErrorCode, getApiErrorMessage } from '../../../services/apiErrors.js';
-import { requestLoginOtp, resolveHomePath } from '../../../services/auth.api.js';
+import { codeStepProps, requestLoginOtp, resolveHomePath } from '../../../services/auth.api.js';
 import { toGhanaE164 } from '../../../services/onboardingMappers.js';
 import { resolveNext } from '../../../utils/authNext.js';
 import { debug } from '../../../utils/debug.js';
@@ -221,7 +221,7 @@ const ParentLoginSection = () => {
         setMfaStep({ identity, challengeId: d.challengeId });
       } else {
         log('password ok: code emailed');
-        setOtpStep({ identity, maskedEmail: res?.maskedEmail || res?.data?.maskedEmail });
+        setOtpStep({ identity, ...codeStepProps(res) });
       }
     } catch (err) {
       const code = getApiErrorCode(err);
@@ -250,6 +250,8 @@ const ParentLoginSection = () => {
           <LoginOtpStep
             identity={otpStep.identity}
             maskedEmail={otpStep.maskedEmail}
+            maskedPhone={otpStep.maskedPhone}
+            requiresBothCodes={otpStep.requiresBothCodes}
             accentClassName="text-[#c8951a]"
             onBack={() => setOtpStep(null)}
           />

@@ -12,14 +12,17 @@ const log = debug('auth.api');
  *   POST /auth/login      { email | phoneNumber, password } -> code emailed (15 min)
  *   POST /auth/verify-otp { email | phoneNumber, otp }      -> { accessToken, refreshToken, user }
  *   POST /auth/resend-otp { email | phoneNumber }
- * The code always goes to the account email, even for phone logins
- * (SMS isn't live). On staging the fixed code 123456 works while
- * ENABLE_TEST_OTP_BYPASS=1.
+ * The code goes to the account email and, when the account has a phone, by
+ * text too (login response: channels, maskedPhone). 24 Dec 2026: with the
+ * platform setting auth.codes_required_from = "both" the phone gets its own
+ * code (requiresBothCodes) and verify-otp needs { otp, smsOtp }. On staging
+ * the fixed code 123456 works while ENABLE_TEST_OTP_BYPASS=1.
  *
- * Password reset (public, email-only — phone-only accounts can't reset):
- *   POST /auth/request-password-reset { email } -> always the same neutral
- *        { success, message } so it never reveals whether the email exists.
- *        The email links to /reset-password?token=… (valid 60 min).
+ * Password reset (public, by email or phone number):
+ *   POST /auth/request-password-reset { email } | { phone } -> always the
+ *        same neutral answer, so it never reveals whether an account exists.
+ *        The /reset-password?token=… link (valid 60 min) goes by email and
+ *        by text to the account's phone.
  *   POST /auth/reset-password { token, newPassword } -> success, or 400
  *        INVALID_TOKEN for a bad / expired / already-used token.
  *
@@ -56,9 +59,14 @@ export const requestLoginOtp = async ({ identity, password }) => {
   return data;
 };
 
-export const verifyLoginOtp = async ({ identity, otp }) => {
-  log('verify-otp via', describe(identity));
-  const { data } = await api.post('/auth/verify-otp', { ...identity, otp: String(otp) });
+// `smsOtp`: the phone's own code, when the sign-in asked for both (login response requiresBothCodes).
+export const verifyLoginOtp = async ({ identity, otp, smsOtp }) => {
+  log('verify-otp via', describe(identity), smsOtp ? '(two codes)' : '');
+  const { data } = await api.post('/auth/verify-otp', {
+    ...identity,
+    otp: String(otp),
+    ...(smsOtp ? { smsOtp: String(smsOtp) } : {}),
+  });
   const { accessToken, refreshToken, user, mfaSetup } = pickTokens(data);
   log('verify-otp: token received:', Boolean(accessToken));
   if (accessToken) {
@@ -107,15 +115,27 @@ export const resolveHomePath = async (user) => {
   return homePathFor(user);
 };
 
+/** What the code step needs from a login (or resend) answer: where the code went and whether the phone's code is needed too. */
+export const codeStepProps = (res) => {
+  const d = res?.data && !res?.maskedEmail ? res.data : res || {};
+  return {
+    maskedEmail: d.maskedEmail || '',
+    maskedPhone: d.maskedPhone || '',
+    requiresBothCodes: Boolean(d.requiresBothCodes),
+  };
+};
+
 export const resendLoginOtp = async ({ identity }) => {
   log('resend-otp via', describe(identity));
   const { data } = await api.post('/auth/resend-otp', { ...identity });
   return data;
 };
 
-export const requestPasswordReset = async ({ email }) => {
-  log('request-password-reset');
-  const { data } = await api.post('/auth/request-password-reset', { email: String(email).trim() });
+// 24 Dec 2026: by email or phone number; the link goes by email and by text to the account's phone.
+export const requestPasswordReset = async ({ email, phone }) => {
+  log('request-password-reset via', email ? 'email' : 'phone');
+  const body = email ? { email: String(email).trim() } : { phone: String(phone || '').trim() };
+  const { data } = await api.post('/auth/request-password-reset', body);
   return data;
 };
 

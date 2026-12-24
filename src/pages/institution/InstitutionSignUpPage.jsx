@@ -95,11 +95,16 @@ const InstitutionSignUpPage = () => {
       const out = await sendInstitutionCode({
         email: values.email.trim().toLowerCase(),
         firstName: details.contactName.split(/\s+/)[0],
+        phone: values.phone,
       });
       // a new code can go to another address: the earlier email's proof no longer counts
       verificationToken.current = null;
       setContact(values);
-      setChallenge({ token: out.challengeToken, masked: out.maskedEmail || values.email });
+      setChallenge({
+        token: out.challengeToken,
+        masked: out.maskedEmail || values.email,
+        bothCodes: Boolean(out.requiresBothCodes),
+      });
       log('code sent');
     } catch (err) {
       setError(apiMessage(err));
@@ -108,14 +113,19 @@ const InstitutionSignUpPage = () => {
     }
   };
 
-  const verifyAndRegister = async (code) => {
+  const verifyAndRegister = async (code, smsCode) => {
     try {
       if (!verificationToken.current) {
-        const v = await verifyInstitutionCode({ challengeToken: challenge.token, otp: code });
+        const v = await verifyInstitutionCode({
+          challengeToken: challenge.token,
+          otp: code,
+          smsOtp: smsCode,
+        });
         verificationToken.current = v.verificationToken;
       }
     } catch (err) {
       const c = getApiErrorCode(err);
+      if (c === 'SMS_OTP_REQUIRED') return 'sms-required';
       return c === 'OTP_INVALID' ? 'wrong' : apiMessage(err);
     }
     try {
@@ -182,18 +192,21 @@ const InstitutionSignUpPage = () => {
         <InstitutionCodeDialog
           key={challenge.token}
           masked={challenge.masked}
+          bothCodes={challenge.bothCodes}
           onSubmit={verifyAndRegister}
           onResend={async () => {
             try {
               const out = await sendInstitutionCode({
                 email: contact.email.trim().toLowerCase(),
                 firstName: details.contactName.split(/\s+/)[0],
+                phone: contact.phone,
               });
               verificationToken.current = null;
               setChallenge((c) => ({
                 ...c,
                 token: out.challengeToken,
                 masked: out.maskedEmail || c.masked,
+                bothCodes: Boolean(out.requiresBothCodes),
               }));
               return null;
             } catch (err) {

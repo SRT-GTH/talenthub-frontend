@@ -1,5 +1,6 @@
 import {
   resendSignupCode,
+  signupNeedsSmsCode,
   startSignup,
   verifySignupCode,
 } from '../../../../services/recruiterOnboarding.api.js';
@@ -30,11 +31,14 @@ export const submitProfile = async ({ fullName, email, phone, password }) => {
   return startSignup({ fullName, email, phone, password });
 };
 
-export const verifyOtp = async (code) => {
-  log('verifyOtp', String(code).length);
-  await verifySignupCode(code);
+// `smsCode`: the phone's own code, when the platform asks for both (needsSmsCode()).
+export const verifyOtp = async (code, smsCode) => {
+  log('verifyOtp', String(code).length, smsCode ? '(two codes)' : '');
+  await verifySignupCode(code, smsCode);
   return { verified: true };
 };
+
+export const needsSmsCode = () => signupNeedsSmsCode();
 
 export const resendOtp = async () => {
   log('resendOtp');
