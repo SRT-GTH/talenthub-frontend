@@ -4,8 +4,18 @@ import { Link } from 'react-router-dom';
 import { Select, TextInput } from '../../../ui/form';
 import { debug } from '../../../../utils/debug.js';
 import AgencySignUpHeading from './AgencySignUpHeading.jsx';
+import { Fi20ChartBar, Fi20Suitcase } from '../../../shared/assets.jsx';
 import { SIGNUP } from './data/agencyOnboardingData.js';
-import { AgArrowDown, AgArrowRight, AgCard, AgPhone, AgUser } from './agencyOnboardingIcons.jsx';
+import {
+  AgArrowDown,
+  AgArrowRight,
+  AgCompany,
+  AgFileCheck,
+  AgLabel,
+  AgMail,
+  AgPhone,
+  AgUser,
+} from './agencyOnboardingIcons.jsx';
 import { validateAgency } from './signUpValidation.js';
 
 const log = debug('AgencyDetailsForm');
@@ -18,17 +28,11 @@ const log = debug('AgencyDetailsForm');
  * Submit: client-side checks (signUpValidation.js) → POST /government/register (no sign-in needed). The request lands in Platform Admin › Agencies
  * for review; on approval the account is created and the contact gets a temporary password. A 409 (a pending request or an active account for
  * this email) opens the "already on GTH" dialog with the server's sentence.
+ * Field icons: Figma draws a person or a grey dot on most fields as placeholders; each field here carries an icon that fits it.
  * Figma also draws a password pair and a seal upload; neither is kept: the password is set at first sign-in after approval, and the seal is added
  * in Settings › Agency profile once the account exists (nothing can be stored before that).
  * Props: onSubmitted(result), onDuplicate(message).
  */
-
-const FieldDot = () => (
-  <span
-    aria-hidden="true"
-    className="size-[8px] rounded-full border border-solid border-[#1c2a21]/12 bg-[#d9d9d9]"
-  />
-);
 
 const AgencyDetailsForm = ({ onSubmitted, onDuplicate }) => {
   const [values, setValues] = useState({
@@ -123,7 +127,7 @@ const AgencyDetailsForm = ({ onSubmitted, onDuplicate }) => {
         <TextInput
           label="Agency name"
           required
-          leftIcon={<AgUser />}
+          leftIcon={<AgCompany />}
           leftIconClassName="text-[#387440]"
           value={values.name}
           onChange={set('name')}
@@ -133,7 +137,7 @@ const AgencyDetailsForm = ({ onSubmitted, onDuplicate }) => {
         <TextInput
           label="Short name"
           labelTrailing="Optional"
-          leftIcon={<AgUser />}
+          leftIcon={<AgCompany />}
           leftIconClassName="text-[#387440]"
           value={values.short}
           onChange={set('short')}
@@ -141,7 +145,7 @@ const AgencyDetailsForm = ({ onSubmitted, onDuplicate }) => {
         <TextInput
           label="MoU reference"
           labelTrailing="Optional"
-          leftIcon={<AgUser />}
+          leftIcon={<AgFileCheck />}
           leftIconClassName="text-[#387440]"
           value={values.mouRef}
           onChange={set('mouRef')}
@@ -149,7 +153,8 @@ const AgencyDetailsForm = ({ onSubmitted, onDuplicate }) => {
         />
         <Select
           label="Agency type"
-          leftIcon={<FieldDot />}
+          leftIcon={<AgLabel />}
+          leftIconClassName="text-[#387440]"
           chevronIcon={<AgArrowDown className="size-[20px] text-[#387440]" />}
           options={SIGNUP.agencyTypes}
           value={values.type}
@@ -158,7 +163,8 @@ const AgencyDetailsForm = ({ onSubmitted, onDuplicate }) => {
         />
         <Select
           label="Data you need"
-          leftIcon={<FieldDot />}
+          leftIcon={<Fi20ChartBar />}
+          leftIconClassName="text-[#387440]"
           chevronIcon={<AgArrowDown className="size-[20px] text-[#387440]" />}
           options={SIGNUP.dataNeeds}
           value={values.data}
@@ -178,7 +184,7 @@ const AgencyDetailsForm = ({ onSubmitted, onDuplicate }) => {
         <TextInput
           label="Your title"
           labelTrailing="Optional"
-          leftIcon={<AgUser />}
+          leftIcon={<Fi20Suitcase />}
           leftIconClassName="text-[#387440]"
           value={values.title}
           onChange={set('title')}
@@ -188,7 +194,7 @@ const AgencyDetailsForm = ({ onSubmitted, onDuplicate }) => {
           label="Work email"
           required
           type="email"
-          leftIcon={<AgCard />}
+          leftIcon={<AgMail />}
           leftIconClassName="text-[#387440]"
           value={values.email}
           onChange={set('email')}

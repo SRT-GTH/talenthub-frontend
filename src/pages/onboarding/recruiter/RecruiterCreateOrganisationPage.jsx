@@ -9,7 +9,6 @@ import OrganisationResultModal from '../../../components/sections/recruiterOnboa
 import {
   ArrowheadDownIcon,
   BuildingIcon,
-  PlaceholderCircle,
   StatusMailIcon,
 } from '../../../components/sections/recruiterOnboarding/organisation/OrganisationIcons.jsx';
 import {
@@ -21,7 +20,15 @@ import {
 } from '../../../components/sections/recruiterOnboarding/organisation/organisationData.js';
 import Button from '../../../components/ui/Button.jsx';
 import { TextInput, Select, StickyActionBar } from '../../../components/ui/form';
-import { ArrowRightIcon, LoadingSpinner } from '../../../components/shared/assets.jsx';
+import {
+  ArrowRightIcon,
+  Fi20Company,
+  Fi20Globe,
+  Fi20MarkerPin,
+  Fi20Suitcase,
+  Fi20Users,
+  LoadingSpinner,
+} from '../../../components/shared/assets.jsx';
 import { RECRUITER_ROUTES } from '../../../components/shared/recruiterOnboardingSteps.js';
 import { useRecruiterOnboarding } from '../../../hooks/useRecruiterOnboarding.js';
 import { useAdminAreas } from '../../../hooks/useAdminAreas.js';
@@ -262,7 +269,8 @@ const RecruiterCreateOrganisationPage = () => {
                 labelTrailing="Optional"
                 labelTrailingClassName="text-[#595959]"
                 placeholder="e.g. Kente Labs"
-                leftIcon={<PlaceholderCircle />}
+                leftIcon={<Fi20Company />}
+                leftIconClassName="text-brand-green"
                 value={values.tradingName}
                 onChange={onText('tradingName')}
                 inputClassName="max-md:text-[16px]!"
@@ -272,7 +280,8 @@ const RecruiterCreateOrganisationPage = () => {
                 label="Industry"
                 required
                 placeholder="Select industry"
-                leftIcon={<PlaceholderCircle />}
+                leftIcon={<Fi20Suitcase />}
+                leftIconClassName="text-brand-green"
                 options={INDUSTRY_OPTIONS}
                 value={values.industry || undefined}
                 onChange={set('industry')}
@@ -285,7 +294,8 @@ const RecruiterCreateOrganisationPage = () => {
                 label="Organisation Size"
                 required
                 placeholder="Select size"
-                leftIcon={<PlaceholderCircle />}
+                leftIcon={<Fi20Users />}
+                leftIconClassName="text-brand-green"
                 options={SIZE_OPTIONS}
                 value={values.size || undefined}
                 onChange={set('size')}
@@ -302,7 +312,8 @@ const RecruiterCreateOrganisationPage = () => {
                 inputMode="url"
                 autoComplete="url"
                 placeholder="https://"
-                leftIcon={<PlaceholderCircle />}
+                leftIcon={<Fi20Globe />}
+                leftIconClassName="text-brand-green"
                 value={values.website}
                 onChange={onText('website')}
                 onBlur={blur('website')}
@@ -314,7 +325,8 @@ const RecruiterCreateOrganisationPage = () => {
                 label="Region"
                 required
                 placeholder="Select region"
-                leftIcon={<PlaceholderCircle />}
+                leftIcon={<Fi20MarkerPin />}
+                leftIconClassName="text-brand-green"
                 options={regionNames}
                 value={values.region || undefined}
                 onChange={set('region')}
@@ -327,7 +339,8 @@ const RecruiterCreateOrganisationPage = () => {
                 label="District"
                 required
                 placeholder="Select district"
-                leftIcon={<PlaceholderCircle />}
+                leftIcon={<Fi20MarkerPin />}
+                leftIconClassName="text-brand-green"
                 options={districtOptions}
                 value={values.district || undefined}
                 onChange={set('district')}
