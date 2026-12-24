@@ -24,6 +24,14 @@ import iconArrow from '../../../assets/notifications/help/arrow-right.svg';
 import HelpPopoverFlow from '../talentSettings/HelpPopoverFlow.jsx';
 import KeyboardShortcutsModal from '../talentSettings/KeyboardShortcutsModal.jsx';
 import { HELP_ROUTE, searchHelp } from '../talentSettings/helpData.js';
+import {
+  POPULAR_ARTICLES,
+  articleRows,
+  helpPageFor,
+  pageArticleRows,
+  pageLabelFor,
+  supportWhatsappUrl,
+} from '../talentSettings/helpArticles.js';
 
 const log = debug('HelpPopover');
 
@@ -49,11 +57,16 @@ const HELP_FLOW_PAGE = ['article', 'report', 'contact', 'sent'];
  */
 const ROW_ICONS = { help: rowHelp, shield: rowShield, info: rowInfo, verified: rowVerified };
 
-const HelpRow = ({ label, icon, onOpen }) => (
+// The shell's `home.helpPage` values, as helpArticles page keys.
+const SHELL_HELP_PAGES = ['profile', 'jobs', 'streak', 'skills-lab', 'assessment', 'messages'];
+// Help article rows in this pop-over's row shape: `article` is the id to open.
+const asRows = (rows) => rows.map((r) => ({ label: r.title, icon: r.icon, article: r.article }));
+
+const HelpRow = ({ label, icon, article, onOpen }) => (
   <button
     type="button"
     aria-label={label}
-    onClick={() => onOpen(label)}
+    onClick={() => onOpen({ label, article })}
     className="flex w-full items-center gap-[10px] rounded-[12px] border border-solid border-[#387440] bg-[#f7f8f4] py-[10px] pl-[12px] pr-[10px] text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green"
   >
     <img src={ROW_ICONS[icon]} alt="" aria-hidden="true" className="size-[16px] shrink-0" />
@@ -103,13 +116,28 @@ const HelpPopover = ({ home, anchorRef }) => {
               : home?.helpPage === 'messages'
                 ? MESSAGES_HELP_COPY
                 : HELP_COPY_DEFAULT;
+  // "For this page" follows the page: the shell's `helpPage`, else the path.
+  const helpPage = SHELL_HELP_PAGES.includes(home?.helpPage)
+    ? home.helpPage
+    : helpPageFor(flowPath);
+  const pageRows = asRows(pageArticleRows(helpPage));
+  // Popular rows that "For this page" already lists aren't repeated.
+  const popularRows = asRows(articleRows(POPULAR_ARTICLES)).filter(
+    (r) => !pageRows.some((p) => p.article === r.article)
+  );
+  const whatsapp = supportWhatsappUrl();
   const ref = useRef(null);
   const [pos, setPos] = useState({ top: 74, right: 24 });
   const close = () => {
     log('close');
     home.update({ help: null, q: null });
   };
-  const openQuestion = (label) => {
+  // Each row is a help article: it opens on the Help centre. (A row without one is searched for.)
+  const openQuestion = ({ label, article }) => {
+    if (article) {
+      leave(`${HELP_ROUTE}?help=article&id=${encodeURIComponent(article)}`, `article ${article}`);
+      return;
+    }
     const next = searchHelp(label).length > 0 ? 'searching' : 'none';
     log('help row', label, '->', next);
     home.update({ help: next, q: label });
@@ -239,8 +267,8 @@ const HelpPopover = ({ home, anchorRef }) => {
           />
         </label>
 
-        <Section label={HELP_COPY.pageLabel} rows={HELP_COPY.page} onOpen={openQuestion} />
-        <Section label={HELP_COPY.popularLabel} rows={HELP_COPY.popular} onOpen={openQuestion} />
+        <Section label={pageLabelFor(helpPage)} rows={pageRows} onOpen={openQuestion} />
+        <Section label={HELP_COPY.popularLabel} rows={popularRows} onOpen={openQuestion} />
 
         <div className="flex gap-[8px]">
           <NotifButton
@@ -252,13 +280,14 @@ const HelpPopover = ({ home, anchorRef }) => {
           >
             {HELP_COPY.buddy}
           </NotifButton>
+          {/* Opens WhatsApp once a support number is configured (VITE_SUPPORT_WHATSAPP); until then it says why it can't. */}
           <NotifButton
             size="help"
             tone="secondary"
             icon={iconWhatsapp}
             className="flex-1"
-            // Inert on purpose: no GTH WhatsApp number exists in the codebase to build a wa.me link from.
-            unavailable="WhatsApp support isn’t available yet"
+            onClick={() => window.open(whatsapp, '_blank', 'noopener,noreferrer')}
+            unavailable={whatsapp ? undefined : 'WhatsApp support isn’t available yet'}
           >
             {HELP_COPY.whatsapp}
           </NotifButton>
