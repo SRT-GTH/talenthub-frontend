@@ -67,37 +67,7 @@ const AvatarSkinTonePage = lazy(() => import('./pages/engagement/AvatarSkinToneP
 const AvatarHairPage = lazy(() => import('./pages/engagement/AvatarHairPage.jsx'));
 const AvatarExtrasPage = lazy(() => import('./pages/engagement/AvatarExtrasPage.jsx'));
 const AvatarOutfitPage = lazy(() => import('./pages/engagement/AvatarOutfitPage.jsx'));
-const InstitutionGuidelinesPage = lazy(
-  () => import('./pages/onboarding/institution/InstitutionGuidelinesPage.jsx')
-);
-const InstitutionYourInstitutionPage = lazy(
-  () => import('./pages/onboarding/institution/InstitutionYourInstitutionPage.jsx')
-);
-const InstitutionContactPage = lazy(
-  () => import('./pages/onboarding/institution/InstitutionContactPage.jsx')
-);
-const InstitutionActivatePage = lazy(
-  () => import('./pages/onboarding/institution/InstitutionActivatePage.jsx')
-);
-const InstitutionTemplatePage = lazy(
-  () => import('./pages/onboarding/institution/InstitutionTemplatePage.jsx')
-);
-const InstitutionTemplateGuidePage = lazy(
-  () => import('./pages/onboarding/institution/InstitutionTemplateGuidePage.jsx')
-);
-const InstitutionUploadPage = lazy(
-  () => import('./pages/onboarding/institution/InstitutionUploadPage.jsx')
-);
-const InstitutionValidatePage = lazy(
-  () => import('./pages/onboarding/institution/InstitutionValidatePage.jsx')
-);
-const InstitutionConfirmPage = lazy(
-  () => import('./pages/onboarding/institution/InstitutionConfirmPage.jsx')
-);
-const InstitutionReportPage = lazy(
-  () => import('./pages/onboarding/institution/InstitutionReportPage.jsx')
-);
-import InstitutionOnboardingLayout from './layout/InstitutionOnboardingLayout.jsx';
+import { schoolSignUpPath } from './components/sections/landing/shared/schoolSignUpPath.js';
 import TalentOnboardingLayout from './layout/TalentOnboardingLayout.jsx';
 import AvatarFlowLayout from './layout/AvatarFlowLayout.jsx';
 // Engagement revamp (Figma canvas 3125:10352): one page per stage, owned by the engagement packages.
@@ -352,6 +322,18 @@ function LegacyRecruiterBuddyRedirect() {
   return <Navigate to="/profile/filling/career-buddy?cb=welcome" replace />;
 }
 
+// The first institution sign-up (/onboarding/institution/*) was replaced by /institution/sign-up and the class-list dialog (2026-12-24): old links,
+// bookmarks and emails still land in the right place. Signed-in school staff who open an old sign-up address reach their portal.
+const OLD_UPLOAD_STEP =
+  /^\/onboarding\/institution\/(template-guide|template|upload|validate|confirm|report)\/?$/;
+const OldInstitutionRedirect = () => {
+  const { pathname } = useLocation();
+  const to = OLD_UPLOAD_STEP.test(pathname)
+    ? '/institution/students?modal=upload'
+    : schoolSignUpPath();
+  return <Navigate to={to} replace />;
+};
+
 const UnknownRouteRedirect = () => <Navigate to={logoHomePath()} replace />;
 
 /*
@@ -425,7 +407,7 @@ function App() {
               TalentOnboardingLayout provides the two page-level background
               glow ellipses (TL green + BR pink) that persist across all talent
               screens and the login page, outside the scrollable content area.
-              Mirrors the InstitutionOnboardingLayout / ParentOnboardingLayout
+              Mirrors the ParentOnboardingLayout
               pattern. */}
                   <Route element={<TalentOnboardingLayout />}>
                     <Route
@@ -635,98 +617,6 @@ function App() {
                             </Routes>
                           </RecruiterOnboardingProvider>
                         </OnboardingProvider>
-                      }
-                    />
-                  </Route>
-
-                  {/* Institution bulk-onboarding flow.
-              All steps share InstitutionOnboardingLayout which renders the
-              page bg ellipses, the shared right panel, and (for non-guidelines
-              routes) the 8-step breadcrumb at the top. */}
-                  <Route element={<InstitutionOnboardingLayout />}>
-                    <Route
-                      path="/onboarding/institution/guidelines"
-                      element={
-                        <Suspense fallback={<RouteFallback />}>
-                          <InstitutionGuidelinesPage />
-                        </Suspense>
-                      }
-                    />
-                    <Route
-                      path="/onboarding/institution/your-institution"
-                      element={
-                        <Suspense fallback={<RouteFallback />}>
-                          <InstitutionYourInstitutionPage />
-                        </Suspense>
-                      }
-                    />
-                    <Route
-                      path="/onboarding/institution/contact"
-                      element={
-                        <Suspense fallback={<RouteFallback />}>
-                          <InstitutionContactPage />
-                        </Suspense>
-                      }
-                    />
-                    <Route
-                      path="/onboarding/institution/activate"
-                      element={
-                        <Suspense fallback={<RouteFallback />}>
-                          <InstitutionActivatePage />
-                        </Suspense>
-                      }
-                    />
-                    {/* Template Guide — part of Phase 4 "Bulk Upload".
-                Comes BEFORE /template in the flow: activate → template-guide → template → upload.
-                Has right panel (does not end with '/activate' or '/template').
-                Automatically gets breadcrumb step 3 "Template" via startsWith match
-                against STEP_PATHS[3] = '/onboarding/institution/template'. */}
-                    <Route
-                      path="/onboarding/institution/template-guide"
-                      element={
-                        <Suspense fallback={<RouteFallback />}>
-                          <InstitutionTemplateGuidePage />
-                        </Suspense>
-                      }
-                    />
-                    <Route
-                      path="/onboarding/institution/template"
-                      element={
-                        <Suspense fallback={<RouteFallback />}>
-                          <InstitutionTemplatePage />
-                        </Suspense>
-                      }
-                    />
-                    <Route
-                      path="/onboarding/institution/upload"
-                      element={
-                        <Suspense fallback={<RouteFallback />}>
-                          <InstitutionUploadPage />
-                        </Suspense>
-                      }
-                    />
-                    <Route
-                      path="/onboarding/institution/validate"
-                      element={
-                        <Suspense fallback={<RouteFallback />}>
-                          <InstitutionValidatePage />
-                        </Suspense>
-                      }
-                    />
-                    <Route
-                      path="/onboarding/institution/confirm"
-                      element={
-                        <Suspense fallback={<RouteFallback />}>
-                          <InstitutionConfirmPage />
-                        </Suspense>
-                      }
-                    />
-                    <Route
-                      path="/onboarding/institution/report"
-                      element={
-                        <Suspense fallback={<RouteFallback />}>
-                          <InstitutionReportPage />
-                        </Suspense>
                       }
                     />
                   </Route>
@@ -1230,6 +1120,7 @@ function App() {
                     </Suspense>
                   }
                 />
+                <Route path={'/onboarding/institution/*'} element={<OldInstitutionRedirect />} />
                 {/* Theme 11 institution portal — Figma canvas "Persona · Institutions & Agencies (Theme 11)" 8520:10, Focused only.
             Signed-in registrar chrome (mock session) with its own router in pages/institution/InstitutionApp.jsx. Outside MainLayout. */}
                 <Route

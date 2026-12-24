@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { LANDING_ROUTES } from '../../constants/landingRoutes.js';
 import { debug } from '../../utils/debug.js';
 import ParentButton from '../../components/sections/parent/ParentButton.jsx';
 import { loadParentMe, useParentMe } from '../../components/sections/parent/live/parentLive.js';
@@ -26,7 +27,7 @@ const log = debug('ParentLinkWardPage');
  *   ?modal=institution                                         PW-07d  10052:3470   "Caring for 100 or more children?"
  * PW-09 (ward linked automatically) lives on the home: /parent?modal=ward-linked. PW-08c / PW-08b are the My wards page (toast / expired row), built with that page.
  * Mock only. ⚠️ ASSUMPTIONS: results appear as the form completes; a typed code outcome is picked from MOCK_CODES (a good code goes to /parent/wards?toast=accepted);
- * "Register an institution" goes to /onboarding/institution/guidelines; Figma draws no trigger for the 100+ dialog, so it is reachable by URL only.
+ * "Register an institution" goes to /institution/sign-up; Figma draws no trigger for the 100+ dialog, so it is reachable by URL only.
  * Live (signed in): linking is by the child's 6-character code (POST /parent/link-with-code); the code dialog's three
  * states follow the API (CODE_INVALID -> error, CODE_EXPIRED -> expired) and a good code lands on My wards with a toast.
  * Search by name / date of birth has no backend yet (no link requests), so the live page offers the code instead of
@@ -167,7 +168,7 @@ const ParentLinkWardPage = () => {
       {modal === 'institution' ? (
         <InstitutionDialog
           onClose={closeModal}
-          onRegister={() => navigate('/onboarding/institution/guidelines')}
+          onRegister={() => navigate(LANDING_ROUTES.institutionSignUp)}
         />
       ) : null}
     </ParentFrame>

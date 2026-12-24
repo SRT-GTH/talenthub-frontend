@@ -31,7 +31,7 @@ const log = debug('OnboardingTemplateTab');
 const KEY = 'onboarding.bulk_roster_template';
 const RULES_KEY = 'onboarding.bulk_roster_rules';
 const CONTACT = ['email', 'phone'];
-// The fields the institution bulk upload maps to backend users (services/institutionBulk.js). Core ones can't be removed.
+// The fields the institution bulk upload maps to backend users (institution/roster/csvImport.js). Core ones can't be removed.
 const FIELDS = [
   { key: 'firstName', label: 'First name', core: true },
   { key: 'lastName', label: 'Last name', core: true },

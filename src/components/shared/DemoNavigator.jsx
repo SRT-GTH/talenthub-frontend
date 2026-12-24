@@ -50,16 +50,11 @@ const RECRUITER_ONBOARDING_STEPS = [
 ];
 
 const INSTITUTION_STEPS = [
-  { label: 'Guidelines', path: '/onboarding/institution/guidelines' },
-  { label: 'Your Institution', path: '/onboarding/institution/your-institution' },
-  { label: 'Contact', path: '/onboarding/institution/contact' },
-  { label: 'Activate', path: '/onboarding/institution/activate' },
-  { label: 'Template Guide', path: '/onboarding/institution/template-guide' },
-  { label: 'Template', path: '/onboarding/institution/template' },
-  { label: 'Upload', path: '/onboarding/institution/upload' },
-  { label: 'Validate', path: '/onboarding/institution/validate' },
-  { label: 'Confirm', path: '/onboarding/institution/confirm' },
-  { label: 'Report', path: '/onboarding/institution/report' },
+  { label: 'Sign-up', path: '/institution/sign-up' },
+  { label: 'Accreditation', path: '/institution/accreditation' },
+  { label: 'Status', path: '/institution/accreditation/status' },
+  { label: 'Students', path: '/institution/students' },
+  { label: 'Upload', path: '/institution/students?modal=upload' },
 ];
 
 // Parent Flow A — self-serve (parent signs up on their own).
@@ -204,7 +199,9 @@ export default function DemoNavigator() {
   const { role, setRole } = useCareerBuddyRole();
 
   const onCareerBuddy = location.pathname.startsWith(CAREER_BUDDY_PREFIX);
-  const onOnboarding = location.pathname.startsWith(ONBOARDING_PREFIX);
+  const onOnboarding =
+    location.pathname.startsWith(ONBOARDING_PREFIX) ||
+    location.pathname === INSTITUTION_STEPS[0].path;
   const onProfileFilling = location.pathname.startsWith(PROFILE_FILLING_PREFIX) && !onCareerBuddy;
   const onRecruiter = location.pathname.startsWith(RECRUITER_PREFIX);
   const recruiterActive = role === 'recruiter';

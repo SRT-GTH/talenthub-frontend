@@ -162,7 +162,7 @@ import {
   JobManualCreationIcon,
 } from '../../shared/assets.jsx';
 // Page-level background glow ellipses — same 3 assets + pattern as
-// InstitutionOnboardingLayout.jsx / ParentOnboardingLayout.jsx (Figma
+// ParentOnboardingLayout.jsx (Figma
 // 5132:44957/44958/44959 match those files' insets exactly: -35.03% /
 // -35.03% / -42.28%, green/red/gold — confirming shared assets, not new
 // ones to extract).
@@ -3096,7 +3096,7 @@ const CareerBuddySection = ({ live: liveMode = false, recruiterLive = false }) =
         )}
         {/* Page-level background glow ellipses — fixed regardless of chat
             scroll (siblings of the scrolling column, not inside it), same
-            pattern as InstitutionOnboardingLayout/ParentOnboardingLayout.
+            pattern as ParentOnboardingLayout.
             Figma 5132:44956 ("Hovered States", 1728x893 reference for this
             <main> — the 1117-tall canvas minus the 224px nav/breadcrumb
             offset above it). Positioned as a CENTRE-point percentage of

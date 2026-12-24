@@ -19,7 +19,7 @@ export const AUTH_ROUTES = {
     // No dedicated institution sign-in page exists yet — falls back to the
     // shared /login. Point this at an institution login route once it's built.
     signIn: '/login',
-    signUp: '/onboarding/institution/guidelines',
+    signUp: '/institution/sign-up',
   },
   parent: {
     signIn: '/onboarding/parent-login',
@@ -49,7 +49,7 @@ const SIGN_IN_PREFIXES = ['/login', '/onboarding/parent-login'];
  * (`/login`, `/get-started`) where no role has been chosen yet.
  */
 export const getAuthRole = (pathname) => {
-  if (pathname.startsWith('/onboarding/institution')) return 'institution';
+  if (pathname.startsWith('/institution/sign-up')) return 'institution';
   if (pathname.startsWith('/onboarding/parent')) return 'parent';
   if (pathname.startsWith('/onboarding/talent')) return 'talent';
   if (pathname.startsWith('/onboarding/recruiter')) return 'recruiter';

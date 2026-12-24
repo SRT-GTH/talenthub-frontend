@@ -32,7 +32,6 @@ const isOnboardingChromePath = (pathname) =>
 // pages (/login, /get-started, talent steps) keep the normal page-scroll model
 // with a sticky navbar.
 const isFixedShellPath = (pathname) =>
-  pathname.startsWith('/onboarding/institution') ||
   pathname.startsWith('/onboarding/parent') ||
   pathname.startsWith('/onboarding/talent') ||
   pathname.startsWith('/onboarding/recruiter') ||
@@ -45,7 +44,6 @@ const isFixedShellPath = (pathname) =>
 // every talent step. Grouping by family keeps each sub-layout mounted for the
 // full flow; only cross-family transitions trigger the entry animation here.
 const getLayoutFamily = (pathname) => {
-  if (pathname.startsWith('/onboarding/institution')) return 'institution';
   if (pathname.startsWith('/onboarding/parent')) return 'parent';
   if (pathname.startsWith('/onboarding/talent')) return 'talent';
   if (pathname.startsWith('/onboarding/recruiter')) return 'recruiter';
