@@ -1,6 +1,7 @@
 import { Suspense, lazy } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { debug } from '../../../../utils/debug.js';
+import { closeOtherNavPopups } from '../../../../utils/navPopups.js';
 import { useRecruiterHelpState } from './useRecruiterHelpState.js';
 import { RECRUITER_HELP_PAGE_VALUES } from './recruiterHelpData.js';
 import { useRecruiterSettingsState } from '../recruiterSettingsState.js';
@@ -57,7 +58,12 @@ export const useRecruiterTopBarPanels = ({ enabled }) => {
   return {
     onHelp: () => {
       log('help ->', helpOpen ? 'close' : 'open');
-      help.update({ help: helpOpen ? null : 'page', q: null });
+      // Opening a pop-up closes every other one in the bar (utils/navPopups.js).
+      help.update(
+        helpOpen
+          ? { help: null, q: null }
+          : { ...closeOtherNavPopups('recruiter', 'help'), help: 'page', q: null }
+      );
     },
     helpOpen: ringed ? 'open' : false,
     // Always mounted (it renders nothing while closed) so the "?" key shortcut works, as on Settings.
@@ -68,7 +74,9 @@ export const useRecruiterTopBarPanels = ({ enabled }) => {
     ),
     onProfile: () => {
       log('profile menu ->', profileOpen ? 'close' : 'open');
-      settings.update({ menu: profileOpen ? null : 'open', help: null });
+      settings.update(
+        profileOpen ? { menu: null } : { ...closeOtherNavPopups('recruiter', 'menu'), menu: 'open' }
+      );
     },
     profileOpen,
     profileMenu: (
@@ -78,7 +86,11 @@ export const useRecruiterTopBarPanels = ({ enabled }) => {
     ),
     // Notifications, language and accessibility: the same pop-ups as the dashboard (`?panel=notifications|language|a11y`, Figma D10 / D16 / D17).
     onNotifications: () =>
-      settings.update({ panel: panel === 'notifications' ? null : 'notifications' }),
+      settings.update(
+        panel === 'notifications'
+          ? { panel: null }
+          : { ...closeOtherNavPopups('recruiter', 'panel'), panel: 'notifications' }
+      ),
     notifications:
       panel === 'notifications' ? (
         <Suspense fallback={null}>
@@ -93,7 +105,12 @@ export const useRecruiterTopBarPanels = ({ enabled }) => {
           />
         </Suspense>
       ) : null,
-    onLanguage: () => settings.update({ panel: panel === 'language' ? null : 'language' }),
+    onLanguage: () =>
+      settings.update(
+        panel === 'language'
+          ? { panel: null }
+          : { ...closeOtherNavPopups('recruiter', 'panel'), panel: 'language' }
+      ),
     language:
       panel === 'language' ? (
         <Suspense fallback={null}>
@@ -104,7 +121,10 @@ export const useRecruiterTopBarPanels = ({ enabled }) => {
         </Suspense>
       ) : null,
     a11yOpen: panel === 'a11y',
-    onA11y: (open) => settings.update({ panel: open ? 'a11y' : null }),
+    onA11y: (open) =>
+      settings.update(
+        open ? { ...closeOtherNavPopups('recruiter', 'panel'), panel: 'a11y' } : { panel: null }
+      ),
     onMessages: () => {
       log('messages icon -> /recruiter/messages');
       navigate('/recruiter/messages');

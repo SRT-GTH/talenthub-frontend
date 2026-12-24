@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { classNames } from '../../../utils/classNames.js';
 import { debug } from '../../../utils/debug.js';
@@ -96,7 +97,7 @@ const TALENT_DATA = {
   helpRoute: HELP_ROUTE,
 };
 
-const HelpPopoverFlow = ({ home, flow, q, pos, cardRef, close, data = TALENT_DATA }) => {
+const HelpPopoverFlow = ({ home, flow, q, pos, cardRef, anchorRef, close, data = TALENT_DATA }) => {
   const { copy, pageRows, popularRows, search: searchHelpFn, defaultQuery, helpRoute } = data;
   const talent = data === TALENT_DATA; // the recruiter set passes its own `data` and `onAsk`
   const navigate = useNavigate();
@@ -127,6 +128,19 @@ const HelpPopoverFlow = ({ home, flow, q, pos, cardRef, close, data = TALENT_DAT
   const results = flow === 'page' ? [] : searchHelpFn(query);
   const view = flow === 'page' ? 'page' : results.length > 0 ? 'results' : 'none';
   log('render', { flow, query, view, results: results.length });
+
+  // A click outside the card and its "?" button (`anchorRef`) closes it. A full-screen backdrop used to catch that
+  // click, so the first click on another top-bar button only closed Help and the button had to be clicked again.
+  useEffect(() => {
+    const onDown = (event) => {
+      if (cardRef?.current?.contains(event.target) || anchorRef?.current?.contains(event.target))
+        return;
+      log('outside click -> close');
+      close();
+    };
+    document.addEventListener('mousedown', onDown);
+    return () => document.removeEventListener('mousedown', onDown);
+  }, [cardRef, anchorRef, close]);
 
   // `extra`: more query params for the Help centre state (an article `id`, a contact `subject`).
   const go = (state, extra = {}) => {
@@ -180,7 +194,6 @@ const HelpPopoverFlow = ({ home, flow, q, pos, cardRef, close, data = TALENT_DAT
 
   return (
     <>
-      <div aria-hidden="true" className="fixed inset-0 z-40" onMouseDown={close} />
       <div
         ref={cardRef}
         role="dialog"
