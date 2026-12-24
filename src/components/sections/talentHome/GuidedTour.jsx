@@ -4,7 +4,7 @@ import { usePlayfulDialogA11y } from '../../ui/PlayfulDialogA11y.js';
 import Button from '../../ui/Button.jsx';
 import { TourTooltipArrowIcon, WhiteArrowRightIcon } from '../../shared/assets.jsx';
 import FlowPortal from './FlowPortal.jsx';
-import buddy from '../../../assets/talent-home/flows/career-buddy-avatar-38.png';
+import buddy from '../../../assets/talent-home/flows/career-buddy-avatar-38.webp';
 
 const log = debug('GuidedTour');
 

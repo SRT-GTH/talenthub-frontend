@@ -11,7 +11,7 @@ import secRecruiter from '../../../assets/recruiter-onboarding/closing/section-r
 import secOrganisation from '../../../assets/recruiter-onboarding/closing/section-organisation.svg';
 import secPlan from '../../../assets/recruiter-onboarding/closing/section-plan.svg';
 import secPreferences from '../../../assets/recruiter-onboarding/closing/section-preferences.svg';
-import bgGrid from '../../../assets/recruiter-onboarding/closing/bg-grid.png';
+import bgGrid from '../../../assets/recruiter-onboarding/closing/bg-grid.webp';
 import Button from '../../../components/ui/Button.jsx';
 import Checkbox from '../../../components/ui/form/Checkbox.jsx';
 import StickyActionBar from '../../../components/ui/form/StickyActionBar.jsx';

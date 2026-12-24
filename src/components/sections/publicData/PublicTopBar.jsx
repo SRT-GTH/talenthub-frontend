@@ -3,7 +3,7 @@ import { unavailableProps } from '../../../utils/unavailable.js';
 import { classNames } from '../../../utils/classNames.js';
 import { debug } from '../../../utils/debug.js';
 import Button from '../../ui/Button.jsx';
-import gthLogo from '../../../assets/public-data/gth-logo.png';
+import gthLogo from '../../../assets/public-data/gth-logo.webp';
 import FreshnessTooltip from './methodology/FreshnessTooltip.jsx';
 import { PublicIconMenu, PublicIconSearch, PublicIconShare } from './publicDataIcons.jsx';
 

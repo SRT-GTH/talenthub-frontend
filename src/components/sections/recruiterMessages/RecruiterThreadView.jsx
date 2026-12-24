@@ -4,7 +4,7 @@ import { CANDIDATES } from '../talentCandidateProfile/talentCandidateProfileData
 import { debug } from '../../../utils/debug.js';
 import { MeatballMenuIcon } from '../jobPostings/jobPostingsIcons.jsx';
 import { classNames } from '../../../utils/classNames.js';
-import illustration from '../../../assets/recruiter-messages/empty-conversation-illustration.png';
+import illustration from '../../../assets/recruiter-messages/empty-conversation-illustration.webp';
 import ThreadOptionsMenu from './ThreadOptionsMenu.jsx';
 import {
   APPLICATION_CARD as CARD,

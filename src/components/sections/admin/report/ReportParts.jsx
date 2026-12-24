@@ -1,5 +1,5 @@
 import { classNames } from '../../../../utils/classNames.js';
-import logo from '../../../../assets/admin/report-logo.png';
+import logo from '../../../../assets/admin/report-logo.webp';
 import { QR_CELLS, QR_FINDERS } from './data/adminReportData.js';
 
 /*

@@ -4,7 +4,7 @@ import { showSample } from '../../../../utils/sampleMode.js';
 import { HintCard } from '../LabQuestionParts.jsx';
 import { LabCheckIcon } from '../LabPlayIcons.jsx';
 import { INK_CARD } from '../labPlayStyles.js';
-import playerKofi from '../../../../assets/talent-skills-lab/labs/player-kofi.png';
+import playerKofi from '../../../../assets/talent-skills-lab/labs/player-kofi.webp';
 import ChessBoard from './ChessBoard.jsx';
 import { CHESS_RULES_TAIL, CHESS_WHY } from './chessData.js';
 import { chessView, puzzleFor, tapSquare } from './chessLogic.js';

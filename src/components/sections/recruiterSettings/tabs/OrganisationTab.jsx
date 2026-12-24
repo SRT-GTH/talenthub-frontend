@@ -7,7 +7,7 @@ import Chip from '../../../ui/Chip.jsx';
 import { ArrowheadDownIcon } from '../../../shared/assets.jsx';
 import { RecruiterSettingsCard, RecruiterSettingsRow } from '../../../ui/RecruiterSettingsCard.jsx';
 import { BadgeCheck, ClockGlyph } from '../../recruiterJobs/jobIcons.jsx';
-import companyLogo from '../../../../assets/recruiter/settings/organisation-company-logo-silver-rock.png';
+import companyLogo from '../../../../assets/recruiter/settings/organisation-company-logo-silver-rock.webp';
 import ImageUploadRow from '../account/ImageUploadRow.jsx';
 import SettingsFormFooter from '../account/SettingsFormFooter.jsx';
 import {

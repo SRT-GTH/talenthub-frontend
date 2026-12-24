@@ -18,9 +18,9 @@ import arrowRightWhite from '../../../../assets/recruiter-onboarding/billing/arr
 import close28 from '../../../../assets/recruiter-onboarding/billing/close-28.svg';
 import chevronDown8 from '../../../../assets/recruiter-onboarding/billing/chevron-down-8.svg';
 import ghanaFlag20 from '../../../../assets/recruiter-onboarding/billing/ghana-flag-20.svg';
-import logoMtn from '../../../../assets/recruiter-onboarding/billing/logo-mtn-momo.png';
-import logoTelecel from '../../../../assets/recruiter-onboarding/billing/logo-telecel-cash.png';
-import logoAirtelTigo from '../../../../assets/recruiter-onboarding/billing/logo-airteltigo-money.png';
+import logoMtn from '../../../../assets/recruiter-onboarding/billing/logo-mtn-momo.webp';
+import logoTelecel from '../../../../assets/recruiter-onboarding/billing/logo-telecel-cash.webp';
+import logoAirtelTigo from '../../../../assets/recruiter-onboarding/billing/logo-airteltigo-money.webp';
 
 /*
  * billingIcons - every icon / logo on the recruiter Plan + Payment steps is an

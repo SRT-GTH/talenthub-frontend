@@ -1,4 +1,4 @@
-import gthLogo from '../../../../assets/public-data/gth-logo.png';
+import gthLogo from '../../../../assets/public-data/gth-logo.webp';
 import qr from '../../../../assets/public-data/share/report-verify-qr.svg';
 import { classNames } from '../../../../utils/classNames.js';
 import ReportFooter from '../../publicData/share/report/ReportFooter.jsx';

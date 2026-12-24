@@ -12,10 +12,10 @@ import {
   ProfileTargetGlyph,
   ProfileTrophyIcon,
 } from '../../shared/assets.jsx';
-import whoLookingFace1 from '../../../assets/talent-home/home/who-looking-photo-1.png';
-import whoLookingFace2 from '../../../assets/talent-home/tabs/search-person-kwesi-mensah-photo.png';
-import whoLookingFace3 from '../../../assets/talent-profile/tabs/profile-viewer-face-3.png';
-import whoLookingFace4 from '../../../assets/talent-profile/tabs/profile-viewer-face-4.png';
+import whoLookingFace1 from '../../../assets/talent-home/home/who-looking-photo-1.webp';
+import whoLookingFace2 from '../../../assets/talent-home/tabs/search-person-kwesi-mensah-photo.webp';
+import whoLookingFace3 from '../../../assets/talent-profile/tabs/profile-viewer-face-3.webp';
+import whoLookingFace4 from '../../../assets/talent-profile/tabs/profile-viewer-face-4.webp';
 import {
   OVERVIEW_ABOUT,
   OVERVIEW_EXPERIENCE,

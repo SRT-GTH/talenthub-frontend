@@ -1,4 +1,4 @@
-import gthLogo from '../../../../assets/public-data/gth-logo.png';
+import gthLogo from '../../../../assets/public-data/gth-logo.webp';
 
 /*
  * PrintHeader — "pdf header" of the A4 print layouts (Figma 8503:259 / 8503:449): GTH logo 26×24 + title (12/14 600) on the left,

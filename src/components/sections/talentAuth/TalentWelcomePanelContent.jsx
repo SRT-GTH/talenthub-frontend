@@ -3,7 +3,7 @@ import ellipseCard1 from '../../../assets/hero/talent-panel-card-ellipse-1.svg';
 import verifiedCheck from '../../../assets/talent-onboarding/panel-verified-check.svg';
 import savedHeart from '../../../assets/talent-onboarding/panel-saved-heart.svg';
 import pencil from '../../../assets/talent-onboarding/panel-pencil.svg';
-import bgGrid from '../../../assets/hero/talent-panel-bg-grid.png';
+import bgGrid from '../../../assets/hero/talent-panel-bg-grid.webp';
 import avatar1 from '../../../assets/hero/talent-panel-institution-avatar-1.jpg';
 import avatar2 from '../../../assets/hero/talent-panel-institution-avatar-2.jpg';
 import avatar3 from '../../../assets/hero/talent-panel-institution-avatar-3.jpg';

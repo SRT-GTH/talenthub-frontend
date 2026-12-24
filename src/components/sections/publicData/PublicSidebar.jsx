@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { classNames } from '../../../utils/classNames.js';
 import { debug } from '../../../utils/debug.js';
-import gthLogo from '../../../assets/public-data/gth-logo.png';
+import gthLogo from '../../../assets/public-data/gth-logo.webp';
 import { PARTNER_SIGN_IN_ROUTE, PRIMARY_NAV, SECONDARY_NAV } from './publicDataNav.js';
 import {
   PublicIconChart,

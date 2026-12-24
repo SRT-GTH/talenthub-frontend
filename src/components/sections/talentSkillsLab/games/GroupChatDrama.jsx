@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { classNames } from '../../../../utils/classNames.js';
 import { debug } from '../../../../utils/debug.js';
-import avatarGroup from '../../../../assets/talent-skills-lab/play/group-chat-avatar.png';
+import avatarGroup from '../../../../assets/talent-skills-lab/play/group-chat-avatar.webp';
 import GameCompleteDialog from './personality/PersonalityDialog.jsx';
 import GameShell from './personality/PersonalityChrome.jsx';
 import {

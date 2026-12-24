@@ -1,7 +1,7 @@
 import { CsWalletIcon } from './ComingSoonIcons.jsx';
 import { FcStreakIcon } from '../home/LpFeatureCardIcons.jsx';
 import { CS_AVATARS, CS_FLOATS } from './ComingSoonData.js';
-import buddyMascot from '../../../../assets/landing/career-buddy-mascot.png';
+import buddyMascot from '../../../../assets/landing/career-buddy-mascot.webp';
 import { classNames } from '../../../../utils/classNames.js';
 
 /* "LP · Float" cards — white, 1.2px ink border, hard 4px shadow (.14) + soft drop. */

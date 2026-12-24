@@ -8,27 +8,27 @@
  * share one illustration in Figma.
  */
 
-import coverBugHunt from '../../../assets/talent-skills-lab/games/bug-hunt.png';
-import coverSqlHeist from '../../../assets/talent-skills-lab/games/sql-heist.png';
-import coverFormulaRush from '../../../assets/talent-skills-lab/games/formula-rush.png';
-import coverChartDetective from '../../../assets/talent-skills-lab/games/chart-detective.png';
-import coverPixelPerfect from '../../../assets/talent-skills-lab/games/pixel-perfect.png';
-import coverSprintStack from '../../../assets/talent-skills-lab/games/sprint-stack.png';
-import coverFeatureFrenzy from '../../../assets/talent-skills-lab/games/feature-frenzy.png';
-import coverPitchIn60 from '../../../assets/talent-skills-lab/games/the-pitch.png';
-import coverCrisisRoom from '../../../assets/talent-skills-lab/games/crisis-room.png';
-import coverChessBlitz from '../../../assets/talent-skills-lab/games/chess-blitz.png';
-import coverEscapeRoom from '../../../assets/talent-skills-lab/games/escape-room.png';
-import coverMakolaHaggle from '../../../assets/talent-skills-lab/games/makola-haggle.png';
-import coverDesertIsland from '../../../assets/talent-skills-lab/games/desert-island.png';
-import coverTrotroRush from '../../../assets/talent-skills-lab/games/trotro-rush.png';
-import coverGroupChatDrama from '../../../assets/talent-skills-lab/games/group-chat-drama.png';
-import coverSpeedSort from '../../../assets/talent-skills-lab/games/speed-sort.png';
-import coverTowerBuilder from '../../../assets/talent-skills-lab/games/tower-builder.png';
-import coverThePitch from '../../../assets/talent-skills-lab/games/the-pitch.png';
-import coverLudoRisk from '../../../assets/talent-skills-lab/games/ludo-risk.png';
-import coverFestivalPlanner from '../../../assets/talent-skills-lab/games/festival-planner.png';
-import featuredCover from '../../../assets/talent-skills-lab/games/featured-bug-hunt.png';
+import coverBugHunt from '../../../assets/talent-skills-lab/games/bug-hunt.webp';
+import coverSqlHeist from '../../../assets/talent-skills-lab/games/sql-heist.webp';
+import coverFormulaRush from '../../../assets/talent-skills-lab/games/formula-rush.webp';
+import coverChartDetective from '../../../assets/talent-skills-lab/games/chart-detective.webp';
+import coverPixelPerfect from '../../../assets/talent-skills-lab/games/pixel-perfect.webp';
+import coverSprintStack from '../../../assets/talent-skills-lab/games/sprint-stack.webp';
+import coverFeatureFrenzy from '../../../assets/talent-skills-lab/games/feature-frenzy.webp';
+import coverPitchIn60 from '../../../assets/talent-skills-lab/games/the-pitch.webp';
+import coverCrisisRoom from '../../../assets/talent-skills-lab/games/crisis-room.webp';
+import coverChessBlitz from '../../../assets/talent-skills-lab/games/chess-blitz.webp';
+import coverEscapeRoom from '../../../assets/talent-skills-lab/games/escape-room.webp';
+import coverMakolaHaggle from '../../../assets/talent-skills-lab/games/makola-haggle.webp';
+import coverDesertIsland from '../../../assets/talent-skills-lab/games/desert-island.webp';
+import coverTrotroRush from '../../../assets/talent-skills-lab/games/trotro-rush.webp';
+import coverGroupChatDrama from '../../../assets/talent-skills-lab/games/group-chat-drama.webp';
+import coverSpeedSort from '../../../assets/talent-skills-lab/games/speed-sort.webp';
+import coverTowerBuilder from '../../../assets/talent-skills-lab/games/tower-builder.webp';
+import coverThePitch from '../../../assets/talent-skills-lab/games/the-pitch.webp';
+import coverLudoRisk from '../../../assets/talent-skills-lab/games/ludo-risk.webp';
+import coverFestivalPlanner from '../../../assets/talent-skills-lab/games/festival-planner.webp';
+import featuredCover from '../../../assets/talent-skills-lab/games/featured-bug-hunt.webp';
 
 export const GAMES_ARCADE = {
   featured: {

@@ -1,4 +1,4 @@
-import gthLogo from '../../../../../assets/public-data/gth-logo.png';
+import gthLogo from '../../../../../assets/public-data/gth-logo.webp';
 import coverPhoto from '../../../../../assets/public-data/share/report-cover-photo.webp';
 import { formatCount } from '../../publicDataFormat.js';
 import { REPORT_COVER } from '../data/shareData.js';

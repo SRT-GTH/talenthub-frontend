@@ -1,4 +1,4 @@
-import careerBuddyVoiceRobot from '../../assets/engagement/career-buddy-voice-robot.png';
+import careerBuddyVoiceRobot from '../../assets/engagement/career-buddy-voice-robot.webp';
 import { classNames } from '../../utils/classNames.js';
 import { debug } from '../../utils/debug.js';
 

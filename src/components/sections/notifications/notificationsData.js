@@ -25,22 +25,22 @@ import railChat from '../../../assets/notifications/icons/rail-chat.svg';
 import railFile from '../../../assets/notifications/icons/rail-file.svg';
 import railAward from '../../../assets/notifications/icons/rail-award.svg';
 import railUsers from '../../../assets/notifications/icons/rail-users.svg';
-import avatarAma from '../../../assets/notifications/avatars/ama.png';
-import avatarKwame from '../../../assets/notifications/avatars/kwame.png';
-import avatarMatchA from '../../../assets/notifications/avatars/match-a.png';
-import avatarMatchB from '../../../assets/notifications/avatars/match-b.png';
-import avatarMatchC from '../../../assets/notifications/avatars/match-c.png';
-import avatarKudzo from '../../../assets/notifications/avatars/kudzo.png';
-import avatarBuddy from '../../../assets/notifications/avatars/buddy.png';
-import avatarYaw from '../../../assets/notifications/avatars/yaw.png';
-import face1 from '../../../assets/notifications/avatars/face-1.png';
-import face2 from '../../../assets/notifications/avatars/face-2.png';
-import face3 from '../../../assets/notifications/avatars/face-3.png';
-import face4 from '../../../assets/notifications/avatars/face-4.png';
-import recap1 from '../../../assets/notifications/avatars/recap-1.png';
-import recap2 from '../../../assets/notifications/avatars/recap-2.png';
-import recap3 from '../../../assets/notifications/avatars/recap-3.png';
-import recap4 from '../../../assets/notifications/avatars/recap-4.png';
+import avatarAma from '../../../assets/notifications/avatars/ama.webp';
+import avatarKwame from '../../../assets/notifications/avatars/kwame.webp';
+import avatarMatchA from '../../../assets/notifications/avatars/match-a.webp';
+import avatarMatchB from '../../../assets/notifications/avatars/match-b.webp';
+import avatarMatchC from '../../../assets/notifications/avatars/match-c.webp';
+import avatarKudzo from '../../../assets/notifications/avatars/kudzo.webp';
+import avatarBuddy from '../../../assets/notifications/avatars/buddy.webp';
+import avatarYaw from '../../../assets/notifications/avatars/yaw.webp';
+import face1 from '../../../assets/notifications/avatars/face-1.webp';
+import face2 from '../../../assets/notifications/avatars/face-2.webp';
+import face3 from '../../../assets/notifications/avatars/face-3.webp';
+import face4 from '../../../assets/notifications/avatars/face-4.webp';
+import recap1 from '../../../assets/notifications/avatars/recap-1.webp';
+import recap2 from '../../../assets/notifications/avatars/recap-2.webp';
+import recap3 from '../../../assets/notifications/avatars/recap-3.webp';
+import recap4 from '../../../assets/notifications/avatars/recap-4.webp';
 
 // Type badge (22px pop-up / 24px full screen circle): ring colour + white glyph.
 export const NOTIFICATION_TYPES = {

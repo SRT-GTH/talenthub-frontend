@@ -14,7 +14,7 @@ import {
   SearchRoleWalletIcon,
   SkillFunctionIcon,
 } from '../../shared/assets.jsx';
-import buddyAvatar from '../../../assets/talent-home/tabs/search-career-buddy-avatar.png';
+import buddyAvatar from '../../../assets/talent-home/tabs/search-career-buddy-avatar.webp';
 import {
   SEARCH_CATEGORIES,
   SEARCH_ASK,

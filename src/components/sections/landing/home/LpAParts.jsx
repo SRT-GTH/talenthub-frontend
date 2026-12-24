@@ -1,5 +1,5 @@
 import { LpFireIcon, LpWalletIcon } from './LpAIcons.jsx';
-import buddySrc from '../../../../assets/landing/career-buddy-mascot.png';
+import buddySrc from '../../../../assets/landing/career-buddy-mascot.webp';
 import avatarB from '../../../../assets/landing/student-avatar-b.webp';
 
 /*

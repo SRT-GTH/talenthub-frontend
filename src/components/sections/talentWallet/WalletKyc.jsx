@@ -3,7 +3,7 @@ import { classNames } from '../../../utils/classNames.js';
 import { debug } from '../../../utils/debug.js';
 import { WalletCheckLargeIcon, WalletUploadIcon } from '../../shared/assets.jsx';
 import selfiePreview from '../../../assets/talent-wallet/selfie-camera-preview.jpg';
-import selfieRing from '../../../assets/talent-wallet/selfie-face-guide-ring.png';
+import selfieRing from '../../../assets/talent-wallet/selfie-face-guide-ring.webp';
 import { FOCUS_RING } from '../talentSettings/helpUi.jsx';
 import { KYC, KYC_STEP_LABELS } from './walletKycData.js';
 import { KYC_STEPS } from './walletHeaders.js';

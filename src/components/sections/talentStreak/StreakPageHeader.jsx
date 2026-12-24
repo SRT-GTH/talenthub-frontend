@@ -9,10 +9,10 @@ import headDoodleGold from '../../../assets/notifications/icons/head-doodle-gold
 import headDoodleGreen from '../../../assets/notifications/icons/head-doodle-green.svg';
 import headDoodleSquiggle from '../../../assets/notifications/icons/head-doodle-squiggle.svg';
 import headDoodleRing from '../../../assets/notifications/icons/head-doodle-ring.svg';
-import face1 from '../../../assets/notifications/avatars/face-1.png';
-import face2 from '../../../assets/notifications/avatars/face-2.png';
-import face3 from '../../../assets/notifications/avatars/face-3.png';
-import face4 from '../../../assets/notifications/avatars/face-4.png';
+import face1 from '../../../assets/notifications/avatars/face-1.webp';
+import face2 from '../../../assets/notifications/avatars/face-2.webp';
+import face3 from '../../../assets/notifications/avatars/face-3.webp';
+import face4 from '../../../assets/notifications/avatars/face-4.webp';
 
 const log = debug('StreakPageHeader');
 const FACES = [face1, face2, face3, face4];

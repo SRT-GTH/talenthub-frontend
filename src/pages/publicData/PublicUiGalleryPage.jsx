@@ -54,7 +54,7 @@ const log = debug('PublicUiGalleryPage');
 /*
  * PublicUiGalleryPage — DEV-ONLY gallery of the Theme 8 shared primitives (/data/_ui, registered only when import.meta.env.DEV).
  * Owned by the "P0 ui primitives + map" work package. Every primitive and every map state is rendered in a wrapper of the exact Figma node
- * width beside the 0.5x Figma export of that node (src/assets/public-data/ui-gallery/<name>.png) so they can be compared and audited before the
+ * width beside the 0.5x Figma export of that node (src/assets/public-data/ui-gallery/<name>.webp) so they can be compared and audited before the
  * section pages use them. data-gallery-built="<section>/<variant>" marks each built wrapper (the audit script screenshots these).
  */
 

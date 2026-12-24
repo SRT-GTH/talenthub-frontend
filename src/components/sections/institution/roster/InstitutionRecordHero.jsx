@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import kofiPhoto from '../../../../assets/institution/roster/kofi-danso-photo.png';
+import kofiPhoto from '../../../../assets/institution/roster/kofi-danso-photo.webp';
 import InstitutionRecordChip from './InstitutionRecordChip.jsx';
 import {
   Roster20MarkerPinIcon,

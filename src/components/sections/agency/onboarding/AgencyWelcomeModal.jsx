@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { debug } from '../../../../utils/debug.js';
-import celebrate from '../../../../assets/agency/onboarding/celebrate-spot.png';
+import celebrate from '../../../../assets/agency/onboarding/celebrate-spot.webp';
 import {
   AgArrowRight,
   AgClose,

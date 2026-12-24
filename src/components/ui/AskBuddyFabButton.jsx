@@ -3,7 +3,7 @@ import { classNames } from '../../utils/classNames.js';
 import { debug } from '../../utils/debug.js';
 import { useUiStyle } from '../../hooks/useUiStyle.js';
 import { shortName, useTerm } from '../../copy/useTerm.js';
-import robot from '../../assets/talent-home/career-buddy-robot.png';
+import robot from '../../assets/talent-home/career-buddy-robot.webp';
 
 const log = debug('AskBuddyFabButton');
 

@@ -7,13 +7,13 @@
  * (Focused "pts", Playful "XP") — see `pts`.
  */
 
-import photo0 from '../../../assets/talent-home/tabs/recruiter-ama-owusu-photo.png';
-import photo1 from '../../../assets/talent-home/tabs/recruiter-abena-asante-photo.png';
-import photo2 from '../../../assets/talent-home/tabs/recruiter-kwame-boateng-photo.png';
-import photo3 from '../../../assets/talent-home/tabs/recruiter-efua-acheampong-photo.png';
-import photo4 from '../../../assets/talent-home/tabs/recruiter-yaw-darko-photo.png';
-import photo5 from '../../../assets/talent-home/tabs/recruiter-kojo-owusu-ansah-photo.png';
-import person from '../../../assets/talent-home/tabs/search-person-kwesi-mensah-photo.png';
+import photo0 from '../../../assets/talent-home/tabs/recruiter-ama-owusu-photo.webp';
+import photo1 from '../../../assets/talent-home/tabs/recruiter-abena-asante-photo.webp';
+import photo2 from '../../../assets/talent-home/tabs/recruiter-kwame-boateng-photo.webp';
+import photo3 from '../../../assets/talent-home/tabs/recruiter-efua-acheampong-photo.webp';
+import photo4 from '../../../assets/talent-home/tabs/recruiter-yaw-darko-photo.webp';
+import photo5 from '../../../assets/talent-home/tabs/recruiter-kojo-owusu-ansah-photo.webp';
+import person from '../../../assets/talent-home/tabs/search-person-kwesi-mensah-photo.webp';
 
 /* ---------------- Home tabs (Overview | MyAssessment | Recruiter activity) ---------------- */
 

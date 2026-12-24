@@ -113,9 +113,9 @@ import ratingStarFilledLarge from '../../../assets/recruiter-dashboard/rating-st
 import ratingStarEmptySmall from '../../../assets/recruiter-dashboard/rating-star-empty-small.svg';
 import ratingStarEmptySummary from '../../../assets/recruiter-dashboard/rating-star-empty-summary.svg';
 import ratingStarEmptyLarge from '../../../assets/recruiter-dashboard/rating-star-empty-large.svg';
-import notificationAvatarAkuaMensahApplied from '../../../assets/recruiter-dashboard/notification-avatar-akua-mensah-applied.png';
-import notificationAvatarElenaSterlingInterview from '../../../assets/recruiter-dashboard/notification-avatar-elena-sterling-interview.png';
-import notificationAvatarAmaOwusuAffiliation from '../../../assets/recruiter-dashboard/notification-avatar-ama-owusu-affiliation.png';
+import notificationAvatarAkuaMensahApplied from '../../../assets/recruiter-dashboard/notification-avatar-akua-mensah-applied.webp';
+import notificationAvatarElenaSterlingInterview from '../../../assets/recruiter-dashboard/notification-avatar-elena-sterling-interview.webp';
+import notificationAvatarAmaOwusuAffiliation from '../../../assets/recruiter-dashboard/notification-avatar-ama-owusu-affiliation.webp';
 import languageOptionGlobe from '../../../assets/recruiter-dashboard/language-option-globe.svg';
 import languageOptionSelectedCheck from '../../../assets/recruiter-dashboard/language-option-selected-check.svg';
 import languageFallbackInfo from '../../../assets/recruiter-dashboard/language-fallback-info.svg';
@@ -129,12 +129,12 @@ import searchAssistantTile from '../../../assets/recruiter-dashboard/search-assi
 import searchResultApplicationTile from '../../../assets/recruiter-dashboard/search-result-application-tile.svg';
 import searchResultJobsEmptyTile from '../../../assets/recruiter-dashboard/search-result-jobs-empty-tile.svg';
 import searchNoResultsIllustration from '../../../assets/recruiter-dashboard/search-no-results-illustration.svg';
-import searchResultPersonAkuaMensah from '../../../assets/recruiter-dashboard/search-result-person-akua-mensah.png';
-import searchResultPersonAkuaOwusuAnsah from '../../../assets/recruiter-dashboard/search-result-person-akua-owusu-ansah.png';
+import searchResultPersonAkuaMensah from '../../../assets/recruiter-dashboard/search-result-person-akua-mensah.webp';
+import searchResultPersonAkuaOwusuAnsah from '../../../assets/recruiter-dashboard/search-result-person-akua-owusu-ansah.webp';
 import orgAvatarPersonal from '../../../assets/recruiter-dashboard/org-avatar-personal.svg';
-import orgLogoHubtel from '../../../assets/recruiter-dashboard/org-logo-hubtel.png';
-import orgLogoMtnGhana from '../../../assets/recruiter-dashboard/org-logo-mtn-ghana.png';
-import orgLogoZeepay from '../../../assets/recruiter-dashboard/org-logo-zeepay.png';
+import orgLogoHubtel from '../../../assets/recruiter-dashboard/org-logo-hubtel.webp';
+import orgLogoMtnGhana from '../../../assets/recruiter-dashboard/org-logo-mtn-ghana.webp';
+import orgLogoZeepay from '../../../assets/recruiter-dashboard/org-logo-zeepay.webp';
 
 export const dashIcons = {
   searchRecentSelectedTile,

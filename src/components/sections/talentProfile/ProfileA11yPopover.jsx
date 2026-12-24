@@ -9,7 +9,7 @@ import {
   ProfileA11yTextSizeGlyph,
   ProfileA11yVolumeGlyph,
 } from '../../shared/assets.jsx';
-import doodleRing from '../../../assets/talent-home/a11y/a11y-panel-doodle-ring.png';
+import doodleRing from '../../../assets/talent-home/a11y/a11y-panel-doodle-ring.webp';
 import { Toggle } from '../talentHome/TalentA11yMenu.jsx';
 import { A11Y_PANEL, TEXT_SIZES } from './profileA11yData.js';
 

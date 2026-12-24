@@ -1,6 +1,6 @@
 import accraTechMark from '../../../../assets/opportunity-guidance/accra-tech-mark.svg';
-import microsoftLogo from '../../../../assets/opportunity-guidance/microsoft-logo.png';
-import ipmcLogo from '../../../../assets/opportunity-guidance/ipmc-logo.png';
+import microsoftLogo from '../../../../assets/opportunity-guidance/microsoft-logo.webp';
+import ipmcLogo from '../../../../assets/opportunity-guidance/ipmc-logo.webp';
 
 /*
  * Opportunity Matching (Career Buddy guidance area) - copy and mock data.

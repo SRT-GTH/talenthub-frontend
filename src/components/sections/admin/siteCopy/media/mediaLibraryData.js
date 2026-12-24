@@ -1,18 +1,18 @@
 import { debug } from '../../../../../utils/debug.js';
-import careerFair from '../../../../../assets/admin/site-copy/media/career-fair-2026.png';
-import classroom from '../../../../../assets/admin/site-copy/media/classroom.png';
-import graduationDay from '../../../../../assets/admin/site-copy/media/graduation-day.png';
-import homeHero from '../../../../../assets/admin/site-copy/media/home-hero-original.png';
-import libraryCorner from '../../../../../assets/admin/site-copy/media/library-corner.png';
-import marketStall from '../../../../../assets/admin/site-copy/media/market-stall.png';
-import mentoringSession from '../../../../../assets/admin/site-copy/media/mentoring-session.png';
-import partnerLogo from '../../../../../assets/admin/site-copy/media/partner-logo-northern-skills.png';
-import partnerLogoReplacement from '../../../../../assets/admin/site-copy/media/partner-logo-replacement.png';
-import schoolVisit from '../../../../../assets/admin/site-copy/media/school-visit-tamale.png';
-import seedling from '../../../../../assets/admin/site-copy/media/seedling.png';
-import smallBanner from '../../../../../assets/admin/site-copy/media/small-banner.png';
-import studentsOnPhones from '../../../../../assets/admin/site-copy/media/students-on-phones.png';
-import teamPhoto from '../../../../../assets/admin/site-copy/media/team-photo.png';
+import careerFair from '../../../../../assets/admin/site-copy/media/career-fair-2026.webp';
+import classroom from '../../../../../assets/admin/site-copy/media/classroom.webp';
+import graduationDay from '../../../../../assets/admin/site-copy/media/graduation-day.webp';
+import homeHero from '../../../../../assets/admin/site-copy/media/home-hero-original.webp';
+import libraryCorner from '../../../../../assets/admin/site-copy/media/library-corner.webp';
+import marketStall from '../../../../../assets/admin/site-copy/media/market-stall.webp';
+import mentoringSession from '../../../../../assets/admin/site-copy/media/mentoring-session.webp';
+import partnerLogo from '../../../../../assets/admin/site-copy/media/partner-logo-northern-skills.webp';
+import partnerLogoReplacement from '../../../../../assets/admin/site-copy/media/partner-logo-replacement.webp';
+import schoolVisit from '../../../../../assets/admin/site-copy/media/school-visit-tamale.webp';
+import seedling from '../../../../../assets/admin/site-copy/media/seedling.webp';
+import smallBanner from '../../../../../assets/admin/site-copy/media/small-banner.webp';
+import studentsOnPhones from '../../../../../assets/admin/site-copy/media/students-on-phones.webp';
+import teamPhoto from '../../../../../assets/admin/site-copy/media/team-photo.webp';
 
 const log = debug('mediaLibraryData');
 

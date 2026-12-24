@@ -19,7 +19,7 @@ import glyphModify from '../../../assets/playful/panel/glyph-modify.svg';
 import glyphArrow from '../../../assets/playful/panel/glyph-confirm-arrow.svg';
 import glyphChevron from '../../../assets/playful/panel/glyph-chevron-down.svg';
 import glyphAddPlus from '../../../assets/playful/panel/glyph-add-plus.svg';
-import personalityBadge from '../../../assets/playful/panel/personality-badge.png';
+import personalityBadge from '../../../assets/playful/panel/personality-badge.webp';
 
 const log = debug('PlayfulProfilePanel');
 

@@ -5,7 +5,7 @@ import { classNames } from '../../../utils/classNames.js';
 import { debug } from '../../../utils/debug.js';
 import { JobBriefIcon, JobCashIcon, JobPinIcon } from '../../shared/assets.jsx';
 import Button from '../../ui/Button.jsx';
-import recruiterPhoto from '../../../assets/talent-jobs/detail/recruiter-ama-darko.png';
+import recruiterPhoto from '../../../assets/talent-jobs/detail/recruiter-ama-darko.webp';
 import ApplyDialog from './JobApplyDialogs.jsx';
 import JobInterviewPanel from './JobInterviewPanel.jsx';
 import { CompanyLogo, Sticker } from './JobDetailParts.jsx';

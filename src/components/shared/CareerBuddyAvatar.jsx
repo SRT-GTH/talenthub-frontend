@@ -1,4 +1,4 @@
-import careerBuddyPenguin from '../../assets/engagement/career-buddy-penguin.png';
+import careerBuddyPenguin from '../../assets/engagement/career-buddy-penguin.webp';
 
 /*
  * CareerBuddyAvatar — the Career Buddy mascot circle, shared between the

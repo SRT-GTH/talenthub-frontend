@@ -10,7 +10,7 @@ import {
   LockIcon,
   TargetIcon,
 } from '../personality/personalityIcons.jsx';
-import coverMakolaFeatured from '../../../../assets/engagement-v2/arcade/makola-featured.png';
+import coverMakolaFeatured from '../../../../assets/engagement-v2/arcade/makola-featured.webp';
 import { ChevronDownIcon } from '../interests/interestsIcons.jsx';
 import { ClockIcon, PlusIcon, UnlockIcon } from './arcadeIcons.jsx';
 import { FEATURED, FILTERS, GAMES, HUB, STATUS_LABEL, UNLOCK_AT } from './arcadeData.js';

@@ -7,7 +7,7 @@ import { classNames } from '../../../utils/classNames.js';
 import Button from '../../ui/Button.jsx';
 import BannerToast from '../../ui/BannerToast.jsx';
 import { useTermText } from '../../../copy/useTerm.js';
-import careerBuddyTile from '../../../assets/talent-home/career-buddy-robot.png';
+import careerBuddyTile from '../../../assets/talent-home/career-buddy-robot.webp';
 import {
   ArrowRightIcon,
   TalentHomeActivityCheckCircleIcon,
@@ -56,11 +56,11 @@ import { CardEmpty, CardError, CardSkeleton, ShimmerStyle } from './TalentHomeSt
 import CircleButton from '../talentCommunity/circle/CircleButton.jsx';
 import { CircleUsersIcon } from '../talentCommunity/circle/circleIcons.jsx';
 // The home card's own Figma photos (the My circle exports crop and name these people differently).
-import crewAbenaPhoto from '../../../assets/talent-home/home/crew-suggestion-abena-owusu.png';
-import crewYawPhoto from '../../../assets/talent-home/home/crew-suggestion-yaw-darko.png';
-import crewEfuaPhoto from '../../../assets/talent-home/home/crew-suggestion-efua-asante.png';
-import crewEsiFace from '../../../assets/talent-home/home/crew-invite-esi-quaye.png';
-import crewNanaYawFace from '../../../assets/talent-home/home/crew-invite-nana-yaw-mensah.png';
+import crewAbenaPhoto from '../../../assets/talent-home/home/crew-suggestion-abena-owusu.webp';
+import crewYawPhoto from '../../../assets/talent-home/home/crew-suggestion-yaw-darko.webp';
+import crewEfuaPhoto from '../../../assets/talent-home/home/crew-suggestion-efua-asante.webp';
+import crewEsiFace from '../../../assets/talent-home/home/crew-invite-esi-quaye.webp';
+import crewNanaYawFace from '../../../assets/talent-home/home/crew-invite-nana-yaw-mensah.webp';
 
 const log = debug('HomeColumns');
 

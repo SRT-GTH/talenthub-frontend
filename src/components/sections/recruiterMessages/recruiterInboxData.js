@@ -1,6 +1,6 @@
-import photoAmaBoateng from '../../../assets/recruiter-messages/photo-ama-boateng.png';
-import photoAkosuaQuansah from '../../../assets/recruiter-messages/photo-akosua-quansah.png';
-import photoJulianReed from '../../../assets/recruiter-messages/photo-julian-reed.png';
+import photoAmaBoateng from '../../../assets/recruiter-messages/photo-ama-boateng.webp';
+import photoAkosuaQuansah from '../../../assets/recruiter-messages/photo-akosua-quansah.webp';
+import photoJulianReed from '../../../assets/recruiter-messages/photo-julian-reed.webp';
 
 /*
  * Mock data + verbatim copy of the recruiter inbox (Figma "Recruiter - Messages" 10124:23474, R-MSG-01 … R-MSG-11).

@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import heroImage from '../../../../../assets/admin/site-copy/browse/home-hero-preview.png';
+import heroImage from '../../../../../assets/admin/site-copy/browse/home-hero-preview.webp';
 import { debug } from '../../../../../utils/debug.js';
 import SiteCopyChip from './SiteCopyChip.jsx';
 import { BrowseEditTagIcon } from './SiteCopyBrowseIcons.jsx';

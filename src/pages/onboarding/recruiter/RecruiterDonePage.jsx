@@ -13,7 +13,7 @@ import iconCheckFill from '../../../assets/recruiter-onboarding/closing/icon-che
 import iconWarning from '../../../assets/recruiter-onboarding/closing/icon-warning.svg';
 import iconArrow from '../../../assets/recruiter-onboarding/closing/icon-arrow-right-sm.svg';
 import heroWave from '../../../assets/recruiter-onboarding/closing/hero-wave.svg';
-import bgGrid from '../../../assets/recruiter-onboarding/closing/bg-grid.png';
+import bgGrid from '../../../assets/recruiter-onboarding/closing/bg-grid.webp';
 import Button from '../../../components/ui/Button.jsx';
 import { useRecruiterOnboarding } from '../../../hooks/useRecruiterOnboarding.js';
 import { classNames } from '../../../utils/classNames.js';

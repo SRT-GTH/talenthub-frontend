@@ -1,14 +1,14 @@
-import hiringAssistantAvatar from '../../../../assets/recruiter/community/network-hiring-assistant-avatar.png';
-import invitationAvatarAdwoaSarpong from '../../../../assets/recruiter/community/network-invitation-avatar-adwoa-sarpong.png';
-import invitationAvatarEsiQuaye from '../../../../assets/recruiter/community/network-invitation-avatar-esi-quaye.png';
-import invitationAvatarNanaYawMensah from '../../../../assets/recruiter/community/network-invitation-avatar-nana-yaw-mensah.png';
-import profilePhotoYawDarko from '../../../../assets/recruiter/community/network-profile-photo-yaw-darko.png';
-import cardAbenaOwusu from '../../../../assets/recruiter/community/network-talent-card-abena-owusu.png';
-import cardAkosuaMensah from '../../../../assets/recruiter/community/network-talent-card-akosua-mensah.png';
-import cardEfuaAsante from '../../../../assets/recruiter/community/network-talent-card-efua-asante.png';
-import cardKojoAnnan from '../../../../assets/recruiter/community/network-talent-card-kojo-annan.png';
-import cardKwameBoateng from '../../../../assets/recruiter/community/network-talent-card-kwame-boateng.png';
-import cardYawDarko from '../../../../assets/recruiter/community/network-talent-card-yaw-darko.png';
+import hiringAssistantAvatar from '../../../../assets/recruiter/community/network-hiring-assistant-avatar.webp';
+import invitationAvatarAdwoaSarpong from '../../../../assets/recruiter/community/network-invitation-avatar-adwoa-sarpong.webp';
+import invitationAvatarEsiQuaye from '../../../../assets/recruiter/community/network-invitation-avatar-esi-quaye.webp';
+import invitationAvatarNanaYawMensah from '../../../../assets/recruiter/community/network-invitation-avatar-nana-yaw-mensah.webp';
+import profilePhotoYawDarko from '../../../../assets/recruiter/community/network-profile-photo-yaw-darko.webp';
+import cardAbenaOwusu from '../../../../assets/recruiter/community/network-talent-card-abena-owusu.webp';
+import cardAkosuaMensah from '../../../../assets/recruiter/community/network-talent-card-akosua-mensah.webp';
+import cardEfuaAsante from '../../../../assets/recruiter/community/network-talent-card-efua-asante.webp';
+import cardKojoAnnan from '../../../../assets/recruiter/community/network-talent-card-kojo-annan.webp';
+import cardKwameBoateng from '../../../../assets/recruiter/community/network-talent-card-kwame-boateng.webp';
+import cardYawDarko from '../../../../assets/recruiter/community/network-talent-card-yaw-darko.webp';
 
 /*
  * Figma image exports for the recruiter My network screens (2x PNG, file OHG2xsfCCskT8xEn356njv). The recruiter canvas re-cast the

@@ -4,7 +4,7 @@ import Button from '../ui/Button.jsx';
 import { ArrowRightIcon, GenzDoodleStar } from './assets.jsx';
 import { useParentDialogA11y } from '../sections/parentLogin/useParentDialogA11y.js';
 import { ROLE_TUTORIALS } from './roleTutorials.js';
-import logo from '../../assets/entry/tut-video-logo.png';
+import logo from '../../assets/entry/tut-video-logo.webp';
 import playHeader from '../../assets/entry/tut-play-header.svg';
 import closeIcon from '../../assets/entry/tut-close.svg';
 import infoIcon from '../../assets/entry/tut-info.svg';

@@ -11,7 +11,7 @@ import {
   A11yPanelSparkleIcon,
   A11yTextSizeIcon,
 } from '../../shared/assets.jsx';
-import doodleRing from '../../../assets/talent-home/a11y/a11y-panel-doodle-ring.png';
+import doodleRing from '../../../assets/talent-home/a11y/a11y-panel-doodle-ring.webp';
 import { useA11yPrefs } from './useA11yPrefs.js';
 
 const log = debug('TalentA11yMenu');
