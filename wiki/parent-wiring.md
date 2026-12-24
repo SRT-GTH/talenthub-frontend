@@ -75,7 +75,7 @@ Flow A (self-serve) is no longer simulated end to end. `services/parentSignup.ap
 
 `userData` takes `firstName, middleName, lastName, gender, dateOfBirth, nationality, phoneNumber (required), whatsappNumber, ghanaCardNumber`; `relationship` is rejected as an unknown field ✅ VERIFIED (staging probe).
 
-Destinations added: Flow A welcome **I Have Concerns — Opt-Out Instead** → the invite's opt-out dialog when the email link was opened in this tab, else `/onboarding/parent-invited?action=opt-out` (explains to open the email link) ⚠️ ASSUMPTION. Flow B **Back** buttons go to the previous step by name (were `navigate(-1)`).
+Destinations added: Flow A welcome **I Have Concerns — Opt-Out Instead** → the invite's opt-out dialog when the email link was opened in this tab, else `/onboarding/parent-invited?action=opt-out` (explains to open the email link) ⚠️ ASSUMPTION. (Until 2026-12-24; the finished design has no Back button:) Flow B **Back** buttons go to the previous step by name (were `navigate(-1)`).
 
 Shared: the code step and the danger toast moved from `pages/LoginPage.jsx` to `components/sections/talentAuth/LoginSteps.jsx` (`LoginOtpStep` with `accentClassName`, `AuthErrorToast` with `hideOnDesktop`), used by both log-ins.
 

@@ -1147,6 +1147,8 @@ The parent flow has **two entry flows** (config: `src/constants/parentFlows.js`)
 
 Both converge on the shared steps (identity → verification → contact → security → link-ward → review → done). `PARENT_FIRST_STEP = /onboarding/parent-identity`.
 
+> **Superseded 2026-12-24.** Flow B now draws the finished flow A screens (welcome `2865:44066`, identity `2901:81269`, contact `2938:19867`, security `2938:31842`, link ward `2943:52616`, review `2943:54828`) through the same section components, with the real ward. The `2864:*` frames below are the older draft and are kept for reference only.
+
 ### Flow B welcome (frame **2864:36856**, route `/onboarding/parent-invited`)
 
 Left content `2864:36858` — `src/components/sections/parentLogin/ParentInviteWelcomeSection.jsx` (page `ParentInvitePage.jsx`). Left-aligned column, no breadcrumb.

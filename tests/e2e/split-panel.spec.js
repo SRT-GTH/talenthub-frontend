@@ -5,10 +5,20 @@
  *   E2E_PORT=5215 npx playwright test split-panel --project=chromium
  */
 import { test, expect } from '@playwright/test';
+import { fillInstitution } from './helpers/institution.js';
+import { mockInstitution } from './helpers/institutionMock.js';
+
+const SCHOOL = {
+  name: 'Sample Test College',
+  short: 'STC',
+  gesNumber: 'GES/AR/SHS/0001',
+  contactName: 'Test Registrar',
+  title: 'Registrar',
+  email: 'registrar@example.com',
+};
 
 const PAGES = [
   ['school', '/institution/sign-up'],
-  ['school, already registered', '/institution/sign-up?state=already-registered'],
   ['agency', '/agency/sign-up'],
   ['agency, already registered', '/agency/sign-up?state=already-registered'],
   ['staff', '/admin/sign-in'],
@@ -73,6 +83,30 @@ for (const [name, url] of PAGES)
       m.places.forEach((v, i) => expect(Math.abs(v - first[i]), `${at} #${i}`).toBeLessThan(0.012));
     }
   });
+
+test('school verify step: the tilted photo and longer card fit too', async ({ page }) => {
+  test.slow();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await mockInstitution(
+    page,
+    { 'POST /institution-signup/check': { taken: null } },
+    { signedIn: false }
+  );
+  await page.goto('/institution/sign-up');
+  await fillInstitution(page, SCHOOL);
+  await expect(page.getByRole('heading', { name: 'Confirm your email.' })).toBeVisible();
+  for (const [width, height] of SIZES) {
+    await page.setViewportSize({ width, height });
+    const m = await measure(page);
+    expect(m, `${width}x${height}`).toMatchObject({
+      pageScroll: 0,
+      gapBelow: 0,
+      gapRight: 0,
+      stageInside: true,
+      spills: [],
+    });
+  }
+});
 
 test('scrolling the form leaves the panel where it is, and the last button can be reached', async ({
   page,

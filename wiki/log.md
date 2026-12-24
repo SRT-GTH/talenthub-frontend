@@ -1,3 +1,12 @@
+## [2026-12-24] fix | Sign-up right panels, invited-parent pages, code pop-up
+
+- **School, agency and staff sign-in:** the page is one screen high from 1024px up; only the form column scrolls. The green panel is the shared `SplitPanel` on `SplitPageLayout`: its photos and cards sit on one stage that shrinks as a whole, so positions never change (Gubli's rule: the right panel is never part of the scroll area). Covered by `split-panel.spec.js`.
+- **Invited parent (flow B):** the seven pages now draw the finished parent screens with the real ward from the notice link; the old draft pages, their step-list panels and the "Parent / Guardian" pill are gone. No Back buttons, as drawn. No code is sent on the contact step (create-account does not ask for one). Covered by `parent-invited-mocked.spec.js`; the live `parent-invited.spec.js` has the new field names but was **not run**.
+- **Parent Done:** no made-up ward. Invited parents see their ward and only what the link says; self-serve parents see no ward card until one is linked. Sample ward on sample pages only.
+- **Parent date of birth:** dashes are added while typing (`utils/dobInput.js`, shared with the talent page); impossible and future dates are refused.
+- **Talent code pop-up:** a wrong code says "That code isn't right" on every try (Figma `2403:23779`); it said "Maximum attempts reached" with one try left. Covered by `talent-code.spec.js`.
+- **Recruiter Done:** no stray comma when there is no name.
+
 ## [2026-12-23] fix | Agency, admin and public screens re-checked against Figma after the merge
 
 - ✅ VERIFIED by eye: 415 frames listed (108 public, 192 admin, 115 agency); 8 have no route (superseded v1 pages and design boards), the other 407 were put beside their export. Verdicts: `D:/talenthub-figma/aap/frames.json`; summaries in `public-data.md`, `admin.md`, `agency.md`.
