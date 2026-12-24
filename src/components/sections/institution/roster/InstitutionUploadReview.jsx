@@ -2,7 +2,9 @@ import { classNames } from '../../../../utils/classNames.js';
 import InstitutionDialogActions from './InstitutionDialogActions.jsx';
 import InstitutionDialogHeader from './InstitutionDialogHeader.jsx';
 import { formatRosterCount } from './rosterFormat.js';
-import { Roster20DownloadIcon, Roster20ShieldIcon } from './rosterIcons.jsx';
+import InstitutionDownloadLink from './InstitutionDownloadLink.jsx';
+import InstitutionUploadProblems from './InstitutionUploadProblems.jsx';
+import { Roster20ShieldIcon } from './rosterIcons.jsx';
 import { downloadCheckReport } from './uploadReport.js';
 
 /*
@@ -10,7 +12,8 @@ import { downloadCheckReport } from './uploadReport.js';
  * #faf4e8 / Need a fix #f9ebea / At another institution #f8f8f4; value 26/31 600, label 12/14 500 #575755). Each row of the file is in exactly one tile, so the tiles add
  * up to the file. Under them: who gets what (new accounts by email or SMS, students already on GTH asked to confirm, under-18s and their parents' opt-out notices,
  * levels), then every row that needs a fix with ALL its problems, the skipped rows (duplicates, other institutions) and the rows to double-check (possible
- * duplicates, minors without a guardian contact: still added). "Download report" saves them as a CSV. "Back" + "Add N students →".
+ * duplicates, minors without a guardian contact: still added). "Download report" saves them as a CSV;
+ * "Download failed rows" saves the rows to fix as a class list that can be corrected and uploaded again. The problems are also grouped by type. "Back" + "Add N students →".
  * Props: result (the server's check: ready, duplicates, failing, elsewhere, newAccounts, links, byEmail, bySms, minors, parentNotices, minorsNoGuardian, levels,
  * smsAvailable, fixes[{row, student, problems}], skipped[{row, student, problem, kind}], warnings[{row, student, warnings}], fileName), onBack, onAdd, onFix, busy, error.
  */
@@ -73,7 +76,16 @@ const list = (items) =>
     </ul>
   );
 
-const InstitutionUploadReview = ({ result, onBack, onAdd, onFix, busy = false, error }) => {
+const InstitutionUploadReview = ({
+  result,
+  columns,
+  onBack,
+  onAdd,
+  onFix,
+  onFailedRows,
+  busy = false,
+  error,
+}) => {
   const levels = Object.entries(result.levels || {});
   const smsOff = result.smsAvailable === false;
   return (
@@ -133,6 +145,7 @@ const InstitutionUploadReview = ({ result, onBack, onAdd, onFix, busy = false, e
             {levels.length ? <li>{levels.map(([k, v]) => `${k} ${n(v)}`).join(' · ')}</li> : null}
           </ul>
         ) : null}
+        <InstitutionUploadProblems fixes={result.fixes} columns={columns} />
         <RowTable
           title="Needs a fix"
           rows={result.fixes || []}
@@ -160,14 +173,16 @@ const InstitutionUploadReview = ({ result, onBack, onAdd, onFix, busy = false, e
           (result.fixes || []).length ||
           (result.skipped || []).length ||
           (result.warnings || []).length ? (
-            <button
-              type="button"
-              onClick={() => downloadCheckReport(result)}
-              className="inline-flex min-h-[24px] cursor-pointer items-center gap-[6px] border-0 bg-transparent p-0 font-sans text-[14px] leading-[17px] font-semibold text-[#387440] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#387440]"
-            >
-              <Roster20DownloadIcon className="size-[16px]" />
-              Download report
-            </button>
+            <div className="flex flex-wrap items-center gap-[16px]">
+              {(result.fixes || []).length ? (
+                <InstitutionDownloadLink onClick={() => onFailedRows?.()}>
+                  Download failed rows
+                </InstitutionDownloadLink>
+              ) : null}
+              <InstitutionDownloadLink onClick={() => downloadCheckReport(result)}>
+                Download report
+              </InstitutionDownloadLink>
+            </div>
           ) : null
         }
         cancelLabel={(result.fixes || []).length ? 'Fix the file' : 'Back'}

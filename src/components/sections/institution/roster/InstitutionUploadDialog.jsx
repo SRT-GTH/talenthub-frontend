@@ -12,12 +12,14 @@ import {
   FIX_LIMIT,
   MAX_FILE_BYTES,
   detectMapping,
+  patchFor,
   readTable,
   rowsFromTable,
 } from './csvImport.js';
 import { formatRosterCount } from './rosterFormat.js';
 import { rosterActions } from './rosterStore.js';
 import { loadUploadRules } from './rosterTemplate.js';
+import { downloadFailedRows } from './uploadReport.js';
 
 const log = debug('InstitutionUploadDialog');
 
@@ -204,13 +206,37 @@ const InstitutionUploadDialog = ({ stage, onStage, onClose }) => {
     await runCheck(list);
   };
 
+  const withEdits = (edits = {}) =>
+    rows.map((r) =>
+      Object.entries(edits[r._row] || {}).reduce(
+        (row, [key, value]) => ({ ...row, ...patchFor(key, value, mapping) }),
+        r
+      )
+    );
+
   // "Fix these rows here": the edited cells replace the file's values, then the whole list is checked again (nothing is added yet).
   const recheck = async (edits) => {
     if (!rows || busy) return;
-    const list = rows.map((r) => (edits[r._row] ? { ...r, ...edits[r._row] } : r));
+    const list = withEdits(edits);
     log('recheck with edits', Object.keys(edits).length);
     setResult(null);
     await runCheck(list);
+  };
+
+  // the failed rows as a class list again (values typed in the dialog included): correct the file, then upload it
+  const saveFailed = (edits) => {
+    const picked = (rules?.levels ?? []).find((l) => l.key === level) || null;
+    log('download failed rows', result.fixes.length);
+    downloadFailedRows({
+      fileName: file.name,
+      table,
+      mapping,
+      rows: withEdits(edits),
+      fixes: result.fixes,
+      columns: template?.columns ?? [],
+      level: picked,
+      gradeLabel: picked?.grades?.find((g) => g.key === grade)?.label || '',
+    });
   };
 
   const back = () => {
@@ -299,6 +325,8 @@ const InstitutionUploadDialog = ({ stage, onStage, onClose }) => {
           onBack={back}
           onAdd={add}
           onFix={back}
+          onFailedRows={saveFailed}
+          columns={template?.columns}
           busy={busy}
           error={problem}
         />
@@ -307,6 +335,8 @@ const InstitutionUploadDialog = ({ stage, onStage, onClose }) => {
           result={shown}
           rows={rows}
           onRecheck={recheck}
+          onFailedRows={saveFailed}
+          columns={template?.columns}
           onReupload={back}
           onCancel={onClose}
           onAdd={add}
