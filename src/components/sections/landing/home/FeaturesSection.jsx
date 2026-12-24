@@ -287,7 +287,7 @@ const FeaturesSection = () => {
                 body={MATCHING_CARD.body}
               >
                 <div className="flex items-center gap-[14px] rounded-[18px] border border-[#1c2a21]/10 bg-white py-[14px] pl-[14px] pr-4">
-                  <span className="flex size-11 shrink-0 items-center justify-center rounded-[12px] bg-[#387440] text-white">
+                  <span className="hidden size-11 shrink-0 items-center justify-center rounded-[12px] bg-[#387440] text-white min-[430px]:flex">
                     <FcWalletWhiteIcon />
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col gap-[2px]">

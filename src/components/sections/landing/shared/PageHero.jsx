@@ -63,7 +63,10 @@ const PageHero = ({
             aria-label="Breadcrumb"
             className="flex h-[17px] items-center gap-2 font-sans text-[14px] font-medium leading-[17px]"
           >
-            <Link to={LANDING_ROUTES.home} className="text-white no-underline">
+            <Link
+              to={LANDING_ROUTES.home}
+              className="inline-flex items-center text-white no-underline"
+            >
               Home
             </Link>
             <span className="flex size-3 items-center text-white/60 [&>svg]:size-3">
