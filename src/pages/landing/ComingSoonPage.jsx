@@ -1,3 +1,4 @@
+import Glow from '../../components/sections/landing/shared/Glow.jsx';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import ComingSoonCenter from '../../components/sections/landing/comingSoon/ComingSoonCenter.jsx';
@@ -73,8 +74,20 @@ const ComingSoonPage = () => {
 
   return (
     <div className="relative isolate flex min-h-dvh flex-col overflow-clip bg-[linear-gradient(180deg,#0f2414_0%,#1e4a27_55%,#2e6436_100%)] font-sans text-white">
-      <div className="pointer-events-none absolute -right-[60px] -top-[100px] -z-10 size-[640px] rounded-full bg-[#84cc16]/20 blur-[120px]" />
-      <div className="pointer-events-none absolute -bottom-[140px] -left-[200px] -z-10 size-[560px] rounded-full bg-[#c8951a]/[0.22] blur-[120px]" />
+      <Glow
+        size={640}
+        blur={120}
+        rgb="132,204,22"
+        alpha={0.2}
+        className="-right-[60px] -top-[100px] -z-10"
+      />
+      <Glow
+        size={560}
+        blur={120}
+        rgb="200,149,26"
+        alpha={0.22}
+        className="-bottom-[140px] -left-[200px] -z-10"
+      />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle,rgba(255,255,255,0.08)_1px,transparent_1.5px)] bg-[length:40px_40px]"

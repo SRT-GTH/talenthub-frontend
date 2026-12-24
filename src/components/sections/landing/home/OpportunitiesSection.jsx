@@ -1,3 +1,4 @@
+import Glow from '../shared/Glow.jsx';
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { jobDestinations } from '../opportunities/jobDestinations.js';
@@ -125,9 +126,12 @@ const OpportunitiesSection = () => {
       id="opportunities"
       className="relative overflow-hidden bg-[linear-gradient(180deg,#f7ebcf_0%,#fbf6ea_100%)] xl:bg-none xl:bg-white"
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute left-[6px] top-[300px] size-[600px] rounded-full bg-[#f9c9b6]/50 blur-[90px] md:left-[228px] xl:left-[72.3%]"
+      <Glow
+        size={600}
+        blur={90}
+        rgb="249,201,182"
+        alpha={0.5}
+        className="left-[6px] top-[300px] md:left-[228px] xl:left-[72.3%]"
       />
       <div className="relative mx-auto flex max-w-[1728px] flex-col items-center gap-5 px-5 py-14 md:gap-9 md:px-10 md:py-[72px] xl:px-24 xl:pb-24 xl:pt-[95px]">
         <SectionHead

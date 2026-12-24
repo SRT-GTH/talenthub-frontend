@@ -1,3 +1,4 @@
+import Glow from '../shared/Glow.jsx';
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Button from '../../../ui/Button.jsx';
@@ -103,8 +104,20 @@ const HeroSection = () => {
       />
       <div className="absolute inset-0 -z-10 hidden bg-[linear-gradient(90deg,rgba(20,48,26,0.95)_0%,rgba(20,48,26,0.88)_42%,rgba(20,48,26,0.62)_70%,rgba(20,48,26,0.48)_100%)] xl:block" />
       {/* bg glows (Figma ellipses, layer blur 180 = 90px CSS): desktop lime top-right / gold lower-left; tablet + mobile frames draw both at the top-left origin */}
-      <div className="pointer-events-none absolute left-0 top-0 -z-10 size-[620px] rounded-full bg-[#84cc16]/[0.22] blur-[90px] xl:-top-[120px] xl:left-[calc(100%-628px)]" />
-      <div className="pointer-events-none absolute left-0 top-0 -z-10 size-[520px] rounded-full bg-[#c8951a]/[0.22] blur-[90px] xl:-left-[160px] xl:top-[64%]" />
+      <Glow
+        size={620}
+        blur={90}
+        rgb="132,204,22"
+        alpha={0.22}
+        className="left-0 top-0 -z-10 xl:-top-[120px] xl:left-[calc(100%-628px)]"
+      />
+      <Glow
+        size={520}
+        blur={90}
+        rgb="200,149,26"
+        alpha={0.22}
+        className="left-0 top-0 -z-10 xl:-left-[160px] xl:top-[64%]"
+      />
       <DotGrid color="rgba(255,255,255,0.08)" className="-z-10" />
 
       <div className="relative mx-auto flex w-full max-w-[1728px] flex-col gap-7 pb-12 pt-[112px] [--u:calc(min(100cqw,430px)/430)] md:gap-10 md:pb-16 md:pt-[160px] md:[--u:calc(min(100cqw,834px)/834)] xl:block xl:h-[calc(var(--u)*1000)] xl:p-0 xl:[--u:calc(min(100cqw,1728px)/1728)]">

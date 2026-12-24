@@ -1,3 +1,4 @@
+import Glow from '../shared/Glow.jsx';
 import AccentText from '../shared/AccentText.jsx';
 import { MATCHING } from './OpportunitiesData.js';
 import { BoltGlyph, BulbGlyph, TargetGlyph, TrendUpGlyph } from './OpportunitiesIcons.jsx';
@@ -15,7 +16,13 @@ const HowMatchingWorks = () => {
   log('render');
   return (
     <section className="relative isolate overflow-hidden bg-[#14301a] px-5 py-14 md:px-10 md:py-[72px] xl:px-24 xl:py-[100px]">
-      <div className="pointer-events-none absolute -top-[100px] right-[-72px] -z-10 size-[600px] rounded-full bg-[#84cc16]/15 blur-[200px]" />
+      <Glow
+        size={600}
+        blur={200}
+        rgb="132,204,22"
+        alpha={0.15}
+        className="-top-[100px] right-[-72px] -z-10"
+      />
       <div className="mx-auto flex max-w-[1536px] flex-col gap-5 md:gap-10">
         <div className="mx-auto flex max-w-[760px] flex-col items-center gap-3 text-center">
           <span className="inline-flex h-7 items-center rounded-full border border-[#1c2a21] bg-[#ffd86b] px-3 font-sans text-[13px] font-semibold text-[#1c2a21]">

@@ -1,3 +1,4 @@
+import Glow from '../shared/Glow.jsx';
 import AccentText from '../shared/AccentText.jsx';
 import { SectionChip } from './StoryParts.jsx';
 import { STORY_NUMBERS } from './StoriesData.js';
@@ -14,7 +15,13 @@ const StoriesNumbers = () => {
   log('render');
   return (
     <section className="relative isolate overflow-hidden bg-[#14301a] px-5 py-14 md:px-10 md:py-[72px] xl:px-24 xl:py-[100px]">
-      <div className="pointer-events-none absolute -right-[72px] -top-[100px] -z-10 size-[600px] rounded-full bg-[#84cc16]/15 blur-[200px]" />
+      <Glow
+        size={600}
+        blur={200}
+        rgb="132,204,22"
+        alpha={0.15}
+        className="-right-[72px] -top-[100px] -z-10"
+      />
       <div className="mx-auto flex w-full max-w-[1536px] flex-col items-center gap-5 md:gap-10">
         <header className="flex flex-col items-center gap-3 text-center">
           <SectionChip>{STORY_NUMBERS.chip}</SectionChip>
