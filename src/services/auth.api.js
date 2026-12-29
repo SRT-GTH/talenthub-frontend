@@ -124,6 +124,8 @@ export const codeStepProps = (res) => {
     requiresBothCodes: Boolean(d.requiresBothCodes),
     // The text couldn't be sent, so only the emailed code counts this time.
     smsFallback: Boolean(d.smsFallback),
+    // No text this time (its limit, or it failed): only the email code went.
+    smsSkipped: Boolean(d.smsSkipped),
   };
 };
 

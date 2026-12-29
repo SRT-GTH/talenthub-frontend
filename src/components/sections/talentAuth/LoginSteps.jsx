@@ -162,7 +162,9 @@ export const LoginOtpStep = ({
           ? 'We couldn’t text your phone just now, so enter the new code we emailed you.'
           : both
             ? 'New codes are on their way.'
-            : 'A new code is on its way.'
+            : r.smsSkipped
+              ? 'A new code is on its way to your email.'
+              : 'A new code is on its way.'
       );
     } catch (err) {
       setError(getApiErrorMessage(err));
@@ -205,7 +207,7 @@ export const LoginOtpStep = ({
               <span className="font-semibold text-content-primary">
                 {maskedEmail || 'your email'}
               </span>{' '}
-              and another by text to{' '}
+              and we are texting another to{' '}
               <span className="font-semibold text-content-primary">{maskedPhone}</span>. Enter
               either one below to finish logging in.
             </>

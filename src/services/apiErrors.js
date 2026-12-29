@@ -72,6 +72,8 @@ export const getApiErrorMessage = (error, fallback = 'Something went wrong. Plea
 
   const code = data?.type || data?.code;
   if (code && MESSAGES[code]) return MESSAGES[code];
+  // "Too many codes sent to your phone. Try again in N minutes." (24 Dec 2026): the server's text says how long to wait.
+  if (code === 'SMS_PHONE_LIMIT' && data?.message) return data.message;
   if (status === 429) return MESSAGES.RATE_LIMITED;
 
   // Field validation: { errors: { field: msg } } or { data: [{ field, message }] }
