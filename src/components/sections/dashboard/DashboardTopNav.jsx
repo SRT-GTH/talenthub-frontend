@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { classNames } from '../../../utils/classNames.js';
 import { debug } from '../../../utils/debug.js';
+import { closeOtherNavPopups } from '../../../utils/navPopups.js';
 import CommunityIcon from '../community/CommunityIcon.jsx';
 import { icons } from '../community/communityIcons.js';
 import { TOP_NAV } from './dashboardData.js';
@@ -210,22 +211,33 @@ const DashboardTopNav = ({ className, talentHome, orgSlot, panels }) => {
   const handleAction = (action) => {
     if (isTalent && action === 'notifications') {
       log('toggle notifications pop-up');
-      talentHome.update({ notif: talentHome.notif ? null : 'open', tip: null, help: null });
+      // Opening a pop-up closes every other one in the bar (utils/navPopups.js).
+      talentHome.update(
+        talentHome.notif
+          ? { notif: null, tip: null }
+          : { ...closeOtherNavPopups('talent', 'notif'), notif: 'open', tip: null }
+      );
       return;
     }
     if (isTalent && action === 'streak') {
       log('toggle streak pop-up');
-      talentHome.update({
-        streak: streakState ? null : 'open',
-        notif: null,
-        tip: null,
-        help: null,
-      });
+      talentHome.update(
+        streakState
+          ? { streak: null }
+          : { ...closeOtherNavPopups('talent', 'streak'), streak: 'open' }
+      );
       return;
     }
     if (isTalent && action === 'help') {
       log('toggle help pop-over');
-      talentHome.update({ help: talentHome.helpOpen ? null : true, notif: null, tip: null });
+      // The pop-over's own views (`?help=page|searching|none`) count as open too, so "?" closes them.
+      const helpShown =
+        talentHome.helpOpen || ['page', 'searching', 'none'].includes(streakParams.get('help'));
+      talentHome.update(
+        helpShown
+          ? { help: null, q: null }
+          : { ...closeOtherNavPopups('talent', 'help'), help: true }
+      );
       return;
     }
     // The messages icon opens the talent inbox (a pop-up may replace this once the header designs land).
@@ -237,7 +249,11 @@ const DashboardTopNav = ({ className, talentHome, orgSlot, panels }) => {
     // On Messages the EN pill opens the language menu (Figma L-01, "Coming soon" languages).
     if (isTalent && action === 'language' && pathname === '/messages') {
       log('language pill -> ?lang=menu');
-      talentHome.update({ lang: talentHome.lang === 'menu' ? null : 'menu' });
+      talentHome.update(
+        talentHome.lang === 'menu'
+          ? { lang: null }
+          : { ...closeOtherNavPopups('talent', 'lang'), lang: 'menu' }
+      );
       return;
     }
     // Elsewhere the talent EN pill opens the Profile menu's language panel (`?menu=language`, PM-02).
@@ -247,8 +263,8 @@ const DashboardTopNav = ({ className, talentHome, orgSlot, panels }) => {
       const next = new URLSearchParams(streakParams);
       if (onLanguage) next.delete('menu');
       else {
+        Object.keys(closeOtherNavPopups('talent', 'menu')).forEach((key) => next.delete(key));
         next.set('menu', 'language');
-        ['notif', 'tip', 'help', 'streak'].forEach((key) => next.delete(key));
       }
       setNavParams(next, { replace: true });
       return;
@@ -261,8 +277,8 @@ const DashboardTopNav = ({ className, talentHome, orgSlot, panels }) => {
       const next = new URLSearchParams(streakParams);
       if (menuOpen) next.delete('menu');
       else {
+        Object.keys(closeOtherNavPopups('talent', 'menu')).forEach((key) => next.delete(key));
         next.set('menu', 'open');
-        ['notif', 'tip', 'help', 'streak'].forEach((key) => next.delete(key));
       }
       setNavParams(next, { replace: true });
       return;
@@ -479,7 +495,17 @@ const DashboardTopNav = ({ className, talentHome, orgSlot, panels }) => {
                 onClick={() =>
                   panels?.onLanguage ? panels.onLanguage() : handleAction('language')
                 }
-                aria-haspopup={panels?.onLanguage ? 'menu' : undefined}
+                // Talent: EN opens the Profile menu's language panel (the Messages page has its own menu), so the
+                // menu's outside-click check treats it as its own trigger and a second click closes the panel.
+                data-profile-menu-trigger={isTalent && pathname !== '/messages' ? '' : undefined}
+                aria-haspopup={panels?.onLanguage || isTalent ? 'menu' : undefined}
+                aria-expanded={
+                  isTalent
+                    ? pathname === '/messages'
+                      ? talentHome.lang === 'menu'
+                      : streakParams.get('menu') === 'language'
+                    : undefined
+                }
                 className="inline-flex h-[36px] items-center gap-[7px] overflow-hidden rounded-[99px] bg-[#f8fafc] py-[8px] pl-[12px] pr-[10px] transition-colors hover:bg-[#eef2f6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green"
               >
                 <CommunityIcon src={icons.navGlobe} size={16} />

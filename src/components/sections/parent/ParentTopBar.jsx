@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { debug } from '../../../utils/debug.js';
+import { closeOtherNavPopups } from '../../../utils/navPopups.js';
 import useParentChrome from './live/useParentChrome.js';
 import { SEARCH_COPY } from './chrome/parentSearchIndex.js';
 import { A11yPanel } from '../talentHome/TalentA11yMenu.jsx';
@@ -90,8 +91,12 @@ const ParentTopBar = ({
         const p = new URLSearchParams(prev);
         if (next) p.set('panel', next);
         else p.delete('panel');
-        // One pop-up at a time: the bell panel closes when another opens.
-        if (next) p.delete('notif');
+        // One pop-up at a time: the bell panel and the switch-space menu close when another opens (utils/navPopups.js).
+        if (next) {
+          Object.keys(closeOtherNavPopups('parent', 'panel', p.toString())).forEach((key) =>
+            p.delete(key)
+          );
+        }
         return p;
       },
       { replace: true }

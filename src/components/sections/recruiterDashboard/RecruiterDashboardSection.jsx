@@ -37,6 +37,7 @@ import { LanguageMenu, RecruiterNotificationsPanel } from './TopBarPanels.jsx';
 import { FeedbackDialog, MyFeedbackPanel } from './FeedbackParts.jsx';
 import { dashIcons } from './recruiterDashboardIcons.js';
 import { RECRUITER_NOTIFICATION_TARGETS } from '../recruiterSettings/help/useRecruiterTopBarPanels.jsx';
+import { closeOtherNavPopups } from '../../../utils/navPopups.js';
 import {
   HERO,
   JOBS,
@@ -189,7 +190,9 @@ const RecruiterDashboardSection = () => {
       org={org}
       single={single}
       open={panel === key}
-      onOpenChange={(open) => set({ panel: open ? key : '' })}
+      onOpenChange={(open) =>
+        set(open ? { ...closeOtherNavPopups('recruiter', 'panel'), panel: key } : { panel: '' })
+      }
       onSelect={handleSelectOrg}
       onRequest={() => go('request affiliation', AFFILIATION_TARGETS.request)}
     />
@@ -593,9 +596,12 @@ const RecruiterDashboardSection = () => {
       orgSlot={orgSwitcher}
       panels={{
         searchQuery: get('q'),
-        onSearchInput: (value) => set({ panel: 'search', q: value }),
+        // Opening a pop-up closes every other one in the bar (utils/navPopups.js).
+        onSearchInput: (value) =>
+          set({ ...closeOtherNavPopups('recruiter', 'panel'), panel: 'search', q: value }),
         onSearchFocus: () => {
-          if (panel !== 'search') set({ panel: 'search' });
+          if (panel !== 'search')
+            set({ ...closeOtherNavPopups('recruiter', 'panel'), panel: 'search' });
         },
         search:
           panel === 'search' ? (
@@ -607,10 +613,11 @@ const RecruiterDashboardSection = () => {
             />
           ) : null,
         onNotifications: () =>
-          set({
-            panel:
-              panel === 'notifications' || panel === 'notifications-empty' ? '' : 'notifications',
-          }),
+          set(
+            panel === 'notifications' || panel === 'notifications-empty'
+              ? { panel: '' }
+              : { ...closeOtherNavPopups('recruiter', 'panel'), panel: 'notifications' }
+          ),
         notifications:
           panel === 'notifications' || panel === 'notifications-empty' ? (
             <RecruiterNotificationsPanel
@@ -627,13 +634,21 @@ const RecruiterDashboardSection = () => {
               }}
             />
           ) : null,
-        onLanguage: () => set({ panel: panel === 'language' ? '' : 'language' }),
+        onLanguage: () =>
+          set(
+            panel === 'language'
+              ? { panel: '' }
+              : { ...closeOtherNavPopups('recruiter', 'panel'), panel: 'language' }
+          ),
         language:
           panel === 'language' ? (
             <LanguageMenu onClose={() => set({ panel: '' })} onChange={() => set({ panel: '' })} />
           ) : null,
         a11yOpen: panel === 'a11y',
-        onA11y: (open) => set({ panel: open ? 'a11y' : '' }),
+        onA11y: (open) =>
+          set(
+            open ? { ...closeOtherNavPopups('recruiter', 'panel'), panel: 'a11y' } : { panel: '' }
+          ),
       }}
       renderSidebar={({ collapsed, onToggle }) =>
         collapsed ? null : loading ? (

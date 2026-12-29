@@ -281,7 +281,7 @@ const ProfileMenu = ({ settings }) => {
     const onDown = (event) => {
       if (legalRef.current) return; // clicks inside the legal pop-up must not close the menu under it
       if (rootRef.current?.contains(event.target)) return;
-      if (event.target.closest?.('[data-profile-chip]')) return;
+      if (event.target.closest?.('[data-profile-chip], [data-profile-menu-trigger]')) return;
       log('branch: outside click closes');
       close(false);
     };

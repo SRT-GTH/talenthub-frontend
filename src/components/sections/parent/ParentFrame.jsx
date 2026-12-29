@@ -2,6 +2,7 @@ import useScopedRoundedFont from '../../../hooks/useScopedRoundedFont.js';
 import { useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { debug } from '../../../utils/debug.js';
+import { closeOtherNavPopups } from '../../../utils/navPopups.js';
 import { homePathFor } from '../../../services/auth.api.js';
 import { isSwitchingSpace } from '../../../services/spaces.api.js';
 import { STORAGE_KEYS } from '../../../constants/storageKeys.js';
@@ -78,7 +79,10 @@ const ParentFrame = ({
   const { panelOpen, update: updateNotif } = useNotificationsState();
   const toggleNotif = () => {
     log('bell', panelOpen ? 'close' : 'open');
-    updateNotif({ notif: panelOpen ? null : 'open' });
+    // Opening closes the top bar's other pop-ups and the switch-space menu (utils/navPopups.js).
+    updateNotif(
+      panelOpen ? { notif: null } : { ...closeOtherNavPopups('parent', 'notif'), notif: 'open' }
+    );
   };
 
   // Scoped font stack (styles/parent.css): the bundled SF Pro Rounded while a parent screen is mounted.

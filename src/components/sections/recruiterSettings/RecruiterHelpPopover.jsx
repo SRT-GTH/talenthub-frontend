@@ -38,6 +38,15 @@ const RecruiterHelpPopover = () => {
   const { pathname } = useLocation();
   const anchorRef = useRef(null);
   const cardRef = useRef(null);
+  // The "?" button's wrapper (the hidden anchor's parent): a click there is the button's own toggle, not an outside click.
+  const triggerRef = useMemo(
+    () => ({
+      get current() {
+        return anchorRef.current?.parentElement ?? null;
+      },
+    }),
+    []
+  );
   const [pos, setPos] = useState({ top: 74, right: 24 });
   const { help, modal } = state;
 
@@ -137,6 +146,7 @@ const RecruiterHelpPopover = () => {
           q={state.q}
           pos={pos}
           cardRef={cardRef}
+          anchorRef={triggerRef}
           close={close}
           data={data}
         />
