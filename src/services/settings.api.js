@@ -70,9 +70,19 @@ export const logOutDevice = async (sessionId) =>
 export const logOutOtherDevices = async () =>
   unwrap(await api.post('/settings/sessions/revoke-others'));
 
-/** Downloads the export as gth-my-data-YYYY-MM-DD.json. */
-export const downloadMyData = async () => {
-  const data = unwrap(await api.get('/settings/export'));
+/**
+ * Downloads the export as gth-my-data-YYYY-MM-DD.json. `password` confirms it's you: the server asks an account
+ * with a password for it (403 PASSWORD_REQUIRED, see ui/useDataDownload.jsx). It's sent in a POST body, never
+ * in the URL. A backend without the POST route (before 24 Dec 2026) answers 404 and gets the old GET.
+ */
+export const downloadMyData = async (password) => {
+  let data;
+  try {
+    data = unwrap(await api.post('/settings/export', password ? { password } : {}));
+  } catch (err) {
+    if (![404, 405].includes(err?.response?.status)) throw err;
+    data = unwrap(await api.get('/settings/export'));
+  }
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');

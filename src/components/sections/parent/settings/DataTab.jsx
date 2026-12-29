@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { downloadMyData } from '../../../../services/settings.api.js';
+import { settingsError } from '../../../../services/settings.api.js';
+import { useDataDownload } from '../../../ui/useDataDownload.jsx';
 import { debug } from '../../../../utils/debug.js';
 import LiveSaveStatus from '../../talentSettings/LiveSaveStatus.jsx';
 import { useSaveAction } from '../../talentSettings/useSaveAction.js';
@@ -24,9 +25,15 @@ const log = debug('SettingsDataTab');
 const DataTab = ({ onClose, settings }) => {
   const live = settings?.live || null;
   const [pause, setPause] = useState(!live && settings?.seed === 'break-on');
-  const { busy, status, setStatus, run } = useSaveAction(
+  const { busy, status, setStatus } = useSaveAction(
     live ? null : (STATUS_LINES[settings?.seed] ?? null)
   );
+
+  // Live: asks for the password when the server wants it (ui/useDataDownload.jsx).
+  const download = useDataDownload({
+    onDone: () => setStatus({ tone: 'ok', text: 'Your data is downloading' }),
+    onError: (err) => setStatus({ tone: 'error', text: settingsError(err) }),
+  });
 
   const requestDownload = () => {
     if (!live) {
@@ -35,18 +42,24 @@ const DataTab = ({ onClose, settings }) => {
       return;
     }
     log('download my data');
-    run(() => downloadMyData(), 'Your data is downloading');
+    setStatus(null);
+    download.start();
   };
 
   return (
     <div className="flex w-full flex-col gap-[20px]" data-settings-section="data">
+      {download.dialog}
       <GroupCard title={DATA.yourData.title} description={DATA.yourData.desc}>
         <SettingRow
           nowrapControl={false}
           title={DATA.yourData.download.title}
           description={DATA.yourData.download.desc}
           control={
-            <ParentButton variant="secondary" disabled={busy} onClick={requestDownload}>
+            <ParentButton
+              variant="secondary"
+              disabled={busy || download.busy}
+              onClick={requestDownload}
+            >
               {DATA.yourData.download.cta}
             </ParentButton>
           }
