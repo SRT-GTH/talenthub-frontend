@@ -79,18 +79,32 @@ export const sendContactCode = async ({ email, firstName, phone }) => {
     firstName: firstName || readDraft().firstName || undefined,
     phone: toGhanaE164(phone || readDraft().phone) || undefined,
   });
-  saveSignupDraft({ challengeToken: data?.challengeToken, verificationToken: null });
+  // 24 Dec 2026: the code also goes by text to the phone; with the platform setting "both codes" the phone has its own.
+  saveSignupDraft({
+    challengeToken: data?.challengeToken,
+    verificationToken: null,
+    requiresBothCodes: Boolean(data?.requiresBothCodes),
+  });
   log('code sent; expires in', data?.expiresInSeconds, 's');
-  return { maskedEmail: data?.maskedEmail, expiresInSeconds: data?.expiresInSeconds };
+  return {
+    maskedEmail: data?.maskedEmail,
+    maskedPhone: data?.maskedPhone,
+    requiresBothCodes: Boolean(data?.requiresBothCodes),
+    expiresInSeconds: data?.expiresInSeconds,
+  };
 };
 
+/** True when the code sent last asked for the phone's own code as well. */
+export const contactNeedsSmsCode = () => Boolean(readDraft().requiresBothCodes);
+
 /** Checks the code. Throws OTP_INVALID (with data.attemptsRemaining), OTP_EXPIRED, OTP_LOCKED… */
-export const verifyContactCode = async (otp) => {
+export const verifyContactCode = async (otp, smsOtp) => {
   const { challengeToken } = readDraft();
   if (!challengeToken) throw fail('OTP_NOT_SENT', 'No code sent');
   const { data } = await api.post('/auth/contact-verification/verify', {
     challengeToken,
     otp: String(otp),
+    ...(smsOtp ? { smsOtp: String(smsOtp) } : {}),
   });
   saveSignupDraft({ verificationToken: data?.verificationToken || null, contactVerified: true });
   log('code verified; test bypass:', Boolean(data?.viaTestBypass));

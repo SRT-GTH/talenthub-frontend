@@ -72,8 +72,22 @@ const COMMUNITY_COPY = {
     },
   },
 };
+// 24 Dec 2026: sign-in and sign-up codes by email and SMS (backend utils/codeChannels.js).
+const AUTH_COPY = {
+  'auth.codes_required_from': {
+    title: 'Sign-in and sign-up codes',
+    options: {
+      either:
+        'Email or phone: the code goes to both, and either one works (recommended, so a mail or SMS outage never blocks anyone)',
+      both: 'Email and phone: each gets its own code and both must be entered (people without a phone use the email code alone)',
+    },
+  },
+};
 const optionLabel = (key, value) =>
-  PRIVACY_COPY[key]?.options?.[value] || COMMUNITY_COPY[key]?.options?.[value] || String(value);
+  PRIVACY_COPY[key]?.options?.[value] ||
+  COMMUNITY_COPY[key]?.options?.[value] ||
+  AUTH_COPY[key]?.options?.[value] ||
+  String(value);
 
 const GROUPS = [
   {
@@ -124,6 +138,7 @@ const label = (key) =>
   GATE_COPY[key]?.title ||
   PRIVACY_COPY[key]?.title ||
   COMMUNITY_COPY[key]?.title ||
+  AUTH_COPY[key]?.title ||
   humanize(String(key).split('.').slice(1).join(' ') || key);
 // Round 2: R2-A: a change that loosens a security setting is sent for a second Super Admin instead of saved.
 const savedOrSent = (res, toast, what, live) =>

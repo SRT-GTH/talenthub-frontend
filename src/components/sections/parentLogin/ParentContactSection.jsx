@@ -19,6 +19,7 @@ import {
   saveSignupDraft,
   sendContactCode,
   verifyContactCode,
+  contactNeedsSmsCode,
 } from '../../../services/parentSignup.api.js';
 
 const log = debug('ParentContactSection');
@@ -206,6 +207,9 @@ const OTP_ATTEMPTS = 5;
 
 const OtpModal = ({ phone, email, expiresInSeconds = 600, onClose, onVerified }) => {
   const [otp, setOtp] = useState('');
+  // The phone's own code (24 Dec 2026), when the platform setting asks for both codes.
+  const [smsOtp, setSmsOtp] = useState('');
+  const [needSms, setNeedSms] = useState(() => contactNeedsSmsCode());
   const [hasError, setHasError] = useState(false);
   const [attemptsLeft, setAttemptsLeft] = useState(OTP_ATTEMPTS);
   const [verifying, setVerifying] = useState(false);
@@ -234,12 +238,16 @@ const OtpModal = ({ phone, email, expiresInSeconds = 600, onClose, onVerified })
     setVerifying(true);
     setApiError('');
     try {
-      await verifyContactCode(otp);
+      await verifyContactCode(otp, needSms ? smsOtp : undefined);
       log('OtpModal: correct — verified');
       onVerified();
     } catch (err) {
       const code = getApiErrorCode(err);
       setVerifying(false);
+      if (code === 'SMS_OTP_REQUIRED') {
+        setNeedSms(true);
+        return;
+      }
       if (code !== 'OTP_INVALID') {
         log.error('OtpModal: verify failed:', code);
         if (code === 'OTP_LOCKED') setAttemptsLeft(0);
@@ -265,10 +273,12 @@ const OtpModal = ({ phone, email, expiresInSeconds = 600, onClose, onVerified })
     setResending(true);
     setApiError('');
     try {
-      await sendContactCode({ email });
+      await sendContactCode({ email, phone });
       expiry.reset();
       resend.reset();
       setOtp('');
+      setSmsOtp('');
+      setNeedSms(contactNeedsSmsCode());
       setHasError(false);
       setAttemptsLeft(OTP_ATTEMPTS);
     } catch (err) {
@@ -279,7 +289,7 @@ const OtpModal = ({ phone, email, expiresInSeconds = 600, onClose, onVerified })
     }
   };
 
-  const filled = otp.length === OTP_LENGTH;
+  const filled = otp.length === OTP_LENGTH && (!needSms || smsOtp.length === OTP_LENGTH);
   const canSubmit = filled && !hasError && attemptsLeft > 0 && !verifying && !expiry.expired;
 
   return (
@@ -432,8 +442,29 @@ const OtpModal = ({ phone, email, expiresInSeconds = 600, onClose, onVerified })
             autoFocus
             boxSize={isPhone ? 44 : 60}
             cellGap={isPhone ? undefined : 4}
+            label={needSms ? 'Code from your email' : undefined}
           />
         </div>
+        {needSms ? (
+          <div
+            className={`mb-5 flex justify-center max-sm:mb-3 ${hasError ? '[&_input]:text-[#922b21]!' : ''}`}
+            data-testid="parent-otp-sms"
+          >
+            <VerificationCode
+              emptyPlaceholder="-"
+              length={OTP_LENGTH}
+              value={smsOtp}
+              onChange={(code) => {
+                setSmsOtp(code);
+                if (hasError) setHasError(false);
+              }}
+              state={hasError ? 'error' : undefined}
+              boxSize={isPhone ? 44 : 60}
+              cellGap={isPhone ? undefined : 4}
+              label="Code from your phone (text message)"
+            />
+          </div>
+        ) : null}
 
         {/* ── Timer row — Figma 2938:27975 clock + 2938:27978 label + 2938:27979 countdown */}
         <div className="flex items-center justify-center gap-1.5 max-sm:mb-1">

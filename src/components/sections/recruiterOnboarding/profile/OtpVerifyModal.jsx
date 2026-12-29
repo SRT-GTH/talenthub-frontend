@@ -4,7 +4,7 @@ import ProfileModalShell from './ProfileModalShell.jsx';
 import { ArrowRightIcon, LoadingSpinner } from '../../../shared/assets.jsx';
 import { ClockGlyph, DocCheckGlyph, EmailPillGlyph, SmsPillGlyph } from './profileIcons.jsx';
 import { formatMmSs } from './profileValidation.js';
-import { resendOtp, verifyOtp } from './profileApi.js';
+import { needsSmsCode, resendOtp, verifyOtp } from './profileApi.js';
 import { classNames } from '../../../../utils/classNames.js';
 import { debug } from '../../../../utils/debug.js';
 
@@ -48,7 +48,7 @@ const Channel = ({ label, icon }) => (
   </span>
 );
 
-const OtpCells = ({ value, onChange, invalid, disabled, describedBy }) => {
+const OtpCells = ({ value, onChange, invalid, disabled, describedBy, label }) => {
   const refs = useRef([]);
   const digits = Array.from({ length: LENGTH }, (_, i) => value[i] || '');
 
@@ -71,7 +71,7 @@ const OtpCells = ({ value, onChange, invalid, disabled, describedBy }) => {
   return (
     <div
       role="group"
-      aria-label="6-digit verification code"
+      aria-label={label || '6-digit verification code'}
       className="flex w-full items-center justify-center gap-0.5"
     >
       {digits.map((d, i) => {
@@ -135,6 +135,9 @@ const OtpVerifyModal = ({
 }) => {
   // `seed` (Figma R02 frames): 'otp-wrong' = 123456 with the cells marked wrong, 'otp-entered' = 123456 typed; '' = empty as before.
   const [code, setCode] = useState(seed === 'otp-wrong' || seed === 'otp-entered' ? '123456' : '');
+  // The phone's own code (24 Dec 2026), when the platform setting asks for both codes.
+  const [smsCode, setSmsCode] = useState('');
+  const [needSms, setNeedSms] = useState(() => needsSmsCode());
   const [invalid, setInvalid] = useState(seed === 'otp-wrong');
   const [attempts, setAttempts] = useState(MAX_ATTEMPTS);
   const [secondsLeft, setSecondsLeft] = useState(EXPIRY_SECONDS);
@@ -157,7 +160,7 @@ const OtpVerifyModal = ({
 
   const expired = secondsLeft === 0;
   const locked = expired || attempts === 0;
-  const complete = code.length === LENGTH;
+  const complete = code.length === LENGTH && (!needSms || smsCode.length === LENGTH);
   const ready = complete && !invalid && !locked;
   const resendReady = resendIn === 0 || locked;
 
@@ -171,12 +174,16 @@ const OtpVerifyModal = ({
     if (!ready || busy) return;
     setBusy(true);
     try {
-      await verifyOtp(code);
+      await verifyOtp(code, needSms ? smsCode : undefined);
       log('verified');
       if (mounted.current) onVerified();
     } catch (err) {
       log('verify failed', err?.code);
       if (!mounted.current) return;
+      if (err?.code === 'SMS_OTP_REQUIRED') {
+        setNeedSms(true);
+        return;
+      }
       // Only a wrong code marks the cells; other failures show the page banner.
       if (err?.code === 'OTP_INVALID') {
         setInvalid(true);
@@ -198,6 +205,8 @@ const OtpVerifyModal = ({
     }
     if (!mounted.current) return;
     setCode('');
+    setSmsCode('');
+    setNeedSms(needsSmsCode());
     setInvalid(false);
     setAttempts(MAX_ATTEMPTS);
     setSecondsLeft(EXPIRY_SECONDS);
@@ -251,6 +260,11 @@ const OtpVerifyModal = ({
       </div>
 
       <div className="mt-5">
+        {needSms ? (
+          <p className="mb-2 text-center text-[12px] font-semibold text-[#1c2a21]">
+            Code from your email
+          </p>
+        ) : null}
         <OtpCells
           value={code}
           onChange={handleChange}
@@ -259,6 +273,25 @@ const OtpVerifyModal = ({
           describedBy="profile-otp-attempts"
         />
       </div>
+      {needSms ? (
+        <div className="mt-4" data-testid="profile-otp-sms">
+          <p className="mb-2 text-center text-[12px] font-semibold text-[#1c2a21]">
+            Code from your phone (text message)
+          </p>
+          <OtpCells
+            value={smsCode}
+            onChange={(next) => {
+              if (locked) return;
+              if (invalid && next !== smsCode) setInvalid(false);
+              setSmsCode(next);
+            }}
+            invalid={invalid && !locked}
+            disabled={locked}
+            describedBy="profile-otp-attempts"
+            label="6-digit code from your phone"
+          />
+        </div>
+      ) : null}
 
       <div className="mt-4 flex flex-col items-center gap-1.5 text-[12px] leading-[18px]">
         <div

@@ -87,9 +87,19 @@ export const startSignup = async ({ fullName, email, phone, password }) => {
     phone,
     password,
     challengeToken: data?.challengeToken,
+    // 24 Dec 2026: the code also goes by text to the phone; with the platform setting "both codes" the phone has its own.
+    requiresBothCodes: Boolean(data?.requiresBothCodes),
   };
-  return { maskedEmail: data?.maskedEmail, expiresInSeconds: data?.expiresInSeconds };
+  return {
+    maskedEmail: data?.maskedEmail,
+    maskedPhone: data?.maskedPhone,
+    requiresBothCodes: Boolean(data?.requiresBothCodes),
+    expiresInSeconds: data?.expiresInSeconds,
+  };
 };
+
+/** True when the code sent last asked for the phone's own code as well. */
+export const signupNeedsSmsCode = () => Boolean(pendingSignup?.requiresBothCodes);
 
 export const resendSignupCode = async () => {
   if (!pendingSignup) throw fail(Object.assign(new Error('Start again'), { code: 'OTP_NOT_SENT' }));
@@ -107,8 +117,8 @@ const saveSession = ({ accessToken, refreshToken, user }) => {
   }
 };
 
-/** Verify the email code, then create the account and log in. */
-export const verifySignupCode = async (otp) => {
+/** Verify the email code (and the phone's code when both were sent), then create the account and log in. */
+export const verifySignupCode = async (otp, smsOtp) => {
   if (!pendingSignup?.challengeToken) {
     throw fail(Object.assign(new Error('No code sent'), { code: 'OTP_NOT_SENT' }));
   }
@@ -117,11 +127,14 @@ export const verifySignupCode = async (otp) => {
     const { data } = await api.post('/auth/contact-verification/verify', {
       challengeToken: pendingSignup.challengeToken,
       otp: String(otp),
+      ...(smsOtp ? { smsOtp: String(smsOtp) } : {}),
     });
     verificationToken = data?.verificationToken;
   } catch (err) {
-    // A wrong code is shown in the code cells, not as a banner.
-    throw fail(err, { announce: getApiErrorCode(err) !== 'OTP_INVALID' });
+    // A wrong code (or the phone's code still missing) is shown at the code cells, not as a banner.
+    const c = getApiErrorCode(err);
+    if (c === 'SMS_OTP_REQUIRED' && pendingSignup) pendingSignup.requiresBothCodes = true;
+    throw fail(err, { announce: c !== 'OTP_INVALID' && c !== 'SMS_OTP_REQUIRED' });
   }
   const { fullName, email, phone, password } = pendingSignup;
   const data = await post('/signup', { fullName, email, phone, password, verificationToken });

@@ -212,9 +212,13 @@ const LiveTeam = ({ team }) => {
           seatsLeft={Infinity}
           takenEmails={team.members.map((m) => String(m.email || '').toLowerCase())}
           busy={busy}
+          withPhone
           onClose={() => setInviteOpen(false)}
-          onSend={async ({ email, role }) => {
-            const ok = await run(() => team.invite(email, role), TEAM_TOASTS['invite-sent'](email));
+          onSend={async ({ email, role, phone }) => {
+            const ok = await run(
+              () => team.invite(email, role, phone),
+              TEAM_TOASTS['invite-sent'](email)
+            );
             if (ok) setInviteOpen(false);
           }}
         />
