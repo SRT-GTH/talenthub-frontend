@@ -14,6 +14,7 @@ import {
 } from './talentSettingsAData.js';
 import { SettingsACard, SettingsALink, SettingsARow } from './SettingsAUi.jsx';
 import { settingsError } from '../../../services/settings.api.js';
+import { saveProfileFields } from '../../../services/profileStages.api.js';
 import { UNAVAILABLE_CLASS, unavailableProps } from '../../../utils/unavailable.js';
 
 const log = debug('SettingsAccount');
@@ -111,6 +112,21 @@ const SettingsAccountLive = ({ live }) => {
   const [values, setValues] = useState(saved);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState(null); // { tone: 'ok' | 'error', text }
+  // Profile photo row (24 Dec): Remove clears profile.profilePhoto; the backend clears the account copy too.
+  const [photo, setPhoto] = useState(account.profilePhoto ? 'on' : 'off'); // on | confirm | busy | off
+  const [photoError, setPhotoError] = useState('');
+  const removePhoto = async () => {
+    setPhoto('busy');
+    setPhotoError('');
+    try {
+      await saveProfileFields({ profilePhoto: '' });
+      log('photo removed');
+      setPhoto('off');
+    } catch (err) {
+      setPhoto('on');
+      setPhotoError(settingsError(err));
+    }
+  };
 
   const nameError = !values.fullName.trim() ? 'Add your full name' : null;
   const phoneError =
@@ -183,20 +199,50 @@ const SettingsAccountLive = ({ live }) => {
         <SettingsARow
           title="Profile photo"
           desc={
-            account.profilePhoto
-              ? 'Recruiters see this photo on your profile.'
-              : 'Recruiters see your avatar until you add a photo.'
+            photoError ||
+            (photo === 'confirm'
+              ? 'Remove your photo? Recruiters will see your avatar instead.'
+              : photo === 'off'
+                ? 'Recruiters see your avatar until you add a photo.'
+                : 'Recruiters see this photo on your profile.')
           }
           first
         >
-          <Button
-            variant="tertiary"
-            size="lg"
-            className="shrink-0"
-            onClick={() => navigate('/profile')}
-          >
-            {account.profilePhoto ? 'Change photo' : 'Add a photo'}
-          </Button>
+          <div className="flex shrink-0 flex-wrap items-center justify-end gap-[16px]">
+            {photo === 'confirm' ? (
+              <>
+                <SettingsALink tone="grey" onClick={() => setPhoto('on')}>
+                  Keep it
+                </SettingsALink>
+                <Button variant="danger" size="sm" className="shrink-0" onClick={removePhoto}>
+                  Remove photo
+                </Button>
+              </>
+            ) : (
+              <>
+                {photo === 'on' || photo === 'busy' ? (
+                  <SettingsALink
+                    tone="grey"
+                    disabled={photo === 'busy'}
+                    onClick={() => {
+                      setPhotoError('');
+                      setPhoto('confirm');
+                    }}
+                  >
+                    {photo === 'busy' ? 'Removing…' : 'Remove'}
+                  </SettingsALink>
+                ) : null}
+                <Button
+                  variant="tertiary"
+                  size="lg"
+                  className="shrink-0"
+                  onClick={() => navigate('/profile')}
+                >
+                  {photo === 'off' ? 'Add a photo' : 'Change photo'}
+                </Button>
+              </>
+            )}
+          </div>
         </SettingsARow>
       </SettingsACard>
 

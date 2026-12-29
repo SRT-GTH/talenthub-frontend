@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import {
   PHOTO_TYPES,
@@ -97,58 +97,165 @@ const PitchChip = ({ onClick }) => (
  * profile (P-10). `src` overrides the profile photo; `photo={false}` shows only the illustration (no stored photo).
  * `savedAvatar` (the signed-in owner's own profile): with no photo, their saved avatar shows instead of the illustration.
  */
+const MENU_ITEM =
+  'flex w-full cursor-pointer items-center rounded-[8px] px-[12px] py-[10px] text-left text-[14px] font-medium hover:bg-[#f3f6f3]';
+
+/*
+ * PhotoMenu (24 Dec): the owner's photo options once a photo exists: Change photo opens the file picker, Remove photo
+ * asks first ("Recruiters will see your avatar instead"). Closes on Escape or a click outside the avatar.
+ */
+const PhotoMenu = ({ onChange, onRemove, onClose }) => {
+  const [confirm, setConfirm] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => {
+    ref.current?.querySelector('button')?.focus();
+  }, [confirm]);
+  useEffect(() => {
+    const close = (e) => {
+      if (
+        e.type === 'keydown' ? e.key === 'Escape' : !ref.current?.parentElement?.contains(e.target)
+      ) {
+        onClose();
+      }
+    };
+    document.addEventListener('mousedown', close);
+    document.addEventListener('keydown', close);
+    return () => {
+      document.removeEventListener('mousedown', close);
+      document.removeEventListener('keydown', close);
+    };
+  }, [onClose]);
+  return (
+    <div
+      ref={ref}
+      role={confirm ? 'dialog' : 'menu'}
+      aria-label={confirm ? 'Remove your photo?' : 'Photo options'}
+      data-ax="photo-menu"
+      className="absolute top-[calc(100%+8px)] left-0 z-30 w-[240px] rounded-[12px] border border-[rgba(28,42,33,0.12)] bg-white p-[6px] shadow-[0_8px_24px_rgba(28,42,33,0.14)] playful:border-[1.5px] playful:border-[#1c2a21]"
+    >
+      {confirm ? (
+        <div className="flex flex-col gap-[10px] p-[8px]">
+          <p className="m-0 text-[14px] font-semibold text-[#1c2a21]">Remove your photo?</p>
+          <p className="m-0 text-[13px] leading-[1.45] text-[#595959]">
+            Recruiters will see your avatar instead. You can add a new photo any time.
+          </p>
+          <div className="flex justify-end gap-[8px]">
+            <Button variant="tertiary" size="sm" onClick={onClose}>
+              Keep it
+            </Button>
+            <Button
+              variant="danger"
+              size="sm"
+              onClick={() => {
+                onClose();
+                onRemove();
+              }}
+            >
+              Remove
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              onClose();
+              onChange();
+            }}
+            className={classNames(MENU_ITEM, 'text-[#1c2a21]', FOCUS)}
+          >
+            Change photo
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => setConfirm(true)}
+            className={classNames(MENU_ITEM, 'text-[#c0392b]', FOCUS)}
+          >
+            Remove photo
+          </button>
+        </>
+      )}
+    </div>
+  );
+};
+
 export const ProfileAvatar = ({
   editable = true,
   onPick,
+  // With a photo and onRemove, the camera button opens PhotoMenu instead of the file picker.
+  onRemove,
+  hasPhoto = false,
   busy = false,
+  busyLabel = 'Uploading photo',
   src,
   photo = true,
   savedAvatar = false,
-}) => (
-  <div
-    className={classNames(
-      'relative -mt-[calc(var(--av)/2)] shrink-0 rounded-full bg-white',
-      'size-[var(--av)]',
-      SHELF
-    )}
-  >
-    <span className="absolute inset-0 flex items-center justify-center overflow-hidden rounded-full">
-      <span className="relative block size-[89.4%] overflow-hidden rounded-full bg-[#387440] playful:bg-[linear-gradient(135deg,#387440_14.6%,#7aa870_85.3%)]">
-        {/* Live profile photo (2026-10-18); the illustration stays for the demo / no photo / a photo that won't load. */}
-        <FallbackImage
-          src={src || (photo ? PROFILE_HERO.photo : null)}
-          className="absolute inset-0 size-full object-cover"
-          fallback={
-            <SavedAvatar
-              size="100%"
-              enabled={savedAvatar}
-              className="!absolute inset-0"
-              fallback={
-                <TalentSidebarProfileAvatarIllustration className="absolute -top-[6.45%] -left-[5.65%] block h-auto w-[111.3%] max-w-none" />
-              }
-            />
-          }
-        />
+}) => {
+  const [menu, setMenu] = useState(false);
+  const closeMenu = useCallback(() => setMenu(false), []);
+  const withMenu = Boolean(onRemove && hasPhoto);
+  const onCamera = () => {
+    if (withMenu) {
+      setMenu((m) => !m);
+      return;
+    }
+    if (onPick) onPick();
+    else log('change photo clicked (demo)');
+  };
+  return (
+    <div
+      className={classNames(
+        'relative -mt-[calc(var(--av)/2)] shrink-0 rounded-full bg-white',
+        'size-[var(--av)]',
+        SHELF
+      )}
+    >
+      <span className="absolute inset-0 flex items-center justify-center overflow-hidden rounded-full">
+        <span className="relative block size-[89.4%] overflow-hidden rounded-full bg-[#387440] playful:bg-[linear-gradient(135deg,#387440_14.6%,#7aa870_85.3%)]">
+          {/* Live profile photo (2026-10-18); the illustration stays for the demo / no photo / a photo that won't load. */}
+          <FallbackImage
+            src={src || (photo ? PROFILE_HERO.photo : null)}
+            className="absolute inset-0 size-full object-cover"
+            fallback={
+              <SavedAvatar
+                size="100%"
+                enabled={savedAvatar}
+                className="!absolute inset-0"
+                fallback={
+                  <TalentSidebarProfileAvatarIllustration className="absolute -top-[6.45%] -left-[5.65%] block h-auto w-[111.3%] max-w-none" />
+                }
+              />
+            }
+          />
+        </span>
       </span>
-    </span>
-    {editable ? (
-      <button
-        type="button"
-        data-ax="photo"
-        aria-label={busy ? 'Uploading photo' : 'Change photo'}
-        aria-busy={busy || undefined}
-        disabled={busy}
-        onClick={() => (onPick ? onPick() : log('change photo clicked (demo)'))}
-        className={classNames(
-          'absolute right-0 bottom-[2px] flex size-[34px] cursor-pointer items-center justify-center rounded-full border border-[rgba(28,42,33,0.12)] bg-[#ffd86b] playful:border-[1.5px] playful:border-[#1c2a21]',
-          FOCUS
-        )}
-      >
-        <ProfileCameraIcon className="size-[15px]" />
-      </button>
-    ) : null}
-  </div>
-);
+      {editable ? (
+        <button
+          type="button"
+          data-ax="photo"
+          aria-label={busy ? busyLabel : withMenu ? 'Photo options' : 'Change photo'}
+          aria-haspopup={withMenu ? 'menu' : undefined}
+          aria-expanded={withMenu ? menu : undefined}
+          aria-busy={busy || undefined}
+          disabled={busy}
+          onClick={onCamera}
+          className={classNames(
+            'absolute right-0 bottom-[2px] flex size-[34px] cursor-pointer items-center justify-center rounded-full border border-[rgba(28,42,33,0.12)] bg-[#ffd86b] playful:border-[1.5px] playful:border-[#1c2a21]',
+            FOCUS
+          )}
+        >
+          <ProfileCameraIcon className="size-[15px]" />
+        </button>
+      ) : null}
+      {editable && withMenu && menu ? (
+        <PhotoMenu onChange={() => onPick?.()} onRemove={onRemove} onClose={closeMenu} />
+      ) : null}
+    </div>
+  );
+};
 
 /* PR-04: replaces the pitch chip once the pitch is hidden from recruiters (Figma `hidden tag` 7584:3741). */
 const PitchHiddenTag = () => (
@@ -252,6 +359,28 @@ const ProfileHeader = ({ profile, mode = 'owner', live = false, onSaved }) => {
       });
     }
   };
+  // Remove photo (24 Dec, from the camera menu): saving profilePhoto '' clears it everywhere. The backend syncs the
+  // account copy (messages, circles, settings) and releases the old file. Demo: drops the preview only.
+  const removePhoto = async () => {
+    if (!live) {
+      log('demo photo removed');
+      setDemoPhoto(null);
+      return;
+    }
+    setPhoto({ busy: true, error: '', removing: true });
+    try {
+      await saveProfileFields({ profilePhoto: '' });
+      log('photo removed');
+      setPhoto({ busy: false, error: '' });
+      onSaved?.();
+    } catch (err) {
+      log.error('photo remove failed:', err?.response?.status || err?.message);
+      setPhoto({
+        busy: false,
+        error: 'Your photo wasn’t removed. Check your connection and try again.',
+      });
+    }
+  };
   // Live banner (2026-11-01): the camera button on the cover uploads an image (category profile_banner, scaled to
   // 2400 px by the backend) and saves profile.bannerImage. Without one the cover keeps its green art.
   const bannerRef = useRef(null);
@@ -345,7 +474,12 @@ const ProfileHeader = ({ profile, mode = 'owner', live = false, onSaved }) => {
               role={status ? 'alert' : 'status'}
               className="absolute bottom-[10px] left-1/2 z-20 max-w-[90%] -translate-x-1/2 rounded-full bg-white px-[14px] py-[6px] text-center text-[13px] leading-[normal] font-semibold text-[#1c2a21]"
             >
-              {status || (banner.busy ? 'Uploading your banner…' : 'Uploading your photo…')}
+              {status ||
+                (banner.busy
+                  ? 'Uploading your banner…'
+                  : photo.removing
+                    ? 'Removing your photo…'
+                    : 'Uploading your photo…')}
             </p>
           ) : null}
           {owner && live ? (
@@ -396,7 +530,10 @@ const ProfileHeader = ({ profile, mode = 'owner', live = false, onSaved }) => {
             <ProfileAvatar
               editable={owner}
               onPick={pickPhoto}
+              onRemove={removePhoto}
+              hasPhoto={live ? Boolean(h.photo) : Boolean(demoPhoto)}
               busy={photo.busy}
+              busyLabel={photo.removing ? 'Removing photo' : 'Uploading photo'}
               src={demoPhoto}
               savedAvatar={live && owner}
             />
