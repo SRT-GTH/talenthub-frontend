@@ -35,6 +35,11 @@
 
 Pages: `src/pages/landing/*.jsx`.
 
+### `/talent-map` ✅ VERIFIED (2026-12-29)
+
+- [ ] **Everything is sample data** (`talentMap/talentMapData.js`): beams, ticker, totals, regions, demand by city, talent flows, hotspots, rankings, the skills preview.
+- [ ] Needs a public, aggregate-only endpoint that applies the page's privacy rules **on the server**: 15 minute delay, counts under 5 shown as "a few", town or region level only, under-18s in totals only.
+
 **Live:**
 
 - Published site copy only: `copy/copyBundle.js` calls GET `/copy/bundle`, applied by `useCopySection`.

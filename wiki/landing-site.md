@@ -14,6 +14,7 @@ Figma canvas "New Landing Page" `7797:4614` (file `Bin8roWL8sloyc36IgFMuT`), bui
 | `/stories`             | `StoriesPage` (P-05)            | `7797:30021` / `7815:298873` / `7815:299931`                                               |
 | `/faq`                 | `FaqPage` (P-06)                | `7797:31009` / `7815:300988` / `7815:302216`                                               |
 | `/coming-soon`         | `ComingSoonPage` (CS-01..03)    | `?state=default\|joined\|error` ⚠️ param name is ours                                      |
+| `/talent-map`          | `TalentMapPage` (P-07 v2)       | desktop only; states by URL, see below (v1 frame is archived)                              |
 
 URL slugs are ⚠️ ASSUMPTION (not drawn in Figma); constants in `src/constants/landingRoutes.js`.
 
@@ -78,3 +79,16 @@ Figma prototype links: the landing frames' nav/CTA reactions all have `destinati
 - **FAQ**: answers added for Assessments and Skills Lab, Opportunities, Accessibility and languages (written from how the app works); search now filters (`FaqSearchResults.jsx`, `searchFaq` in `FaqData.js`) with a count line and a "No answers" card (email, WhatsApp, contact page).
 - **WhatsApp**: `utils/supportWhatsapp.js` + `shared/SupportWhatsAppButton.jsx`: opens `wa.me/<VITE_SUPPORT_WHATSAPP>`; when the variable is empty the button shows "WhatsApp support isn't set up yet" with the email address.
 - **Link pages**: `shared/PublicPageFrame.jsx` (logo bar, footer) wraps `/school-links`, `/auth/complete-invite/:token`, `/guardian-consent/:token`; `shared/NoticeScreen.jsx` draws their error screens (not valid, used, cancelled, expired, lookup failed with Try again). Preview: `/auth/complete-invite/demo?state=not-found|used|cancelled|expired|error`, `/guardian-consent/demo?state=bad-link|expired|error`. `ui/InlineState` gained `iconNode` and an amber tone.
+
+## Talent map `/talent-map` (2026-12-29) — ✅ VERIFIED in Chromium
+
+Code: `pages/landing/TalentMapPage.jsx`, `components/sections/landing/talentMap/`, art and map shapes in `assets/talentMap/`. Lazy route. Sample data only (`talentMapData.js`); nothing is requested from a server.
+
+- **Map states in the URL** (kept in step with the controls, replace not push): `view=demand|flows|hotspots`, `map=flat`, `focus=ghana`, `city=Kumasi`, `zoom=62|170`, `lon=-14|46|-44`, `panel=layers`, `tour=1|2|3` (or `kiosk`), `range=7|30`, `hide=`, `flip=` (layers changed from default), `idle=<seconds>` starts the tour on an unattended screen.
+- **Below it:** `period=month|year`, `full=jobs,skills,regions`.
+- **Keys** (map on screen): arrows spin or tilt, `+` `-` zoom, `F` flat, `G` Ghana, `L` layers, `T` tour, `0` home, `Esc` closes.
+- **Touch:** sideways swipe spins, up and down scrolls the page, pinch zooms, tap picks a city.
+- **Text alternative:** hidden tables of the map's numbers (`MapDataText.jsx`). Reduced motion stops spin, pulses and ticker.
+- **Layout:** the drawn overlay stage from 1280px; below that a single column (header, tabs, globe, controls, totals, ticker, panels). No phone or tablet frames exist for this page, so that layout is ours.
+- **Source:** the designer's prototype repo `davidadzato-dev/Interactive-talent-map` (commit efd7715) gave the map shapes (Natural Earth, public domain) and the behaviour; its drawing code was adapted. ❓ NEEDS-CLARIFICATION: the repo has no licence file. Copy follows Figma where the two differ.
+- **Differs from Figma on purpose or by limit:** active nav item keeps the site's white underline (frame: gold); the hint reads "Drag the globe or press ← → to spin" (state frames: "... open interactive"); beam glow is lighter; on 1280 to 1727px the globe is smaller so it clears the headline.

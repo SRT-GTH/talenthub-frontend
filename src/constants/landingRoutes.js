@@ -8,6 +8,7 @@ export const LANDING_ROUTES = {
   howItWorks: '/how-it-works',
   features: '/features',
   opportunities: '/opportunities',
+  talentMap: '/talent-map', // P-07: live talent map (sample data)
   forParentsSchools: '/for-parents-schools',
   stories: '/stories',
   faq: '/faq',
@@ -42,6 +43,7 @@ export const LANDING_NAV_LINKS = [
   { label: 'How it works', to: LANDING_ROUTES.howItWorks },
   { label: 'Features', to: LANDING_ROUTES.features },
   { label: 'Opportunities', to: LANDING_ROUTES.opportunities },
+  { label: 'Talent map', to: LANDING_ROUTES.talentMap },
   { label: 'For parents & schools', to: LANDING_ROUTES.forParentsSchools },
   { label: 'Stories', to: LANDING_ROUTES.stories },
   { label: 'FAQ', to: LANDING_ROUTES.faq },

@@ -15,15 +15,17 @@ const log = debug('FinalCta');
  * #14301a → #387440. Lime glow, two rotated stickers, two doodle stars. Heading Bricolage 64/47/32 (gold "starts today."), sub 19/17, CTAs:
  * desktop/tablet in a row (centred), mobile stacked (full-width button, "Already registered? Log in" left-aligned).
  * Sticker/star positions per frame are read from the Figma frames (mobile: px from the 390 band, tablet: % of the 786 band).
- * Updated design: no kente strip. All copy verbatim from the Figma text nodes.
+ * `large` is the Talent map frame's version (76px heading, taller section). Updated design: no kente strip. All copy verbatim from the Figma text nodes.
  */
 const STICKER =
   'absolute whitespace-nowrap rounded-[8px] border-[1.2px] border-[#1c2a21] px-[11px] py-[5px] font-sans text-[12px] font-bold leading-[14.3px] tracking-[0.06em] text-[#1c2a21] shadow-[2px_2px_0_#1c2a21]';
 
-const FinalCta = ({ photo = false }) => {
+const FinalCta = ({ photo = false, large = false }) => {
   log('render');
   return (
-    <section className="bg-[#fbf3e4] px-5 py-10 md:px-6 md:py-14 xl:px-24 xl:py-[60px]">
+    <section
+      className={`bg-[#fbf3e4] px-5 py-10 md:px-6 md:py-14 xl:px-24 ${large ? 'xl:py-[122px]' : 'xl:py-[60px]'}`}
+    >
       <div className="relative mx-auto flex min-h-[409px] w-full max-w-[1536px] flex-col items-center justify-center gap-6 overflow-hidden rounded-[44px] border-[1.4px] border-[#1c2a21]/[.32] bg-[linear-gradient(135deg,#14301a_0%,#387440_100%)] px-5 py-14 text-center shadow-[5px_5px_0_rgba(28,42,33,0.2),0_10px_24px_rgba(28,42,33,0.06)] md:min-h-[360px] md:px-10 md:py-[72px] xl:min-h-[394px] xl:py-20">
         {photo ? (
           <>
@@ -46,7 +48,7 @@ const FinalCta = ({ photo = false }) => {
         <span
           // tablet: anchored to the right edge (Figma 834 frame has it ~3px from the edge). It was left 84.6%, which pushed the
           // ~120px sticker past the card's clipped edge on cards narrower than ~780px.
-          className={`${STICKER} left-4 top-[13px] -rotate-[5deg] bg-[#84cc16] md:left-auto md:right-3 md:top-[70px] xl:right-[8%] xl:top-7`}
+          className={`${STICKER} left-4 top-[13px] -rotate-[5deg] bg-[#84cc16] md:left-auto md:right-3 md:top-[30px] xl:right-[8%] xl:top-7`}
         >
           NO CV NEEDED
         </span>
@@ -58,7 +60,11 @@ const FinalCta = ({ photo = false }) => {
         <FiDoodleStar className="absolute bottom-[26px] right-[44px] size-[30px] md:bottom-auto md:right-auto md:top-[330px] text-[#ffd86b] md:left-[38%] xl:bottom-[10%] xl:left-[19%] xl:top-auto" />
         <FiDoodleStar className="absolute bottom-[62px] right-[22px] size-[14px] md:bottom-auto md:right-auto md:top-[330px] text-white/70 md:left-[97%] xl:bottom-[19%] xl:left-auto xl:right-[14%] xl:top-auto" />
 
-        <h2 className="relative m-0 max-w-[760px] font-heading text-[32px] font-semibold leading-[1.1] text-white md:text-[47px] xl:text-[64px]">
+        <h2
+          className={`relative m-0 font-heading text-[32px] font-semibold leading-[1.1] text-white md:text-[47px] ${
+            large ? 'max-w-[900px] xl:text-[76px]' : 'max-w-[760px] xl:text-[64px]'
+          }`}
+        >
           Your future <span className="text-[#ffd86b]">starts today.</span>
         </h2>
         <p className="relative m-0 max-w-[760px] font-sans text-[17px] leading-[29px] text-white md:text-[19px]">

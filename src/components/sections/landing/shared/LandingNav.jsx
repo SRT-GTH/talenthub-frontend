@@ -17,10 +17,10 @@ const log = debug('LandingNav');
 
 /*
  * LandingNav — the nav that sits on the dark hero of every landing page (Figma Nav 7797:9049, 1728x104).
- *  - Desktop (>= 1280): logo tile 76x60 (white, radius) · six links (15/500 white) · spacer · "EN · GH" (13/600) · "Log in" (15/600) · "Get started" button 179x56.
+ *  - Desktop (>= 1280): logo tile 76x60 (white, radius) · seven links (15/500 white) · spacer · "EN · GH" (13/600) · "Log in" (15/600) · "Get started" button 179x56.
  *  - Tablet (834, "LP · Nav · Compact" Device=Tablet 7804:9431): logo · spacer · "Log in" · "Get started" · 48x48 menu button (white@10%).
  *  - Mobile (430, Device=Mobile 7804:9457): logo 60x48 · spacer · 44x44 menu button.
- *  - Menu open (7805:2029, full-screen sheet): top row logo + 44x44 gold close button, six 53px link rows, language, "Get started",
+ *  - Menu open (7805:2029, full-screen sheet): top row logo + 44x44 gold close button, seven 53px link rows, language, "Get started",
  *    secondary "Log in", note "Free for students, forever · No CV needed".
  * Sticky: fixed to the top; once scrolled it gets a translucent dark-green backdrop so the white links stay legible over light sections (⚠️ not drawn in Figma).
  */
@@ -154,7 +154,7 @@ const LandingNav = () => {
           <Logo className="h-12 w-[60px] md:h-[60px] md:w-[76px]" />
           <nav
             aria-label="Primary"
-            className="hidden items-center gap-[clamp(20px,2.2vw,30px)] xl:flex"
+            className="hidden items-center gap-[clamp(14px,calc(10vw-114px),30px)] whitespace-nowrap xl:flex"
           >
             {LANDING_NAV_LINKS.map((l) => (
               <NavLink

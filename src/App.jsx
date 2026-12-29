@@ -6,6 +6,7 @@ const LandingHomePage = lazy(() => import('./pages/landing/LandingHomePage.jsx')
 const HowItWorksPage = lazy(() => import('./pages/landing/HowItWorksPage.jsx'));
 const FeaturesPage = lazy(() => import('./pages/landing/FeaturesPage.jsx'));
 const OpportunitiesPage = lazy(() => import('./pages/landing/OpportunitiesPage.jsx'));
+const TalentMapPage = lazy(() => import('./pages/landing/TalentMapPage.jsx'));
 const ForParentsSchoolsPage = lazy(() => import('./pages/landing/ForParentsSchoolsPage.jsx'));
 const StoriesPage = lazy(() => import('./pages/landing/StoriesPage.jsx'));
 const FaqPage = lazy(() => import('./pages/landing/FaqPage.jsx'));
@@ -975,6 +976,14 @@ function App() {
                   element={
                     <Suspense fallback={<RouteFallback />}>
                       <OpportunitiesPage />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path={'/talent-map'}
+                  element={
+                    <Suspense fallback={<RouteFallback />}>
+                      <TalentMapPage />
                     </Suspense>
                   }
                 />

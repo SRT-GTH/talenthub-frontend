@@ -1,0 +1,58 @@
+/* Talent map page only. */
+
+/* Sideways swipes spin the globe; vertical ones keep scrolling the page. */
+.tm-canvas {
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.tm-canvas[data-dragging='true'] {
+  cursor: grabbing;
+}
+
+/* The faint dot grid behind the globe. */
+.tm-dots {
+  background-image: radial-gradient(circle, rgb(255 255 255 / 0.014) 1px, transparent 1.5px);
+  background-size: 40px 40px;
+}
+
+@keyframes tm-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.tm-scroll {
+  animation: tm-scroll 70s linear infinite;
+}
+.tm-ticker:hover .tm-scroll {
+  animation-play-state: paused;
+}
+
+@keyframes tm-progress {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+.tm-progress {
+  animation: tm-progress 6s linear forwards;
+}
+
+/* World totals keep their place around the globe at any stage size. */
+.tm-moves li {
+  left: calc(var(--cx, 50%) + var(--dx) * var(--k, 1) * 1px);
+  top: calc(var(--cy, 56.5%) + var(--dy) * var(--k, 1) * 1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tm-scroll {
+    animation: none;
+  }
+  .tm-progress {
+    width: 100%;
+    animation: none;
+  }
+}

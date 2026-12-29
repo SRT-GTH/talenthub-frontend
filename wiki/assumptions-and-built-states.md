@@ -186,6 +186,14 @@ We built these from the drawn pieces. Please design them properly.
 
 ## P3: things we added; please confirm or replace
 
+- [ ] **Talent map `/talent-map` (2026-12-29).**
+  - Phone and tablet layout, and a hidden-until-focused "Pause map motion" button.
+  - Figures the frames do not draw (7 and 30 day totals, month and year rankings, most city cards, regions other than Greater Accra and Ashanti) are sample values.
+  - "See {city} roles" opens `/opportunities` without a filter. "Start in Skills Lab" opens `/skills-lab` for a signed-in talent, else the Skills Lab feature.
+  - "See the full list" opens the rest of the rows in the card.
+  - The counters do not tick up, although the page says "live".
+  - The privacy promises (15 minute delay, groups under 5 hidden, town level only, under-18s counted only) are page copy; no service enforces them yet.
+
 - [ ] **Talent welcome screen tutorial button (2026-11-29):** Figma does not draw it on the welcome frame (checked only through the code notes); we added the button-only circle used on the other talent steps. The Figma talent frames hide the "Watch Tutorial" label, so none is shown. ⚠️ ASSUMPTION.
 - [ ] **Sign-up tutorials for every role (2026-11-29).** One shared dialog (`shared/RoleTutorialModal.jsx`, content in `shared/roleTutorials.js`): Watch Tutorial opens the video view, "Got It" or the play circle opens step 1, Next to the last step, "Done" closes (⚠️ ASSUMPTION: Figma has no connectors). Figma draws only the talent tutorial and the parent video; everything below is our copy, please confirm or replace:
   - **Parent:** chapter 3 "Your details" ("Your name, contact details and security, then linking your ward") and the "Opt out any time" bullet ("you can remove his access from your parent dashboard"); Figma's own text there was the talent copy. Parent steps 3 and 4 are not drawn.
