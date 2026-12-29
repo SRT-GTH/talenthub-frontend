@@ -216,6 +216,7 @@ const RecruiterSettingsPage = lazy(
   () => import('./pages/recruiterSettings/RecruiterSettingsPage.jsx')
 );
 import ScrollToTop from './components/ui/ScrollToTop.jsx';
+import Seo from './components/ui/Seo.jsx';
 import ParentOnboardingLayout from './layout/ParentOnboardingLayout.jsx';
 const ParentLoginPage = lazy(() => import('./pages/parentLogin/ParentLoginPage.jsx'));
 const ParentWelcomePage = lazy(() => import('./pages/parentLogin/ParentWelcomePage.jsx'));
@@ -357,6 +358,7 @@ function App() {
       {/* Reset window scroll on every route change so each new page
           starts at the top instead of inheriting the previous scroll. */}
       <ScrollToTop />
+      <Seo />
       <AvatarSelectionProvider initial={APP_AVATAR_INITIAL}>
         <UiStyleProvider>
           <CareerBuddyRoleProvider>

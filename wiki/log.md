@@ -1,3 +1,14 @@
+## [2026-12-29] feat | Public Talent map page `/talent-map`
+
+- New page from the P-07 v2 frames: live globe (beams, job demand, talent flows, skill hotspots), Ghana focus, flat map, zoom, layers, auto tour, rankings, skills preview, privacy rules. Nav gets "Talent map" after Opportunities. **All numbers are sample data.** Details: [landing-site.md](landing-site.md).
+- ✅ VERIFIED in Chromium: compared by eye with each map frame; no sideways scroll at 320 to 1728; click, key, touch and reduced-motion checks; `lint` and `build` pass; `tests/e2e/home.spec.js` 2 of 2. Not run: the rest of the e2e suite, Safari, Firefox, a real phone.
+- Map code is its own lazy chunk (about 274 kB, 95 kB gzip). New dependencies: `d3-geo`, `d3-interpolate`. No WebGL.
+- Shared changes: nav link gap tightens below 1440px; `FinalCta` takes `large`; its "No CV needed" sticker sits higher on tablet on every page (it covered the heading).
+
+## [2026-12-29] build | SEO, favicons and link previews
+
+Per-page titles, descriptions, canonical and share tags for 14 public pages; everything else is `noindex`. `sitemap.xml`, `robots.txt`, manifest, icons and share image added; the purple placeholder `favicon.svg` is gone. Stories, opportunities and public data stay hidden while they hold sample content. Details: [seo.md](seo.md).
+
 ## [2026-12-24] fix | Sign-up right panels, invited-parent pages, code pop-up
 
 - **School, agency and staff sign-in:** the page is one screen high from 1024px up; only the form column scrolls. The green panel is the shared `SplitPanel` on `SplitPageLayout`: its photos and cards sit on one stage that shrinks as a whole, so positions never change (Gubli's rule: the right panel is never part of the scroll area). Covered by `split-panel.spec.js`.

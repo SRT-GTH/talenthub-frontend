@@ -5,10 +5,20 @@
   "devCommand": "npm run dev",
   "framework": "vite",
   "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
+    { "source": "/how-it-works", "destination": "/how-it-works/index.html" },
+    { "source": "/features", "destination": "/features/index.html" },
+    { "source": "/for-parents-schools", "destination": "/for-parents-schools/index.html" },
+    { "source": "/faq", "destination": "/faq/index.html" },
+    { "source": "/get-started", "destination": "/get-started/index.html" },
+    { "source": "/about", "destination": "/about/index.html" },
+    { "source": "/careers", "destination": "/careers/index.html" },
+    { "source": "/press", "destination": "/press/index.html" },
+    { "source": "/contact", "destination": "/contact/index.html" },
+    { "source": "/privacy", "destination": "/privacy/index.html" },
+    { "source": "/cookies", "destination": "/cookies/index.html" },
+    { "source": "/child-safety", "destination": "/child-safety/index.html" },
+    { "source": "/accessibility", "destination": "/accessibility/index.html" },
+    { "source": "/(.*)", "destination": "/app.html" }
   ],
   "headers": [
     {

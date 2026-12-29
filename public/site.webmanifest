@@ -1,0 +1,21 @@
+{
+  "name": "Ghana Talent Hub",
+  "short_name": "Talent Hub",
+  "description": "Show what you can do, get your skills verified and get matched to real roles across Ghana. Free for students and graduates.",
+  "lang": "en-GH",
+  "start_url": "/",
+  "scope": "/",
+  "display": "browser",
+  "background_color": "#ffffff",
+  "theme_color": "#387440",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
