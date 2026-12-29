@@ -35,7 +35,7 @@ function hintText({ wheelHint, zoom, ui }) {
   if (!ui.ghana && !ui.flat && zoom > 1.6 && zoom < DETAIL_ZOOM)
     return ['Press + again to dive into Ghana'];
   if (!ui.ghana && zoom < 0.8) return ['World view · 23 destinations in 14 countries'];
-  return ['Drag the globe or press ← → to spin', 'Swipe sideways to spin · tap a city'];
+  return ['Drag the globe or press ← → to spin', 'Drag the globe to spin · tap a city'];
 }
 
 /* The dark, full-width map at the top of the page. */

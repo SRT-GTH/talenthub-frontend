@@ -134,9 +134,22 @@ export function createMapEngine(
       return;
     }
     const [x, y] = local(event);
-    drag = { id: event.pointerId, x, y, lastX: x, lastY: y, moved: false };
+    drag = { id: event.pointerId, x, y, lastX: x, lastY: y, moved: false, grab: holdsPage(x, y) };
     velocity = [0, 0];
-    canvas.focus({ preventScroll: true });
+  }
+
+  /* A finger on the globe (or on a zoomed map) moves the map; anywhere else it scrolls the page. */
+  function holdsPage(x, y) {
+    if (st.zoom > 1.2) return true;
+    if (st.flat) return false;
+    const { radius, centre } = drawer.size();
+    const [cx, cy] = centre;
+    return Math.hypot(x - cx, y - cy) <= radius * st.zoom;
+  }
+
+  // `touch-action` cannot cover just the globe, so the page scroll is stopped per gesture.
+  function touchMove(event) {
+    if (!touring && (drag?.grab || pointers.size > 1) && event.cancelable) event.preventDefault();
   }
 
   function move(event) {
@@ -164,8 +177,8 @@ export function createMapEngine(
       if (drag.moved) {
         const { radius } = drawer.size();
         const k = 57.3 / (radius * st.zoom);
-        // On touch only a sideways swipe turns the globe: a vertical one scrolls the page.
-        const vertical = event.pointerType === 'mouse' || st.zoom > 1.2;
+        // Beside the globe a vertical swipe belongs to the page, so only sideways movement turns it.
+        const vertical = event.pointerType === 'mouse' || drag.grab;
         st.rot[0] += dx * k;
         if (vertical) st.rot[1] = clampLat(st.rot[1] - dy * k);
         velocity = st.zoom > 2 ? [0, 0] : [dx * k * 0.6, vertical ? -dy * k * 0.6 : 0];
@@ -230,6 +243,7 @@ export function createMapEngine(
   ];
   events.forEach(([name, handler]) => canvas.addEventListener(name, handler));
   canvas.addEventListener('wheel', wheel, { passive: false });
+  canvas.addEventListener('touchmove', touchMove, { passive: false });
 
   const resizer = new ResizeObserver(() => {
     const wasGhana = st.zoom > DETAIL_ZOOM;
@@ -289,6 +303,7 @@ export function createMapEngine(
       watcher.disconnect();
       events.forEach(([name, handler]) => canvas.removeEventListener(name, handler));
       canvas.removeEventListener('wheel', wheel);
+      canvas.removeEventListener('touchmove', touchMove);
     },
   };
 }

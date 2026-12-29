@@ -1,8 +1,10 @@
 /* Talent map page only. */
 
-/* Sideways swipes spin the globe; vertical ones keep scrolling the page. */
+/* A drag on the globe turns it; beside it the page still scrolls (mapEngine `touchMove`). */
 .tm-canvas {
   touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
   cursor: grab;
   user-select: none;
   -webkit-user-select: none;
