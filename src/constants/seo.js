@@ -10,7 +10,7 @@
  */
 
 /** Public origin, no trailing slash. VITE_SITE_URL in the host's settings overrides it. */
-export const DEFAULT_SITE_URL = 'https://talenthub-frontend-hazel.vercel.app';
+export const DEFAULT_SITE_URL = 'https://www.africatalenthubs.com';
 
 export const SITE_NAME = 'Ghana Talent Hub';
 

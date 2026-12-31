@@ -15,7 +15,7 @@ Added 2026-12-29. `✅ VERIFIED` on a local production build served with the `ve
 - Signed-in pages keep their own `useDocumentTitle` title ("Name · Ghana Talent Hub").
 - **Allow list.** A path not in `INDEXABLE_PAGES` gets `noindex, nofollow` and no canonical. Portals, sign-up steps, login, password reset and token links are hidden without listing them.
 - `robots.txt` disallows nothing: a page must be fetchable for its `noindex` to be read.
-- **Domain:** `https://talenthub-frontend-hazel.vercel.app` (owner, 2026-12-29); `VITE_SITE_URL` overrides it. When a custom domain is bought, set that variable and submit `/sitemap.xml` in Google Search Console. `ghanatalenthub.com` served a separate website-builder page on 2026-12-29, yet the site's contact e-mails use it: confirm it is ours.
+- **Domain:** `https://www.africatalenthubs.com` (owner, 2026-12-31); `VITE_SITE_URL` overrides it, so it must be unset or set to the same address in Vercel. The bare domain redirects to `www`. Submit `/sitemap.xml` in Google Search Console. `ghanatalenthub.com` served a separate website-builder page on 2026-12-29, yet the site's contact e-mails use it: confirm it is ours.
 
 ## Adding a public page
 
